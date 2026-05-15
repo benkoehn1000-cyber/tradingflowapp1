@@ -13,18 +13,26 @@ const EMOTIONS = ["FOMO", "Confident", "Fear", "Revenge", "Disciplined"];
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [emotion, setEmotion] = useState<string | null>(null);
   const [pnl, setPnl] = useState("");
   const [rr, setRr] = useState("");
   const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven">("win");
-  const [file, setFile] = useState<File | null>(null);
+  const [, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<{ asset?: string; direction?: string; entry?: number; stop_loss?: number; take_profit?: number; strategy?: string; rr?: number; reasoning?: string } | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // Auto-open camera on mount (mobile capture)
+  useEffect(() => {
+    const t = setTimeout(() => cameraInputRef.current?.click(), 250);
+    return () => clearTimeout(t);
+  }, []);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
