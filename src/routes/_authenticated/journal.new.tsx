@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
-import { ArrowLeft, Upload, Loader2, Sparkles, Check } from "lucide-react";
+import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/journal/new")({ component: NewTradePage });
 
