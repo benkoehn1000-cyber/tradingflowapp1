@@ -9,15 +9,20 @@ export const analyzeChart = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const system = `Du bist ein erfahrener Trading-Analyst. Analysiere den Chart-Screenshot und antworte AUSSCHLIESSLICH mit gültigem JSON in genau dieser Form:
 {
-  "asset": string,
+  "title": string,            // kurzer Titel, z.B. "BTC Long Breakout"
+  "asset": string,            // z.B. "BTCUSD", "EURUSD"
   "direction": "long" | "short",
   "entry": number,
   "stop_loss": number,
   "take_profit": number,
-  "strategy": string,
-  "rr": number,
-  "confidence": number,
-  "reasoning": string
+  "strategy": string,         // kurz, z.B. "Breakout", "Pullback"
+  "rr": number,               // Risk/Reward
+  "outcome": "win" | "loss" | "breakeven",  // erkennbarer Ausgang oder beste Schätzung
+  "pnl": number,              // geschätzter P/L in € (positiv für Win, negativ für Loss)
+  "emotion": "FOMO" | "Confident" | "Fear" | "Revenge" | "Disciplined",
+  "notes": string,            // 1-2 Sätze was zu sehen ist
+  "confidence": number,       // 0-1
+  "reasoning": string         // kurze Begründung
 }`;
     const raw = await callLovableAI({
       model: "google/gemini-2.5-flash",
