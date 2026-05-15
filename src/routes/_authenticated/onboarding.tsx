@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowRight, Check, Sparkles, Loader2 } from "lucide-react";
+import { ArrowRight, Check, Sparkles, Loader2, ChevronDown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
@@ -12,74 +12,73 @@ type Step = {
   subtitle: string;
   multi: boolean;
   options: string[];
+  initialVisible?: number;
 };
 
+// Wichtigste Optionen IMMER zuerst (Top 5–6 sichtbar, Rest hinter "Mehr anzeigen")
 const STEPS: Step[] = [
   {
     key: "experience",
     title: "Wie lange tradest du schon?",
-    subtitle: "Ehrlich — wir passen alles an dein Level an.",
+    subtitle: "Wir passen alles an dein Level an.",
     multi: false,
     options: ["Komplett neu", "< 6 Monate", "6–12 Monate", "1–3 Jahre", "3+ Jahre"],
   },
   {
     key: "markets",
-    title: "Welche Märkte tradest du?",
+    title: "Was tradest du?",
     subtitle: "Mehrfachauswahl möglich.",
     multi: true,
-    options: ["Crypto", "Forex", "Aktien", "Indizes", "Futures", "Optionen"],
+    options: ["Crypto", "Forex", "Indizes", "Aktien", "Futures", "Optionen", "Rohstoffe"],
+    initialVisible: 5,
   },
   {
     key: "style",
     title: "Dein Trading-Stil?",
-    subtitle: "Wie hältst du Trades typischerweise?",
+    subtitle: "Wie lange hältst du Trades?",
     multi: false,
     options: ["Scalping", "Day Trading", "Swing Trading", "Position Trading"],
   },
   {
-    key: "strategies",
-    title: "Welche Strategien nutzt du?",
-    subtitle: "Mehrfachauswahl möglich.",
+    key: "weaknesses",
+    title: "Was fällt dir am schwersten?",
+    subtitle: "Ehrlich auswählen — nur du siehst das. Die AI hilft dir gezielt dabei.",
     multi: true,
+    // Reihenfolge: am häufigsten / am wichtigsten zuerst
     options: [
-      "ICT (Inner Circle Trader)",
-      "SMC (Smart Money Concepts)",
-      "Order Blocks",
-      "Fair Value Gaps (FVG)",
-      "Liquidity Grabs",
-      "Break of Structure (BOS)",
-      "Change of Character (CHoCH)",
-      "Supply & Demand",
-      "Support & Resistance",
-      "Price Action",
-      "Breakout",
-      "Pullback",
-      "Trendfolge",
-      "Mean Reversion",
-      "Scalping Setups",
-      "Wyckoff",
-      "Elliott Wave",
-      "Fibonacci",
-      "VWAP",
-      "Moving Averages",
-      "RSI / MACD",
-      "News Trading",
-      "Noch am Lernen",
+      "Disziplin",
+      "Risk-Management",
+      "FOMO",
+      "Revenge Trading",
+      "Overtrading",
+      "Geduld",
+      "Zu früh raus",
+      "Zu spät rein",
+      "Kein klarer Plan",
+      "Verluste akzeptieren",
+      "Gewinne laufen lassen",
+      "Emotionen kontrollieren",
     ],
+    initialVisible: 6,
   },
   {
-    key: "weaknesses",
-    title: "Deine größten Schwächen?",
-    subtitle: "Nur du siehst das. Ehrlichkeit hilft der AI.",
-    multi: true,
-    options: ["FOMO", "Revenge Trading", "Zu früh raus", "Zu spät rein", "Kein Plan", "Overtrading", "Risk-Management", "Disziplin"],
+    key: "mindset",
+    title: "Wie fühlst du dich nach einem Verlust?",
+    subtitle: "Wähle, was am besten passt.",
+    multi: false,
+    options: [
+      "Ich will sofort zurückholen",
+      "Ich werde unsicher",
+      "Ich pausiere kurz",
+      "Bleibt mich kalt",
+    ],
   },
   {
     key: "goal",
     title: "Dein Hauptziel?",
     subtitle: "Worauf willst du in den nächsten Monaten hinarbeiten?",
     multi: false,
-    options: ["Konsistenz aufbauen", "Verluste reduzieren", "Strategie finden", "Skalieren", "Vollzeit-Trader werden"],
+    options: ["Konsistenz aufbauen", "Verluste reduzieren", "Disziplin verbessern", "Skalieren", "Vollzeit-Trader werden"],
   },
 ];
 
@@ -87,13 +86,22 @@ function OnboardingPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [finalizing, setFinalizing] = useState(false);
-  const [finalizeMsg, setFinalizeMsg] = useState("Analysiere deine Antworten…");
+  const [revealCount, setRevealCount] = useState(0);
+  const [phase, setPhase] = useState<"reveal" | "loading" | "done">("reveal");
 
   const current = STEPS[step];
   const selected = answers[current?.key] ?? [];
   const canNext = selected.length > 0;
   const isLast = step === STEPS.length - 1;
+
+  const visibleLimit = expanded[current?.key] ? current.options.length : current.initialVisible ?? current.options.length;
+  const visibleOptions = current.options.slice(0, visibleLimit);
+  const hiddenCount = current.options.length - visibleLimit;
+
+  // Alle ausgewählten flach in eine Liste für die Reveal-Animation
+  const allPicked = STEPS.flatMap((s) => (answers[s.key] ?? []).map((v) => ({ key: s.key, value: v })));
 
   const toggle = (opt: string) => {
     setAnswers((prev) => {
@@ -112,17 +120,19 @@ function OnboardingPage() {
       return;
     }
     setFinalizing(true);
-    const msgs = [
-      "Analysiere deine Antworten…",
-      "Baue dein persönliches Setup…",
-      "Konfiguriere die AI auf dich…",
-      "Fast fertig…",
-    ];
-    let i = 0;
-    const iv = setInterval(() => {
-      i = (i + 1) % msgs.length;
-      setFinalizeMsg(msgs[i]);
-    }, 1200);
+    setPhase("reveal");
+    setRevealCount(0);
+
+    // Reveal jedes Item nacheinander
+    const total = allPicked.length;
+    for (let i = 1; i <= total; i++) {
+      await new Promise((r) => setTimeout(r, 140));
+      setRevealCount(i);
+    }
+    // kurz wirken lassen
+    await new Promise((r) => setTimeout(r, 500));
+    setPhase("loading");
+
     try {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
@@ -131,11 +141,11 @@ function OnboardingPage() {
         .update({ onboarding_completed: true, onboarding_data: answers })
         .eq("id", userData.user.id);
       if (error) throw error;
-      // small delay for cinematic feel
-      await new Promise((r) => setTimeout(r, 1800));
+      await new Promise((r) => setTimeout(r, 1400));
+      setPhase("done");
+      await new Promise((r) => setTimeout(r, 900));
       navigate({ to: "/journal" });
     } catch (err) {
-      clearInterval(iv);
       setFinalizing(false);
       toast.error(err instanceof Error ? err.message : "Speichern fehlgeschlagen");
     }
@@ -147,19 +157,43 @@ function OnboardingPage() {
 
   if (finalizing) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center px-8 text-center">
-        <div className="relative mb-8">
-          <div className="absolute inset-0 rounded-full bg-primary/30 blur-2xl animate-pulse" />
+      <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10 text-center">
+        {/* Reveal-Liste */}
+        <div className="mb-10 flex max-w-sm flex-wrap justify-center gap-2">
+          {allPicked.slice(0, revealCount).map((p, i) => (
+            <span
+              key={`${p.key}-${p.value}-${i}`}
+              className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-foreground animate-scale-in"
+            >
+              {p.value}
+            </span>
+          ))}
+        </div>
+
+        {/* Status-Icon */}
+        <div className="relative mb-6">
+          <div
+            className={`absolute inset-0 rounded-full blur-2xl transition-all duration-500 ${
+              phase === "done" ? "bg-emerald-500/40" : "bg-primary/30 animate-pulse"
+            }`}
+          />
           <div className="relative flex h-20 w-20 items-center justify-center rounded-full glass-strong">
-            <Sparkles className="h-9 w-9 text-primary animate-pulse" />
+            {phase === "reveal" && <Sparkles className="h-9 w-9 text-primary animate-pulse" />}
+            {phase === "loading" && <Loader2 className="h-9 w-9 text-primary animate-spin" />}
+            {phase === "done" && <Check className="h-10 w-10 text-emerald-400 animate-scale-in" strokeWidth={3} />}
           </div>
         </div>
-        <h2 className="text-2xl font-bold tracking-tight">Wir bauen TradeJourney für dich</h2>
-        <p className="mt-3 text-sm text-muted-foreground transition-opacity">{finalizeMsg}</p>
-        <div className="mt-8 flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-          Wird personalisiert
-        </div>
+
+        <h2 className="text-2xl font-bold tracking-tight animate-fade-in">
+          {phase === "reveal" && "Deine Antworten"}
+          {phase === "loading" && "Wir bauen TradeJourney für dich"}
+          {phase === "done" && "Bereit."}
+        </h2>
+        <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+          {phase === "reveal" && "Wir analysieren alles, was du uns gesagt hast…"}
+          {phase === "loading" && "Konfiguriere die AI auf dich…"}
+          {phase === "done" && "Los geht's mit deinem ersten Trade."}
+        </p>
       </div>
     );
   }
@@ -185,7 +219,7 @@ function OnboardingPage() {
       <p className="mt-2 text-sm text-muted-foreground">{current.subtitle}</p>
 
       <div className="mt-8 space-y-2.5">
-        {current.options.map((opt) => {
+        {visibleOptions.map((opt) => {
           const active = selected.includes(opt);
           return (
             <button
@@ -208,6 +242,15 @@ function OnboardingPage() {
             </button>
           );
         })}
+
+        {hiddenCount > 0 && (
+          <button
+            onClick={() => setExpanded((p) => ({ ...p, [current.key]: true }))}
+            className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border bg-transparent py-3 text-xs font-medium text-muted-foreground transition-all active:scale-[0.98]"
+          >
+            Mehr anzeigen ({hiddenCount}) <ChevronDown className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
 
       <div className="mt-auto pt-8">
