@@ -9,17 +9,16 @@ export const analyzeChart = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const system = `Du bist ein erfahrener Trading-Analyst. Analysiere den Chart-Screenshot und extrahiere AUSSCHLIESSLICH die im Chart sichtbaren Trade-Daten. Antworte mit gültigem JSON in genau dieser Form:
 {
-  "asset": string,                // z.B. "BTCUSD", "EURUSD"
+  "asset": string,                // z.B. "NASDAQ", "BTCUSD", "EURUSD"
   "direction": "long" | "short",
   "entry": number,
   "stop_loss": number,
-  "take_profits": number[],       // ein oder mehrere TPs (in Reihenfolge TP1, TP2, …)
-  "rr": number,                   // Risk/Reward zum ersten/Haupt-TP
-  "outcome": "win" | "loss" | "breakeven" | "open",  // erkennbar am Chart-Verlauf
+  "take_profit": number,          // der erste/Haupt-TP
+  "rr": number,                   // Risk/Reward zum Haupt-TP
   "confidence": number,           // 0-1
   "reasoning": string             // 1-2 Sätze Begründung
 }
-Wenn ein Wert nicht klar erkennbar ist, lass das Feld weg. KEINE Strategie, Emotion, Notizen oder Tags raten — das macht der User selbst.`;
+Wenn ein Wert nicht klar erkennbar ist, lass das Feld weg. Errate KEIN Outcome (Win/Loss), KEINE Strategie, Emotion, Notizen oder Tags — das macht der User selbst.`;
     const raw = await callLovableAI({
       model: "google/gemini-2.5-flash",
       response_format: { type: "json_object" },
