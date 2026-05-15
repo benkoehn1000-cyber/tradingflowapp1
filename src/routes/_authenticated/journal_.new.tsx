@@ -43,7 +43,7 @@ function NewTradePage() {
   const [stopLoss, setStopLoss] = useState("");
   const [takeProfits, setTakeProfits] = useState<string[]>([""]);
   const [rr, setRr] = useState("");
-  const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven">("win");
+  const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven" | null>(null);
 
   // user-only fields
   const [title, setTitle] = useState("");
