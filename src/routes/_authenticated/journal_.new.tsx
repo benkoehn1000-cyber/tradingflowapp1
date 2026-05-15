@@ -6,7 +6,7 @@ import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
 import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check, RotateCcw, Plus, X } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/journal/new")({ component: NewTradePage });
+export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
 type Analysis = {
   asset?: string;
