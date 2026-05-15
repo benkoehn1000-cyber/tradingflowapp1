@@ -14,7 +14,150 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      goals: {
+        Row: {
+          consistency_streak: number | null
+          created_at: string
+          daily_target: number | null
+          id: string
+          monthly_target: number | null
+          updated_at: string
+          user_id: string
+          weekly_target: number | null
+        }
+        Insert: {
+          consistency_streak?: number | null
+          created_at?: string
+          daily_target?: number | null
+          id?: string
+          monthly_target?: number | null
+          updated_at?: string
+          user_id: string
+          weekly_target?: number | null
+        }
+        Update: {
+          consistency_streak?: number | null
+          created_at?: string
+          daily_target?: number | null
+          id?: string
+          monthly_target?: number | null
+          updated_at?: string
+          user_id?: string
+          weekly_target?: number | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      trades: {
+        Row: {
+          ai_analysis: Json | null
+          asset: string | null
+          created_at: string
+          direction: string | null
+          emotion: string | null
+          entry: number | null
+          id: string
+          image_url: string | null
+          notes: string | null
+          outcome: string | null
+          pnl: number | null
+          rr: number | null
+          stop_loss: number | null
+          strategy: string | null
+          take_profit: number | null
+          title: string
+          traded_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_analysis?: Json | null
+          asset?: string | null
+          created_at?: string
+          direction?: string | null
+          emotion?: string | null
+          entry?: number | null
+          id?: string
+          image_url?: string | null
+          notes?: string | null
+          outcome?: string | null
+          pnl?: number | null
+          rr?: number | null
+          stop_loss?: number | null
+          strategy?: string | null
+          take_profit?: number | null
+          title: string
+          traded_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_analysis?: Json | null
+          asset?: string | null
+          created_at?: string
+          direction?: string | null
+          emotion?: string | null
+          entry?: number | null
+          id?: string
+          image_url?: string | null
+          notes?: string | null
+          outcome?: string | null
+          pnl?: number | null
+          rr?: number | null
+          stop_loss?: number | null
+          strategy?: string | null
+          take_profit?: number | null
+          title?: string
+          traded_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
