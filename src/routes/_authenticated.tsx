@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
@@ -15,9 +15,31 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthLayout() {
   const [ready, setReady] = useState(false);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isOnboarding = location.pathname.startsWith("/onboarding");
+
   useEffect(() => {
-    supabase.auth.getSession().then(() => setReady(true));
+    (async () => {
+      const { data: sess } = await supabase.auth.getSession();
+      if (sess.session) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("onboarding_completed")
+          .eq("id", sess.session.user.id)
+          .maybeSingle();
+        const done = profile?.onboarding_completed ?? false;
+        setNeedsOnboarding(!done);
+        if (!done && !isOnboarding) {
+          navigate({ to: "/onboarding" });
+        }
+      }
+      setReady(true);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -26,9 +48,9 @@ function AuthLayout() {
     );
   }
   return (
-    <div className="min-h-screen pb-28">
+    <div className={`min-h-screen ${isOnboarding ? "" : "pb-28"}`}>
       <Outlet />
-      <BottomNav />
+      {!isOnboarding && !needsOnboarding && <BottomNav />}
     </div>
   );
 }
