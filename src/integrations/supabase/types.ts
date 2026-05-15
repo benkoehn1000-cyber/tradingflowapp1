@@ -111,7 +111,9 @@ export type Database = {
           rr: number | null
           stop_loss: number | null
           strategy: string | null
+          tags: string[] | null
           take_profit: number | null
+          take_profits: number[] | null
           title: string
           traded_at: string
           user_id: string
@@ -131,7 +133,9 @@ export type Database = {
           rr?: number | null
           stop_loss?: number | null
           strategy?: string | null
+          tags?: string[] | null
           take_profit?: number | null
+          take_profits?: number[] | null
           title: string
           traded_at?: string
           user_id: string
@@ -151,7 +155,9 @@ export type Database = {
           rr?: number | null
           stop_loss?: number | null
           strategy?: string | null
+          tags?: string[] | null
           take_profit?: number | null
+          take_profits?: number[] | null
           title?: string
           traded_at?: string
           user_id?: string
