@@ -100,28 +100,45 @@ function NewTradePage() {
       <h1 className="text-2xl font-bold">Neuer Trade</h1>
       <p className="mt-1 text-sm text-muted-foreground">Chart hochladen — AI macht den Rest</p>
 
-      <label className="mt-6 block">
-        <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
-        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
-          {previewUrl ? (
-            <img src={previewUrl} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <div className="text-center">
-              <Upload className="mx-auto h-7 w-7 text-primary" />
-              <p className="mt-2 text-sm font-medium">Chart-Screenshot</p>
-              <p className="text-xs text-muted-foreground">Tippen zum Hochladen</p>
+      <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
+      <input ref={galleryInputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
+
+      <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
+        {previewUrl ? (
+          <img src={previewUrl} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <div className="text-center">
+            <Camera className="mx-auto h-7 w-7 text-primary" />
+            <p className="mt-2 text-sm font-medium">Chart scannen</p>
+            <p className="text-xs text-muted-foreground">Kamera öffnet automatisch</p>
+          </div>
+        )}
+        {analyzing && (
+          <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+            <div className="flex items-center gap-2 rounded-full glass-strong px-4 py-2 text-sm">
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />
+              AI analysiert…
             </div>
-          )}
-          {analyzing && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
-              <div className="flex items-center gap-2 rounded-full glass-strong px-4 py-2 text-sm">
-                <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                AI analysiert…
-              </div>
-            </div>
-          )}
-        </div>
-      </label>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => cameraInputRef.current?.click()}
+          className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]"
+        >
+          <Camera className="h-4 w-4" /> Foto aufnehmen
+        </button>
+        <button
+          type="button"
+          onClick={() => galleryInputRef.current?.click()}
+          className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]"
+        >
+          <ImageIcon className="h-4 w-4" /> Aus Galerie
+        </button>
+      </div>
 
       {analysis && (
         <div className="mt-4 glass rounded-3xl p-4">
