@@ -13,9 +13,8 @@ type Analysis = {
   direction?: "long" | "short";
   entry?: number;
   stop_loss?: number;
-  take_profits?: number[];
+  take_profit?: number;
   rr?: number;
-  outcome?: "win" | "loss" | "breakeven" | "open";
   confidence?: number;
   reasoning?: string;
 };
