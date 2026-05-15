@@ -6,7 +6,7 @@ import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
 import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/journal/new")({ component: NewTradePage });
+export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
 const EMOTIONS = ["FOMO", "Confident", "Fear", "Revenge", "Disciplined"];
 

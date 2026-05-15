@@ -17,7 +17,7 @@ import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
-import { Route as AuthenticatedJournalNewRouteImport } from './routes/_authenticated/journal.new'
+import { Route as AuthenticatedJournalNewRouteImport } from './routes/_authenticated/journal_.new'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -59,9 +59,9 @@ const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedJournalNewRoute = AuthenticatedJournalNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => AuthenticatedJournalRoute,
+  id: '/journal_/new',
+  path: '/journal/new',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -70,7 +70,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/goals': typeof AuthenticatedGoalsRoute
-  '/journal': typeof AuthenticatedJournalRouteWithChildren
+  '/journal': typeof AuthenticatedJournalRoute
   '/news': typeof AuthenticatedNewsRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
 }
@@ -80,7 +80,7 @@ export interface FileRoutesByTo {
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/goals': typeof AuthenticatedGoalsRoute
-  '/journal': typeof AuthenticatedJournalRouteWithChildren
+  '/journal': typeof AuthenticatedJournalRoute
   '/news': typeof AuthenticatedNewsRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
 }
@@ -92,9 +92,9 @@ export interface FileRoutesById {
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/goals': typeof AuthenticatedGoalsRoute
-  '/_authenticated/journal': typeof AuthenticatedJournalRouteWithChildren
+  '/_authenticated/journal': typeof AuthenticatedJournalRoute
   '/_authenticated/news': typeof AuthenticatedNewsRoute
-  '/_authenticated/journal/new': typeof AuthenticatedJournalNewRoute
+  '/_authenticated/journal_/new': typeof AuthenticatedJournalNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,7 +127,7 @@ export interface FileRouteTypes {
     | '/_authenticated/goals'
     | '/_authenticated/journal'
     | '/_authenticated/news'
-    | '/_authenticated/journal/new'
+    | '/_authenticated/journal_/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -194,41 +194,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedChatRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/journal/new': {
-      id: '/_authenticated/journal/new'
-      path: '/new'
+    '/_authenticated/journal_/new': {
+      id: '/_authenticated/journal_/new'
+      path: '/journal/new'
       fullPath: '/journal/new'
       preLoaderRoute: typeof AuthenticatedJournalNewRouteImport
-      parentRoute: typeof AuthenticatedJournalRoute
+      parentRoute: typeof AuthenticatedRoute
     }
   }
 }
-
-interface AuthenticatedJournalRouteChildren {
-  AuthenticatedJournalNewRoute: typeof AuthenticatedJournalNewRoute
-}
-
-const AuthenticatedJournalRouteChildren: AuthenticatedJournalRouteChildren = {
-  AuthenticatedJournalNewRoute: AuthenticatedJournalNewRoute,
-}
-
-const AuthenticatedJournalRouteWithChildren =
-  AuthenticatedJournalRoute._addFileChildren(AuthenticatedJournalRouteChildren)
 
 interface AuthenticatedRouteChildren {
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
-  AuthenticatedJournalRoute: typeof AuthenticatedJournalRouteWithChildren
+  AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
   AuthenticatedNewsRoute: typeof AuthenticatedNewsRoute
+  AuthenticatedJournalNewRoute: typeof AuthenticatedJournalNewRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
-  AuthenticatedJournalRoute: AuthenticatedJournalRouteWithChildren,
+  AuthenticatedJournalRoute: AuthenticatedJournalRoute,
   AuthenticatedNewsRoute: AuthenticatedNewsRoute,
+  AuthenticatedJournalNewRoute: AuthenticatedJournalNewRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -243,3 +234,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
