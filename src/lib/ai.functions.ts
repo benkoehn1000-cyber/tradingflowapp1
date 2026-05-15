@@ -7,23 +7,19 @@ export const analyzeChart = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ imageUrl: z.string().url() }).parse(d))
   .handler(async ({ data }) => {
-    const system = `Du bist ein erfahrener Trading-Analyst. Analysiere den Chart-Screenshot und antworte AUSSCHLIESSLICH mit gültigem JSON in genau dieser Form:
+    const system = `Du bist ein erfahrener Trading-Analyst. Analysiere den Chart-Screenshot und extrahiere AUSSCHLIESSLICH die im Chart sichtbaren Trade-Daten. Antworte mit gültigem JSON in genau dieser Form:
 {
-  "title": string,            // kurzer Titel, z.B. "BTC Long Breakout"
-  "asset": string,            // z.B. "BTCUSD", "EURUSD"
+  "asset": string,                // z.B. "BTCUSD", "EURUSD"
   "direction": "long" | "short",
   "entry": number,
   "stop_loss": number,
-  "take_profit": number,
-  "strategy": string,         // kurz, z.B. "Breakout", "Pullback"
-  "rr": number,               // Risk/Reward
-  "outcome": "win" | "loss" | "breakeven",  // erkennbarer Ausgang oder beste Schätzung
-  "pnl": number,              // geschätzter P/L in € (positiv für Win, negativ für Loss)
-  "emotion": "FOMO" | "Confident" | "Fear" | "Revenge" | "Disciplined",
-  "notes": string,            // 1-2 Sätze was zu sehen ist
-  "confidence": number,       // 0-1
-  "reasoning": string         // kurze Begründung
-}`;
+  "take_profits": number[],       // ein oder mehrere TPs (in Reihenfolge TP1, TP2, …)
+  "rr": number,                   // Risk/Reward zum ersten/Haupt-TP
+  "outcome": "win" | "loss" | "breakeven" | "open",  // erkennbar am Chart-Verlauf
+  "confidence": number,           // 0-1
+  "reasoning": string             // 1-2 Sätze Begründung
+}
+Wenn ein Wert nicht klar erkennbar ist, lass das Feld weg. KEINE Strategie, Emotion, Notizen oder Tags raten — das macht der User selbst.`;
     const raw = await callLovableAI({
       model: "google/gemini-2.5-flash",
       response_format: { type: "json_object" },
