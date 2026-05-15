@@ -78,10 +78,11 @@ function NewTradePage() {
       if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
       setEntry(result.entry != null ? String(result.entry) : "");
       setStopLoss(result.stop_loss != null ? String(result.stop_loss) : "");
-      setTakeProfits(result.take_profits?.length ? result.take_profits.map(String) : [""]);
+      setTakeProfits(result.take_profit != null ? [String(result.take_profit)] : [""]);
       setRr(result.rr != null ? String(result.rr) : "");
-      if (result.outcome === "win" || result.outcome === "loss" || result.outcome === "breakeven") setOutcome(result.outcome);
-      setTitle(`${result.asset ?? "Trade"} ${result.direction ?? ""}`.trim());
+      const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const dir = (result.direction ?? "").charAt(0).toUpperCase() + (result.direction ?? "").slice(1);
+      setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
       setStage("done");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Analyse fehlgeschlagen");
