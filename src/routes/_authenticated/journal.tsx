@@ -111,7 +111,7 @@ function TradeCard({ trade }: { trade: Trade }) {
               <span className="text-muted-foreground">RR {trade.rr}</span>
             )}
             <span className="ml-auto text-muted-foreground">
-              {new Date(trade.traded_at).toLocaleDateString("de-DE", { day: "2-digit", month: "short" })}
+              {new Date(trade.traded_at).toLocaleDateString("en-US", { day: "2-digit", month: "short" })}
             </span>
           </div>
         </div>
