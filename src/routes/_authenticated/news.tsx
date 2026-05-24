@@ -268,8 +268,8 @@ function NewsPage() {
         </Sheet>
       </div>
 
-      {/* Market pulse: live quotes tailored to user's markets */}
-      <MarketPulse quotes={quotesData?.quotes ?? []} />
+
+
 
       {/* Date picker */}
       <div className="mb-4 flex items-center gap-2">
