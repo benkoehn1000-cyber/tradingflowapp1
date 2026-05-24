@@ -121,8 +121,30 @@ function NewsPage() {
   const allCurrencies = useMemo(() => {
     const set = new Set<string>();
     events.forEach((e) => e.country && set.add(e.country));
+    customCurrencies.forEach((c) => set.add(c));
     return Array.from(set).sort();
-  }, [events]);
+  }, [events, customCurrencies]);
+
+  function addCustomCurrency() {
+    const c = currencyInput.trim().toUpperCase();
+    if (!c) return;
+    setCustomCurrencies((prev) => new Set(prev).add(c));
+    setSelectedCurrencies((prev) => new Set(prev).add(c));
+    setCurrencyInput("");
+  }
+
+  function removeCurrency(c: string) {
+    setCustomCurrencies((prev) => {
+      const next = new Set(prev);
+      next.delete(c);
+      return next;
+    });
+    setSelectedCurrencies((prev) => {
+      const next = new Set(prev);
+      next.delete(c);
+      return next;
+    });
+  }
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
