@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useMemo, useState } from "react";
+
 import { useQuery } from "@tanstack/react-query";
-import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, TrendingUp, TrendingDown, X } from "lucide-react";
+import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, X, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
-import { getMarketQuotes, type Quote } from "@/lib/quotes.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const calendarQueryOptions = {
@@ -84,12 +83,13 @@ function liveUrlFor(title: string): string | null {
 }
 
 function NewsPage() {
-  const fetchQuotes = useServerFn(getMarketQuotes);
   const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
   const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
+  const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(new Set());
+  const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<string>(""); // YYYY-MM-DD
@@ -113,24 +113,38 @@ function NewsPage() {
     })();
   }, []);
 
-  const tickers = useMemo(() => tickersFromMarkets(userMarkets), [userMarkets]);
-  const { data: quotesData } = useQuery({
-    queryKey: ["market-quotes", tickers.join(",")],
-    queryFn: () => fetchQuotes({ data: { symbols: tickers } }),
-    enabled: tickers.length > 0,
-    staleTime: 30_000,
-    gcTime: 10 * 60_000,
-    refetchInterval: 60_000,
-    placeholderData: (prev) => prev, // keep old quotes visible while refetching
-  });
+
+
 
   const events: CalendarEvent[] = data?.events ?? [];
 
   const allCurrencies = useMemo(() => {
     const set = new Set<string>();
     events.forEach((e) => e.country && set.add(e.country));
+    customCurrencies.forEach((c) => set.add(c));
     return Array.from(set).sort();
-  }, [events]);
+  }, [events, customCurrencies]);
+
+  function addCustomCurrency() {
+    const c = currencyInput.trim().toUpperCase();
+    if (!c) return;
+    setCustomCurrencies((prev) => new Set(prev).add(c));
+    setSelectedCurrencies((prev) => new Set(prev).add(c));
+    setCurrencyInput("");
+  }
+
+  function removeCurrency(c: string) {
+    setCustomCurrencies((prev) => {
+      const next = new Set(prev);
+      next.delete(c);
+      return next;
+    });
+    setSelectedCurrencies((prev) => {
+      const next = new Set(prev);
+      next.delete(c);
+      return next;
+    });
+  }
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
@@ -192,7 +206,7 @@ function NewsPage() {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Market</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Economic Calendar</h1>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">Market News</h1>
           {userMarkets.length > 0 && (
             <p className="mt-2 text-xs text-muted-foreground">Tailored to {userMarkets.join(" · ")}</p>
           )}
@@ -251,19 +265,51 @@ function NewsPage() {
                 <div className="flex flex-wrap gap-2">
                   {allCurrencies.map((c) => {
                     const active = selectedCurrencies.has(c);
+                    const isCustom = customCurrencies.has(c);
                     return (
-                      <button
+                      <span
                         key={c}
-                        onClick={() => toggleCurrency(c)}
-                        className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
+                        className={`group flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
                           active ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
                         }`}
                       >
-                        {c}
-                      </button>
+                        <button onClick={() => toggleCurrency(c)}>{c}</button>
+                        {isCustom && (
+                          <button
+                            onClick={() => removeCurrency(c)}
+                            aria-label={`Remove ${c}`}
+                            className="opacity-70 hover:opacity-100"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        )}
+                      </span>
                     );
                   })}
                 </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    value={currencyInput}
+                    onChange={(e) => setCurrencyInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addCustomCurrency();
+                      }
+                    }}
+                    placeholder="Add currency (e.g. SEK)"
+                    maxLength={6}
+                    className="glass flex-1 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-foreground outline-none placeholder:text-muted-foreground/60"
+                  />
+                  <button
+                    onClick={addCustomCurrency}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                    aria-label="Add currency"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
               </div>
               <button
                 onClick={() => setSettingsOpen(false)}
@@ -276,8 +322,8 @@ function NewsPage() {
         </Sheet>
       </div>
 
-      {/* Market pulse: live quotes tailored to user's markets */}
-      <MarketPulse quotes={quotesData?.quotes ?? []} />
+
+
 
       {/* Date picker */}
       <div className="mb-4 flex items-center gap-2">
@@ -381,59 +427,8 @@ function NewsPage() {
   );
 }
 
-function MarketPulse({ quotes }: { quotes: Quote[] }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  if (quotes.length === 0) {
-    return (
-      <div className="glass mb-5 rounded-3xl p-5">
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Market pulse</p>
-        <p className="mt-2 text-xs text-muted-foreground">Loading live quotes…</p>
-      </div>
-    );
-  }
-  return (
-    <div className="glass mb-5 rounded-3xl p-4">
-      <div className="mb-2 flex items-center justify-between px-1">
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Market pulse</p>
-        <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
-          </span>
-          Live
-        </span>
-      </div>
-      <div ref={scrollRef} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {quotes.map((q) => {
-          const up = q.changePct >= 0;
-          return (
-            <div
-              key={q.symbol}
-              className="min-w-[140px] shrink-0 rounded-2xl border border-white/5 bg-background/40 p-3"
-            >
-              <p className="truncate text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                {q.label}
-              </p>
-              <p className="mt-1 text-lg font-bold tabular-nums">
-                {formatPrice(q.price)}
-              </p>
-              <div className={`mt-0.5 flex items-center gap-1 text-[11px] font-semibold tabular-nums ${up ? "text-success" : "text-destructive"}`}>
-                {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                {up ? "+" : ""}{q.changePct.toFixed(2)}%
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
-function formatPrice(n: number): string {
-  if (n >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-  if (n >= 10) return n.toFixed(2);
-  return n.toFixed(4);
-}
+
 
 function HolidayBanner({ weekday, holidays }: { weekday: string; holidays: CalendarEvent[] }) {
   const countries = Array.from(new Set(holidays.map((h) => h.country)));
