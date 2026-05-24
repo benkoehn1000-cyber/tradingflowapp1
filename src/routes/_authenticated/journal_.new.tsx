@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
 import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check, RotateCcw, Plus, X } from "lucide-react";
+import { VoiceNote } from "@/components/VoiceNote";
 
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
