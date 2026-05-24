@@ -114,7 +114,7 @@ function LoginPage() {
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98] disabled:opacity-50"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === "signin" ? "Einloggen" : "Account erstellen"}
+            {mode === "signin" ? "Sign In" : "Create Account"}
           </button>
         </form>
 
