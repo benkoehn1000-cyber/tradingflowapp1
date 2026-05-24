@@ -18,6 +18,23 @@ const IMPACT_FILTERS: { key: ImpactKey; label: string }[] = [
   { key: "Low", label: "Low" },
 ];
 
+// Map onboarding markets -> relevant calendar currencies
+const MARKET_CURRENCY_MAP: Record<string, string[]> = {
+  Forex: ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"],
+  Indizes: ["USD", "EUR", "GBP", "JPY"],
+  Aktien: ["USD"],
+  Futures: ["USD"],
+  Crypto: ["USD"],
+  Optionen: ["USD"],
+  Rohstoffe: ["USD"],
+};
+
+function currenciesFromMarkets(markets: string[]): string[] {
+  const set = new Set<string>();
+  markets.forEach((m) => (MARKET_CURRENCY_MAP[m] ?? []).forEach((c) => set.add(c)));
+  return Array.from(set);
+}
+
 const LIVE_STREAMS: { match: RegExp; url: string }[] = [
   { match: /\b(FOMC|Fed Chair|Powell|Fed Member|Fed Gov)\b/i, url: "https://www.youtube.com/@federalreserve/live" },
   { match: /\b(BOE|MPC|Bailey|BoE Gov)\b/i, url: "https://www.youtube.com/@bankofengland/live" },
@@ -45,7 +62,8 @@ function NewsPage() {
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
-  const [currencyFilter, setCurrencyFilter] = useState<string>("All");
+  const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
+  const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
@@ -59,25 +77,40 @@ function NewsPage() {
         .maybeSingle();
       const raw = (prof?.onboarding_data as { markets?: string[] } | null)?.markets ?? [];
       setUserMarkets(raw);
+      // Auto-apply currency filter based on user's markets (only on first load)
+      const autoCcy = currenciesFromMarkets(raw);
+      if (autoCcy.length > 0) {
+        setSelectedCurrencies(new Set(autoCcy));
+        setAutoApplied(true);
+      }
     })();
   }, []);
 
   const events: CalendarEvent[] = data?.events ?? [];
 
-  const currencies = useMemo(() => {
+  const allCurrencies = useMemo(() => {
     const set = new Set<string>();
     events.forEach((e) => e.country && set.add(e.country));
-    return ["All", ...Array.from(set)];
+    return Array.from(set).sort();
   }, [events]);
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
-      if (e.impact === "Holiday") return true; // handled separately per day
+      if (e.impact === "Holiday") return true; // handled per day
       if (impactFilter !== "all" && e.impact !== impactFilter) return false;
-      if (currencyFilter !== "All" && e.country !== currencyFilter) return false;
+      if (selectedCurrencies.size > 0 && !selectedCurrencies.has(e.country)) return false;
       return true;
     });
-  }, [events, impactFilter, currencyFilter]);
+  }, [events, impactFilter, selectedCurrencies]);
+
+  function toggleCurrency(c: string) {
+    setSelectedCurrencies((prev) => {
+      const next = new Set(prev);
+      if (next.has(c)) next.delete(c);
+      else next.add(c);
+      return next;
+    });
+  }
 
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
   const grouped: DayBucket[] = useMemo(() => {
@@ -150,19 +183,40 @@ function NewsPage() {
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Currency</p>
-                <div className="flex flex-wrap gap-2">
-                  {currencies.map((c) => (
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Currency</p>
+                  <div className="flex gap-2">
+                    {userMarkets.length > 0 && (
+                      <button
+                        onClick={() => setSelectedCurrencies(new Set(currenciesFromMarkets(userMarkets)))}
+                        className="text-[10px] font-semibold uppercase tracking-wider text-primary"
+                      >
+                        Auto
+                      </button>
+                    )}
                     <button
-                      key={c}
-                      onClick={() => setCurrencyFilter(c)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
-                        currencyFilter === c ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
-                      }`}
+                      onClick={() => setSelectedCurrencies(new Set())}
+                      className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
                     >
-                      {c}
+                      Clear
                     </button>
-                  ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {allCurrencies.map((c) => {
+                    const active = selectedCurrencies.has(c);
+                    return (
+                      <button
+                        key={c}
+                        onClick={() => toggleCurrency(c)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
+                          active ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
               <button
@@ -176,24 +230,27 @@ function NewsPage() {
         </Sheet>
       </div>
 
-      {/* Next high-impact event card (replaces Fear & Greed) */}
+      {/* Next high-impact event card */}
       <NextEventCard event={nextHigh} weeklyHighCount={weeklyHighCount} />
 
-      {/* Active filter chips (compact summary) */}
-      {(impactFilter !== "all" || currencyFilter !== "All") && (
-        <div className="mb-4 flex flex-wrap gap-2">
+      {/* Active filter chips */}
+      {(impactFilter !== "all" || selectedCurrencies.size > 0) && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {autoApplied && selectedCurrencies.size > 0 && (
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Auto:</span>
+          )}
           {impactFilter !== "all" && (
             <span className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold">
               <ImpactDot impact={impactFilter} /> {impactFilter}
               <button onClick={() => setImpactFilter("all")} className="text-muted-foreground">×</button>
             </span>
           )}
-          {currencyFilter !== "All" && (
-            <span className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold">
-              {currencyFilter}
-              <button onClick={() => setCurrencyFilter("All")} className="text-muted-foreground">×</button>
+          {Array.from(selectedCurrencies).map((c) => (
+            <span key={c} className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold">
+              {c}
+              <button onClick={() => toggleCurrency(c)} className="text-muted-foreground">×</button>
             </span>
-          )}
+          ))}
         </div>
       )}
 
