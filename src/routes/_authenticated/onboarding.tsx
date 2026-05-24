@@ -213,7 +213,7 @@ function OnboardingPage() {
       </div>
 
       <p className="text-xs uppercase tracking-widest text-muted-foreground">
-        Schritt {step + 1} von {STEPS.length}
+        Step {step + 1} of {STEPS.length}
       </p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight">{current.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{current.subtitle}</p>
