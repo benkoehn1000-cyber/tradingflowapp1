@@ -1,11 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { BookOpen, Newspaper, Target, BarChart3, MessageSquare } from "lucide-react";
+import { BookOpen, Newspaper, Target, LayoutDashboard, MessageSquare } from "lucide-react";
 
 const tabs = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/news", label: "News", icon: Newspaper },
   { to: "/goals", label: "Goals", icon: Target },
-  { to: "/dashboard", label: "Stats", icon: BarChart3 },
   { to: "/chat", label: "AI", icon: MessageSquare },
 ] as const;
 
