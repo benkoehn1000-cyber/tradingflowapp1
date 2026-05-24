@@ -241,7 +241,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
         <button
           type="button"
           onClick={openSheet}
-          aria-label="Sprachnachricht aufnehmen"
+          aria-label="Record voice note"
           className="absolute bottom-2 left-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg active:scale-95"
         >
           <Mic className="h-4 w-4" />
