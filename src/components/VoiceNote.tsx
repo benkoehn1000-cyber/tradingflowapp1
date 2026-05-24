@@ -79,39 +79,41 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
       setError("Aufnahme nicht möglich");
     }
 
-    // frequency analyser for reactive waveform
+    // smooth scrolling waveform (Lovable-style)
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
       audioCtxRef.current = ctx;
       const src = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
-      analyser.smoothingTimeConstant = 0.7;
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.85;
       src.connect(analyser);
-      const freq = new Uint8Array(analyser.frequencyBinCount);
-      const BAR_COUNT = 28;
-      const smoothed = new Array(BAR_COUNT).fill(0);
-      const tick = () => {
-        analyser.getByteFrequencyData(freq);
-        // use lower 2/3 of spectrum (voice band)
-        const usable = Math.floor(freq.length * 0.66);
-        const step = usable / BAR_COUNT;
-        const next: number[] = [];
-        for (let i = 0; i < BAR_COUNT; i++) {
-          const start = Math.floor(i * step);
-          const end = Math.floor((i + 1) * step) || start + 1;
-          let sum = 0;
-          for (let j = start; j < end; j++) sum += freq[j];
-          const avg = sum / (end - start) / 255; // 0..1
-          // gate noise floor
-          const v = avg < 0.08 ? 0 : Math.min(1, (avg - 0.08) * 1.6);
-          smoothed[i] = smoothed[i] * 0.55 + v * 0.45;
-          next.push(smoothed[i]);
-        }
-        setBars(next);
+      const buf = new Uint8Array(analyser.fftSize);
+      const BAR_COUNT = 32;
+      const queue: number[] = new Array(BAR_COUNT).fill(0);
+      let smoothed = 0;
+      let last = 0;
+      const tick = (t: number) => {
         rafRef.current = requestAnimationFrame(tick);
+        // throttle to ~30fps for cleanliness
+        if (t - last < 55) return;
+        last = t;
+        analyser.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        // noise gate + soft compression
+        const gated = rms < 0.015 ? 0 : Math.min(1, (rms - 0.015) * 3.2);
+        const eased = Math.pow(gated, 0.7);
+        smoothed = smoothed * 0.4 + eased * 0.6;
+        queue.shift();
+        queue.push(smoothed);
+        setBars([...queue]);
       };
-      tick();
+      rafRef.current = requestAnimationFrame(tick);
     } catch {}
 
     // speech recognition (optional)
