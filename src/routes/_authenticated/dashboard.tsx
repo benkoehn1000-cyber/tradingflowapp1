@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Activity as ActivityIcon, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Plus, TrendingUp, TrendingDown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
@@ -92,79 +92,74 @@ function DashboardPage() {
     .filter((t) => now - new Date(t.traded_at).getTime() <= 7 * 86400_000)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
-  const recent = [...trades].slice(-3).reverse();
+  const rangeChange = equity.length > 1 ? equity[equity.length - 1].value - equity[0].value : 0;
+  const rangeUp = rangeChange >= 0;
 
-  const fmt = (n: number) =>
-    `${n >= 0 ? "+" : "−"}$${Math.abs(n).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+  const recent = [...trades].slice(-4).reverse();
+
+  const greeting = (() => {
+    const h = new Date().getHours();
+    if (h < 12) return "Good morning";
+    if (h < 18) return "Good afternoon";
+    return "Good evening";
+  })();
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pt-10 pb-8 lg:px-8 lg:pt-12">
+    <div className="mx-auto max-w-xl px-5 pt-12 pb-10 lg:max-w-2xl lg:px-8 lg:pt-14">
       {/* Greeting */}
-      <header className="mb-8">
-        <p className="text-[13px] text-muted-foreground">
-          {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-        </p>
-        <h1 className="mt-1 text-[28px] font-bold tracking-tight">
-          Hello, {firstName}
+      <header className="mb-10">
+        <p className="text-[13px] font-medium text-muted-foreground">{greeting},</p>
+        <h1 className="mt-0.5 text-[32px] font-bold tracking-tight leading-tight">
+          {firstName}
         </h1>
       </header>
 
-      {/* Balance — quiet hero */}
-      <section className="mb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-          Total P&amp;L
-        </p>
-        <p
-          className={`mt-2 text-5xl font-bold tabular-nums tracking-tight ${
-            total >= 0 ? "text-foreground" : "text-destructive"
-          }`}
-        >
-          {fmt(total)}
-        </p>
-        <p className="mt-1 text-[13px] tabular-nums text-muted-foreground">
-          {fmt(weekly)} this week
-        </p>
-      </section>
-
-      {/* Equity chart */}
-      <section className="glass mb-6 rounded-3xl p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold tracking-tight">Equity</h2>
-          <div className="flex gap-1 rounded-full bg-muted/40 p-0.5">
-            {(["1W", "1M", "3M", "ALL"] as Range[]).map((r) => (
-              <button
-                key={r}
-                onClick={() => setRange(r)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
-                  range === r
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground"
-                }`}
-              >
-                {r}
-              </button>
-            ))}
+      {/* Hero — Balance + Chart in one calm card */}
+      <section className="glass relative mb-5 overflow-hidden rounded-[28px] p-6">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              Net P&amp;L
+            </p>
+            <p className="mt-2 text-[44px] font-bold leading-none tabular-nums tracking-tight">
+              <span className="text-muted-foreground/60 text-3xl mr-0.5 align-top">$</span>
+              {total.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+            </p>
           </div>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums ${
+              rangeUp
+                ? "bg-success/15 text-success"
+                : "bg-destructive/15 text-destructive"
+            }`}
+          >
+            {rangeUp ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+            {rangeUp ? "+" : "−"}${Math.abs(rangeChange).toFixed(0)}
+          </span>
         </div>
-        <div className="h-44">
+
+        {/* Embedded sparkline chart */}
+        <div className="mt-5 h-28 -mx-1">
           {equity.length > 1 ? (
             <ResponsiveContainer>
-              <AreaChart data={equity} margin={{ left: 0, right: 0, top: 8, bottom: 0 }}>
+              <AreaChart data={equity} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
                 <defs>
                   <linearGradient id="eqfill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="oklch(0.82 0.16 175)" stopOpacity={0.3} />
+                    <stop offset="0%" stopColor="oklch(0.82 0.16 175)" stopOpacity={0.35} />
                     <stop offset="100%" stopColor="oklch(0.82 0.16 175)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="date" hide />
                 <YAxis hide domain={["dataMin", "dataMax"]} />
                 <Tooltip
+                  cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
                   contentStyle={{
                     background: "oklch(0.15 0.008 240 / 0.95)",
                     backdropFilter: "blur(12px)",
                     border: "1px solid oklch(1 0 0 / 0.1)",
-                    borderRadius: 12,
-                    fontSize: 12,
+                    borderRadius: 10,
+                    fontSize: 11,
+                    padding: "6px 10px",
                   }}
                   labelFormatter={(d) =>
                     new Date(d as string).toLocaleDateString("en-US", {
@@ -184,39 +179,63 @@ function DashboardPage() {
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
-              <ActivityIcon className="mb-2 h-5 w-5 opacity-40" />
-              <p className="text-[13px]">No data yet.</p>
+            <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
+              Add a trade to see your curve.
             </div>
           )}
         </div>
+
+        {/* Range pills */}
+        <div className="mt-3 flex justify-center gap-1">
+          {(["1W", "1M", "3M", "ALL"] as Range[]).map((r) => (
+            <button
+              key={r}
+              onClick={() => setRange(r)}
+              className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
+                range === r
+                  ? "bg-foreground/10 text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
       </section>
 
-      {/* Stats — 3 essentials, simple */}
-      <section className="mb-6 grid grid-cols-3 divide-x divide-white/5 rounded-3xl glass">
-        <Stat label="Win rate" value={`${winrate.toFixed(0)}%`} />
-        <Stat label="Avg RR" value={avgRR.toFixed(2)} />
-        <Stat label="Trades" value={`${trades.length}`} />
+      {/* Stats — 3 quiet KPIs */}
+      <section className="mb-5 grid grid-cols-3 gap-2.5">
+        <StatCard label="Win rate" value={`${winrate.toFixed(0)}%`} accent={winrate >= 50} />
+        <StatCard label="Avg RR" value={avgRR.toFixed(2)} />
+        <StatCard label="This week" value={`${weekly >= 0 ? "+" : "−"}$${Math.abs(weekly).toFixed(0)}`} accent={weekly >= 0} />
       </section>
 
-      {/* Recent — only 3 */}
+      {/* Recent trades */}
       <section>
         <div className="mb-3 flex items-center justify-between px-1">
-          <h2 className="text-[15px] font-semibold tracking-tight">Recent</h2>
+          <h2 className="text-[15px] font-semibold tracking-tight">Recent trades</h2>
           <button
             onClick={() => navigate({ to: "/journal" })}
             className="flex items-center gap-0.5 text-[13px] font-medium text-primary"
           >
-            All <ArrowUpRight className="h-3.5 w-3.5" />
+            See all
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
         {recent.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 py-10 text-center">
-            <p className="text-[13px] text-muted-foreground">No trades yet.</p>
-          </div>
+          <button
+            onClick={() => navigate({ to: "/journal" })}
+            className="glass flex w-full flex-col items-center justify-center rounded-[24px] py-10 text-center transition active:scale-[0.99]"
+          >
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary">
+              <Plus className="h-5 w-5" />
+            </div>
+            <p className="text-[13px] font-medium">Log your first trade</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">Track P&amp;L, RR & emotion</p>
+          </button>
         ) : (
-          <div className="glass divide-y divide-white/5 rounded-3xl overflow-hidden">
+          <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-[24px]">
             {recent.map((t) => (
               <TradeRow key={t.id} t={t} />
             ))}
@@ -227,12 +246,24 @@ function DashboardPage() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function StatCard({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
   return (
-    <div className="flex flex-col items-center justify-center py-4">
-      <p className="text-lg font-bold tabular-nums tracking-tight">{value}</p>
-      <p className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-        {label}
+    <div className="glass rounded-2xl px-3 py-3.5">
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p
+        className={`mt-1 text-[17px] font-bold tabular-nums tracking-tight ${
+          accent === undefined ? "" : accent ? "text-success" : "text-destructive"
+        }`}
+      >
+        {value}
       </p>
     </div>
   );
@@ -240,20 +271,28 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function TradeRow({ t }: { t: Trade }) {
   const pnl = Number(t.pnl) || 0;
+  const up = pnl >= 0;
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-      <div className="min-w-0">
-        <p className="truncate text-[14px] font-semibold">{t.title}</p>
+    <div className="flex items-center gap-3 px-4 py-3.5">
+      <div
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+          up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
+        }`}
+      >
+        {up ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[14px] font-semibold leading-tight">{t.title}</p>
         <p className="mt-0.5 font-mono text-[10px] uppercase text-muted-foreground">
           {t.asset ?? "—"} · {t.direction ?? "—"}
         </p>
       </div>
       <p
         className={`shrink-0 text-[14px] font-semibold tabular-nums ${
-          pnl >= 0 ? "text-success" : "text-destructive"
+          up ? "text-success" : "text-destructive"
         }`}
       >
-        {pnl >= 0 ? "+" : "−"}${Math.abs(pnl).toFixed(2)}
+        {up ? "+" : "−"}${Math.abs(pnl).toFixed(0)}
       </p>
     </div>
   );
