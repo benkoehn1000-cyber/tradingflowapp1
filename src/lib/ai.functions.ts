@@ -16,7 +16,7 @@ export const transcribeAudio = createServerFn({ method: "POST" })
         {
           role: "system",
           content:
-            "Transkribiere die Audio-Aufnahme auf Deutsch. Gib NUR den reinen Transkriptionstext zurück, ohne Anführungszeichen, Kommentare oder Erklärungen.",
+            "Transcribe the audio recording in English. Return ONLY the plain transcription text, without quotes, comments, or explanations.",
         },
         {
           role: "user",
