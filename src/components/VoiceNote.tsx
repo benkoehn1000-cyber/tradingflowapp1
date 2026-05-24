@@ -238,8 +238,8 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/70 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md rounded-t-3xl border-t border-border bg-card p-6 pb-8 shadow-2xl">
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-background/70 backdrop-blur-md animate-fade-in">
+          <div className="w-full max-w-md rounded-t-3xl border-t border-border bg-card p-6 shadow-2xl" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}>
             <div className="mb-4 flex items-center justify-between">
               <div className="text-sm font-semibold">{label} aufnehmen</div>
               <button onClick={cancel} className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
@@ -247,18 +247,15 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
               </button>
             </div>
 
-            {/* live waveform/level */}
-            <div className="flex h-24 items-center justify-center gap-1">
-              {Array.from({ length: 24 }).map((_, i) => {
-                const center = 12;
-                const dist = Math.abs(i - center);
-                const base = 8 + Math.max(0, 1 - dist / 14) * 40;
-                const h = recording ? base + level * 50 * (0.5 + Math.random() * 0.5) : 6;
+            {/* reactive waveform */}
+            <div className="flex h-24 items-center justify-center gap-[3px]">
+              {bars.map((v, i) => {
+                const h = recording ? Math.max(2, v * 80) : 2;
                 return (
                   <span
                     key={i}
-                    className={`w-1.5 rounded-full transition-all duration-100 ${recording ? "bg-primary" : "bg-muted"}`}
-                    style={{ height: `${Math.min(80, h)}px` }}
+                    className={`w-1.5 rounded-full ${recording && v > 0.05 ? "bg-primary" : "bg-muted-foreground/40"}`}
+                    style={{ height: `${h}px`, transition: "height 60ms linear" }}
                   />
                 );
               })}
