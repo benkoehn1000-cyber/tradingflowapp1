@@ -124,7 +124,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
     if (SRClass) {
       try {
         const rec: SR = new SRClass();
-        rec.lang = "de-DE";
+        rec.lang = "en-US";
         rec.continuous = true;
         rec.interimResults = true;
         rec.onresult = (e: any) => {
