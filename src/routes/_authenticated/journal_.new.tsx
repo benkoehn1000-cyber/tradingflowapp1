@@ -126,10 +126,10 @@ function NewTradePage() {
         ai_analysis: analysis,
       });
       if (error) throw error;
-      toast.success("Trade gespeichert");
+      toast.success("Trade saved");
       navigate({ to: "/journal" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Speichern fehlgeschlagen");
+      toast.error(err instanceof Error ? err.message : "Save failed");
     } finally {
       setSaving(false);
     }
