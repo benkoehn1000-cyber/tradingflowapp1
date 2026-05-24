@@ -174,39 +174,35 @@ function NewsPage() {
 
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
-  // Build buckets for the whole week (all 7 days even when empty),
-  // or just the picked date when dateFilter is set.
-  const grouped: DayBucket[] = useMemo(() => {
-    const map = new Map<string, DayBucket>();
+  const toKey = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  const selectedKey = toKey(selectedDate);
+
+  // Always show exactly one day — the selected date.
+  const dayBucket: DayBucket = useMemo(() => {
+    const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const key = new Date(e.date).toISOString().slice(0, 10);
-      if (!map.has(key)) map.set(key, { key, holidays: [], items: [] });
-      const b = map.get(key)!;
-      if (e.impact === "Holiday") b.holidays.push(e);
-      else b.items.push(e);
+      const k = toKey(new Date(e.date));
+      if (k !== selectedKey) return;
+      if (e.impact === "Holiday") bucket.holidays.push(e);
+      else bucket.items.push(e);
     });
+    return bucket;
+  }, [filtered, selectedKey]);
 
-    let keys: string[];
-    if (dateFilter) {
-      keys = [dateFilter];
-    } else {
-      // Span from today through end of upcoming Sunday (or any keys present, whichever is wider)
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const span: string[] = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() + i);
-        span.push(d.toISOString().slice(0, 10));
-      }
-      const all = new Set<string>([...span, ...map.keys()]);
-      keys = Array.from(all).sort();
-    }
+  const todayKey = toKey(new Date());
 
-    return keys.map((k) => map.get(k) ?? { key: k, holidays: [], items: [] });
-  }, [filtered, dateFilter]);
+  function shiftDay(delta: number) {
+    const d = new Date(selectedDate);
+    d.setDate(d.getDate() + delta);
+    d.setHours(0, 0, 0, 0);
+    setSelectedDate(d);
+  }
 
-  const todayKey = new Date().toISOString().slice(0, 10);
 
   return (
     <div className="px-5 pt-14 pb-32">
