@@ -183,19 +183,40 @@ function NewsPage() {
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Currency</p>
-                <div className="flex flex-wrap gap-2">
-                  {currencies.map((c) => (
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Currency</p>
+                  <div className="flex gap-2">
+                    {userMarkets.length > 0 && (
+                      <button
+                        onClick={() => setSelectedCurrencies(new Set(currenciesFromMarkets(userMarkets)))}
+                        className="text-[10px] font-semibold uppercase tracking-wider text-primary"
+                      >
+                        Auto
+                      </button>
+                    )}
                     <button
-                      key={c}
-                      onClick={() => setCurrencyFilter(c)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
-                        currencyFilter === c ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
-                      }`}
+                      onClick={() => setSelectedCurrencies(new Set())}
+                      className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
                     >
-                      {c}
+                      Clear
                     </button>
-                  ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {allCurrencies.map((c) => {
+                    const active = selectedCurrencies.has(c);
+                    return (
+                      <button
+                        key={c}
+                        onClick={() => toggleCurrency(c)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
+                          active ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
               <button
@@ -209,24 +230,27 @@ function NewsPage() {
         </Sheet>
       </div>
 
-      {/* Next high-impact event card (replaces Fear & Greed) */}
+      {/* Next high-impact event card */}
       <NextEventCard event={nextHigh} weeklyHighCount={weeklyHighCount} />
 
-      {/* Active filter chips (compact summary) */}
-      {(impactFilter !== "all" || currencyFilter !== "All") && (
-        <div className="mb-4 flex flex-wrap gap-2">
+      {/* Active filter chips */}
+      {(impactFilter !== "all" || selectedCurrencies.size > 0) && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {autoApplied && selectedCurrencies.size > 0 && (
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Auto:</span>
+          )}
           {impactFilter !== "all" && (
             <span className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold">
               <ImpactDot impact={impactFilter} /> {impactFilter}
               <button onClick={() => setImpactFilter("all")} className="text-muted-foreground">×</button>
             </span>
           )}
-          {currencyFilter !== "All" && (
-            <span className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold">
-              {currencyFilter}
-              <button onClick={() => setCurrencyFilter("All")} className="text-muted-foreground">×</button>
+          {Array.from(selectedCurrencies).map((c) => (
+            <span key={c} className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold">
+              {c}
+              <button onClick={() => toggleCurrency(c)} className="text-muted-foreground">×</button>
             </span>
-          )}
+          ))}
         </div>
       )}
 
