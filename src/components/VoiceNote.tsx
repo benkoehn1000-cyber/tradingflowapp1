@@ -342,9 +342,10 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
               )}
               <button
                 onClick={confirm}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-success py-3 text-sm font-semibold text-success-foreground active:scale-95"
+                disabled={transcribing}
+                className="flex items-center justify-center gap-1.5 rounded-2xl bg-success py-3 text-sm font-semibold text-success-foreground active:scale-95 disabled:opacity-60"
               >
-                <Check className="h-4 w-4" /> Fertig
+                {transcribing ? <><Loader2 className="h-4 w-4 animate-spin" /> Transkribiere…</> : <><Check className="h-4 w-4" /> Fertig</>}
               </button>
             </div>
           </div>
