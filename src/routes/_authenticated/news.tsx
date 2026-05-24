@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
 import { useQuery } from "@tanstack/react-query";
-import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, X, Plus } from "lucide-react";
+import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, X, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -92,7 +95,12 @@ function NewsPage() {
   const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [dateFilter, setDateFilter] = useState<string>(""); // YYYY-MM-DD
+  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  });
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -166,39 +174,35 @@ function NewsPage() {
 
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
-  // Build buckets for the whole week (all 7 days even when empty),
-  // or just the picked date when dateFilter is set.
-  const grouped: DayBucket[] = useMemo(() => {
-    const map = new Map<string, DayBucket>();
+  const toKey = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  const selectedKey = toKey(selectedDate);
+
+  // Always show exactly one day — the selected date.
+  const dayBucket: DayBucket = useMemo(() => {
+    const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const key = new Date(e.date).toISOString().slice(0, 10);
-      if (!map.has(key)) map.set(key, { key, holidays: [], items: [] });
-      const b = map.get(key)!;
-      if (e.impact === "Holiday") b.holidays.push(e);
-      else b.items.push(e);
+      const k = toKey(new Date(e.date));
+      if (k !== selectedKey) return;
+      if (e.impact === "Holiday") bucket.holidays.push(e);
+      else bucket.items.push(e);
     });
+    return bucket;
+  }, [filtered, selectedKey]);
 
-    let keys: string[];
-    if (dateFilter) {
-      keys = [dateFilter];
-    } else {
-      // Span from today through end of upcoming Sunday (or any keys present, whichever is wider)
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const span: string[] = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() + i);
-        span.push(d.toISOString().slice(0, 10));
-      }
-      const all = new Set<string>([...span, ...map.keys()]);
-      keys = Array.from(all).sort();
-    }
+  const todayKey = toKey(new Date());
 
-    return keys.map((k) => map.get(k) ?? { key: k, holidays: [], items: [] });
-  }, [filtered, dateFilter]);
+  function shiftDay(delta: number) {
+    const d = new Date(selectedDate);
+    d.setDate(d.getDate() + delta);
+    d.setHours(0, 0, 0, 0);
+    setSelectedDate(d);
+  }
 
-  const todayKey = new Date().toISOString().slice(0, 10);
 
   return (
     <div className="px-5 pt-14 pb-32">
@@ -325,28 +329,74 @@ function NewsPage() {
 
 
 
-      {/* Date picker */}
-      <div className="mb-4 flex items-center gap-2">
-        <label className="glass flex flex-1 items-center gap-2 rounded-full px-4 py-2.5">
-          <CalendarDays className="h-4 w-4 text-muted-foreground" />
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Jump to</span>
-          <input
-            type="date"
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none [color-scheme:dark]"
-          />
-        </label>
-        {dateFilter && (
+      {/* Day navigator — arrows + date picker */}
+      <div className="mb-5">
+        {selectedKey === todayKey && (
+          <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
+            Today
+          </p>
+        )}
+        <div className="glass flex items-center justify-between rounded-full p-1.5">
           <button
-            onClick={() => setDateFilter("")}
-            className="glass flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground"
-            aria-label="Clear date"
+            onClick={() => shiftDay(-1)}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground active:scale-95 transition"
+            aria-label="Previous day"
           >
-            <X className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+            <PopoverTrigger asChild>
+              <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
+                <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
+                {selectedDate.toLocaleDateString("en-US", {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="center">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={(d) => {
+                  if (d) {
+                    const nd = new Date(d);
+                    nd.setHours(0, 0, 0, 0);
+                    setSelectedDate(nd);
+                    setPickerOpen(false);
+                  }
+                }}
+                initialFocus
+                className={cn("p-3 pointer-events-auto")}
+              />
+            </PopoverContent>
+          </Popover>
+
+          <button
+            onClick={() => shiftDay(1)}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground active:scale-95 transition"
+            aria-label="Next day"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+        {selectedKey !== todayKey && (
+          <button
+            onClick={() => {
+              const d = new Date();
+              d.setHours(0, 0, 0, 0);
+              setSelectedDate(d);
+            }}
+            className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
+          >
+            Back to today
           </button>
         )}
       </div>
+
 
       {/* Active filter chips */}
       {(impactFilter !== "all" || selectedCurrencies.size > 0) && (
@@ -377,48 +427,34 @@ function NewsPage() {
 
       {error && <p className="py-10 text-center text-sm text-destructive">Could not load calendar.</p>}
 
-      {!isLoading && !error && (
-        <div className="space-y-5">
-          {grouped.map((day) => {
-            const d = new Date(day.key + "T00:00:00");
-            const isToday = day.key === todayKey;
-            const label = d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-            const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
-            const empty = day.items.length === 0 && day.holidays.length === 0;
-            return (
-              <section key={day.key}>
-                <div className="mb-2 flex items-baseline justify-between px-1">
-                  <h2 className="text-sm font-bold tracking-tight">{isToday ? "Today" : label}</h2>
-                  {isToday && (
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</span>
-                  )}
-                </div>
+      {!isLoading && !error && (() => {
+        const day = dayBucket;
+        const d = selectedDate;
+        const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
+        const empty = day.items.length === 0 && day.holidays.length === 0;
+        return (
+          <section>
+            {day.holidays.length > 0 && (
+              <HolidayBanner weekday={weekday} holidays={day.holidays} />
+            )}
 
-                {day.holidays.length > 0 && (
-                  <HolidayBanner weekday={weekday} holidays={day.holidays} />
-                )}
+            {day.items.length > 0 && (
+              <div className="glass overflow-hidden rounded-3xl">
+                {day.items.map((e, i) => (
+                  <EventItem key={i} e={e} divider={i !== 0} />
+                ))}
+              </div>
+            )}
 
-                {day.items.length > 0 && (
-                  <div className="glass overflow-hidden rounded-3xl">
-                    {day.items.map((e, i) => (
-                      <EventItem key={i} e={e} divider={i !== 0} />
-                    ))}
-                  </div>
-                )}
+            {empty && (
+              <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
+                {selectedKey === todayKey ? "No news today." : "No scheduled events."}
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
-                {empty && (
-                  <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-5 text-center text-[12px] text-muted-foreground">
-                    {isToday ? "No news today." : "No scheduled events."}
-                  </div>
-                )}
-              </section>
-            );
-          })}
-          {grouped.length === 0 && (
-            <p className="py-10 text-center text-sm text-muted-foreground">No events match your filters.</p>
-          )}
-        </div>
-      )}
 
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
         Calendar data via faireconomy.media · Quotes via Yahoo Finance · Informational use only
