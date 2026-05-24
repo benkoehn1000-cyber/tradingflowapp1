@@ -102,7 +102,7 @@ function LoginPage() {
               type="password"
               required
               minLength={6}
-              placeholder="Passwort"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
