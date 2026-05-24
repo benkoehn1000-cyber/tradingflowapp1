@@ -2,23 +2,22 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Flame, Filter, Youtube, ExternalLink, Sparkles, Loader2 } from "lucide-react";
+import { Settings2, Youtube, ExternalLink, Loader2, CalendarClock, PartyPopper } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated/news")({ component: NewsPage });
 
-type ImpactKey = "all" | "High" | "Medium" | "Low" | "Holiday";
+type ImpactKey = "all" | "High" | "Medium" | "Low";
 
 const IMPACT_FILTERS: { key: ImpactKey; label: string }[] = [
-  { key: "all", label: "All" },
+  { key: "all", label: "All impacts" },
   { key: "High", label: "High" },
   { key: "Medium", label: "Medium" },
   { key: "Low", label: "Low" },
-  { key: "Holiday", label: "Holiday" },
 ];
 
-// Map central-bank speeches & rate decisions to official live streams
 const LIVE_STREAMS: { match: RegExp; url: string }[] = [
   { match: /\b(FOMC|Fed Chair|Powell|Fed Member|Fed Gov)\b/i, url: "https://www.youtube.com/@federalreserve/live" },
   { match: /\b(BOE|MPC|Bailey|BoE Gov)\b/i, url: "https://www.youtube.com/@bankofengland/live" },
@@ -31,8 +30,7 @@ const LIVE_STREAMS: { match: RegExp; url: string }[] = [
 ];
 
 function liveUrlFor(title: string): string | null {
-  const isSpeechOrPresser = /(Speaks|Press Conf|Rate Statement|Monetary Policy Statement|Testifies)/i.test(title);
-  if (!isSpeechOrPresser) return null;
+  if (!/(Speaks|Press Conf|Rate Statement|Monetary Policy Statement|Testifies)/i.test(title)) return null;
   const hit = LIVE_STREAMS.find((s) => s.match.test(title));
   return hit?.url ?? "https://www.youtube.com/results?search_query=" + encodeURIComponent(title + " live");
 }
@@ -48,7 +46,7 @@ function NewsPage() {
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
   const [currencyFilter, setCurrencyFilter] = useState<string>("All");
-  const fearGreed = 72;
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -74,87 +72,130 @@ function NewsPage() {
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
+      if (e.impact === "Holiday") return true; // handled separately per day
       if (impactFilter !== "all" && e.impact !== impactFilter) return false;
       if (currencyFilter !== "All" && e.country !== currencyFilter) return false;
       return true;
     });
   }, [events, impactFilter, currencyFilter]);
 
-  const grouped = useMemo(() => {
-    const map = new Map<string, CalendarEvent[]>();
+  type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
+  const grouped: DayBucket[] = useMemo(() => {
+    const map = new Map<string, DayBucket>();
     filtered.forEach((e) => {
-      const d = new Date(e.date);
-      const key = d.toISOString().slice(0, 10);
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(e);
+      const key = new Date(e.date).toISOString().slice(0, 10);
+      if (!map.has(key)) map.set(key, { key, holidays: [], items: [] });
+      const b = map.get(key)!;
+      if (e.impact === "Holiday") b.holidays.push(e);
+      else b.items.push(e);
     });
-    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
+    return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
   }, [filtered]);
+
+  // Next high-impact event – useful replacement for Fear&Greed
+  const nextHigh = useMemo(() => {
+    const now = Date.now();
+    return events
+      .filter((e) => e.impact === "High" && new Date(e.date).getTime() > now)
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
+  }, [events]);
+
+  const weeklyHighCount = useMemo(
+    () => events.filter((e) => e.impact === "High").length,
+    [events],
+  );
 
   const todayKey = new Date().toISOString().slice(0, 10);
 
   return (
     <div className="px-5 pt-14 pb-32">
-      <div className="mb-6">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground">Market</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">Economic Calendar</h1>
-        {userMarkets.length > 0 && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Sparkles className="h-3 w-3 text-primary" />
-            Tailored to {userMarkets.join(" · ")}
-          </p>
-        )}
-      </div>
-
-      {/* Sentiment */}
-      <div className="glass mb-5 rounded-3xl p-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Fear & Greed</p>
-            <p className="mt-1 text-3xl font-bold text-gradient">{fearGreed}</p>
-            <p className="text-xs text-muted-foreground">Greed</p>
-          </div>
-          <div className="relative flex h-20 w-20 items-center justify-center">
-            <svg className="absolute inset-0 -rotate-90" viewBox="0 0 36 36">
-              <path d="M18 2.0845 a15.9 15.9 0 0 1 0 31.8 a15.9 15.9 0 0 1 0-31.8" fill="none" stroke="oklch(0.22 0.01 240)" strokeWidth="3" />
-              <path d="M18 2.0845 a15.9 15.9 0 0 1 0 31.8 a15.9 15.9 0 0 1 0-31.8" fill="none" stroke="oklch(0.82 0.16 175)" strokeWidth="3" strokeDasharray={`${fearGreed}, 100`} strokeLinecap="round" />
-            </svg>
-            <Flame className="h-7 w-7 text-primary" />
-          </div>
+      {/* Header */}
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">Market</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">Economic Calendar</h1>
+          {userMarkets.length > 0 && (
+            <p className="mt-2 text-xs text-muted-foreground">Tailored to {userMarkets.join(" · ")}</p>
+          )}
         </div>
+        <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
+          <SheetTrigger asChild>
+            <button
+              className="glass mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+              aria-label="Filters"
+            >
+              <Settings2 className="h-4 w-4" />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="rounded-t-3xl border-t bg-background">
+            <SheetHeader>
+              <SheetTitle>Filters</SheetTitle>
+            </SheetHeader>
+            <div className="mt-5 space-y-5">
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Impact</p>
+                <div className="flex flex-wrap gap-2">
+                  {IMPACT_FILTERS.map((f) => (
+                    <button
+                      key={f.key}
+                      onClick={() => setImpactFilter(f.key)}
+                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
+                        impactFilter === f.key ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
+                      }`}
+                    >
+                      {f.key !== "all" && <ImpactDot impact={f.key} />}
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Currency</p>
+                <div className="flex flex-wrap gap-2">
+                  {currencies.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setCurrencyFilter(c)}
+                      className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
+                        currencyFilter === c ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                onClick={() => setSettingsOpen(false)}
+                className="w-full rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
+              >
+                Apply
+              </button>
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
 
-      {/* Impact filter */}
-      <div className="mb-3 flex items-center gap-2 overflow-x-auto scrollbar-hide">
-        <Filter className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        {IMPACT_FILTERS.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => setImpactFilter(f.key)}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
-              impactFilter === f.key ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
-            }`}
-          >
-            {f.key !== "all" && f.key !== "Holiday" && <ImpactDot impact={f.key} />}
-            {f.label}
-          </button>
-        ))}
-      </div>
+      {/* Next high-impact event card (replaces Fear & Greed) */}
+      <NextEventCard event={nextHigh} weeklyHighCount={weeklyHighCount} />
 
-      {/* Currency filter */}
-      <div className="mb-4 -mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-hide">
-        {currencies.map((c) => (
-          <button
-            key={c}
-            onClick={() => setCurrencyFilter(c)}
-            className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide transition-all ${
-              currencyFilter === c ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
-            }`}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
+      {/* Active filter chips (compact summary) */}
+      {(impactFilter !== "all" || currencyFilter !== "All") && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {impactFilter !== "all" && (
+            <span className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold">
+              <ImpactDot impact={impactFilter} /> {impactFilter}
+              <button onClick={() => setImpactFilter("all")} className="text-muted-foreground">×</button>
+            </span>
+          )}
+          {currencyFilter !== "All" && (
+            <span className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold">
+              {currencyFilter}
+              <button onClick={() => setCurrencyFilter("All")} className="text-muted-foreground">×</button>
+            </span>
+          )}
+        </div>
+      )}
 
       {isLoading && (
         <div className="flex items-center justify-center py-16 text-muted-foreground">
@@ -162,27 +203,36 @@ function NewsPage() {
         </div>
       )}
 
-      {error && (
-        <p className="py-10 text-center text-sm text-destructive">Could not load calendar.</p>
-      )}
+      {error && <p className="py-10 text-center text-sm text-destructive">Could not load calendar.</p>}
 
       {!isLoading && !error && (
         <div className="space-y-5">
-          {grouped.map(([day, items]) => {
-            const d = new Date(day + "T00:00:00");
-            const isToday = day === todayKey;
+          {grouped.map((day) => {
+            const d = new Date(day.key + "T00:00:00");
+            const isToday = day.key === todayKey;
             const label = d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+            const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
             return (
-              <section key={day}>
+              <section key={day.key}>
                 <div className="mb-2 flex items-baseline justify-between px-1">
                   <h2 className="text-sm font-bold tracking-tight">{isToday ? "Today" : label}</h2>
-                  {isToday && <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</span>}
+                  {isToday && (
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</span>
+                  )}
                 </div>
-                <div className="glass overflow-hidden rounded-3xl">
-                  {items.map((e, i) => (
-                    <EventItem key={i} e={e} divider={i !== 0} />
-                  ))}
-                </div>
+
+                {day.holidays.length > 0 && (
+                  <HolidayBanner weekday={weekday} holidays={day.holidays} />
+                )}
+
+                {day.items.length > 0 && (
+                  <div className="glass overflow-hidden rounded-3xl">
+                    {day.items.map((e, i) => (
+                      <EventItem key={i} e={e} divider={i !== 0} />
+                    ))}
+                  </div>
+                )}
+                {day.items.length === 0 && day.holidays.length === 0 && null}
               </section>
             );
           })}
@@ -199,6 +249,77 @@ function NewsPage() {
   );
 }
 
+function NextEventCard({ event, weeklyHighCount }: { event: CalendarEvent | undefined; weeklyHighCount: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  if (!event) {
+    return (
+      <div className="glass mb-5 rounded-3xl p-5">
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">This week</p>
+        <p className="mt-1 text-2xl font-bold">No more high-impact events</p>
+        <p className="mt-1 text-xs text-muted-foreground">Markets should stay calm.</p>
+      </div>
+    );
+  }
+
+  const target = new Date(event.date).getTime();
+  const diff = Math.max(0, target - now);
+  const d = Math.floor(diff / 86_400_000);
+  const h = Math.floor((diff % 86_400_000) / 3_600_000);
+  const m = Math.floor((diff % 3_600_000) / 60_000);
+  const countdown = d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
+
+  return (
+    <div className="glass mb-5 rounded-3xl p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
+            <CalendarClock className="h-3 w-3 text-primary" />
+            Next high-impact
+          </p>
+          <p className="mt-1 truncate text-lg font-bold leading-tight">{event.title}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {event.country} ·{" "}
+            {new Date(event.date).toLocaleString("en-US", {
+              weekday: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: false,
+            })}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">in</p>
+          <p className="text-2xl font-bold text-gradient">{countdown}</p>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3 text-[11px]">
+        <span className="text-muted-foreground">High-impact this week</span>
+        <span className="font-bold text-foreground">{weeklyHighCount}</span>
+      </div>
+    </div>
+  );
+}
+
+function HolidayBanner({ weekday, holidays }: { weekday: string; holidays: CalendarEvent[] }) {
+  const countries = Array.from(new Set(holidays.map((h) => h.country)));
+  return (
+    <div className="mb-3 flex items-center gap-3 rounded-3xl border border-white/5 bg-muted/30 p-4">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
+        <PartyPopper className="h-4 w-4 text-muted-foreground" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold">{weekday} · Bank Holiday</p>
+        <p className="truncate text-[11px] text-muted-foreground">{countries.join(" · ")}</p>
+      </div>
+    </div>
+  );
+}
+
 function ImpactDot({ impact }: { impact: string }) {
   const cls =
     impact === "High"
@@ -211,24 +332,17 @@ function ImpactDot({ impact }: { impact: string }) {
   return <span className={`inline-block h-2 w-2 rounded-full ${cls}`} />;
 }
 
-function formatTime(iso: string, impact: string): string {
-  if (impact === "Holiday") return "All Day";
-  const d = new Date(iso);
-  // Detect "all day" / tentative encodings used by the feed
-  const hh = d.getUTCHours();
-  // The feed uses ET (-04:00). Display in user's local time.
-  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-  void hh;
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 function EventItem({ e, divider }: { e: CalendarEvent; divider: boolean }) {
-  const isHoliday = e.impact === "Holiday";
   const live = liveUrlFor(e.title);
   return (
     <div className={`px-4 py-3 ${divider ? "border-t border-white/5" : ""}`}>
       <div className="flex items-start gap-3">
         <div className="w-14 shrink-0">
-          <p className="text-[11px] font-semibold tabular-nums text-foreground">{formatTime(e.date, e.impact)}</p>
+          <p className="text-[11px] font-semibold tabular-nums text-foreground">{formatTime(e.date)}</p>
         </div>
         <div className="w-10 shrink-0">
           <span className="text-[11px] font-bold text-muted-foreground">{e.country}</span>
@@ -237,9 +351,7 @@ function EventItem({ e, divider }: { e: CalendarEvent; divider: boolean }) {
           <ImpactDot impact={e.impact} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className={`text-[13px] font-medium leading-snug ${isHoliday ? "italic text-muted-foreground" : "text-foreground"}`}>
-            {e.title}
-          </p>
+          <p className="text-[13px] font-medium leading-snug text-foreground">{e.title}</p>
           {live && (
             <a
               href={live}
@@ -257,7 +369,7 @@ function EventItem({ e, divider }: { e: CalendarEvent; divider: boolean }) {
               <ExternalLink className="h-2.5 w-2.5" />
             </a>
           )}
-          {(e.forecast || e.previous) && !isHoliday && (
+          {(e.forecast || e.previous) && (
             <div className="mt-1.5 flex gap-3 text-[10px] tabular-nums">
               {e.forecast && (
                 <span>
