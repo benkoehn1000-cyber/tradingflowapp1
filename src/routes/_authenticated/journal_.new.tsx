@@ -318,7 +318,7 @@ function NewTradePage() {
             </button>
             <button onClick={handleSave} disabled={saving} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98] disabled:opacity-50">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              Trade speichern
+              Save trade
             </button>
           </div>
         </>
