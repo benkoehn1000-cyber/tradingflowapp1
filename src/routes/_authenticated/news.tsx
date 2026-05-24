@@ -18,6 +18,23 @@ const IMPACT_FILTERS: { key: ImpactKey; label: string }[] = [
   { key: "Low", label: "Low" },
 ];
 
+// Map onboarding markets -> relevant calendar currencies
+const MARKET_CURRENCY_MAP: Record<string, string[]> = {
+  Forex: ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"],
+  Indizes: ["USD", "EUR", "GBP", "JPY"],
+  Aktien: ["USD"],
+  Futures: ["USD"],
+  Crypto: ["USD"],
+  Optionen: ["USD"],
+  Rohstoffe: ["USD"],
+};
+
+function currenciesFromMarkets(markets: string[]): string[] {
+  const set = new Set<string>();
+  markets.forEach((m) => (MARKET_CURRENCY_MAP[m] ?? []).forEach((c) => set.add(c)));
+  return Array.from(set);
+}
+
 const LIVE_STREAMS: { match: RegExp; url: string }[] = [
   { match: /\b(FOMC|Fed Chair|Powell|Fed Member|Fed Gov)\b/i, url: "https://www.youtube.com/@federalreserve/live" },
   { match: /\b(BOE|MPC|Bailey|BoE Gov)\b/i, url: "https://www.youtube.com/@bankofengland/live" },
