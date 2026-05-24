@@ -306,9 +306,9 @@ function NewTradePage() {
 
           {/* User-only fields */}
           <div className="mt-4 space-y-4">
-            <Field label="Titel" value={title} onChange={setTitle} placeholder="z.B. BTC Long Breakout" />
-            <VoiceNote label="Notizen" value={notes} onChange={setNotes} placeholder="Was hast du gesehen? Tippe oder sprich…" />
-            <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} placeholder="Wie hast du dich gefühlt?" />
+            <Field label="Title" value={title} onChange={setTitle} placeholder="e.g. BTC Long Breakout" />
+            <VoiceNote label="Notes" value={notes} onChange={setNotes} placeholder="What did you see? Type or speak…" />
+            <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} placeholder="How did you feel?" />
           </div>
 
 
