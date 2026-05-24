@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeaders } from "@tanstack/react-start/server";
 
 export type Quote = {
   symbol: string;
@@ -58,10 +59,13 @@ async function fetchOne(symbol: string): Promise<Quote | null> {
   }
 }
 
-export const getMarketQuotes = createServerFn({ method: "POST" })
+export const getMarketQuotes = createServerFn({ method: "GET" })
   .inputValidator((data: { symbols: string[] }) => data)
   .handler(async ({ data }) => {
     const symbols = (data.symbols || []).slice(0, 12);
     const results = await Promise.all(symbols.map(fetchOne));
+    setResponseHeaders(
+      new Headers({ "Cache-Control": "public, max-age=30, stale-while-revalidate=120" }),
+    );
     return { quotes: results.filter((q): q is Quote => q !== null) };
   });
