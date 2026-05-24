@@ -8,7 +8,20 @@ import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.function
 import { getMarketQuotes, type Quote } from "@/lib/quotes.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-export const Route = createFileRoute("/_authenticated/news")({ component: NewsPage });
+const calendarQueryOptions = {
+  queryKey: ["economic-calendar"] as const,
+  queryFn: () => getEconomicCalendar(),
+  staleTime: 10 * 60 * 1000, // 10 min
+  gcTime: 60 * 60 * 1000, // 1 h
+};
+
+export const Route = createFileRoute("/_authenticated/news")({
+  component: NewsPage,
+  loader: ({ context }) => {
+    // Prefetch in parallel during navigation so data is hot on render
+    void context.queryClient.prefetchQuery(calendarQueryOptions);
+  },
+});
 
 type ImpactKey = "all" | "High" | "Medium" | "Low";
 
