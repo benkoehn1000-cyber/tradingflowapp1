@@ -265,7 +265,7 @@ function NewTradePage() {
                     </div>
                   ))}
                   <button onClick={addTp} className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border py-2.5 text-xs font-medium text-muted-foreground active:scale-[0.98]">
-                    <Plus className="h-3.5 w-3.5" /> Weiteren TP hinzufügen
+                    <Plus className="h-3.5 w-3.5" /> Add another TP
                   </button>
                 </div>
               </div>
