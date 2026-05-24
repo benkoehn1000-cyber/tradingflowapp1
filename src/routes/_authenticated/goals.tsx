@@ -61,7 +61,7 @@ function GoalsPage() {
         </div>
         <div>
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Streak</p>
-          <p className="text-2xl font-bold">{streak} <span className="text-sm font-medium text-muted-foreground">Tage</span></p>
+          <p className="text-2xl font-bold">{streak} <span className="text-sm font-medium text-muted-foreground">days</span></p>
         </div>
         <Trophy className="ml-auto h-6 w-6 text-primary/60" />
       </div>
