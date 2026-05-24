@@ -55,7 +55,7 @@ If a value is not clearly visible, omit the field. Do NOT guess outcome (Win/Los
         {
           role: "user",
           content: [
-            { type: "text", text: "Analysiere diesen Chart." },
+            { type: "text", text: "Analyze this chart." },
             { type: "image_url", image_url: { url: data.imageUrl } },
           ],
         },
