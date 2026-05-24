@@ -17,7 +17,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [level, setLevel] = useState(0);
+  const [bars, setBars] = useState<number[]>(() => Array(28).fill(0));
 
   const recognitionRef = useRef<SR | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
