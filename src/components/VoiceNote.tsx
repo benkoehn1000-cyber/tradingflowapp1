@@ -163,9 +163,44 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
     setOpen(false);
   };
 
-  const confirm = () => {
+  const transcribe = useServerFn(transcribeAudio);
+  const [transcribing, setTranscribing] = useState(false);
+
+  const blobToBase64 = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const s = String(r.result);
+        resolve(s.slice(s.indexOf(",") + 1));
+      };
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+
+  const confirm = async () => {
     if (recording) stopRecording();
-    const text = (liveText || finalRef.current).trim();
+    // wait a tick for MediaRecorder onstop to flush
+    await new Promise((r) => setTimeout(r, 200));
+
+    let text = (liveText || finalRef.current).trim();
+
+    // Fallback: if Web Speech didn't capture anything, transcribe server-side
+    if (!text && chunksRef.current.length) {
+      try {
+        setTranscribing(true);
+        const blob = new Blob(chunksRef.current, { type: mediaRecRef.current?.mimeType || "audio/webm" });
+        const b64 = await blobToBase64(blob);
+        const result = await transcribe({ data: { audioBase64: b64, mime: blob.type } });
+        text = (result?.text ?? "").trim();
+      } catch (e: any) {
+        setError(e?.message ?? "Transkription fehlgeschlagen");
+        setTranscribing(false);
+        return;
+      } finally {
+        setTranscribing(false);
+      }
+    }
+
     if (text) {
       const base = value ? value.trim() + " " : "";
       onChange(base + text);
