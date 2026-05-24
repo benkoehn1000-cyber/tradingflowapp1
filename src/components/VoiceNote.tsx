@@ -193,7 +193,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
         const result = await transcribe({ data: { audioBase64: b64, mime: blob.type } });
         text = (result?.text ?? "").trim();
       } catch (e: any) {
-        setError(e?.message ?? "Transkription fehlgeschlagen");
+        setError(e?.message ?? "Transcription failed");
         setTranscribing(false);
         return;
       } finally {
