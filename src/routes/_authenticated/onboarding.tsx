@@ -259,11 +259,11 @@ function OnboardingPage() {
           disabled={!canNext}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98] disabled:opacity-40"
         >
-          {isLast ? "Fertig" : "Weiter"}
+          {isLast ? "Done" : "Next"}
           <ArrowRight className="h-4 w-4" />
         </button>
         {current.multi && (
-          <p className="mt-3 text-center text-[11px] text-muted-foreground">Mehrfachauswahl möglich</p>
+          <p className="mt-3 text-center text-[11px] text-muted-foreground">Multiple selection allowed</p>
         )}
       </div>
     </div>
