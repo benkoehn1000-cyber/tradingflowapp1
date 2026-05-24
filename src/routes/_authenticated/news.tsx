@@ -265,19 +265,51 @@ function NewsPage() {
                 <div className="flex flex-wrap gap-2">
                   {allCurrencies.map((c) => {
                     const active = selectedCurrencies.has(c);
+                    const isCustom = customCurrencies.has(c);
                     return (
-                      <button
+                      <span
                         key={c}
-                        onClick={() => toggleCurrency(c)}
-                        className={`rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
+                        className={`group flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold tracking-wide transition-all ${
                           active ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
                         }`}
                       >
-                        {c}
-                      </button>
+                        <button onClick={() => toggleCurrency(c)}>{c}</button>
+                        {isCustom && (
+                          <button
+                            onClick={() => removeCurrency(c)}
+                            aria-label={`Remove ${c}`}
+                            className="opacity-70 hover:opacity-100"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        )}
+                      </span>
                     );
                   })}
                 </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    value={currencyInput}
+                    onChange={(e) => setCurrencyInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addCustomCurrency();
+                      }
+                    }}
+                    placeholder="Add currency (e.g. SEK)"
+                    maxLength={6}
+                    className="glass flex-1 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-foreground outline-none placeholder:text-muted-foreground/60"
+                  />
+                  <button
+                    onClick={addCustomCurrency}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                    aria-label="Add currency"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
               </div>
               <button
                 onClick={() => setSettingsOpen(false)}
