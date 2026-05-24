@@ -373,59 +373,8 @@ function NewsPage() {
   );
 }
 
-function MarketPulse({ quotes }: { quotes: Quote[] }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  if (quotes.length === 0) {
-    return (
-      <div className="glass mb-5 rounded-3xl p-5">
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Market pulse</p>
-        <p className="mt-2 text-xs text-muted-foreground">Loading live quotes…</p>
-      </div>
-    );
-  }
-  return (
-    <div className="glass mb-5 rounded-3xl p-4">
-      <div className="mb-2 flex items-center justify-between px-1">
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Market pulse</p>
-        <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
-          </span>
-          Live
-        </span>
-      </div>
-      <div ref={scrollRef} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {quotes.map((q) => {
-          const up = q.changePct >= 0;
-          return (
-            <div
-              key={q.symbol}
-              className="min-w-[140px] shrink-0 rounded-2xl border border-white/5 bg-background/40 p-3"
-            >
-              <p className="truncate text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                {q.label}
-              </p>
-              <p className="mt-1 text-lg font-bold tabular-nums">
-                {formatPrice(q.price)}
-              </p>
-              <div className={`mt-0.5 flex items-center gap-1 text-[11px] font-semibold tabular-nums ${up ? "text-success" : "text-destructive"}`}>
-                {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                {up ? "+" : ""}{q.changePct.toFixed(2)}%
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
-function formatPrice(n: number): string {
-  if (n >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-  if (n >= 10) return n.toFixed(2);
-  return n.toFixed(4);
-}
+
 
 function HolidayBanner({ weekday, holidays }: { weekday: string; holidays: CalendarEvent[] }) {
   const countries = Array.from(new Set(holidays.map((h) => h.country)));
