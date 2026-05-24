@@ -113,16 +113,8 @@ function NewsPage() {
     })();
   }, []);
 
-  const tickers = useMemo(() => tickersFromMarkets(userMarkets), [userMarkets]);
-  const { data: quotesData } = useQuery({
-    queryKey: ["market-quotes", tickers.join(",")],
-    queryFn: () => fetchQuotes({ data: { symbols: tickers } }),
-    enabled: tickers.length > 0,
-    staleTime: 30_000,
-    gcTime: 10 * 60_000,
-    refetchInterval: 60_000,
-    placeholderData: (prev) => prev, // keep old quotes visible while refetching
-  });
+
+
 
   const events: CalendarEvent[] = data?.events ?? [];
 
