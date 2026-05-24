@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
 import { useQuery } from "@tanstack/react-query";
-import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, X, Plus } from "lucide-react";
+import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, X, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
