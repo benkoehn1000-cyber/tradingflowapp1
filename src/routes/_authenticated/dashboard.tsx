@@ -5,22 +5,12 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import {
-  ArrowUpRight,
-  Plus,
-  TrendingUp,
-  TrendingDown,
-  Target,
-  Flame,
-  Trophy,
-} from "lucide-react";
+import { ArrowUpRight, Plus, TrendingUp, TrendingDown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
@@ -99,17 +89,25 @@ function DashboardPage() {
     ? trades.reduce((a, t) => a + (Number(t.rr) || 0), 0) / trades.length
     : 0;
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayPnl = trades
+    .filter((t) => {
+      const d = new Date(t.traded_at);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime() === today.getTime();
+    })
+    .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
+
   const weekly = trades
     .filter((t) => now - new Date(t.traded_at).getTime() <= 7 * 86400_000)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
-  // Best trade
   const best = trades.reduce<Trade | null>(
     (a, t) => ((Number(t.pnl) || 0) > (Number(a?.pnl) || -Infinity) ? t : a),
     null,
   );
 
-  // Streak (consecutive wins/losses from most recent)
   const streak = useMemo(() => {
     const sorted = [...trades].reverse();
     if (sorted.length === 0) return { count: 0, kind: "none" as const };
@@ -123,13 +121,12 @@ function DashboardPage() {
     return { count: c, kind };
   }, [trades]);
 
-  // Last 7 days bar data
   const last7 = useMemo(() => {
     const days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
       d.setHours(0, 0, 0, 0);
       d.setDate(d.getDate() - (6 - i));
-      return { day: d, label: d.toLocaleDateString("en-US", { weekday: "narrow" }), pnl: 0 };
+      return { day: d, pnl: 0 };
     });
     for (const t of trades) {
       const td = new Date(t.traded_at);
@@ -137,13 +134,12 @@ function DashboardPage() {
       const idx = days.findIndex((d) => d.day.getTime() === td.getTime());
       if (idx >= 0) days[idx].pnl += Number(t.pnl) || 0;
     }
-    return days.map((d, i) => ({ name: d.label + i, label: d.label, pnl: Number(d.pnl.toFixed(2)) }));
+    return days;
   }, [trades]);
 
-  const rangeChange = equity.length > 1 ? equity[equity.length - 1].value - equity[0].value : 0;
-  const rangeUp = rangeChange >= 0;
+  const maxAbs = Math.max(1, ...last7.map((d) => Math.abs(d.pnl)));
 
-  const recent = [...trades].slice(-4).reverse();
+  const recent = [...trades].slice(-3).reverse();
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -153,202 +149,222 @@ function DashboardPage() {
   })();
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pt-12 pb-10 lg:px-8 lg:pt-14">
-      {/* Greeting */}
-      <header className="mb-8">
-        <p className="text-[13px] font-medium text-muted-foreground">{greeting},</p>
-        <h1 className="mt-0.5 text-[32px] font-bold tracking-tight leading-tight text-success">
+    <div className="mx-auto max-w-md px-5 pt-12 pb-10 lg:max-w-xl lg:px-8 lg:pt-14">
+      {/* Header */}
+      <header className="mb-6 flex flex-col gap-1">
+        <span className="text-[13px] font-medium text-muted-foreground">{greeting},</span>
+        <h1 className="w-fit text-[28px] font-bold leading-tight tracking-tight text-success underline decoration-success/30 underline-offset-4">
           {username}
         </h1>
       </header>
 
-      {/* Hero — Balance + Chart */}
-      <section className="glass relative mb-5 overflow-hidden rounded-[28px] p-6">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+      {/* Hero P&L card with glow ring */}
+      <div className="relative mb-5">
+        <div className="absolute -inset-0.5 rounded-[28px] bg-gradient-to-r from-success/25 via-success/10 to-transparent opacity-40 blur" />
+        <section className="relative overflow-hidden rounded-[28px] border border-white/5 bg-card/60 p-5 backdrop-blur-xl">
+          <div className="mb-3 flex items-start justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
               Net P&amp;L
-            </p>
-            <p className="mt-2 text-[44px] font-bold leading-none tabular-nums tracking-tight">
-              <span className="text-muted-foreground/60 text-3xl mr-0.5 align-top">$</span>
-              {total.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-            </p>
-          </div>
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums ${
-              rangeUp ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
-            }`}
-          >
-            {rangeUp ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-            {rangeUp ? "+" : "−"}${Math.abs(rangeChange).toFixed(0)}
-          </span>
-        </div>
-
-        <div className="mt-5 h-28 -mx-1">
-          {equity.length > 1 ? (
-            <ResponsiveContainer>
-              <AreaChart data={equity} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="eqfill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="oklch(0.78 0.18 155)" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="oklch(0.78 0.18 155)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="date" hide />
-                <YAxis hide domain={["dataMin", "dataMax"]} />
-                <Tooltip
-                  cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
-                  contentStyle={{
-                    background: "oklch(0.15 0.008 240 / 0.95)",
-                    backdropFilter: "blur(12px)",
-                    border: "1px solid oklch(1 0 0 / 0.1)",
-                    borderRadius: 10,
-                    fontSize: 11,
-                    padding: "6px 10px",
-                  }}
-                  labelFormatter={(d) =>
-                    new Date(d as string).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })
-                  }
-                  formatter={(v: number) => [`$${v.toFixed(2)}`, "Equity"]}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke="oklch(0.78 0.18 155)"
-                  strokeWidth={2}
-                  fill="url(#eqfill)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
-              Add a trade to see your curve.
-            </div>
-          )}
-        </div>
-
-        <div className="mt-3 flex justify-center gap-1">
-          {(["1W", "1M", "3M", "ALL"] as Range[]).map((r) => (
-            <button
-              key={r}
-              onClick={() => setRange(r)}
-              className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
-                range === r ? "bg-foreground/10 text-foreground" : "text-muted-foreground hover:text-foreground"
+            </span>
+            <div
+              className={`rounded-full border px-2 py-1 text-[10px] font-bold ${
+                todayPnl >= 0
+                  ? "border-success/20 bg-success/10 text-success"
+                  : "border-destructive/20 bg-destructive/10 text-destructive"
               }`}
             >
-              {r}
-            </button>
-          ))}
-        </div>
-      </section>
+              {todayPnl >= 0 ? "+" : "−"}${Math.abs(todayPnl).toFixed(0)} TODAY
+            </div>
+          </div>
 
-      {/* KPI Row */}
-      <section className="mb-5 grid grid-cols-2 gap-2.5">
-        <KpiCard
-          icon={<Target className="h-3.5 w-3.5" />}
+          <div className="flex items-baseline gap-1">
+            <span className="text-2xl font-light text-muted-foreground">$</span>
+            <span className="text-5xl font-bold tracking-tighter tabular-nums">
+              {total.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+            </span>
+          </div>
+
+          {/* Equity chart */}
+          <div className="mt-5 h-28">
+            {equity.length > 1 ? (
+              <ResponsiveContainer>
+                <AreaChart data={equity} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="heroLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="oklch(0.78 0.18 155)" stopOpacity={0.3} />
+                      <stop offset="100%" stopColor="oklch(0.78 0.18 155)" stopOpacity={1} />
+                    </linearGradient>
+                    <linearGradient id="heroFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="oklch(0.78 0.18 155)" stopOpacity={0.18} />
+                      <stop offset="100%" stopColor="oklch(0.78 0.18 155)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="date" hide />
+                  <YAxis hide domain={["dataMin", "dataMax"]} />
+                  <Tooltip
+                    cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
+                    contentStyle={{
+                      background: "oklch(0.15 0.008 240 / 0.95)",
+                      border: "1px solid oklch(1 0 0 / 0.1)",
+                      borderRadius: 10,
+                      fontSize: 11,
+                      padding: "6px 10px",
+                    }}
+                    labelFormatter={(d) =>
+                      new Date(d as string).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      })
+                    }
+                    formatter={(v: number) => [`$${v.toFixed(2)}`, "Equity"]}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    stroke="url(#heroLine)"
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    fill="url(#heroFill)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
+                Add a trade to see your curve.
+              </div>
+            )}
+          </div>
+
+          {/* Range selector */}
+          <div className="mt-4 flex justify-between rounded-xl border border-white/5 bg-black/40 p-1">
+            {(["1W", "1M", "3M", "ALL"] as Range[]).map((r) => (
+              <button
+                key={r}
+                onClick={() => setRange(r)}
+                className={`flex-1 rounded-lg py-1.5 text-[11px] transition-all ${
+                  range === r
+                    ? "bg-secondary font-bold text-foreground shadow-sm"
+                    : "font-medium text-muted-foreground"
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Stats bento grid */}
+      <section className="mb-6 grid grid-cols-2 gap-3">
+        <StatTile
+          dotClass="bg-success"
           label="Win rate"
           value={`${winrate.toFixed(0)}%`}
           sub={`${wins}W · ${losses}L`}
-          accent={winrate >= 50}
         />
-        <KpiCard
-          icon={<TrendingUp className="h-3.5 w-3.5" />}
+        <StatTile
+          dotClass="bg-blue-400"
           label="Avg RR"
           value={avgRR.toFixed(2)}
           sub={`${trades.length} trades`}
         />
-        <KpiCard
-          icon={<Flame className="h-3.5 w-3.5" />}
-          label={streak.kind === "win" ? "Win streak" : streak.kind === "loss" ? "Loss streak" : "Streak"}
+        <StatTile
+          dotClass="bg-orange-400"
+          label="Streak"
           value={`${streak.count}`}
-          sub={streak.kind === "none" ? "—" : streak.kind === "win" ? "On fire" : "Reset focus"}
-          accent={streak.kind === "win" ? true : streak.kind === "loss" ? false : undefined}
+          subClass={
+            streak.kind === "win"
+              ? "text-orange-400"
+              : streak.kind === "loss"
+              ? "text-destructive"
+              : ""
+          }
+          sub={
+            streak.kind === "win"
+              ? "ON FIRE"
+              : streak.kind === "loss"
+              ? "RESET"
+              : "—"
+          }
         />
-        <KpiCard
-          icon={<Trophy className="h-3.5 w-3.5" />}
+        <StatTile
+          dotClass="bg-purple-400"
           label="Best trade"
           value={best ? `+$${(Number(best.pnl) || 0).toFixed(0)}` : "—"}
-          sub={best?.asset ?? "No trades yet"}
-          accent={best ? true : undefined}
+          sub={best?.asset ?? "No trades"}
+          valueClass={best ? "text-success" : ""}
         />
       </section>
 
-      {/* Last 7 days */}
-      <section className="glass mb-5 rounded-[24px] p-5">
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[15px] font-semibold tracking-tight">Last 7 days</h2>
-          <p
-            className={`text-[13px] font-semibold tabular-nums ${
+      {/* Last 7 days — inline bars */}
+      <section className="mb-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-[14px] font-bold tracking-tight">Last 7 days</h3>
+          <span
+            className={`text-[12px] font-bold tabular-nums ${
               weekly >= 0 ? "text-success" : "text-destructive"
             }`}
           >
-            {weekly >= 0 ? "+" : "−"}${Math.abs(weekly).toFixed(0)}
-          </p>
+            {weekly >= 0 ? "+" : "−"}${Math.abs(weekly).toFixed(2)}
+          </span>
         </div>
-        <div className="h-24">
-          <ResponsiveContainer>
-            <BarChart data={last7} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
-              <XAxis
-                dataKey="label"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fontSize: 10, fill: "oklch(0.65 0.015 240)" }}
-              />
-              <YAxis hide />
-              <Tooltip
-                cursor={{ fill: "oklch(1 0 0 / 0.04)" }}
-                contentStyle={{
-                  background: "oklch(0.15 0.008 240 / 0.95)",
-                  border: "1px solid oklch(1 0 0 / 0.1)",
-                  borderRadius: 10,
-                  fontSize: 11,
-                  padding: "6px 10px",
-                }}
-                formatter={(v: number) => [`$${v.toFixed(2)}`, "P&L"]}
-                labelFormatter={() => ""}
-              />
-              <Bar dataKey="pnl" radius={[4, 4, 4, 4]}>
-                {last7.map((d, i) => (
-                  <rect
-                    key={i}
-                    fill={d.pnl >= 0 ? "oklch(0.78 0.18 155)" : "oklch(0.65 0.22 22)"}
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="flex h-16 items-end justify-between gap-2 px-1">
+          {last7.map((d, i) => {
+            const ratio = Math.abs(d.pnl) / maxAbs;
+            const h = Math.max(6, Math.round(ratio * 64));
+            const isLast = i === last7.length - 1;
+            const up = d.pnl >= 0;
+            return (
+              <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+                <div
+                  className={`w-full rounded-t-sm transition-all ${
+                    d.pnl === 0
+                      ? "bg-secondary/60"
+                      : up
+                      ? isLast
+                        ? "bg-success/80 shadow-[0_0_12px_oklch(0.78_0.18_155/0.4)]"
+                        : "bg-success/40"
+                      : "bg-destructive/50"
+                  }`}
+                  style={{ height: `${h}px` }}
+                />
+                <span className="text-[9px] font-medium text-muted-foreground">
+                  {d.day.toLocaleDateString("en-US", { weekday: "narrow" })}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </section>
 
       {/* Recent trades */}
       <section>
-        <div className="mb-3 flex items-center justify-between px-1">
-          <h2 className="text-[15px] font-semibold tracking-tight">Recent trades</h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-[14px] font-bold tracking-tight">Recent trades</h3>
           <button
             onClick={() => navigate({ to: "/journal" })}
-            className="flex items-center gap-0.5 text-[13px] font-medium text-primary"
+            className="flex items-center gap-0.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground"
           >
             See all
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-3 w-3" />
           </button>
         </div>
 
         {recent.length === 0 ? (
           <button
             onClick={() => navigate({ to: "/journal" })}
-            className="glass flex w-full flex-col items-center justify-center rounded-[24px] py-10 text-center transition active:scale-[0.99]"
+            className="flex w-full flex-col items-center justify-center rounded-2xl border border-white/5 bg-card/60 py-8 text-center transition active:scale-[0.99]"
           >
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-success/15 text-success">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-success/20 bg-success/10 text-success">
               <Plus className="h-5 w-5" />
             </div>
-            <p className="text-[13px] font-medium">Log your first trade</p>
-            <p className="mt-0.5 text-[12px] text-muted-foreground">Track P&amp;L, RR & emotion</p>
+            <p className="text-[13px] font-bold">Log your first trade</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              Track P&amp;L, RR & emotion
+            </p>
           </button>
         ) : (
-          <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-[24px]">
+          <div className="space-y-2">
             {recent.map((t) => (
               <TradeRow key={t.id} t={t} />
             ))}
@@ -359,33 +375,33 @@ function DashboardPage() {
   );
 }
 
-function KpiCard({
-  icon,
+function StatTile({
+  dotClass,
   label,
   value,
   sub,
-  accent,
+  valueClass = "",
+  subClass = "text-muted-foreground",
 }: {
-  icon: React.ReactNode;
+  dotClass: string;
   label: string;
   value: string;
   sub: string;
-  accent?: boolean;
+  valueClass?: string;
+  subClass?: string;
 }) {
   return (
-    <div className="glass rounded-2xl p-3.5">
-      <div className="flex items-center gap-1.5 text-muted-foreground">
-        {icon}
-        <p className="text-[10px] uppercase tracking-wider">{label}</p>
+    <div className="rounded-2xl border border-white/5 bg-card/40 p-4">
+      <div className="mb-2 flex items-center gap-2">
+        <div className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </span>
       </div>
-      <p
-        className={`mt-1.5 text-[20px] font-bold tabular-nums leading-tight tracking-tight ${
-          accent === undefined ? "" : accent ? "text-success" : "text-destructive"
-        }`}
-      >
+      <div className={`text-[22px] font-bold tabular-nums leading-tight tracking-tight ${valueClass}`}>
         {value}
-      </p>
-      <p className="mt-0.5 text-[11px] text-muted-foreground">{sub}</p>
+      </div>
+      <div className={`mt-1 text-[10px] font-medium ${subClass}`}>{sub}</div>
     </div>
   );
 }
@@ -394,23 +410,25 @@ function TradeRow({ t }: { t: Trade }) {
   const pnl = Number(t.pnl) || 0;
   const up = pnl >= 0;
   return (
-    <div className="flex items-center gap-3 px-4 py-3.5">
+    <div className="flex items-center gap-3 rounded-2xl border border-white/5 bg-card/60 p-3.5">
       <div
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-          up ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+          up
+            ? "border-success/20 bg-success/10 text-success"
+            : "border-destructive/20 bg-destructive/10 text-destructive"
         }`}
       >
-        {up ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+        {up ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-semibold leading-tight">{t.title}</p>
-        <p className="mt-0.5 font-mono text-[10px] uppercase text-muted-foreground">
-          {t.asset ?? "—"} · {t.direction ?? "—"}
+        <p className="truncate text-[14px] font-bold leading-tight">{t.title}</p>
+        <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+          {(t.asset ?? "—").toUpperCase()} · {(t.direction ?? "—").toUpperCase()}
           {t.rr ? ` · ${Number(t.rr).toFixed(2)}R` : ""}
         </p>
       </div>
       <p
-        className={`shrink-0 text-[14px] font-semibold tabular-nums ${
+        className={`shrink-0 text-[14px] font-bold tabular-nums ${
           up ? "text-success" : "text-destructive"
         }`}
       >
