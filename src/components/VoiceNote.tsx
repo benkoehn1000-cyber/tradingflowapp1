@@ -310,9 +310,9 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
               {liveText ? (
                 liveText
               ) : recording ? (
-                <span className="text-muted-foreground">Sprich jetzt…</span>
+                <span className="text-muted-foreground">Speak now…</span>
               ) : (
-                <span className="text-muted-foreground">Tippe Start, um zu sprechen</span>
+                <span className="text-muted-foreground">Tap Start to speak</span>
               )}
             </div>
 
