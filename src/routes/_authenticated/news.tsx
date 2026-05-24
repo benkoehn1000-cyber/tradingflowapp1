@@ -84,13 +84,8 @@ function liveUrlFor(title: string): string | null {
 }
 
 function NewsPage() {
-  const fetchCal = useServerFn(getEconomicCalendar);
   const fetchQuotes = useServerFn(getMarketQuotes);
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["economic-calendar"],
-    queryFn: () => fetchCal(),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
@@ -123,8 +118,10 @@ function NewsPage() {
     queryKey: ["market-quotes", tickers.join(",")],
     queryFn: () => fetchQuotes({ data: { symbols: tickers } }),
     enabled: tickers.length > 0,
-    staleTime: 60_000,
+    staleTime: 30_000,
+    gcTime: 10 * 60_000,
     refetchInterval: 60_000,
+    placeholderData: (prev) => prev, // keep old quotes visible while refetching
   });
 
   const events: CalendarEvent[] = data?.events ?? [];
