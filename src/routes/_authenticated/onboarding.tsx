@@ -248,7 +248,7 @@ function OnboardingPage() {
             onClick={() => setExpanded((p) => ({ ...p, [current.key]: true }))}
             className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border bg-transparent py-3 text-xs font-medium text-muted-foreground transition-all active:scale-[0.98]"
           >
-            Mehr anzeigen ({hiddenCount}) <ChevronDown className="h-3.5 w-3.5" />
+            Show more ({hiddenCount}) <ChevronDown className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
