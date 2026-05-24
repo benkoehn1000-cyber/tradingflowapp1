@@ -427,48 +427,34 @@ function NewsPage() {
 
       {error && <p className="py-10 text-center text-sm text-destructive">Could not load calendar.</p>}
 
-      {!isLoading && !error && (
-        <div className="space-y-5">
-          {grouped.map((day) => {
-            const d = new Date(day.key + "T00:00:00");
-            const isToday = day.key === todayKey;
-            const label = d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-            const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
-            const empty = day.items.length === 0 && day.holidays.length === 0;
-            return (
-              <section key={day.key}>
-                <div className="mb-2 flex items-baseline justify-between px-1">
-                  <h2 className="text-sm font-bold tracking-tight">{isToday ? "Today" : label}</h2>
-                  {isToday && (
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</span>
-                  )}
-                </div>
+      {!isLoading && !error && (() => {
+        const day = dayBucket;
+        const d = selectedDate;
+        const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
+        const empty = day.items.length === 0 && day.holidays.length === 0;
+        return (
+          <section>
+            {day.holidays.length > 0 && (
+              <HolidayBanner weekday={weekday} holidays={day.holidays} />
+            )}
 
-                {day.holidays.length > 0 && (
-                  <HolidayBanner weekday={weekday} holidays={day.holidays} />
-                )}
+            {day.items.length > 0 && (
+              <div className="glass overflow-hidden rounded-3xl">
+                {day.items.map((e, i) => (
+                  <EventItem key={i} e={e} divider={i !== 0} />
+                ))}
+              </div>
+            )}
 
-                {day.items.length > 0 && (
-                  <div className="glass overflow-hidden rounded-3xl">
-                    {day.items.map((e, i) => (
-                      <EventItem key={i} e={e} divider={i !== 0} />
-                    ))}
-                  </div>
-                )}
+            {empty && (
+              <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
+                {selectedKey === todayKey ? "No news today." : "No scheduled events."}
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
-                {empty && (
-                  <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-5 text-center text-[12px] text-muted-foreground">
-                    {isToday ? "No news today." : "No scheduled events."}
-                  </div>
-                )}
-              </section>
-            );
-          })}
-          {grouped.length === 0 && (
-            <p className="py-10 text-center text-sm text-muted-foreground">No events match your filters.</p>
-          )}
-        </div>
-      )}
 
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
         Calendar data via faireconomy.media · Quotes via Yahoo Finance · Informational use only
