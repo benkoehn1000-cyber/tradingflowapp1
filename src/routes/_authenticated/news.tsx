@@ -2,10 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, TrendingUp, TrendingDown, X } from "lucide-react";
+import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, X, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
-import { getMarketQuotes, type Quote } from "@/lib/quotes.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const calendarQueryOptions = {
