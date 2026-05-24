@@ -40,7 +40,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
     rafRef.current = null;
     audioCtxRef.current?.close().catch(() => {});
     audioCtxRef.current = null;
-    setLevel(0);
+    setBars(Array(28).fill(0));
   };
 
   useEffect(() => () => cleanup(), []);
