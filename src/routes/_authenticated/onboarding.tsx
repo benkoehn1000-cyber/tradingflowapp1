@@ -185,14 +185,14 @@ function OnboardingPage() {
         </div>
 
         <h2 className="text-2xl font-bold tracking-tight animate-fade-in">
-          {phase === "reveal" && "Deine Antworten"}
-          {phase === "loading" && "Wir bauen TradeJourney für dich"}
-          {phase === "done" && "Bereit."}
+          {phase === "reveal" && "Your answers"}
+          {phase === "loading" && "We're building TradeJourney for you"}
+          {phase === "done" && "Ready."}
         </h2>
         <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-          {phase === "reveal" && "Wir analysieren alles, was du uns gesagt hast…"}
-          {phase === "loading" && "Konfiguriere die AI auf dich…"}
-          {phase === "done" && "Los geht's mit deinem ersten Trade."}
+          {phase === "reveal" && "Analyzing everything you told us…"}
+          {phase === "loading" && "Configuring the AI for you…"}
+          {phase === "done" && "Let's start with your first trade."}
         </p>
       </div>
     );
