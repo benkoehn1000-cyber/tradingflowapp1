@@ -164,8 +164,8 @@ function NewTradePage() {
         ) : (
           <div className="text-center">
             <Camera className="mx-auto h-7 w-7 text-primary" />
-            <p className="mt-2 text-sm font-medium">Chart scannen</p>
-            <p className="text-xs text-muted-foreground">Kamera öffnet automatisch</p>
+            <p className="mt-2 text-sm font-medium">Scan chart</p>
+            <p className="text-xs text-muted-foreground">Camera opens automatically</p>
           </div>
         )}
         {(stage === "uploading" || stage === "analyzing") && (
