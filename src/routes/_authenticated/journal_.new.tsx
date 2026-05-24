@@ -22,8 +22,7 @@ type Analysis = {
 
 type Stage = "capture" | "uploading" | "analyzing" | "done";
 
-const EMOTIONS = ["FOMO", "Confident", "Fear", "Revenge", "Disciplined"];
-const STRATEGIES = ["Breakout", "Pullback", "Reversal", "Trend", "Scalp", "Range"];
+const Stage = "capture";
 
 function NewTradePage() {
   const navigate = useNavigate();
