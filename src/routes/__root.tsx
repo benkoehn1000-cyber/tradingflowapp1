@@ -18,9 +18,9 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
         <h1 className="text-6xl font-bold text-gradient">404</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Diese Seite existiert nicht.</p>
+        <p className="mt-3 text-sm text-muted-foreground">This page does not exist.</p>
         <Link to="/" className="mt-6 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
-          Zurück
+          Back
         </Link>
       </div>
     </div>
