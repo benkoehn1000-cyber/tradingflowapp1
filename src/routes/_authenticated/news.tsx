@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Settings2, Youtube, ExternalLink, Loader2, CalendarClock, PartyPopper } from "lucide-react";
+import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, TrendingUp, TrendingDown, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
+import { getMarketQuotes, type Quote } from "@/lib/quotes.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated/news")({ component: NewsPage });
@@ -18,7 +19,6 @@ const IMPACT_FILTERS: { key: ImpactKey; label: string }[] = [
   { key: "Low", label: "Low" },
 ];
 
-// Map onboarding markets -> relevant calendar currencies
 const MARKET_CURRENCY_MAP: Record<string, string[]> = {
   Forex: ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"],
   Indizes: ["USD", "EUR", "GBP", "JPY"],
@@ -28,6 +28,24 @@ const MARKET_CURRENCY_MAP: Record<string, string[]> = {
   Optionen: ["USD"],
   Rohstoffe: ["USD"],
 };
+
+// Map onboarding markets -> Yahoo Finance tickers
+const MARKET_TICKERS: Record<string, string[]> = {
+  Indizes: ["^NDX", "^GSPC", "^GDAXI"],
+  Aktien: ["^GSPC", "^NDX"],
+  Futures: ["NQ=F", "ES=F"],
+  Forex: ["EURUSD=X", "GBPUSD=X", "USDJPY=X"],
+  Crypto: ["BTC-USD", "ETH-USD", "SOL-USD"],
+  Rohstoffe: ["GC=F", "CL=F", "SI=F"],
+  Optionen: ["^GSPC", "^NDX"],
+};
+
+function tickersFromMarkets(markets: string[]): string[] {
+  const set = new Set<string>();
+  markets.forEach((m) => (MARKET_TICKERS[m] ?? []).forEach((t) => set.add(t)));
+  if (set.size === 0) ["^GSPC", "^NDX", "BTC-USD"].forEach((t) => set.add(t));
+  return Array.from(set);
+}
 
 function currenciesFromMarkets(markets: string[]): string[] {
   const set = new Set<string>();
@@ -54,6 +72,7 @@ function liveUrlFor(title: string): string | null {
 
 function NewsPage() {
   const fetchCal = useServerFn(getEconomicCalendar);
+  const fetchQuotes = useServerFn(getMarketQuotes);
   const { data, isLoading, error } = useQuery({
     queryKey: ["economic-calendar"],
     queryFn: () => fetchCal(),
@@ -65,6 +84,7 @@ function NewsPage() {
   const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [dateFilter, setDateFilter] = useState<string>(""); // YYYY-MM-DD
 
   useEffect(() => {
     (async () => {
@@ -77,7 +97,6 @@ function NewsPage() {
         .maybeSingle();
       const raw = (prof?.onboarding_data as { markets?: string[] } | null)?.markets ?? [];
       setUserMarkets(raw);
-      // Auto-apply currency filter based on user's markets (only on first load)
       const autoCcy = currenciesFromMarkets(raw);
       if (autoCcy.length > 0) {
         setSelectedCurrencies(new Set(autoCcy));
@@ -85,6 +104,15 @@ function NewsPage() {
       }
     })();
   }, []);
+
+  const tickers = useMemo(() => tickersFromMarkets(userMarkets), [userMarkets]);
+  const { data: quotesData } = useQuery({
+    queryKey: ["market-quotes", tickers.join(",")],
+    queryFn: () => fetchQuotes({ data: { symbols: tickers } }),
+    enabled: tickers.length > 0,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  });
 
   const events: CalendarEvent[] = data?.events ?? [];
 
@@ -96,7 +124,7 @@ function NewsPage() {
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
-      if (e.impact === "Holiday") return true; // handled per day
+      if (e.impact === "Holiday") return true;
       if (impactFilter !== "all" && e.impact !== impactFilter) return false;
       if (selectedCurrencies.size > 0 && !selectedCurrencies.has(e.country)) return false;
       return true;
@@ -113,6 +141,9 @@ function NewsPage() {
   }
 
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
+
+  // Build buckets for the whole week (all 7 days even when empty),
+  // or just the picked date when dateFilter is set.
   const grouped: DayBucket[] = useMemo(() => {
     const map = new Map<string, DayBucket>();
     filtered.forEach((e) => {
@@ -122,21 +153,26 @@ function NewsPage() {
       if (e.impact === "Holiday") b.holidays.push(e);
       else b.items.push(e);
     });
-    return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
-  }, [filtered]);
 
-  // Next high-impact event – useful replacement for Fear&Greed
-  const nextHigh = useMemo(() => {
-    const now = Date.now();
-    return events
-      .filter((e) => e.impact === "High" && new Date(e.date).getTime() > now)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
-  }, [events]);
+    let keys: string[];
+    if (dateFilter) {
+      keys = [dateFilter];
+    } else {
+      // Span from today through end of upcoming Sunday (or any keys present, whichever is wider)
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const span: string[] = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        span.push(d.toISOString().slice(0, 10));
+      }
+      const all = new Set<string>([...span, ...map.keys()]);
+      keys = Array.from(all).sort();
+    }
 
-  const weeklyHighCount = useMemo(
-    () => events.filter((e) => e.impact === "High").length,
-    [events],
-  );
+    return keys.map((k) => map.get(k) ?? { key: k, holidays: [], items: [] });
+  }, [filtered, dateFilter]);
 
   const todayKey = new Date().toISOString().slice(0, 10);
 
@@ -230,8 +266,31 @@ function NewsPage() {
         </Sheet>
       </div>
 
-      {/* Next high-impact event card */}
-      <NextEventCard event={nextHigh} weeklyHighCount={weeklyHighCount} />
+      {/* Market pulse: live quotes tailored to user's markets */}
+      <MarketPulse quotes={quotesData?.quotes ?? []} />
+
+      {/* Date picker */}
+      <div className="mb-4 flex items-center gap-2">
+        <label className="glass flex flex-1 items-center gap-2 rounded-full px-4 py-2.5">
+          <CalendarDays className="h-4 w-4 text-muted-foreground" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Jump to</span>
+          <input
+            type="date"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+            className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none [color-scheme:dark]"
+          />
+        </label>
+        {dateFilter && (
+          <button
+            onClick={() => setDateFilter("")}
+            className="glass flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground"
+            aria-label="Clear date"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
 
       {/* Active filter chips */}
       {(impactFilter !== "all" || selectedCurrencies.size > 0) && (
@@ -269,6 +328,7 @@ function NewsPage() {
             const isToday = day.key === todayKey;
             const label = d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
             const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
+            const empty = day.items.length === 0 && day.holidays.length === 0;
             return (
               <section key={day.key}>
                 <div className="mb-2 flex items-baseline justify-between px-1">
@@ -289,7 +349,12 @@ function NewsPage() {
                     ))}
                   </div>
                 )}
-                {day.items.length === 0 && day.holidays.length === 0 && null}
+
+                {empty && (
+                  <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-5 text-center text-[12px] text-muted-foreground">
+                    {isToday ? "No news today." : "No scheduled events."}
+                  </div>
+                )}
               </section>
             );
           })}
@@ -300,66 +365,64 @@ function NewsPage() {
       )}
 
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
-        Calendar data via faireconomy.media · For informational use only
+        Calendar data via faireconomy.media · Quotes via Yahoo Finance · Informational use only
       </p>
     </div>
   );
 }
 
-function NextEventCard({ event, weeklyHighCount }: { event: CalendarEvent | undefined; weeklyHighCount: number }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-
-  if (!event) {
+function MarketPulse({ quotes }: { quotes: Quote[] }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  if (quotes.length === 0) {
     return (
       <div className="glass mb-5 rounded-3xl p-5">
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">This week</p>
-        <p className="mt-1 text-2xl font-bold">No more high-impact events</p>
-        <p className="mt-1 text-xs text-muted-foreground">Markets should stay calm.</p>
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">Market pulse</p>
+        <p className="mt-2 text-xs text-muted-foreground">Loading live quotes…</p>
       </div>
     );
   }
-
-  const target = new Date(event.date).getTime();
-  const diff = Math.max(0, target - now);
-  const d = Math.floor(diff / 86_400_000);
-  const h = Math.floor((diff % 86_400_000) / 3_600_000);
-  const m = Math.floor((diff % 3_600_000) / 60_000);
-  const countdown = d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
-
   return (
-    <div className="glass mb-5 rounded-3xl p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
-            <CalendarClock className="h-3 w-3 text-primary" />
-            Next high-impact
-          </p>
-          <p className="mt-1 truncate text-lg font-bold leading-tight">{event.title}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {event.country} ·{" "}
-            {new Date(event.date).toLocaleString("en-US", {
-              weekday: "short",
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-            })}
-          </p>
-        </div>
-        <div className="text-right">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">in</p>
-          <p className="text-2xl font-bold text-gradient">{countdown}</p>
-        </div>
+    <div className="glass mb-5 rounded-3xl p-4">
+      <div className="mb-2 flex items-center justify-between px-1">
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">Market pulse</p>
+        <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+          </span>
+          Live
+        </span>
       </div>
-      <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3 text-[11px]">
-        <span className="text-muted-foreground">High-impact this week</span>
-        <span className="font-bold text-foreground">{weeklyHighCount}</span>
+      <div ref={scrollRef} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {quotes.map((q) => {
+          const up = q.changePct >= 0;
+          return (
+            <div
+              key={q.symbol}
+              className="min-w-[140px] shrink-0 rounded-2xl border border-white/5 bg-background/40 p-3"
+            >
+              <p className="truncate text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                {q.label}
+              </p>
+              <p className="mt-1 text-lg font-bold tabular-nums">
+                {formatPrice(q.price)}
+              </p>
+              <div className={`mt-0.5 flex items-center gap-1 text-[11px] font-semibold tabular-nums ${up ? "text-success" : "text-destructive"}`}>
+                {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                {up ? "+" : ""}{q.changePct.toFixed(2)}%
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
+}
+
+function formatPrice(n: number): string {
+  if (n >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  if (n >= 10) return n.toFixed(2);
+  return n.toFixed(4);
 }
 
 function HolidayBanner({ weekday, holidays }: { weekday: string; holidays: CalendarEvent[] }) {
