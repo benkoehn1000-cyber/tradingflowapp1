@@ -62,7 +62,8 @@ function NewsPage() {
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
-  const [currencyFilter, setCurrencyFilter] = useState<string>("All");
+  const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
+  const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
@@ -76,25 +77,40 @@ function NewsPage() {
         .maybeSingle();
       const raw = (prof?.onboarding_data as { markets?: string[] } | null)?.markets ?? [];
       setUserMarkets(raw);
+      // Auto-apply currency filter based on user's markets (only on first load)
+      const autoCcy = currenciesFromMarkets(raw);
+      if (autoCcy.length > 0) {
+        setSelectedCurrencies(new Set(autoCcy));
+        setAutoApplied(true);
+      }
     })();
   }, []);
 
   const events: CalendarEvent[] = data?.events ?? [];
 
-  const currencies = useMemo(() => {
+  const allCurrencies = useMemo(() => {
     const set = new Set<string>();
     events.forEach((e) => e.country && set.add(e.country));
-    return ["All", ...Array.from(set)];
+    return Array.from(set).sort();
   }, [events]);
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
-      if (e.impact === "Holiday") return true; // handled separately per day
+      if (e.impact === "Holiday") return true; // handled per day
       if (impactFilter !== "all" && e.impact !== impactFilter) return false;
-      if (currencyFilter !== "All" && e.country !== currencyFilter) return false;
+      if (selectedCurrencies.size > 0 && !selectedCurrencies.has(e.country)) return false;
       return true;
     });
-  }, [events, impactFilter, currencyFilter]);
+  }, [events, impactFilter, selectedCurrencies]);
+
+  function toggleCurrency(c: string) {
+    setSelectedCurrencies((prev) => {
+      const next = new Set(prev);
+      if (next.has(c)) next.delete(c);
+      else next.add(c);
+      return next;
+    });
+  }
 
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
   const grouped: DayBucket[] = useMemo(() => {
