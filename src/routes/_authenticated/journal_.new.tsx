@@ -181,10 +181,10 @@ function NewTradePage() {
               </div>
             </div>
             <p className="text-sm font-semibold">
-              {stage === "uploading" ? "Lade hoch…" : "AI ist am Arbeiten…"}
+              {stage === "uploading" ? "Uploading…" : "AI is working…"}
             </p>
             {stage === "analyzing" && (
-              <p className="text-xs text-muted-foreground">Erkenne Asset, Entry, SL, TP</p>
+              <p className="text-xs text-muted-foreground">Detecting asset, entry, SL, TP</p>
             )}
           </div>
         )}
