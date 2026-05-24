@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic, Play, Pause, Trash2, Check, X } from "lucide-react";
+import { Mic, Play, Pause, Trash2, Check, X, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { transcribeAudio } from "@/lib/ai.functions";
 
 type Props = {
   label: string;
