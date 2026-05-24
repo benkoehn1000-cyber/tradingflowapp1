@@ -280,7 +280,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-background/70 backdrop-blur-md animate-fade-in">
           <div className="w-full max-w-md rounded-t-3xl border-t border-border bg-card p-6 shadow-2xl" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}>
             <div className="mb-4 flex items-center justify-between">
-              <div className="text-sm font-semibold">{label} aufnehmen</div>
+              <div className="text-sm font-semibold">Record {label}</div>
               <button onClick={cancel} className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
                 <X className="h-4 w-4" />
               </button>
