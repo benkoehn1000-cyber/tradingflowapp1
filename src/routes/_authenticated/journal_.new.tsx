@@ -22,8 +22,6 @@ type Analysis = {
 
 type Stage = "capture" | "uploading" | "analyzing" | "done";
 
-const Stage = "capture";
-
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
