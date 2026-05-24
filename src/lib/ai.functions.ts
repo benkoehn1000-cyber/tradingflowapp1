@@ -21,7 +21,7 @@ export const transcribeAudio = createServerFn({ method: "POST" })
         {
           role: "user",
           content: [
-            { type: "text", text: "Transkribiere:" },
+            { type: "text", text: "Transcribe:" },
             { type: "image_url", image_url: { url: dataUrl } },
           ],
         },
