@@ -147,7 +147,7 @@ function OnboardingPage() {
       navigate({ to: "/journal" });
     } catch (err) {
       setFinalizing(false);
-      toast.error(err instanceof Error ? err.message : "Speichern fehlgeschlagen");
+      toast.error(err instanceof Error ? err.message : "Save failed");
     }
   };
 
