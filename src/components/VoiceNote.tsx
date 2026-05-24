@@ -17,7 +17,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [level, setLevel] = useState(0);
+  const [bars, setBars] = useState<number[]>(() => Array(28).fill(0));
 
   const recognitionRef = useRef<SR | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
@@ -40,7 +40,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
     rafRef.current = null;
     audioCtxRef.current?.close().catch(() => {});
     audioCtxRef.current = null;
-    setLevel(0);
+    setBars(Array(28).fill(0));
   };
 
   useEffect(() => () => cleanup(), []);
@@ -79,23 +79,36 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
       setError("Aufnahme nicht möglich");
     }
 
-    // level meter
+    // frequency analyser for reactive waveform
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
       audioCtxRef.current = ctx;
       const src = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.7;
       src.connect(analyser);
-      const buf = new Uint8Array(analyser.frequencyBinCount);
+      const freq = new Uint8Array(analyser.frequencyBinCount);
+      const BAR_COUNT = 28;
+      const smoothed = new Array(BAR_COUNT).fill(0);
       const tick = () => {
-        analyser.getByteTimeDomainData(buf);
-        let sum = 0;
-        for (let i = 0; i < buf.length; i++) {
-          const v = (buf[i] - 128) / 128;
-          sum += v * v;
+        analyser.getByteFrequencyData(freq);
+        // use lower 2/3 of spectrum (voice band)
+        const usable = Math.floor(freq.length * 0.66);
+        const step = usable / BAR_COUNT;
+        const next: number[] = [];
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const start = Math.floor(i * step);
+          const end = Math.floor((i + 1) * step) || start + 1;
+          let sum = 0;
+          for (let j = start; j < end; j++) sum += freq[j];
+          const avg = sum / (end - start) / 255; // 0..1
+          // gate noise floor
+          const v = avg < 0.08 ? 0 : Math.min(1, (avg - 0.08) * 1.6);
+          smoothed[i] = smoothed[i] * 0.55 + v * 0.45;
+          next.push(smoothed[i]);
         }
-        setLevel(Math.min(1, Math.sqrt(sum / buf.length) * 2.5));
+        setBars(next);
         rafRef.current = requestAnimationFrame(tick);
       };
       tick();
@@ -225,8 +238,8 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/70 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md rounded-t-3xl border-t border-border bg-card p-6 pb-8 shadow-2xl">
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-background/70 backdrop-blur-md animate-fade-in">
+          <div className="w-full max-w-md rounded-t-3xl border-t border-border bg-card p-6 shadow-2xl" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}>
             <div className="mb-4 flex items-center justify-between">
               <div className="text-sm font-semibold">{label} aufnehmen</div>
               <button onClick={cancel} className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
@@ -234,18 +247,15 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
               </button>
             </div>
 
-            {/* live waveform/level */}
-            <div className="flex h-24 items-center justify-center gap-1">
-              {Array.from({ length: 24 }).map((_, i) => {
-                const center = 12;
-                const dist = Math.abs(i - center);
-                const base = 8 + Math.max(0, 1 - dist / 14) * 40;
-                const h = recording ? base + level * 50 * (0.5 + Math.random() * 0.5) : 6;
+            {/* reactive waveform */}
+            <div className="flex h-24 items-center justify-center gap-[3px]">
+              {bars.map((v, i) => {
+                const h = recording ? Math.max(2, v * 80) : 2;
                 return (
                   <span
                     key={i}
-                    className={`w-1.5 rounded-full transition-all duration-100 ${recording ? "bg-primary" : "bg-muted"}`}
-                    style={{ height: `${Math.min(80, h)}px` }}
+                    className={`w-1.5 rounded-full ${recording && v > 0.05 ? "bg-primary" : "bg-muted-foreground/40"}`}
+                    style={{ height: `${h}px`, transition: "height 60ms linear" }}
                   />
                 );
               })}
