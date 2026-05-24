@@ -50,7 +50,7 @@ function LoginPage() {
       redirect_uri: window.location.origin,
     });
     if (res.error) {
-      toast.error(res.error.message ?? "Google Sign-In fehlgeschlagen");
+      toast.error(res.error.message ?? "Google sign-in failed");
       setLoading(false);
       return;
     }
