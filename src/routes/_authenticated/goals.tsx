@@ -94,7 +94,7 @@ function GoalRow({ label, icon, value, target }: { label: string; icon: React.Re
           </div>
           <div>
             <p className="text-sm font-semibold">{label}</p>
-            <p className="text-xs text-muted-foreground">Ziel {target}€</p>
+            <p className="text-xs text-muted-foreground">Target {target}€</p>
           </div>
         </div>
         <p className={`text-lg font-bold ${value >= 0 ? "text-success" : "text-destructive"}`}>
