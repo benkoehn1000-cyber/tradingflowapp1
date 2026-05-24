@@ -10,14 +10,48 @@ export type CalendarEvent = {
   previous: string;
 };
 
+const FEEDS = [
+  "https://nfs.faireconomy.media/ff_calendar_lastweek.json",
+  "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+  "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
+];
+
 export const getEconomicCalendar = createServerFn({ method: "GET" }).handler(async () => {
   try {
-    const res = await fetch("https://nfs.faireconomy.media/ff_calendar_thisweek.json", {
-      headers: { "User-Agent": "Mozilla/5.0" },
-    });
-    if (!res.ok) return { events: [] as CalendarEvent[], error: `Feed error ${res.status}` };
-    const events = (await res.json()) as CalendarEvent[];
-    // Cache at the edge for 10 min, allow stale-while-revalidate for 1 hour
+    const results = await Promise.all(
+      FEEDS.map(async (url) => {
+        try {
+          const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+          if (!res.ok) return [] as CalendarEvent[];
+          return (await res.json()) as CalendarEvent[];
+        } catch {
+          return [] as CalendarEvent[];
+        }
+      }),
+    );
+
+    // Merge + dedupe by title|date|country
+    const seen = new Set<string>();
+    const merged: CalendarEvent[] = [];
+    for (const list of results) {
+      for (const e of list) {
+        const key = `${e.date}|${e.title}|${e.country}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(e);
+      }
+    }
+
+    // Filter to ±14 days around now
+    const now = Date.now();
+    const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+    const events = merged
+      .filter((e) => {
+        const t = new Date(e.date).getTime();
+        return Number.isFinite(t) && t >= now - TWO_WEEKS && t <= now + TWO_WEEKS;
+      })
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
     setResponseHeaders(
       new Headers({ "Cache-Control": "public, max-age=600, stale-while-revalidate=3600" }),
     );
