@@ -95,7 +95,7 @@ export const chatAssistant = createServerFn({ method: "POST" })
       .order("created_at", { ascending: true })
       .limit(30);
 
-    const system = `Du bist TradeJourney AI, ein freundlicher, präziser Trading-Coach. Beantworte Fragen zu Trading-Strategien, Risk-Management, Psychologie und gibst konstruktives Feedback. Antworte auf Deutsch, kurz und klar mit Markdown.`;
+    const system = `You are TradeJourney AI, a friendly, precise trading coach. Answer questions about trading strategies, risk management, and psychology, and give constructive feedback. Reply in English, concise and clear, using Markdown.`;
 
     const reply = await callLovableAI({
       model: "google/gemini-2.5-flash",
