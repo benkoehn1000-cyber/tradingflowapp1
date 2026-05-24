@@ -60,19 +60,19 @@ function ChatPage() {
         </div>
         <div>
           <h1 className="text-lg font-bold">AI Coach</h1>
-          <p className="text-xs text-muted-foreground">Dein Trading-Assistent</p>
+          <p className="text-xs text-muted-foreground">Your trading assistant</p>
         </div>
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto scrollbar-hide pb-4">
         {messages.length === 0 && !sending && (
           <div className="mt-8 text-center">
-            <p className="text-sm text-muted-foreground">Frag mich alles über Trading.</p>
+            <p className="text-sm text-muted-foreground">Ask me anything about trading.</p>
             <div className="mt-4 space-y-2">
               {[
-                "Was ist ein Order Block?",
-                "Wie verbessere ich meine Disziplin?",
-                "Erkläre Risk-Management",
+                "What is an Order Block?",
+                "How do I improve my discipline?",
+                "Explain risk management",
               ].map((q) => (
                 <button
                   key={q}
