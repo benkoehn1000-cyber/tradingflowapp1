@@ -8,7 +8,20 @@ import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.function
 import { getMarketQuotes, type Quote } from "@/lib/quotes.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-export const Route = createFileRoute("/_authenticated/news")({ component: NewsPage });
+const calendarQueryOptions = {
+  queryKey: ["economic-calendar"] as const,
+  queryFn: () => getEconomicCalendar(),
+  staleTime: 10 * 60 * 1000, // 10 min
+  gcTime: 60 * 60 * 1000, // 1 h
+};
+
+export const Route = createFileRoute("/_authenticated/news")({
+  component: NewsPage,
+  loader: ({ context }) => {
+    // Prefetch in parallel during navigation so data is hot on render
+    void context.queryClient.prefetchQuery(calendarQueryOptions);
+  },
+});
 
 type ImpactKey = "all" | "High" | "Medium" | "Low";
 
@@ -71,13 +84,8 @@ function liveUrlFor(title: string): string | null {
 }
 
 function NewsPage() {
-  const fetchCal = useServerFn(getEconomicCalendar);
   const fetchQuotes = useServerFn(getMarketQuotes);
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["economic-calendar"],
-    queryFn: () => fetchCal(),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
@@ -110,8 +118,10 @@ function NewsPage() {
     queryKey: ["market-quotes", tickers.join(",")],
     queryFn: () => fetchQuotes({ data: { symbols: tickers } }),
     enabled: tickers.length > 0,
-    staleTime: 60_000,
+    staleTime: 30_000,
+    gcTime: 10 * 60_000,
     refetchInterval: 60_000,
+    placeholderData: (prev) => prev, // keep old quotes visible while refetching
   });
 
   const events: CalendarEvent[] = data?.events ?? [];
