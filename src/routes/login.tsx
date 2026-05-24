@@ -120,7 +120,7 @@ function LoginPage() {
 
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
           <div className="h-px flex-1 bg-border" />
-          oder
+          or
           <div className="h-px flex-1 bg-border" />
         </div>
 
