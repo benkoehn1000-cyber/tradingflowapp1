@@ -221,7 +221,7 @@ function NewTradePage() {
               <Field label="Asset" value={asset} onChange={setAsset} placeholder="BTCUSD" />
 
               <div>
-                <Label>Richtung</Label>
+                <Label>Direction</Label>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {(["long", "short"] as const).map((d) => (
                     <button
