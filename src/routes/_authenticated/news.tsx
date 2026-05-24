@@ -83,12 +83,13 @@ function liveUrlFor(title: string): string | null {
 }
 
 function NewsPage() {
-  const fetchQuotes = useServerFn(getMarketQuotes);
   const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
   const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
+  const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(new Set());
+  const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<string>(""); // YYYY-MM-DD
