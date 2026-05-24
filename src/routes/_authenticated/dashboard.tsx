@@ -5,19 +5,12 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Area,
   AreaChart,
-  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import {
-  TrendingUp,
-  TrendingDown,
-  Target,
-  Trophy,
-  Activity as ActivityIcon,
-} from "lucide-react";
+import { Activity as ActivityIcon, ArrowUpRight } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
@@ -28,17 +21,13 @@ type Trade = {
   title: string;
   asset: string | null;
   direction: string | null;
-  entry: number | null;
-  take_profit: number | null;
   pnl: number | null;
   rr: number | null;
   outcome: string | null;
-  emotion: string | null;
-  strategy: string | null;
   traded_at: string;
 };
 
-type Range = "1W" | "1M" | "3M" | "1Y" | "ALL";
+type Range = "1W" | "1M" | "3M" | "ALL";
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -63,9 +52,7 @@ function DashboardPage() {
     queryFn: async (): Promise<Trade[]> => {
       const { data } = await supabase
         .from("trades")
-        .select(
-          "id,title,asset,direction,entry,take_profit,pnl,rr,outcome,emotion,strategy,traded_at",
-        )
+        .select("id,title,asset,direction,pnl,rr,outcome,traded_at")
         .order("traded_at", { ascending: true });
       return (data as Trade[]) ?? [];
     },
@@ -81,7 +68,6 @@ function DashboardPage() {
     "1W": 7 * 86400_000,
     "1M": 30 * 86400_000,
     "3M": 90 * 86400_000,
-    "1Y": 365 * 86400_000,
     ALL: Infinity,
   };
 
@@ -106,59 +92,53 @@ function DashboardPage() {
     .filter((t) => now - new Date(t.traded_at).getTime() <= 7 * 86400_000)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
-  const recent = [...trades].slice(-5).reverse();
+  const recent = [...trades].slice(-3).reverse();
+
+  const fmt = (n: number) =>
+    `${n >= 0 ? "+" : "−"}$${Math.abs(n).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 
   return (
-    <div className="px-5 pt-10 pb-8 lg:px-8 lg:pt-8 max-w-6xl mx-auto">
-      {/* Header */}
-      <header className="mb-6">
-        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-          Dashboard
+    <div className="mx-auto max-w-2xl px-5 pt-10 pb-8 lg:px-8 lg:pt-12">
+      {/* Greeting */}
+      <header className="mb-8">
+        <p className="text-[13px] text-muted-foreground">
+          {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
         </p>
-        <h1 className="mt-1 text-[26px] font-bold tracking-tight lg:text-3xl">
-          Welcome back, <span className="text-gradient">{firstName}</span>
+        <h1 className="mt-1 text-[28px] font-bold tracking-tight">
+          Hello, {firstName}
         </h1>
       </header>
 
-      {/* Hero balance card */}
-      <section className="mb-5">
-        <div className="glow relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/90 to-success/80 p-6 text-primary-foreground">
-          <p className="text-[11px] font-semibold uppercase tracking-wider opacity-80">
-            Total P&amp;L
-          </p>
-          <p className="mt-2 text-4xl font-bold tabular-nums lg:text-5xl">
-            {total >= 0 ? "+" : "-"}$
-            {Math.abs(total).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold">
-            <span className="rounded-full bg-background/20 px-2.5 py-1">
-              {winrate.toFixed(0)}% win rate
-            </span>
-            <span className="rounded-full bg-background/20 px-2.5 py-1 tabular-nums">
-              {weekly >= 0 ? "+" : "-"}${Math.abs(weekly).toFixed(0)} this week
-            </span>
-          </div>
-        </div>
+      {/* Balance — quiet hero */}
+      <section className="mb-8">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          Total P&amp;L
+        </p>
+        <p
+          className={`mt-2 text-5xl font-bold tabular-nums tracking-tight ${
+            total >= 0 ? "text-foreground" : "text-destructive"
+          }`}
+        >
+          {fmt(total)}
+        </p>
+        <p className="mt-1 text-[13px] tabular-nums text-muted-foreground">
+          {fmt(weekly)} this week
+        </p>
       </section>
 
       {/* Equity chart */}
-      <section className="glass mb-5 rounded-3xl p-5 lg:p-6">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-              Performance
-            </p>
-            <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Equity Curve</h2>
-          </div>
-          <div className="glass flex gap-1 rounded-full p-1">
-            {(["1W", "1M", "3M", "1Y", "ALL"] as Range[]).map((r) => (
+      <section className="glass mb-6 rounded-3xl p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold tracking-tight">Equity</h2>
+          <div className="flex gap-1 rounded-full bg-muted/40 p-0.5">
+            {(["1W", "1M", "3M", "ALL"] as Range[]).map((r) => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
-                className={`rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide transition-all ${
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
                   range === r
-                    ? "bg-primary text-primary-foreground shadow"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground"
                 }`}
               >
                 {r}
@@ -166,35 +146,18 @@ function DashboardPage() {
             ))}
           </div>
         </div>
-        <div className="h-56 lg:h-64">
+        <div className="h-44">
           {equity.length > 1 ? (
             <ResponsiveContainer>
               <AreaChart data={equity} margin={{ left: 0, right: 0, top: 8, bottom: 0 }}>
                 <defs>
                   <linearGradient id="eqfill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="oklch(0.82 0.16 175)" stopOpacity={0.35} />
+                    <stop offset="0%" stopColor="oklch(0.82 0.16 175)" stopOpacity={0.3} />
                     <stop offset="100%" stopColor="oklch(0.82 0.16 175)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="oklch(1 0 0 / 0.04)" vertical={false} />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={(d) =>
-                    new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-                  }
-                  stroke="oklch(0.65 0.015 240)"
-                  fontSize={10}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  stroke="oklch(0.65 0.015 240)"
-                  fontSize={10}
-                  tickLine={false}
-                  axisLine={false}
-                  width={36}
-                  tickFormatter={(v) => `$${v}`}
-                />
+                <XAxis dataKey="date" hide />
+                <YAxis hide domain={["dataMin", "dataMax"]} />
                 <Tooltip
                   contentStyle={{
                     background: "oklch(0.15 0.008 240 / 0.95)",
@@ -207,7 +170,6 @@ function DashboardPage() {
                     new Date(d as string).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
-                      year: "numeric",
                     })
                   }
                   formatter={(v: number) => [`$${v.toFixed(2)}`, "Equity"]}
@@ -216,43 +178,45 @@ function DashboardPage() {
                   type="monotone"
                   dataKey="value"
                   stroke="oklch(0.82 0.16 175)"
-                  strokeWidth={2.5}
+                  strokeWidth={2}
                   fill="url(#eqfill)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
             <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
-              <ActivityIcon className="mb-2 h-6 w-6 opacity-40" />
-              <p className="text-sm">No data in this range yet.</p>
+              <ActivityIcon className="mb-2 h-5 w-5 opacity-40" />
+              <p className="text-[13px]">No data yet.</p>
             </div>
           )}
         </div>
       </section>
 
-      {/* KPI Row — 3 essentials */}
-      <section className="mb-5 grid grid-cols-3 gap-3">
-        <KpiCard icon={<TrendingUp />} label="Win Rate" value={`${winrate.toFixed(0)}%`} />
-        <KpiCard icon={<Target />} label="Avg RR" value={avgRR.toFixed(2)} />
-        <KpiCard icon={<Trophy />} label="Trades" value={`${trades.length}`} />
+      {/* Stats — 3 essentials, simple */}
+      <section className="mb-6 grid grid-cols-3 divide-x divide-white/5 rounded-3xl glass">
+        <Stat label="Win rate" value={`${winrate.toFixed(0)}%`} />
+        <Stat label="Avg RR" value={avgRR.toFixed(2)} />
+        <Stat label="Trades" value={`${trades.length}`} />
       </section>
 
-      {/* Recent Trades */}
-      <section className="glass rounded-3xl p-5 lg:p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold tracking-tight">Recent Trades</h2>
+      {/* Recent — only 3 */}
+      <section>
+        <div className="mb-3 flex items-center justify-between px-1">
+          <h2 className="text-[15px] font-semibold tracking-tight">Recent</h2>
           <button
             onClick={() => navigate({ to: "/journal" })}
-            className="text-[11px] font-semibold uppercase tracking-wider text-primary hover:underline"
+            className="flex items-center gap-0.5 text-[13px] font-medium text-primary"
           >
-            View all
+            All <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
         {recent.length === 0 ? (
-          <EmptyTrades />
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 py-10 text-center">
+            <p className="text-[13px] text-muted-foreground">No trades yet.</p>
+          </div>
         ) : (
-          <div className="space-y-2">
+          <div className="glass divide-y divide-white/5 rounded-3xl overflow-hidden">
             {recent.map((t) => (
               <TradeRow key={t.id} t={t} />
             ))}
@@ -263,92 +227,34 @@ function DashboardPage() {
   );
 }
 
-/* ---------- Sub-components ---------- */
-
-function KpiCard({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="glass flex flex-col gap-2 rounded-2xl p-3 lg:flex-row lg:items-center lg:gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted/60 text-muted-foreground [&_svg]:h-4 [&_svg]:w-4">
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="truncate text-[10px] uppercase tracking-wider text-muted-foreground">
-          {label}
-        </p>
-        <p className="truncate text-base font-bold tabular-nums">{value}</p>
-      </div>
+    <div className="flex flex-col items-center justify-center py-4">
+      <p className="text-lg font-bold tabular-nums tracking-tight">{value}</p>
+      <p className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </p>
     </div>
-  );
-}
-
-function StatusBadge({ outcome }: { outcome: string | null }) {
-  const map: Record<string, string> = {
-    win: "bg-success/15 text-success",
-    loss: "bg-destructive/15 text-destructive",
-    breakeven: "bg-muted text-muted-foreground",
-  };
-  const label = outcome
-    ? outcome === "win"
-      ? "Win"
-      : outcome === "loss"
-      ? "Loss"
-      : "BE"
-    : "Open";
-  return (
-    <span
-      className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-        outcome ? map[outcome] : "bg-muted text-muted-foreground"
-      }`}
-    >
-      {label}
-    </span>
   );
 }
 
 function TradeRow({ t }: { t: Trade }) {
   const pnl = Number(t.pnl) || 0;
   return (
-    <div className="rounded-2xl border border-white/5 bg-background/30 p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold">{t.title}</p>
-          <p className="mt-0.5 font-mono text-[10px] uppercase text-muted-foreground">
-            {t.asset ?? "—"} · {t.direction ?? "—"}
-          </p>
-        </div>
-        <p
-          className={`shrink-0 text-sm font-bold tabular-nums ${
-            pnl >= 0 ? "text-success" : "text-destructive"
-          }`}
-        >
-          {pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}
+    <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+      <div className="min-w-0">
+        <p className="truncate text-[14px] font-semibold">{t.title}</p>
+        <p className="mt-0.5 font-mono text-[10px] uppercase text-muted-foreground">
+          {t.asset ?? "—"} · {t.direction ?? "—"}
         </p>
       </div>
-      <div className="mt-2 flex items-center gap-2">
-        <StatusBadge outcome={t.outcome} />
-        {t.rr && (
-          <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">
-            {Number(t.rr).toFixed(2)}R
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function EmptyTrades() {
-  return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 py-10 text-center">
-      <ActivityIcon className="mb-2 h-6 w-6 text-muted-foreground opacity-40" />
-      <p className="text-sm text-muted-foreground">No trades yet. Add your first one to start.</p>
+      <p
+        className={`shrink-0 text-[14px] font-semibold tabular-nums ${
+          pnl >= 0 ? "text-success" : "text-destructive"
+        }`}
+      >
+        {pnl >= 0 ? "+" : "−"}${Math.abs(pnl).toFixed(2)}
+      </p>
     </div>
   );
 }
