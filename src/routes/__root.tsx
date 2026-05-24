@@ -33,13 +33,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
-        <h1 className="text-lg font-semibold">Etwas ist schiefgelaufen</h1>
+        <h1 className="text-lg font-semibold">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
         <button
           onClick={() => { router.invalidate(); reset(); }}
           className="mt-6 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
         >
-          Erneut versuchen
+          Try again
         </button>
       </div>
     </div>
