@@ -20,8 +20,8 @@ export async function callLovableAI(opts: {
   });
   if (!res.ok) {
     const text = await res.text();
-    if (res.status === 429) throw new Error("Rate limit erreicht. Bitte später erneut.");
-    if (res.status === 402) throw new Error("AI-Credits aufgebraucht.");
+    if (res.status === 429) throw new Error("Rate limit reached. Please try again later.");
+    if (res.status === 402) throw new Error("AI credits exhausted.");
     throw new Error(`AI Gateway: ${res.status} ${text}`);
   }
   const json = await res.json();

@@ -31,14 +31,14 @@ function LoginPage() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Account erstellt! Du bist eingeloggt.");
+        toast.success("Account created! You are signed in.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
       navigate({ to: "/journal" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Fehler");
+      toast.error(err instanceof Error ? err.message : "Error");
     } finally {
       setLoading(false);
     }
@@ -50,7 +50,7 @@ function LoginPage() {
       redirect_uri: window.location.origin,
     });
     if (res.error) {
-      toast.error(res.error.message ?? "Google Sign-In fehlgeschlagen");
+      toast.error(res.error.message ?? "Google sign-in failed");
       setLoading(false);
       return;
     }
@@ -102,7 +102,7 @@ function LoginPage() {
               type="password"
               required
               minLength={6}
-              placeholder="Passwort"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
@@ -114,13 +114,13 @@ function LoginPage() {
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98] disabled:opacity-50"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === "signin" ? "Einloggen" : "Account erstellen"}
+            {mode === "signin" ? "Sign In" : "Create Account"}
           </button>
         </form>
 
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
           <div className="h-px flex-1 bg-border" />
-          oder
+          or
           <div className="h-px flex-1 bg-border" />
         </div>
 
@@ -135,7 +135,7 @@ function LoginPage() {
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
           </svg>
-          Weiter mit Google
+          Continue with Google
         </button>
       </div>
     </div>

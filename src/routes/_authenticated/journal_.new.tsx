@@ -126,10 +126,10 @@ function NewTradePage() {
         ai_analysis: analysis,
       });
       if (error) throw error;
-      toast.success("Trade gespeichert");
+      toast.success("Trade saved");
       navigate({ to: "/journal" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Speichern fehlgeschlagen");
+      toast.error(err instanceof Error ? err.message : "Save failed");
     } finally {
       setSaving(false);
     }
@@ -147,12 +147,12 @@ function NewTradePage() {
       <button onClick={() => navigate({ to: "/journal" })} className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl glass">
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <h1 className="text-2xl font-bold">Neuer Trade</h1>
+      <h1 className="text-2xl font-bold">New Trade</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {stage === "capture" && "Foto aufnehmen — AI extrahiert die Trade-Daten"}
-        {stage === "uploading" && "Bild wird hochgeladen…"}
-        {stage === "analyzing" && "AI analysiert deinen Chart…"}
-        {stage === "done" && "Daten prüfen, Tags & Strategie ergänzen"}
+        {stage === "capture" && "Take a photo — AI extracts the trade data"}
+        {stage === "uploading" && "Uploading image…"}
+        {stage === "analyzing" && "AI is analyzing your chart…"}
+        {stage === "done" && "Review data, add tags & strategy"}
       </p>
 
       <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
@@ -164,8 +164,8 @@ function NewTradePage() {
         ) : (
           <div className="text-center">
             <Camera className="mx-auto h-7 w-7 text-primary" />
-            <p className="mt-2 text-sm font-medium">Chart scannen</p>
-            <p className="text-xs text-muted-foreground">Kamera öffnet automatisch</p>
+            <p className="mt-2 text-sm font-medium">Scan chart</p>
+            <p className="text-xs text-muted-foreground">Camera opens automatically</p>
           </div>
         )}
         {(stage === "uploading" || stage === "analyzing") && (
@@ -181,10 +181,10 @@ function NewTradePage() {
               </div>
             </div>
             <p className="text-sm font-semibold">
-              {stage === "uploading" ? "Lade hoch…" : "AI ist am Arbeiten…"}
+              {stage === "uploading" ? "Uploading…" : "AI is working…"}
             </p>
             {stage === "analyzing" && (
-              <p className="text-xs text-muted-foreground">Erkenne Asset, Entry, SL, TP</p>
+              <p className="text-xs text-muted-foreground">Detecting asset, entry, SL, TP</p>
             )}
           </div>
         )}
@@ -193,10 +193,10 @@ function NewTradePage() {
       {stage === "capture" && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button onClick={() => cameraInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
-            <Camera className="h-4 w-4" /> Foto aufnehmen
+            <Camera className="h-4 w-4" /> Take photo
           </button>
           <button onClick={() => galleryInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
-            <ImageIcon className="h-4 w-4" /> Aus Galerie
+            <ImageIcon className="h-4 w-4" /> From gallery
           </button>
         </div>
       )}
@@ -208,7 +208,7 @@ function NewTradePage() {
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Sparkles className="h-4 w-4 text-primary" />
-                Von AI erkannt
+                Detected by AI
               </div>
               {typeof analysis?.confidence === "number" && (
                 <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
@@ -221,7 +221,7 @@ function NewTradePage() {
               <Field label="Asset" value={asset} onChange={setAsset} placeholder="BTCUSD" />
 
               <div>
-                <Label>Richtung</Label>
+                <Label>Direction</Label>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {(["long", "short"] as const).map((d) => (
                     <button
@@ -265,7 +265,7 @@ function NewTradePage() {
                     </div>
                   ))}
                   <button onClick={addTp} className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border py-2.5 text-xs font-medium text-muted-foreground active:scale-[0.98]">
-                    <Plus className="h-3.5 w-3.5" /> Weiteren TP hinzufügen
+                    <Plus className="h-3.5 w-3.5" /> Add another TP
                   </button>
                 </div>
               </div>
@@ -306,9 +306,9 @@ function NewTradePage() {
 
           {/* User-only fields */}
           <div className="mt-4 space-y-4">
-            <Field label="Titel" value={title} onChange={setTitle} placeholder="z.B. BTC Long Breakout" />
-            <VoiceNote label="Notizen" value={notes} onChange={setNotes} placeholder="Was hast du gesehen? Tippe oder sprich…" />
-            <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} placeholder="Wie hast du dich gefühlt?" />
+            <Field label="Title" value={title} onChange={setTitle} placeholder="e.g. BTC Long Breakout" />
+            <VoiceNote label="Notes" value={notes} onChange={setNotes} placeholder="What did you see? Type or speak…" />
+            <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} placeholder="How did you feel?" />
           </div>
 
 
@@ -318,7 +318,7 @@ function NewTradePage() {
             </button>
             <button onClick={handleSave} disabled={saving} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98] disabled:opacity-50">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              Trade speichern
+              Save trade
             </button>
           </div>
         </>

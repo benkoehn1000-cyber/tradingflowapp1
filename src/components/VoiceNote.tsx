@@ -78,7 +78,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
       mr.start();
       mediaRecRef.current = mr;
     } catch {
-      setError("Aufnahme nicht möglich");
+      setError("Recording not possible");
     }
 
     // smooth scrolling waveform (Lovable-style)
@@ -124,7 +124,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
     if (SRClass) {
       try {
         const rec: SR = new SRClass();
-        rec.lang = "de-DE";
+        rec.lang = "en-US";
         rec.continuous = true;
         rec.interimResults = true;
         rec.onresult = (e: any) => {
@@ -138,7 +138,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
         };
         rec.onerror = (e: any) => {
           if (e.error && e.error !== "no-speech" && e.error !== "aborted") {
-            setError(`Spracherkennung: ${e.error}`);
+            setError(`Speech recognition: ${e.error}`);
           }
         };
         rec.start();
@@ -193,7 +193,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
         const result = await transcribe({ data: { audioBase64: b64, mime: blob.type } });
         text = (result?.text ?? "").trim();
       } catch (e: any) {
-        setError(e?.message ?? "Transkription fehlgeschlagen");
+        setError(e?.message ?? "Transcription failed");
         setTranscribing(false);
         return;
       } finally {
@@ -241,7 +241,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
         <button
           type="button"
           onClick={openSheet}
-          aria-label="Sprachnachricht aufnehmen"
+          aria-label="Record voice note"
           className="absolute bottom-2 left-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg active:scale-95"
         >
           <Mic className="h-4 w-4" />
@@ -257,7 +257,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
           </button>
-          <div className="flex-1 text-xs text-muted-foreground">Sprachnachricht gespeichert</div>
+          <div className="flex-1 text-xs text-muted-foreground">Voice note saved</div>
           <button
             type="button"
             onClick={clearAudio}
@@ -280,7 +280,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-background/70 backdrop-blur-md animate-fade-in">
           <div className="w-full max-w-md rounded-t-3xl border-t border-border bg-card p-6 shadow-2xl" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}>
             <div className="mb-4 flex items-center justify-between">
-              <div className="text-sm font-semibold">{label} aufnehmen</div>
+              <div className="text-sm font-semibold">Record {label}</div>
               <button onClick={cancel} className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
                 <X className="h-4 w-4" />
               </button>
@@ -310,9 +310,9 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
               {liveText ? (
                 liveText
               ) : recording ? (
-                <span className="text-muted-foreground">Sprich jetzt…</span>
+                <span className="text-muted-foreground">Speak now…</span>
               ) : (
-                <span className="text-muted-foreground">Tippe Start, um zu sprechen</span>
+                <span className="text-muted-foreground">Tap Start to speak</span>
               )}
             </div>
 
@@ -323,7 +323,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
                 onClick={cancel}
                 className="rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-95"
               >
-                Abbrechen
+                Cancel
               </button>
               {recording ? (
                 <button
@@ -345,7 +345,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
                 disabled={transcribing}
                 className="flex items-center justify-center gap-1.5 rounded-2xl bg-success py-3 text-sm font-semibold text-success-foreground active:scale-95 disabled:opacity-60"
               >
-                {transcribing ? <><Loader2 className="h-4 w-4 animate-spin" /> Transkribiere…</> : <><Check className="h-4 w-4" /> Fertig</>}
+                {transcribing ? <><Loader2 className="h-4 w-4 animate-spin" /> Transcribing…</> : <><Check className="h-4 w-4" /> Done</>}
               </button>
             </div>
           </div>

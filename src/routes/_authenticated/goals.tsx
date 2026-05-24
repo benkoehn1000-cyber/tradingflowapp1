@@ -61,21 +61,21 @@ function GoalsPage() {
         </div>
         <div>
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Streak</p>
-          <p className="text-2xl font-bold">{streak} <span className="text-sm font-medium text-muted-foreground">Tage</span></p>
+          <p className="text-2xl font-bold">{streak} <span className="text-sm font-medium text-muted-foreground">days</span></p>
         </div>
         <Trophy className="ml-auto h-6 w-6 text-primary/60" />
       </div>
 
       <div className="space-y-3">
-        <GoalRow label="Tagesziel" icon={<Calendar className="h-5 w-5" />} value={daily} target={dT} />
-        <GoalRow label="Wochenziel" icon={<TargetIcon className="h-5 w-5" />} value={weekly} target={wT} />
-        <GoalRow label="Monatsziel" icon={<Trophy className="h-5 w-5" />} value={monthly} target={mT} />
+        <GoalRow label="Daily Goal" icon={<Calendar className="h-5 w-5" />} value={daily} target={dT} />
+        <GoalRow label="Weekly Goal" icon={<TargetIcon className="h-5 w-5" />} value={weekly} target={wT} />
+        <GoalRow label="Monthly Goal" icon={<Trophy className="h-5 w-5" />} value={monthly} target={mT} />
       </div>
 
       <div className="glass mt-5 rounded-3xl p-5">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Motivation</p>
         <p className="mt-2 text-sm leading-relaxed">
-          „Konsistenz schlägt Intensität. Jeder dokumentierte Trade macht dich besser."
+          "Consistency beats intensity. Every documented trade makes you better."
         </p>
       </div>
     </div>
@@ -94,7 +94,7 @@ function GoalRow({ label, icon, value, target }: { label: string; icon: React.Re
           </div>
           <div>
             <p className="text-sm font-semibold">{label}</p>
-            <p className="text-xs text-muted-foreground">Ziel {target}€</p>
+            <p className="text-xs text-muted-foreground">Target {target}€</p>
           </div>
         </div>
         <p className={`text-lg font-bold ${value >= 0 ? "text-success" : "text-destructive"}`}>

@@ -54,15 +54,15 @@ function JournalPage() {
       ) : trades.length === 0 ? (
         <div className="glass mt-8 rounded-3xl p-8 text-center">
           <Sparkles className="mx-auto h-10 w-10 text-primary" />
-          <p className="mt-4 text-sm font-medium">Noch kein Trade dokumentiert</p>
+          <p className="mt-4 text-sm font-medium">No trade documented yet</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Lade einen Chart-Screenshot hoch — die AI analysiert ihn automatisch.
+            Upload a chart screenshot — the AI will analyze it automatically.
           </p>
           <Link
             to="/journal/new"
             className="mt-5 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
           >
-            Ersten Trade hinzufügen
+            Add first trade
           </Link>
         </div>
       ) : (
@@ -111,7 +111,7 @@ function TradeCard({ trade }: { trade: Trade }) {
               <span className="text-muted-foreground">RR {trade.rr}</span>
             )}
             <span className="ml-auto text-muted-foreground">
-              {new Date(trade.traded_at).toLocaleDateString("de-DE", { day: "2-digit", month: "short" })}
+              {new Date(trade.traded_at).toLocaleDateString("en-US", { day: "2-digit", month: "short" })}
             </span>
           </div>
         </div>

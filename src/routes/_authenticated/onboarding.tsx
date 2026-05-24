@@ -15,70 +15,70 @@ type Step = {
   initialVisible?: number;
 };
 
-// Wichtigste Optionen IMMER zuerst (Top 5–6 sichtbar, Rest hinter "Mehr anzeigen")
+// Most important options ALWAYS first (top 5–6 visible, rest behind "Show more")
 const STEPS: Step[] = [
   {
     key: "experience",
-    title: "Wie lange tradest du schon?",
-    subtitle: "Wir passen alles an dein Level an.",
+    title: "How long have you been trading?",
+    subtitle: "We'll tailor everything to your level.",
     multi: false,
-    options: ["Komplett neu", "< 6 Monate", "6–12 Monate", "1–3 Jahre", "3+ Jahre"],
+    options: ["Completely new", "< 6 months", "6–12 months", "1–3 years", "3+ years"],
   },
   {
     key: "markets",
-    title: "Was tradest du?",
-    subtitle: "Mehrfachauswahl möglich.",
+    title: "What do you trade?",
+    subtitle: "Multiple selection allowed.",
     multi: true,
-    options: ["Crypto", "Forex", "Indizes", "Aktien", "Futures", "Optionen", "Rohstoffe"],
+    options: ["Crypto", "Forex", "Indices", "Stocks", "Futures", "Options", "Commodities"],
     initialVisible: 5,
   },
   {
     key: "style",
-    title: "Dein Trading-Stil?",
-    subtitle: "Wie lange hältst du Trades?",
+    title: "Your trading style?",
+    subtitle: "How long do you hold trades?",
     multi: false,
     options: ["Scalping", "Day Trading", "Swing Trading", "Position Trading"],
   },
   {
     key: "weaknesses",
-    title: "Was fällt dir am schwersten?",
-    subtitle: "Ehrlich auswählen — nur du siehst das. Die AI hilft dir gezielt dabei.",
+    title: "What's your biggest challenge?",
+    subtitle: "Be honest — only you can see this. The AI will help you specifically.",
     multi: true,
-    // Reihenfolge: am häufigsten / am wichtigsten zuerst
+    // Order: most common / most important first
     options: [
-      "Disziplin",
-      "Risk-Management",
+      "Discipline",
+      "Risk Management",
       "FOMO",
       "Revenge Trading",
       "Overtrading",
-      "Geduld",
-      "Zu früh raus",
-      "Zu spät rein",
-      "Kein klarer Plan",
-      "Verluste akzeptieren",
-      "Gewinne laufen lassen",
-      "Emotionen kontrollieren",
+      "Patience",
+      "Exiting too early",
+      "Entering too late",
+      "No clear plan",
+      "Accepting losses",
+      "Letting winners run",
+      "Controlling emotions",
     ],
     initialVisible: 6,
   },
   {
     key: "mindset",
-    title: "Wie fühlst du dich nach einem Verlust?",
-    subtitle: "Wähle, was am besten passt.",
+    title: "How do you feel after a loss?",
+    subtitle: "Pick what fits best.",
     multi: false,
     options: [
-      "Ich will sofort zurückholen",
-      "Ich werde unsicher",
-      "Ich pausiere kurz",
-      "Bleibt mich kalt",
+      "I want to win it back immediately",
+      "I get insecure",
+      "I take a short break",
+      "Stays cool",
     ],
   },
   {
     key: "goal",
-    title: "Dein Hauptziel?",
-    subtitle: "Worauf willst du in den nächsten Monaten hinarbeiten?",
+    title: "Your main goal?",
+    subtitle: "What do you want to work toward in the coming months?",
     multi: false,
-    options: ["Konsistenz aufbauen", "Verluste reduzieren", "Disziplin verbessern", "Skalieren", "Vollzeit-Trader werden"],
+    options: ["Build consistency", "Reduce losses", "Improve discipline", "Scale up", "Become a full-time trader"],
   },
 ];
 
@@ -147,7 +147,7 @@ function OnboardingPage() {
       navigate({ to: "/journal" });
     } catch (err) {
       setFinalizing(false);
-      toast.error(err instanceof Error ? err.message : "Speichern fehlgeschlagen");
+      toast.error(err instanceof Error ? err.message : "Save failed");
     }
   };
 
@@ -185,14 +185,14 @@ function OnboardingPage() {
         </div>
 
         <h2 className="text-2xl font-bold tracking-tight animate-fade-in">
-          {phase === "reveal" && "Deine Antworten"}
-          {phase === "loading" && "Wir bauen TradeJourney für dich"}
-          {phase === "done" && "Bereit."}
+          {phase === "reveal" && "Your answers"}
+          {phase === "loading" && "We're building TradeJourney for you"}
+          {phase === "done" && "Ready."}
         </h2>
         <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-          {phase === "reveal" && "Wir analysieren alles, was du uns gesagt hast…"}
-          {phase === "loading" && "Konfiguriere die AI auf dich…"}
-          {phase === "done" && "Los geht's mit deinem ersten Trade."}
+          {phase === "reveal" && "Analyzing everything you told us…"}
+          {phase === "loading" && "Configuring the AI for you…"}
+          {phase === "done" && "Let's start with your first trade."}
         </p>
       </div>
     );
@@ -213,7 +213,7 @@ function OnboardingPage() {
       </div>
 
       <p className="text-xs uppercase tracking-widest text-muted-foreground">
-        Schritt {step + 1} von {STEPS.length}
+        Step {step + 1} of {STEPS.length}
       </p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight">{current.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{current.subtitle}</p>
@@ -248,7 +248,7 @@ function OnboardingPage() {
             onClick={() => setExpanded((p) => ({ ...p, [current.key]: true }))}
             className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border bg-transparent py-3 text-xs font-medium text-muted-foreground transition-all active:scale-[0.98]"
           >
-            Mehr anzeigen ({hiddenCount}) <ChevronDown className="h-3.5 w-3.5" />
+            Show more ({hiddenCount}) <ChevronDown className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
@@ -259,11 +259,11 @@ function OnboardingPage() {
           disabled={!canNext}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98] disabled:opacity-40"
         >
-          {isLast ? "Fertig" : "Weiter"}
+          {isLast ? "Done" : "Next"}
           <ArrowRight className="h-4 w-4" />
         </button>
         {current.multi && (
-          <p className="mt-3 text-center text-[11px] text-muted-foreground">Mehrfachauswahl möglich</p>
+          <p className="mt-3 text-center text-[11px] text-muted-foreground">Multiple selection allowed</p>
         )}
       </div>
     </div>

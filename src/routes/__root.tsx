@@ -18,9 +18,9 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
         <h1 className="text-6xl font-bold text-gradient">404</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Diese Seite existiert nicht.</p>
+        <p className="mt-3 text-sm text-muted-foreground">This page does not exist.</p>
         <Link to="/" className="mt-6 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
-          Zurück
+          Back
         </Link>
       </div>
     </div>
@@ -33,13 +33,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
-        <h1 className="text-lg font-semibold">Etwas ist schiefgelaufen</h1>
+        <h1 className="text-lg font-semibold">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
         <button
           onClick={() => { router.invalidate(); reset(); }}
           className="mt-6 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
         >
-          Erneut versuchen
+          Try again
         </button>
       </div>
     </div>
@@ -53,11 +53,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#0a0a0f" },
       { title: "TradeJourney AI" },
-      { name: "description", content: "AI-powered Trading Journal mit Chart-Analyse, Stats, Goals und Coach." },
+      { name: "description", content: "AI-powered Trading Journal with chart analysis, stats, goals and coach." },
       { property: "og:title", content: "TradeJourney AI" },
       { name: "twitter:title", content: "TradeJourney AI" },
-      { property: "og:description", content: "AI-powered Trading Journal mit Chart-Analyse, Stats, Goals und Coach." },
-      { name: "twitter:description", content: "AI-powered Trading Journal mit Chart-Analyse, Stats, Goals und Coach." },
+      { property: "og:description", content: "AI-powered Trading Journal with chart analysis, stats, goals and coach." },
+      { name: "twitter:description", content: "AI-powered Trading Journal with chart analysis, stats, goals and coach." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0939d72f-2050-4d79-bf4e-4dd080e4ea9e/id-preview-dc1e5993--e879e232-513e-4302-beaf-232875a9b404.lovable.app-1779605710245.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0939d72f-2050-4d79-bf4e-4dd080e4ea9e/id-preview-dc1e5993--e879e232-513e-4302-beaf-232875a9b404.lovable.app-1779605710245.png" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -73,7 +73,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de" className="dark">
+    <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
