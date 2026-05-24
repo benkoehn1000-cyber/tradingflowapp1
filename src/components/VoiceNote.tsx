@@ -138,7 +138,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
         };
         rec.onerror = (e: any) => {
           if (e.error && e.error !== "no-speech" && e.error !== "aborted") {
-            setError(`Spracherkennung: ${e.error}`);
+            setError(`Speech recognition: ${e.error}`);
           }
         };
         rec.start();
