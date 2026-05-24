@@ -147,12 +147,12 @@ function NewTradePage() {
       <button onClick={() => navigate({ to: "/journal" })} className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl glass">
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <h1 className="text-2xl font-bold">Neuer Trade</h1>
+      <h1 className="text-2xl font-bold">New Trade</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {stage === "capture" && "Foto aufnehmen — AI extrahiert die Trade-Daten"}
-        {stage === "uploading" && "Bild wird hochgeladen…"}
-        {stage === "analyzing" && "AI analysiert deinen Chart…"}
-        {stage === "done" && "Daten prüfen, Tags & Strategie ergänzen"}
+        {stage === "capture" && "Take a photo — AI extracts the trade data"}
+        {stage === "uploading" && "Uploading image…"}
+        {stage === "analyzing" && "AI is analyzing your chart…"}
+        {stage === "done" && "Review data, add tags & strategy"}
       </p>
 
       <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
