@@ -208,7 +208,7 @@ function NewTradePage() {
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Sparkles className="h-4 w-4 text-primary" />
-                Von AI erkannt
+                Detected by AI
               </div>
               {typeof analysis?.confidence === "number" && (
                 <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
