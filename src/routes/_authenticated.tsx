@@ -48,7 +48,7 @@ function AuthLayout() {
     );
   }
   return (
-    <div className={`min-h-screen ${isOnboarding ? "" : "pb-28"}`}>
+    <div className={`min-h-screen-safe ${isOnboarding ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
       <Outlet />
       {!isOnboarding && !needsOnboarding && <BottomNav />}
     </div>
