@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
 import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check, RotateCcw, Plus, X } from "lucide-react";
+import { VoiceNote } from "@/components/VoiceNote";
 
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
@@ -20,9 +21,6 @@ type Analysis = {
 };
 
 type Stage = "capture" | "uploading" | "analyzing" | "done";
-
-const EMOTIONS = ["FOMO", "Confident", "Fear", "Revenge", "Disciplined"];
-const STRATEGIES = ["Breakout", "Pullback", "Reversal", "Trend", "Scalp", "Range"];
 
 function NewTradePage() {
   const navigate = useNavigate();
@@ -309,66 +307,10 @@ function NewTradePage() {
           {/* User-only fields */}
           <div className="mt-4 space-y-4">
             <Field label="Titel" value={title} onChange={setTitle} placeholder="z.B. BTC Long Breakout" />
-            <Field label="Notizen" value={notes} onChange={setNotes} placeholder="Was hast du gesehen?" textarea />
-
-            <div>
-              <Label>Strategie</Label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {STRATEGIES.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setStrategy(strategy === s ? null : s)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
-                      strategy === s ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <Label>Emotion</Label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {EMOTIONS.map((e) => (
-                  <button
-                    key={e}
-                    onClick={() => setEmotion(emotion === e ? null : e)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
-                      emotion === e ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
-                    }`}
-                  >
-                    {e}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <Label>Tags</Label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {tags.map((t) => (
-                  <span key={t} className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-3 py-1.5 text-xs font-medium text-primary">
-                    #{t}
-                    <button onClick={() => setTags((ts) => ts.filter((x) => x !== t))}><X className="h-3 w-3" /></button>
-                  </span>
-                ))}
-              </div>
-              <div className="mt-2 flex gap-2">
-                <input
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
-                  placeholder="Tag hinzufügen…"
-                  className="flex-1 rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
-                />
-                <button onClick={addTag} className="rounded-2xl bg-secondary px-4 text-sm font-semibold active:scale-95">
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+            <VoiceNote label="Notizen" value={notes} onChange={setNotes} placeholder="Was hast du gesehen? Tippe oder sprich…" />
+            <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} placeholder="Wie hast du dich gefühlt?" />
           </div>
+
 
           <div className="mt-6 grid grid-cols-[auto_1fr] gap-2">
             <button onClick={reset} className="flex items-center justify-center gap-2 rounded-2xl glass px-4 py-4 text-sm font-semibold active:scale-[0.98]">
