@@ -184,7 +184,7 @@ function NewsPage() {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Market</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Economic Calendar</h1>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">Market News</h1>
           {userMarkets.length > 0 && (
             <p className="mt-2 text-xs text-muted-foreground">Tailored to {userMarkets.join(" · ")}</p>
           )}
