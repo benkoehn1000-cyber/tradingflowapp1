@@ -250,18 +250,24 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
             </div>
 
             {/* reactive waveform */}
-            <div className="flex h-24 items-center justify-center gap-[3px]">
+            <div className="flex h-20 items-center justify-center gap-[3px] px-2">
               {bars.map((v, i) => {
-                const h = recording ? Math.max(2, v * 80) : 2;
+                const h = Math.max(3, v * 64);
+                const active = v > 0.04;
                 return (
                   <span
                     key={i}
-                    className={`w-1.5 rounded-full ${recording && v > 0.05 ? "bg-primary" : "bg-muted-foreground/40"}`}
-                    style={{ height: `${h}px`, transition: "height 60ms linear" }}
+                    className={`w-1 rounded-full ${active ? "bg-primary" : "bg-muted-foreground/25"}`}
+                    style={{
+                      height: `${h}px`,
+                      transition: "height 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms",
+                      opacity: active ? 0.6 + (i / bars.length) * 0.4 : 1,
+                    }}
                   />
                 );
               })}
             </div>
+
 
             <div className="mt-4 min-h-[60px] rounded-2xl bg-secondary/50 p-3 text-sm leading-relaxed">
               {liveText ? (
