@@ -3,6 +3,34 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { callLovableAI } from "./ai-gateway";
 
+export const transcribeAudio = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ audioBase64: z.string().min(1).max(8_000_000), mime: z.string().min(1).max(64) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const dataUrl = `data:${data.mime};base64,${data.audioBase64}`;
+    const raw = await callLovableAI({
+      model: "google/gemini-2.5-flash",
+      messages: [
+        {
+          role: "system",
+          content:
+            "Transkribiere die Audio-Aufnahme auf Deutsch. Gib NUR den reinen Transkriptionstext zurück, ohne Anführungszeichen, Kommentare oder Erklärungen.",
+        },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: "Transkribiere:" },
+            { type: "image_url", image_url: { url: dataUrl } },
+          ],
+        },
+      ],
+    });
+    return { text: (raw ?? "").trim() };
+  });
+
+
 export const analyzeChart = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ imageUrl: z.string().url() }).parse(d))

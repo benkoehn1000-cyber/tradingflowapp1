@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic, Play, Pause, Trash2, Check, X } from "lucide-react";
+import { Mic, Play, Pause, Trash2, Check, X, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { transcribeAudio } from "@/lib/ai.functions";
 
 type Props = {
   label: string;
@@ -17,7 +19,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [bars, setBars] = useState<number[]>(() => Array(28).fill(0));
+  const [bars, setBars] = useState<number[]>(() => Array(32).fill(0));
 
   const recognitionRef = useRef<SR | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
@@ -79,39 +81,41 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
       setError("Aufnahme nicht möglich");
     }
 
-    // frequency analyser for reactive waveform
+    // smooth scrolling waveform (Lovable-style)
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
       audioCtxRef.current = ctx;
       const src = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
-      analyser.smoothingTimeConstant = 0.7;
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.85;
       src.connect(analyser);
-      const freq = new Uint8Array(analyser.frequencyBinCount);
-      const BAR_COUNT = 28;
-      const smoothed = new Array(BAR_COUNT).fill(0);
-      const tick = () => {
-        analyser.getByteFrequencyData(freq);
-        // use lower 2/3 of spectrum (voice band)
-        const usable = Math.floor(freq.length * 0.66);
-        const step = usable / BAR_COUNT;
-        const next: number[] = [];
-        for (let i = 0; i < BAR_COUNT; i++) {
-          const start = Math.floor(i * step);
-          const end = Math.floor((i + 1) * step) || start + 1;
-          let sum = 0;
-          for (let j = start; j < end; j++) sum += freq[j];
-          const avg = sum / (end - start) / 255; // 0..1
-          // gate noise floor
-          const v = avg < 0.08 ? 0 : Math.min(1, (avg - 0.08) * 1.6);
-          smoothed[i] = smoothed[i] * 0.55 + v * 0.45;
-          next.push(smoothed[i]);
-        }
-        setBars(next);
+      const buf = new Uint8Array(analyser.fftSize);
+      const BAR_COUNT = 32;
+      const queue: number[] = new Array(BAR_COUNT).fill(0);
+      let smoothed = 0;
+      let last = 0;
+      const tick = (t: number) => {
         rafRef.current = requestAnimationFrame(tick);
+        // throttle to ~30fps for cleanliness
+        if (t - last < 55) return;
+        last = t;
+        analyser.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        // noise gate + soft compression
+        const gated = rms < 0.015 ? 0 : Math.min(1, (rms - 0.015) * 3.2);
+        const eased = Math.pow(gated, 0.7);
+        smoothed = smoothed * 0.4 + eased * 0.6;
+        queue.shift();
+        queue.push(smoothed);
+        setBars([...queue]);
       };
-      tick();
+      rafRef.current = requestAnimationFrame(tick);
     } catch {}
 
     // speech recognition (optional)
@@ -159,9 +163,44 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
     setOpen(false);
   };
 
-  const confirm = () => {
+  const transcribe = useServerFn(transcribeAudio);
+  const [transcribing, setTranscribing] = useState(false);
+
+  const blobToBase64 = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const s = String(r.result);
+        resolve(s.slice(s.indexOf(",") + 1));
+      };
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+
+  const confirm = async () => {
     if (recording) stopRecording();
-    const text = (liveText || finalRef.current).trim();
+    // wait a tick for MediaRecorder onstop to flush
+    await new Promise((r) => setTimeout(r, 200));
+
+    let text = (liveText || finalRef.current).trim();
+
+    // Fallback: if Web Speech didn't capture anything, transcribe server-side
+    if (!text && chunksRef.current.length) {
+      try {
+        setTranscribing(true);
+        const blob = new Blob(chunksRef.current, { type: mediaRecRef.current?.mimeType || "audio/webm" });
+        const b64 = await blobToBase64(blob);
+        const result = await transcribe({ data: { audioBase64: b64, mime: blob.type } });
+        text = (result?.text ?? "").trim();
+      } catch (e: any) {
+        setError(e?.message ?? "Transkription fehlgeschlagen");
+        setTranscribing(false);
+        return;
+      } finally {
+        setTranscribing(false);
+      }
+    }
+
     if (text) {
       const base = value ? value.trim() + " " : "";
       onChange(base + text);
@@ -248,18 +287,24 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
             </div>
 
             {/* reactive waveform */}
-            <div className="flex h-24 items-center justify-center gap-[3px]">
+            <div className="flex h-20 items-center justify-center gap-[3px] px-2">
               {bars.map((v, i) => {
-                const h = recording ? Math.max(2, v * 80) : 2;
+                const h = Math.max(3, v * 64);
+                const active = v > 0.04;
                 return (
                   <span
                     key={i}
-                    className={`w-1.5 rounded-full ${recording && v > 0.05 ? "bg-primary" : "bg-muted-foreground/40"}`}
-                    style={{ height: `${h}px`, transition: "height 60ms linear" }}
+                    className={`w-1 rounded-full ${active ? "bg-primary" : "bg-muted-foreground/25"}`}
+                    style={{
+                      height: `${h}px`,
+                      transition: "height 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms",
+                      opacity: active ? 0.6 + (i / bars.length) * 0.4 : 1,
+                    }}
                   />
                 );
               })}
             </div>
+
 
             <div className="mt-4 min-h-[60px] rounded-2xl bg-secondary/50 p-3 text-sm leading-relaxed">
               {liveText ? (
@@ -297,9 +342,10 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
               )}
               <button
                 onClick={confirm}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-success py-3 text-sm font-semibold text-success-foreground active:scale-95"
+                disabled={transcribing}
+                className="flex items-center justify-center gap-1.5 rounded-2xl bg-success py-3 text-sm font-semibold text-success-foreground active:scale-95 disabled:opacity-60"
               >
-                <Check className="h-4 w-4" /> Fertig
+                {transcribing ? <><Loader2 className="h-4 w-4 animate-spin" /> Transkribiere…</> : <><Check className="h-4 w-4" /> Fertig</>}
               </button>
             </div>
           </div>
