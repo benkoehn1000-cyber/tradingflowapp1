@@ -329,28 +329,74 @@ function NewsPage() {
 
 
 
-      {/* Date picker */}
-      <div className="mb-4 flex items-center gap-2">
-        <label className="glass flex flex-1 items-center gap-2 rounded-full px-4 py-2.5">
-          <CalendarDays className="h-4 w-4 text-muted-foreground" />
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Jump to</span>
-          <input
-            type="date"
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none [color-scheme:dark]"
-          />
-        </label>
-        {dateFilter && (
+      {/* Day navigator — arrows + date picker */}
+      <div className="mb-5">
+        {selectedKey === todayKey && (
+          <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
+            Today
+          </p>
+        )}
+        <div className="glass flex items-center justify-between rounded-full p-1.5">
           <button
-            onClick={() => setDateFilter("")}
-            className="glass flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground"
-            aria-label="Clear date"
+            onClick={() => shiftDay(-1)}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground active:scale-95 transition"
+            aria-label="Previous day"
           >
-            <X className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+            <PopoverTrigger asChild>
+              <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
+                <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
+                {selectedDate.toLocaleDateString("en-US", {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="center">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={(d) => {
+                  if (d) {
+                    const nd = new Date(d);
+                    nd.setHours(0, 0, 0, 0);
+                    setSelectedDate(nd);
+                    setPickerOpen(false);
+                  }
+                }}
+                initialFocus
+                className={cn("p-3 pointer-events-auto")}
+              />
+            </PopoverContent>
+          </Popover>
+
+          <button
+            onClick={() => shiftDay(1)}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground active:scale-95 transition"
+            aria-label="Next day"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+        {selectedKey !== todayKey && (
+          <button
+            onClick={() => {
+              const d = new Date();
+              d.setHours(0, 0, 0, 0);
+              setSelectedDate(d);
+            }}
+            className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
+          >
+            Back to today
           </button>
         )}
       </div>
+
 
       {/* Active filter chips */}
       {(impactFilter !== "all" || selectedCurrencies.size > 0) && (
