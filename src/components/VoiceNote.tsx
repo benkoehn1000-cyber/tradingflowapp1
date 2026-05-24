@@ -78,7 +78,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
       mr.start();
       mediaRecRef.current = mr;
     } catch {
-      setError("Aufnahme nicht möglich");
+      setError("Recording not possible");
     }
 
     // smooth scrolling waveform (Lovable-style)
