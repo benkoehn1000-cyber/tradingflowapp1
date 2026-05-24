@@ -35,18 +35,18 @@ export const analyzeChart = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ imageUrl: z.string().url() }).parse(d))
   .handler(async ({ data }) => {
-    const system = `Du bist ein erfahrener Trading-Analyst. Analysiere den Chart-Screenshot und extrahiere AUSSCHLIESSLICH die im Chart sichtbaren Trade-Daten. Antworte mit gültigem JSON in genau dieser Form:
+    const system = `You are an experienced trading analyst. Analyze the chart screenshot and extract ONLY the trade data visible in the chart. Reply with valid JSON in exactly this shape:
 {
-  "asset": string,                // z.B. "NASDAQ", "BTCUSD", "EURUSD"
+  "asset": string,                // e.g. "NASDAQ", "BTCUSD", "EURUSD"
   "direction": "long" | "short",
   "entry": number,
   "stop_loss": number,
-  "take_profit": number,          // der erste/Haupt-TP
-  "rr": number,                   // Risk/Reward zum Haupt-TP
+  "take_profit": number,          // the first/main TP
+  "rr": number,                   // Risk/Reward to the main TP
   "confidence": number,           // 0-1
-  "reasoning": string             // 1-2 Sätze Begründung
+  "reasoning": string             // 1-2 sentence rationale
 }
-Wenn ein Wert nicht klar erkennbar ist, lass das Feld weg. Errate KEIN Outcome (Win/Loss), KEINE Strategie, Emotion, Notizen oder Tags — das macht der User selbst.`;
+If a value is not clearly visible, omit the field. Do NOT guess outcome (Win/Loss), strategy, emotion, notes or tags — the user does that themselves.`;
     const raw = await callLovableAI({
       model: "google/gemini-2.5-flash",
       response_format: { type: "json_object" },
