@@ -257,7 +257,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
           </button>
-          <div className="flex-1 text-xs text-muted-foreground">Sprachnachricht gespeichert</div>
+          <div className="flex-1 text-xs text-muted-foreground">Voice note saved</div>
           <button
             type="button"
             onClick={clearAudio}
