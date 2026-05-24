@@ -323,7 +323,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
                 onClick={cancel}
                 className="rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-95"
               >
-                Abbrechen
+                Cancel
               </button>
               {recording ? (
                 <button
