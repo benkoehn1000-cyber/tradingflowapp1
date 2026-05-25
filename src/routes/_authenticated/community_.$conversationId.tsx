@@ -291,29 +291,30 @@ function ConversationView() {
                                 const positive = pnl >= 0;
                                 const dateStr = t.traded_at ? format(new Date(t.traded_at), "MMM d, yyyy") : "";
                                 return (
-                                  <div className={`w-[240px] overflow-hidden rounded-xl border ${mine ? "border-primary-foreground/20 bg-primary-foreground/10" : "border-border/60 bg-background/40"}`}>
+                                  <div className={`w-[240px] overflow-hidden rounded-xl border ${mine ? "border-primary-foreground/20 bg-background/60 text-foreground" : "border-border/60 bg-background/60 text-foreground"}`}>
+                                    <div className="px-3 pt-2.5 pb-2">
+                                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                        <span className="flex items-center gap-1"><BarChart3 className="h-3 w-3" /> Trade</span>
+                                        {dateStr && <span>{dateStr}</span>}
+                                      </div>
+                                      <div className="mt-1 flex items-center gap-1.5">
+                                        <span className="truncate text-base font-bold">{t.asset ?? "Trade"}</span>
+                                        <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${long ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>
+                                          {long ? "Long" : "Short"}
+                                        </span>
+                                      </div>
+                                    </div>
                                     {m.image_url && (
                                       <img src={m.image_url} alt="" className="aspect-video w-full object-cover" />
                                     )}
-                                    <div className="p-2.5">
-                                      <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-70">
-                                        <BarChart3 className="h-3 w-3" /> Trade
+                                    {t.pnl != null && (
+                                      <div className="flex items-center justify-center gap-1 px-3 py-2.5">
+                                        {positive ? <TrendingUp className="h-5 w-5 text-emerald-500" /> : <TrendingDown className="h-5 w-5 text-rose-500" />}
+                                        <span className={`text-2xl font-extrabold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
+                                          {positive ? "+" : ""}{pnl.toFixed(2)}
+                                        </span>
                                       </div>
-                                      <div className="flex items-center gap-2">
-                                        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${long ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>
-                                          {long ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                          <p className="truncate text-sm font-semibold">{t.asset ?? "Trade"} <span className="opacity-60">· {long ? "Long" : "Short"}</span></p>
-                                          {dateStr && <p className="truncate text-[10px] opacity-60">{dateStr}</p>}
-                                        </div>
-                                        {t.pnl != null && (
-                                          <span className={`shrink-0 text-sm font-bold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
-                                            {positive ? "+" : ""}{pnl.toFixed(2)}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
+                                    )}
                                   </div>
                                 );
                               } catch {
