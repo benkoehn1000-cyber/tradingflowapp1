@@ -20,8 +20,6 @@ type Trade = {
 
 function JournalPage() {
   const navigate = useNavigate();
-  const { data: sub } = useSubscription();
-  const [paywall, setPaywall] = useState(false);
   const { data: trades = [], isLoading } = useQuery({
     queryKey: ["trades"],
     queryFn: async (): Promise<Trade[]> => {
@@ -34,39 +32,20 @@ function JournalPage() {
     },
   });
 
-  const handleNew = async () => {
-    if (sub?.isPro) {
-      navigate({ to: "/journal/new" });
-      return;
-    }
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData.user) return;
-    const todayCount = await countTradesToday(userData.user.id);
-    if (todayCount >= 1) {
-      setPaywall(true);
-    } else {
-      navigate({ to: "/journal/new" });
-    }
-  };
-
   return (
     <div className="px-5 pt-14 pb-32">
-      <div className="mb-3 flex justify-end">
-        <UpgradeBanner />
-      </div>
       <div className="mb-6 flex items-end justify-between">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Trading</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight">Journey</h1>
         </div>
         <button
-          onClick={handleNew}
+          onClick={() => navigate({ to: "/journal/new" })}
           className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground glow transition-transform active:scale-95"
         >
           <Plus className="h-5 w-5" strokeWidth={2.5} />
         </button>
       </div>
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} reason="daily_limit" />
 
       {isLoading ? (
         <div className="space-y-3">
@@ -82,7 +61,7 @@ function JournalPage() {
             Upload a chart screenshot — the AI will analyze it automatically.
           </p>
           <button
-            onClick={handleNew}
+            onClick={() => navigate({ to: "/journal/new" })}
             className="mt-5 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
           >
             Add first trade
