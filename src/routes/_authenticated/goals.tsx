@@ -39,13 +39,8 @@ function GoalsPage() {
     },
   });
 
-  const { data: checkins = [] } = useQuery({
-    queryKey: ["goal_checkins"],
-    queryFn: async (): Promise<Checkin[]> => {
-      const { data } = await supabase.from("user_goal_checkins").select("goal_id, day, passed");
-      return (data ?? []) as Checkin[];
-    },
-  });
+
+
 
   const { data: mission } = useQuery({
     queryKey: ["onboarding_goal"],
