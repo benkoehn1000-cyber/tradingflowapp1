@@ -141,6 +141,8 @@ function DashboardPage() {
   const username =
     profile?.display_name?.trim() && profile.display_name.trim().length > 0
       ? profile.display_name.trim()
+      : activeAccount?.name?.trim() && activeAccount.name.trim().length > 0
+      ? activeAccount.name.trim()
       : "Trader";
 
   const switchAccount = async (accountId: string) => {
@@ -283,15 +285,19 @@ function DashboardPage() {
             {username}
           </h1>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              aria-label="Account options"
-              className="mt-1 flex h-9 w-9 items-center justify-center rounded-full border border-white/5 bg-card/60 text-muted-foreground transition active:scale-95 hover:text-foreground"
-            >
-              <MoreVertical className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
+        <div className="flex items-center gap-2">
+          <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold tabular-nums text-muted-foreground">
+            {accountIndex} of {accountLimit}
+          </span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                aria-label="Account options"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/5 bg-card/60 text-muted-foreground transition active:scale-95 hover:text-foreground"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
             <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Accounts ({accounts.length}/{accountLimit})
@@ -344,9 +350,6 @@ function DashboardPage() {
               </span>
               <span className="truncate text-[12px] font-bold text-foreground">
                 {activeAccount?.name}
-              </span>
-              <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold tabular-nums text-muted-foreground">
-                {accountIndex} of {accountLimit}
               </span>
             </div>
             <div
