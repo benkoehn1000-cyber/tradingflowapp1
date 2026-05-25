@@ -155,8 +155,35 @@ function TradeDetailPage() {
 
       {/* Chart */}
       {trade.image_url && (
-        <div className="mt-5 overflow-hidden rounded-3xl glass">
-          <img src={trade.image_url} alt="" className="w-full object-cover" />
+        <button
+          type="button"
+          onClick={() => setZoomOpen(true)}
+          className="group relative mt-5 block w-full overflow-hidden rounded-3xl glass active:scale-[0.99]"
+        >
+          <img
+            src={trade.image_url}
+            alt=""
+            className="h-[60vh] max-h-[520px] w-full scale-[1.08] object-cover transition-transform duration-500 group-hover:scale-[1.12]"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent" />
+          <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-background/70 backdrop-blur-md">
+            <ZoomIn className="h-4 w-4" />
+          </span>
+        </button>
+      )}
+
+      {zoomOpen && trade.image_url && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-background/95 backdrop-blur-md animate-fade-in"
+          onClick={() => setZoomOpen(false)}
+        >
+          <button
+            className="absolute right-4 top-12 flex h-10 w-10 items-center justify-center rounded-full bg-secondary"
+            onClick={() => setZoomOpen(false)}
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img src={trade.image_url} alt="" className="max-h-[90vh] max-w-[95vw] object-contain" />
         </div>
       )}
 
@@ -176,17 +203,27 @@ function TradeDetailPage() {
         </div>
       )}
 
-      {/* Notes (memo transcript) */}
-      {trade.notes && (
+      {/* Notes (memo transcript + audio) */}
+      {(trade.notes || trade.notes_audio_url) && (
         <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{trade.notes}</p>
+          {trade.notes_audio_url && <AudioPlayer src={trade.notes_audio_url} />}
+          {trade.notes && (
+            <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.notes_audio_url ? "mt-3" : ""}`}>
+              {trade.notes}
+            </p>
+          )}
         </Section>
       )}
 
       {/* Emotion */}
-      {trade.emotion && (
+      {(trade.emotion || trade.emotion_audio_url) && (
         <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{trade.emotion}</p>
+          {trade.emotion_audio_url && <AudioPlayer src={trade.emotion_audio_url} />}
+          {trade.emotion && (
+            <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.emotion_audio_url ? "mt-3" : ""}`}>
+              {trade.emotion}
+            </p>
+          )}
         </Section>
       )}
 
