@@ -26,6 +26,14 @@ function ConversationView() {
   const [input, setInput] = useState("");
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [sending, setSending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const COOLDOWN_SECONDS = 5;
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setInterval(() => setCooldown((c) => (c <= 1 ? 0 : c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [cooldown]);
   const [showEmoji, setShowEmoji] = useState(false);
   const [actionMsg, setActionMsg] = useState<Message | null>(null);
   const [tradePicker, setTradePicker] = useState(false);
