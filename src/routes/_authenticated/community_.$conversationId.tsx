@@ -53,6 +53,18 @@ function ConversationView() {
 
   const memberById = Object.fromEntries(members.map((m) => [m.user_id, m]));
 
+  const friendlyError = (e: any): string => {
+    const msg = String(e?.message ?? "");
+    if (msg.includes("BLOCKED_AUTO_MUTE")) return "Du wurdest wegen wiederholter Sprachverstöße für 24 Stunden stummgeschaltet.";
+    if (msg.includes("BLOCKED_PROFANITY")) {
+      const m = msg.match(/(\d+)\s*\/\s*6/);
+      const n = m ? m[1] : "?";
+      return `Nachricht enthält verbotene Wörter und wurde blockiert (${n}/6 Verstöße in 24h).`;
+    }
+    if (msg.includes("is_conv_muted") || msg.includes("row-level security")) return "Du bist in diesem Chat stummgeschaltet oder gebannt.";
+    return msg || "Senden fehlgeschlagen";
+  };
+
   const handleSend = async () => {
     if (!userId) return;
     const txt = input.trim();
