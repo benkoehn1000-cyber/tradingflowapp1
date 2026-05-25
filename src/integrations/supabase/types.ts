@@ -127,6 +127,7 @@ export type Database = {
           onboarding_completed: boolean
           onboarding_data: Json | null
           starting_balance: number | null
+          subscription_tier: string
           updated_at: string
         }
         Insert: {
@@ -142,6 +143,7 @@ export type Database = {
           onboarding_completed?: boolean
           onboarding_data?: Json | null
           starting_balance?: number | null
+          subscription_tier?: string
           updated_at?: string
         }
         Update: {
@@ -157,6 +159,7 @@ export type Database = {
           onboarding_completed?: boolean
           onboarding_data?: Json | null
           starting_balance?: number | null
+          subscription_tier?: string
           updated_at?: string
         }
         Relationships: []
