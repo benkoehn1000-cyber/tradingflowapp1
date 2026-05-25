@@ -3,9 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Plus, Check, X, Trash2, ChevronDown, ChevronUp, Target, Sparkles,
+  Plus, Check, Trash2, ChevronDown, ChevronUp, Target, Sparkles,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -22,7 +26,7 @@ type UserGoal = {
   created_at: string;
 };
 
-type Checkin = { goal_id: string; day: string; passed: boolean };
+
 
 function GoalsPage() {
   const qc = useQueryClient();
@@ -35,13 +39,8 @@ function GoalsPage() {
     },
   });
 
-  const { data: checkins = [] } = useQuery({
-    queryKey: ["goal_checkins"],
-    queryFn: async (): Promise<Checkin[]> => {
-      const { data } = await supabase.from("user_goal_checkins").select("goal_id, day, passed");
-      return (data ?? []) as Checkin[];
-    },
-  });
+
+
 
   const { data: mission } = useQuery({
     queryKey: ["onboarding_goal"],
@@ -96,31 +95,15 @@ function GoalsPage() {
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
-  const checkIn = async (goalId: string, passed: boolean) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const today = new Date().toISOString().slice(0, 10);
-    haptic(passed ? "success" : "warning");
-    const { error } = await supabase
-      .from("user_goal_checkins")
-      .upsert({ goal_id: goalId, user_id: user.id, day: today, passed }, { onConflict: "goal_id,day" });
-    if (error) return toast.error(error.message);
-    qc.invalidateQueries({ queryKey: ["goal_checkins"] });
+  const completeGoal = async (id: string) => {
+    haptic("success");
+    await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
   const deleteGoal = async (id: string) => {
     await supabase.from("user_goals").delete().eq("id", id);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
-    qc.invalidateQueries({ queryKey: ["goal_checkins"] });
-  };
-
-  const statsFor = (goalId: string) => {
-    const list = checkins.filter((c) => c.goal_id === goalId);
-    const passed = list.filter((c) => c.passed).length;
-    const failed = list.filter((c) => !c.passed).length;
-    const today = new Date().toISOString().slice(0, 10);
-    const todayEntry = list.find((c) => c.day === today);
-    return { passed, failed, today: todayEntry?.passed ?? null };
   };
 
   return (
@@ -180,21 +163,16 @@ function GoalsPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {userGoals.map((g) => {
-            const s = statsFor(g.id);
-            return (
-              <GoalCard
-                key={g.id}
-                goal={g}
-                stats={s}
-                expanded={expandedId === g.id}
-                onToggle={() => { haptic("selection"); setExpandedId(expandedId === g.id ? null : g.id); }}
-                onPass={() => checkIn(g.id, true)}
-                onFail={() => checkIn(g.id, false)}
-                onDelete={() => deleteGoal(g.id)}
-              />
-            );
-          })}
+          {userGoals.filter((g) => !g.completed_at).map((g) => (
+            <GoalCard
+              key={g.id}
+              goal={g}
+              expanded={expandedId === g.id}
+              onToggle={() => { haptic("selection"); setExpandedId(expandedId === g.id ? null : g.id); }}
+              onComplete={() => completeGoal(g.id)}
+              onDelete={() => deleteGoal(g.id)}
+            />
+          ))}
         </div>
       )}
 
@@ -224,74 +202,85 @@ function GoalsPage() {
 }
 
 function GoalCard({
-  goal, stats, expanded, onToggle, onPass, onFail, onDelete,
+  goal, expanded, onToggle, onComplete, onDelete,
 }: {
   goal: UserGoal;
-  stats: { passed: number; failed: number; today: boolean | null };
   expanded: boolean;
   onToggle: () => void;
-  onPass: () => void;
-  onFail: () => void;
+  onComplete: () => void;
   onDelete: () => void;
 }) {
-  const todayState = stats.today; // null | true | false
-  const glow =
-    todayState === true ? "shadow-[0_0_40px_-8px_rgb(34_197_94/0.5)] border-success/40"
-    : todayState === false ? "shadow-[0_0_40px_-8px_rgb(239_68_68/0.5)] border-destructive/40"
-    : "border-border/40";
+  const created = new Date(goal.created_at).getTime();
+  const elapsedDays = (Date.now() - created) / 86400000;
+  const pct = Math.max(0, Math.min(100, (elapsedDays / goal.target_days) * 100));
+  const daysLeft = Math.max(0, Math.ceil(goal.target_days - elapsedDays));
+  const urgent = pct >= 80;
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
-    <div className={`glass overflow-hidden rounded-3xl border transition-all duration-300 ${glow}`}>
-      <button onClick={onToggle} className="flex w-full items-center gap-3 p-4 text-left">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-2xl ${
-          todayState === true ? "bg-success/20 text-success"
-          : todayState === false ? "bg-destructive/20 text-destructive"
-          : "bg-secondary text-primary"
-        }`}>
-          {todayState === true ? <Check className="h-5 w-5" strokeWidth={3} />
-          : todayState === false ? <X className="h-5 w-5" strokeWidth={3} />
-          : <Target className="h-5 w-5" />}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{goal.title}</p>
-          <div className="mt-0.5 flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="text-success">Passed {stats.passed}/{goal.target_days}</span>
-            <span className="text-destructive">Failed {stats.failed}/{goal.target_days}</span>
+    <div className="overflow-hidden rounded-3xl border border-border/40 bg-card/60 backdrop-blur-xl transition-all duration-300">
+      <button onClick={onToggle} className="w-full p-5 text-left">
+        <div className="flex items-center justify-between">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-semibold">{goal.title}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {daysLeft} of {goal.target_days} days left
+            </p>
           </div>
+          {expanded ? <ChevronUp className="ml-3 h-4 w-4 text-muted-foreground" /> : <ChevronDown className="ml-3 h-4 w-4 text-muted-foreground" />}
         </div>
-        {expanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${
+              urgent ? "bg-gradient-to-r from-primary to-destructive" : "bg-gradient-to-r from-primary to-success"
+            }`}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
       </button>
 
       {expanded && (
-        <div className="animate-fade-in border-t border-border/40 p-3">
-          <p className="mb-3 text-center text-[11px] uppercase tracking-widest text-muted-foreground">
-            Swipe down to log today
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <SwipeButton variant="success" onConfirm={onPass} active={todayState === true} label="Passed" />
-            <SwipeButton variant="destructive" onConfirm={onFail} active={todayState === false} label="Failed" />
+        <div className="animate-fade-in border-t border-border/40 p-4">
+          <SwipeCompleteBar onConfirm={onComplete} />
+          <div className="mt-3 flex justify-end">
+            <button
+              onClick={() => setConfirmDelete(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-2xl bg-destructive/15 text-destructive transition-all hover:bg-destructive/25 active:scale-90"
+              aria-label="Delete goal"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
           </div>
-          <button
-            onClick={onDelete}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl p-2 text-xs text-muted-foreground/70 hover:text-destructive"
-          >
-            <Trash2 className="h-3.5 w-3.5" /> Delete goal
-          </button>
         </div>
       )}
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent className="rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete goal?</AlertDialogTitle>
+            <AlertDialogDescription>
+              "{goal.title}" will be permanently removed. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={onDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
 
-function SwipeButton({
-  variant, onConfirm, active, label,
-}: { variant: "success" | "destructive"; onConfirm: () => void; active: boolean; label: string }) {
+function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
   const [dy, setDy] = useState(0);
   const [confirmed, setConfirmed] = useState(false);
   const startY = useRef<number | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
   const heightRef = useRef(0);
-  const THRESHOLD = 0.6;
+  const THRESHOLD = 0.55;
 
   useEffect(() => { if (ref.current) heightRef.current = ref.current.offsetHeight; }, []);
 
@@ -305,11 +294,11 @@ function SwipeButton({
   };
   const onUp = () => {
     if (startY.current === null) return;
-    const pct = dy / Math.max(1, heightRef.current);
-    if (pct >= THRESHOLD) {
+    const p = dy / Math.max(1, heightRef.current);
+    if (p >= THRESHOLD) {
       setConfirmed(true);
       setDy(heightRef.current);
-      setTimeout(() => { onConfirm(); setDy(0); setConfirmed(false); }, 300);
+      setTimeout(() => onConfirm(), 350);
     } else {
       setDy(0);
     }
@@ -317,18 +306,12 @@ function SwipeButton({
   };
 
   const pct = heightRef.current ? dy / heightRef.current : 0;
-  const colorClasses = variant === "success"
-    ? "from-success/30 to-success/60 text-success border-success/30"
-    : "from-destructive/30 to-destructive/60 text-destructive border-destructive/30";
-  const fillClasses = variant === "success" ? "bg-success/70" : "bg-destructive/70";
-  const activeRing = active
-    ? variant === "success" ? "ring-2 ring-success/50" : "ring-2 ring-destructive/50"
-    : "";
+  const reached = pct >= THRESHOLD;
 
   return (
     <div
       ref={ref}
-      className={`relative h-28 overflow-hidden rounded-2xl border bg-gradient-to-b ${colorClasses} ${activeRing} ${confirmed ? "scale-105" : ""} transition-transform`}
+      className={`relative h-24 overflow-hidden rounded-2xl border border-success/30 bg-gradient-to-b from-success/15 to-success/30 transition-transform ${confirmed ? "scale-105 shadow-[0_0_60px_-5px_rgb(34_197_94/0.6)]" : ""}`}
       style={{ touchAction: "none" }}
       onTouchStart={(e) => onDown(e.touches[0].clientY)}
       onTouchMove={(e) => onMove(e.touches[0].clientY)}
@@ -339,13 +322,21 @@ function SwipeButton({
       onMouseLeave={() => { if (startY.current !== null) onUp(); }}
     >
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 ${fillClasses}`}
-        style={{ height: `${pct * 100}%`, transition: startY.current === null ? "height 300ms ease-out" : "none" }}
+        className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-success/60 to-success/80"
+        style={{ height: `${pct * 100}%`, transition: startY.current === null ? "height 350ms ease-out" : "none" }}
       />
-      <div className="relative flex h-full flex-col items-center justify-center gap-1 select-none">
-        <ChevronDown className={`h-6 w-6 ${pct > 0.1 ? "animate-bounce" : "animate-pulse"}`} />
-        <p className="text-sm font-bold uppercase tracking-wider">{label}</p>
-        <p className="text-[10px] opacity-70">swipe down</p>
+      <div className="relative flex h-full flex-col items-center justify-center gap-1 select-none text-success">
+        {reached ? (
+          <>
+            <Check className="h-7 w-7 animate-scale-in" strokeWidth={3} />
+            <p className="text-sm font-bold uppercase tracking-wider">Geschafft!</p>
+          </>
+        ) : (
+          <>
+            <ChevronDown className={`h-6 w-6 ${pct > 0.1 ? "animate-bounce" : "animate-pulse"}`} />
+            <p className="text-sm font-bold uppercase tracking-wider">Swipe to complete</p>
+          </>
+        )}
       </div>
     </div>
   );
