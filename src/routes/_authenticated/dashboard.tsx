@@ -20,7 +20,6 @@ import {
   Wallet,
   Sparkles,
   Check,
-  Lock,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -42,7 +41,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { UpgradeBanner } from "@/components/UpgradeBanner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
@@ -290,7 +288,6 @@ function DashboardPage() {
           </h1>
         </div>
         <div className="flex items-center gap-2">
-          <UpgradeBanner />
           <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold tabular-nums text-muted-foreground">
             {accountIndex} of {accountLimit}
           </span>
@@ -318,20 +315,10 @@ function DashboardPage() {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            {atLimit ? (
-              <DropdownMenuItem
-                onClick={() => toast.info("Upgrade your plan to add more accounts (up to 5).")}
-                className="text-muted-foreground"
-              >
-                <Lock className="mr-2 h-4 w-4" />
-                Upgrade for more accounts
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={() => setCreateOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                Create new account
-              </DropdownMenuItem>
-            )}
+            <DropdownMenuItem onClick={() => setCreateOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Create new account
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => setConfirmReset(true)}
