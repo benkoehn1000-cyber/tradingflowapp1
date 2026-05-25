@@ -83,6 +83,7 @@ export type Database = {
       profiles: {
         Row: {
           account_name: string | null
+          account_reset_at: string | null
           avatar_url: string | null
           created_at: string
           currency: string | null
@@ -95,6 +96,7 @@ export type Database = {
         }
         Insert: {
           account_name?: string | null
+          account_reset_at?: string | null
           avatar_url?: string | null
           created_at?: string
           currency?: string | null
@@ -107,6 +109,7 @@ export type Database = {
         }
         Update: {
           account_name?: string | null
+          account_reset_at?: string | null
           avatar_url?: string | null
           created_at?: string
           currency?: string | null
