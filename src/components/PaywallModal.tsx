@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Check, Crown, Sparkles, X, Infinity as InfinityIcon, Camera, Brain, Wallet, Apple } from "lucide-react";
+import { Check, Crown, Sparkles, Infinity as InfinityIcon, Camera, Brain, Wallet, Apple, Loader2 } from "lucide-react";
 import { subscribePaywall } from "@/hooks/use-subscription";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 type Plan = "monthly" | "yearly";
