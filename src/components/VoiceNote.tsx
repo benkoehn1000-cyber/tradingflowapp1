@@ -13,7 +13,7 @@ type Props = {
 
 type SR = any;
 
-export function VoiceNote({ label, value, onChange, placeholder }: Props) {
+export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }: Props) {
   const [open, setOpen] = useState(false);
   const [recording, setRecording] = useState(false);
   const [liveText, setLiveText] = useState("");
