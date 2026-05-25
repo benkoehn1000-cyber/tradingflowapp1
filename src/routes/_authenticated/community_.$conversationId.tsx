@@ -16,6 +16,7 @@ const EMOJIS = ["👍", "❤️", "🔥", "😂", "🙏", "🚀", "💯", "😢"
 function ConversationView() {
   const { conversationId } = Route.useParams();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const userId = useCurrentUser();
   const { data: conv } = useConversation(conversationId);
   const { data: messages = [] } = useMessages(conversationId);
