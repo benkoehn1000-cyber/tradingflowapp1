@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight } from "lucide-react";
+import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 
 export const Route = createFileRoute("/_authenticated/journal")({ component: JournalPage });
 
@@ -20,6 +21,8 @@ type Trade = {
 
 function JournalPage() {
   const navigate = useNavigate();
+  const { canAddTrade } = useSubscription();
+  const handleNew = () => (canAddTrade ? navigate({ to: "/journal/new" }) : openPaywall("trades"));
   const { data: trades = [], isLoading } = useQuery({
     queryKey: ["trades"],
     queryFn: async (): Promise<Trade[]> => {
@@ -40,7 +43,7 @@ function JournalPage() {
           <h1 className="mt-1 text-3xl font-bold tracking-tight">Journey</h1>
         </div>
         <button
-          onClick={() => navigate({ to: "/journal/new" })}
+          onClick={handleNew}
           className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground glow transition-transform active:scale-95"
         >
           <Plus className="h-5 w-5" strokeWidth={2.5} />
@@ -61,7 +64,7 @@ function JournalPage() {
             Upload a chart screenshot — the AI will analyze it automatically.
           </p>
           <button
-            onClick={() => navigate({ to: "/journal/new" })}
+            onClick={handleNew}
             className="mt-5 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
           >
             Add first trade

@@ -40,6 +40,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -82,6 +83,7 @@ function DashboardPage() {
   const [range, setRange] = useState<Range>("1M");
   const [confirmReset, setConfirmReset] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const { isPro } = useSubscription();
 
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["profile", "me"],
@@ -315,7 +317,7 @@ function DashboardPage() {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setCreateOpen(true)}>
+            <DropdownMenuItem onClick={() => (atLimit && !isPro ? openPaywall("accounts") : setCreateOpen(true))}>
               <Plus className="mr-2 h-4 w-4" />
               Create new account
             </DropdownMenuItem>
