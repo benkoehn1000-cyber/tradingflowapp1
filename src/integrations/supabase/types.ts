@@ -509,6 +509,10 @@ export type Database = {
         Returns: boolean
       }
       is_conv_mod: { Args: { _conv: string; _user: string }; Returns: boolean }
+      is_conv_muted: {
+        Args: { _conv: string; _user: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
