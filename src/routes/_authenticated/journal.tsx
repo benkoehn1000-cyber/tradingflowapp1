@@ -64,7 +64,7 @@ function JournalPage() {
             Upload a chart screenshot — the AI will analyze it automatically.
           </p>
           <button
-            onClick={() => navigate({ to: "/journal/new" })}
+            onClick={handleNew}
             className="mt-5 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
           >
             Add first trade
