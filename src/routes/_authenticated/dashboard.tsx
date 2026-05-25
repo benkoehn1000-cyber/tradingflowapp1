@@ -20,7 +20,6 @@ import {
   Wallet,
   Sparkles,
   Check,
-  Lock,
 } from "lucide-react";
 import {
   DropdownMenu,
