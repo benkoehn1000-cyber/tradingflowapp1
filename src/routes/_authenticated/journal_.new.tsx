@@ -103,6 +103,7 @@ function NewTradePage() {
 
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
+    if (!pnl.trim()) return toast.error("P&L fehlt");
     setSaving(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
