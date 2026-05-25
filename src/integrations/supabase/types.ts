@@ -124,6 +124,7 @@ export type Database = {
           currency: string | null
           display_name: string | null
           id: string
+          news_prefs: Json
           onboarding_completed: boolean
           onboarding_data: Json | null
           starting_balance: number | null
@@ -140,6 +141,7 @@ export type Database = {
           currency?: string | null
           display_name?: string | null
           id: string
+          news_prefs?: Json
           onboarding_completed?: boolean
           onboarding_data?: Json | null
           starting_balance?: number | null
@@ -156,6 +158,7 @@ export type Database = {
           currency?: string | null
           display_name?: string | null
           id?: string
+          news_prefs?: Json
           onboarding_completed?: boolean
           onboarding_data?: Json | null
           starting_balance?: number | null

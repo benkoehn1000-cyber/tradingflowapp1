@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS news_prefs jsonb NOT NULL DEFAULT '{}'::jsonb;
