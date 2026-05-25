@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Plus, Check, X, Trash2, ChevronDown, ChevronUp, Target,
+  Plus, Check, X, Trash2, ChevronDown, ChevronUp, Target, Sparkles,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -42,6 +42,39 @@ function GoalsPage() {
       return (data ?? []) as Checkin[];
     },
   });
+
+  const { data: mission } = useQuery({
+    queryKey: ["onboarding_goal"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("goals")
+        .select("custom_goal_text, custom_goal_days, custom_goal_started_at")
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const completeMission = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    haptic("success");
+    await supabase
+      .from("goals")
+      .update({ custom_goal_text: null, custom_goal_days: null, custom_goal_started_at: null })
+      .eq("user_id", user.id);
+    qc.invalidateQueries({ queryKey: ["onboarding_goal"] });
+  };
+
+  const missionText = mission?.custom_goal_text ?? null;
+  const missionDays = mission?.custom_goal_days ?? null;
+  const missionStart = mission?.custom_goal_started_at ? new Date(mission.custom_goal_started_at) : null;
+  let missionDaysLeft: number | null = null;
+  let missionPct = 0;
+  if (missionStart && missionDays) {
+    const elapsed = (Date.now() - missionStart.getTime()) / 86400000;
+    missionDaysLeft = Math.max(0, Math.ceil(missionDays - elapsed));
+    missionPct = Math.max(0, Math.min(100, (elapsed / missionDays) * 100));
+  }
 
   const [addOpen, setAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
@@ -106,7 +139,38 @@ function GoalsPage() {
         </button>
       </div>
 
-      {userGoals.length === 0 ? (
+      {missionText && (
+        <div className="mb-4 overflow-hidden rounded-3xl border border-primary/40 bg-gradient-to-br from-primary/20 via-primary/5 to-transparent p-5 shadow-lg shadow-primary/20">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/25">
+              <Sparkles className="h-5 w-5 text-primary" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] uppercase tracking-widest text-primary/80">Your Mission</p>
+              <p className="mt-1 text-base font-semibold leading-snug">{missionText}</p>
+              {missionDays && (
+                <>
+                  <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{missionDaysLeft} of {missionDays} days left</span>
+                    <span>{Math.round(missionPct)}%</span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
+                    <div className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all" style={{ width: `${missionPct}%` }} />
+                  </div>
+                </>
+              )}
+              <button
+                onClick={completeMission}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-success/20 px-4 py-2.5 text-sm font-semibold text-success transition-all hover:bg-success/30 active:scale-95"
+              >
+                <Check className="h-4 w-4" strokeWidth={3} /> Mark as completed
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {userGoals.length === 0 && !missionText ? (
         <div className="glass mt-10 rounded-3xl p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
             <Target className="h-7 w-7 text-primary" />
