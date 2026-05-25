@@ -543,7 +543,7 @@ function ConversationView() {
                           setReplyTo(null);
                           setTradePicker(false);
                         } catch (e: any) {
-                          toast.error(e?.message ?? "Senden fehlgeschlagen");
+                          toast.error(friendlyError(e));
                         } finally {
                           setSending(false);
                         }
