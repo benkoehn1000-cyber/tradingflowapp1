@@ -59,8 +59,8 @@ function AuthLayout() {
     if (typeof window === "undefined") return;
     if (isOnboarding) return;
     if (!location.pathname || location.pathname === "/") return;
-    localStorage.setItem("tj_last_route", location.pathname + location.search);
-  }, [location.pathname, location.search, isOnboarding]);
+    localStorage.setItem("tj_last_route", `${window.location.pathname}${window.location.search}`);
+  }, [location.pathname, isOnboarding]);
 
   if (!ready) {
     return (

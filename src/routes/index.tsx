@@ -10,8 +10,11 @@ export const Route = createFileRoute("/")({
     if (!data.session) throw redirect({ to: "/login" });
 
     const last = localStorage.getItem(LAST_ROUTE_KEY);
-    if (last && last.startsWith("/") && last !== "/") {
+    if (last && last.startsWith("/") && last !== "/" && !last.includes("[object Object]")) {
       throw redirect({ href: last });
+    }
+    if (last?.includes("[object Object]")) {
+      localStorage.removeItem(LAST_ROUTE_KEY);
     }
     throw redirect({ to: "/dashboard" });
   },
