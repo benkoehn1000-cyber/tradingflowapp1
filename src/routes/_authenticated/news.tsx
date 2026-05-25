@@ -86,8 +86,16 @@ function NewsPage() {
   const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
-  const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
-  const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
+  const [impactFilter, setImpactFilter] = useState<Set<string>>(new Set());
+
+  function toggleImpact(impact: string) {
+    setImpactFilter((prev) => {
+      const next = new Set(prev);
+      if (next.has(impact)) next.delete(impact);
+      else next.add(impact);
+      return next;
+    });
+  }
   const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(new Set());
   const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
