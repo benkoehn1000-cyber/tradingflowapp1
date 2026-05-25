@@ -28,6 +28,9 @@ function ConversationView() {
   const [sending, setSending] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const [actionMsg, setActionMsg] = useState<Message | null>(null);
+  const [tradePicker, setTradePicker] = useState(false);
+  const [trades, setTrades] = useState<any[]>([]);
+  const [loadingTrades, setLoadingTrades] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
