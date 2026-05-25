@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2 } from "lucide-react";
+import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2, Clock, Ban, ShieldOff } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useConversation, useMessages, useMembers, useCurrentUser, useTyping, sendMessage, uploadChatImage, type Message } from "@/hooks/use-community";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -15,6 +16,7 @@ const EMOJIS = ["👍", "❤️", "🔥", "😂", "🙏", "🚀", "💯", "😢"
 function ConversationView() {
   const { conversationId } = Route.useParams();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const userId = useCurrentUser();
   const { data: conv } = useConversation(conversationId);
   const { data: messages = [] } = useMessages(conversationId);
@@ -90,6 +92,48 @@ function ConversationView() {
     if (m.content) navigator.clipboard.writeText(m.content);
     toast.success("Copied");
     setActionMsg(null);
+  };
+
+  const refreshMembers = () => qc.invalidateQueries({ queryKey: ["community", "members", conversationId] });
+
+  const handleTimeout = async (targetUserId: string, days: number) => {
+    const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+    // Ensure row exists (global chat members are auto-added; for safety upsert)
+    const { error: upErr } = await supabase
+      .from("conversation_members")
+      .upsert(
+        { conversation_id: conversationId, user_id: targetUserId, muted_until: until, role: "member" },
+        { onConflict: "conversation_id,user_id" },
+      );
+    if (upErr) { toast.error(upErr.message); return; }
+    toast.success(`Timeout für ${days} Tage gesetzt`);
+    setActionMsg(null);
+    refreshMembers();
+  };
+
+  const handleBan = async (targetUserId: string) => {
+    const { error } = await supabase
+      .from("conversation_members")
+      .upsert(
+        { conversation_id: conversationId, user_id: targetUserId, banned: true, role: "member" },
+        { onConflict: "conversation_id,user_id" },
+      );
+    if (error) { toast.error(error.message); return; }
+    toast.success("Nutzer gebannt");
+    setActionMsg(null);
+    refreshMembers();
+  };
+
+  const handleUnban = async (targetUserId: string) => {
+    const { error } = await supabase
+      .from("conversation_members")
+      .update({ banned: false, muted_until: null })
+      .eq("conversation_id", conversationId)
+      .eq("user_id", targetUserId);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Aufgehoben");
+    setActionMsg(null);
+    refreshMembers();
   };
 
   return (
@@ -328,6 +372,46 @@ function ConversationView() {
                 <Trash2 className="h-4 w-4" /> Delete
               </button>
             )}
+            {isAdmin && actionMsg.sender_id !== userId && !isDM && (() => {
+              const target = memberById[actionMsg.sender_id];
+              const targetRole = target?.role;
+              // Don't allow moderating owner/admin
+              if (targetRole === "owner" || targetRole === "admin") return null;
+              const isBanned = target?.banned;
+              const isMuted = target?.muted_until && new Date(target.muted_until) > new Date();
+              return (
+                <>
+                  <div className="mt-2 mb-1 px-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Moderation
+                  </div>
+                  {(isBanned || isMuted) && (
+                    <button
+                      onClick={() => handleUnban(actionMsg.sender_id)}
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-secondary"
+                    >
+                      <ShieldOff className="h-4 w-4" /> Bann / Timeout aufheben
+                    </button>
+                  )}
+                  {[5, 15, 30].map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => handleTimeout(actionMsg.sender_id, d)}
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-secondary"
+                    >
+                      <Clock className="h-4 w-4" /> Timeout {d} Tage
+                    </button>
+                  ))}
+                  {!isBanned && (
+                    <button
+                      onClick={() => handleBan(actionMsg.sender_id)}
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm text-destructive hover:bg-destructive/10"
+                    >
+                      <Ban className="h-4 w-4" /> Bannen
+                    </button>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
