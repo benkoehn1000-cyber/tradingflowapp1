@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowRight, Check, Sparkles, Loader2, ChevronDown, Target } from "lucide-react";
+import { ArrowRight, Check, Sparkles, Loader2, ChevronDown, Target, User, Wallet } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
@@ -57,6 +57,14 @@ const STEPS: Step[] = [
   },
 ];
 
+const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY"];
+
+// Step layout: 0 = account, 1..STEPS.length = questions, STEPS.length+1 = goal
+const ACCOUNT_STEP = 0;
+const QUESTION_OFFSET = 1;
+const TOTAL_STEPS = STEPS.length + 2;
+const GOAL_STEP = STEPS.length + 1;
+
 function OnboardingPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
@@ -66,21 +74,40 @@ function OnboardingPage() {
   const [revealCount, setRevealCount] = useState(0);
   const [phase, setPhase] = useState<"reveal" | "loading" | "done">("reveal");
 
+  // Account-Step state
+  const [accountName, setAccountName] = useState("");
+  const [balance, setBalance] = useState<string>("");
+  const [currency, setCurrency] = useState<string>("EUR");
+
   // Goal-Step state
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState<number>(30);
 
-  const isGoalStep = step === STEPS.length;
-  const current = STEPS[step];
-  const selected = !isGoalStep && current ? (answers[current.key] ?? []) : [];
-  const canNext = isGoalStep ? goalText.trim().length > 2 && goalDays > 0 : selected.length > 0;
+  const isAccountStep = step === ACCOUNT_STEP;
+  const isGoalStep = step === GOAL_STEP;
+  const questionIndex = step - QUESTION_OFFSET;
+  const current = !isAccountStep && !isGoalStep ? STEPS[questionIndex] : null;
+  const selected = current ? (answers[current.key] ?? []) : [];
+
+  const balanceNum = Number(balance);
+  const accountValid =
+    accountName.trim().length >= 2 &&
+    balance.trim().length > 0 &&
+    !Number.isNaN(balanceNum) &&
+    balanceNum >= 0;
+
+  const canNext = isAccountStep
+    ? accountValid
+    : isGoalStep
+      ? goalText.trim().length > 2 && goalDays > 0
+      : selected.length > 0;
   const isLast = isGoalStep;
 
-  const visibleLimit = !isGoalStep && current
+  const visibleLimit = current
     ? (expanded[current.key] ? current.options.length : current.initialVisible ?? current.options.length)
     : 0;
-  const visibleOptions = !isGoalStep && current ? current.options.slice(0, visibleLimit) : [];
-  const hiddenCount = !isGoalStep && current ? current.options.length - visibleLimit : 0;
+  const visibleOptions = current ? current.options.slice(0, visibleLimit) : [];
+  const hiddenCount = current ? current.options.length - visibleLimit : 0;
 
   const allPicked = STEPS.flatMap((s) => (answers[s.key] ?? []).map((v) => ({ key: s.key, value: v })));
 
@@ -105,7 +132,11 @@ function OnboardingPage() {
     setPhase("reveal");
     setRevealCount(0);
 
-    const reveal = [...allPicked, { key: "goal", value: `${goalText} · ${goalDays}d` }];
+    const reveal = [
+      { key: "account", value: `${accountName} · ${balanceNum.toLocaleString()} ${currency}` },
+      ...allPicked,
+      { key: "goal", value: `${goalText} · ${goalDays}d` },
+    ];
     for (let i = 1; i <= reveal.length; i++) {
       await new Promise((r) => setTimeout(r, 140));
       setRevealCount(i);
@@ -120,7 +151,14 @@ function OnboardingPage() {
 
       const { error: pErr } = await supabase
         .from("profiles")
-        .update({ onboarding_completed: true, onboarding_data: answers })
+        .update({
+          onboarding_completed: true,
+          onboarding_data: answers,
+          account_name: accountName.trim(),
+          starting_balance: balanceNum,
+          currency,
+          display_name: accountName.trim(),
+        })
         .eq("id", uid);
       if (pErr) throw pErr;
 
@@ -148,10 +186,12 @@ function OnboardingPage() {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
 
-  const totalSteps = STEPS.length + 1;
-
   if (finalizing) {
-    const reveal = [...allPicked, { key: "goal", value: `${goalText} · ${goalDays}d` }];
+    const reveal = [
+      { key: "account", value: `${accountName} · ${balanceNum.toLocaleString()} ${currency}` },
+      ...allPicked,
+      { key: "goal", value: `${goalText} · ${goalDays}d` },
+    ];
     return (
       <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10 text-center">
         <div className="mb-10 flex max-w-sm flex-wrap justify-center gap-2">
@@ -177,7 +217,7 @@ function OnboardingPage() {
           </div>
         </div>
         <h2 className="text-2xl font-bold tracking-tight animate-fade-in">
-          {phase === "reveal" && "Your answers"}
+          {phase === "reveal" && "Your setup"}
           {phase === "loading" && "We're building TradeJourney for you"}
           {phase === "done" && "Ready."}
         </h2>
@@ -193,7 +233,7 @@ function OnboardingPage() {
   return (
     <div className="flex min-h-screen flex-col px-5 pt-14 pb-8">
       <div className="mb-8 flex items-center gap-1.5">
-        {Array.from({ length: totalSteps }).map((_, i) => (
+        {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
           <div
             key={i}
             className={`h-1 flex-1 rounded-full transition-all ${
@@ -204,10 +244,74 @@ function OnboardingPage() {
       </div>
 
       <p className="text-xs uppercase tracking-widest text-muted-foreground">
-        Step {step + 1} of {totalSteps}
+        Step {step + 1} of {TOTAL_STEPS}
       </p>
 
-      {isGoalStep ? (
+      {isAccountStep ? (
+        <>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight">Create your account</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Set up your trading account. You can change this later.
+          </p>
+
+          <div className="mt-8 space-y-5">
+            <div>
+              <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
+                Account name
+              </label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  value={accountName}
+                  onChange={(e) => setAccountName(e.target.value)}
+                  placeholder="e.g. Main Account"
+                  className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
+                Starting balance
+              </label>
+              <div className="relative">
+                <Wallet className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  inputMode="decimal"
+                  value={balance}
+                  onChange={(e) => setBalance(e.target.value.replace(",", "."))}
+                  placeholder="10000"
+                  className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-20 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
+                  {currency}
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
+                Currency
+              </label>
+              <div className="grid grid-cols-5 gap-2">
+                {CURRENCIES.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setCurrency(c)}
+                    className={`rounded-2xl border py-3 text-sm font-medium transition-all active:scale-[0.98] ${
+                      currency === c
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border bg-secondary/40 text-muted-foreground"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      ) : isGoalStep ? (
         <>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Set your first goal</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -263,7 +367,7 @@ function OnboardingPage() {
             </div>
           </div>
         </>
-      ) : (
+      ) : current ? (
         <>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">{current.title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{current.subtitle}</p>
@@ -303,7 +407,7 @@ function OnboardingPage() {
             )}
           </div>
         </>
-      )}
+      ) : null}
 
       <div className="mt-auto pt-8">
         <button
@@ -314,7 +418,7 @@ function OnboardingPage() {
           {isLast ? "Done" : "Next"}
           <ArrowRight className="h-4 w-4" />
         </button>
-        {!isGoalStep && current?.multi && (
+        {current?.multi && (
           <p className="mt-3 text-center text-[11px] text-muted-foreground">Multiple selection allowed</p>
         )}
       </div>
