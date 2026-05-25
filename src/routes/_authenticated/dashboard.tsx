@@ -41,7 +41,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { UpgradeBanner } from "@/components/UpgradeBanner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
