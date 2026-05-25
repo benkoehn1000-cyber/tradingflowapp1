@@ -290,43 +290,79 @@ function TradeDetailPage() {
       )}
 
       {/* Trade levels */}
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        <Stat label="Entry" value={trade.entry} />
-        <Stat label="Stop Loss" value={trade.stop_loss} />
-        <Stat label="Take Profit" value={trade.take_profits?.[0] ?? trade.take_profit} />
-      </div>
-      {trade.take_profits && trade.take_profits.length > 1 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {trade.take_profits.slice(1).map((tp, i) => (
-            <span key={i} className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold tabular-nums">
-              TP{i + 2} {tp}
-            </span>
-          ))}
+      {editing ? (
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <EditField label="Entry" value={form.entry} onChange={(v) => setForm({ ...form, entry: v })} type="number" />
+          <EditField label="Stop Loss" value={form.stop_loss} onChange={(v) => setForm({ ...form, stop_loss: v })} type="number" />
+          <EditField label="Take Profit" value={form.take_profit} onChange={(v) => setForm({ ...form, take_profit: v })} type="number" />
         </div>
+      ) : (
+        <>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <Stat label="Entry" value={trade.entry} />
+            <Stat label="Stop Loss" value={trade.stop_loss} />
+            <Stat label="Take Profit" value={trade.take_profits?.[0] ?? trade.take_profit} />
+          </div>
+          {trade.take_profits && trade.take_profits.length > 1 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {trade.take_profits.slice(1).map((tp, i) => (
+                <span key={i} className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold tabular-nums">
+                  TP{i + 2} {tp}
+                </span>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {/* Notes (memo transcript + audio) */}
-      {(trade.notes || trade.notes_audio_url) && (
+      {editing ? (
         <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
-          {trade.notes_audio_url && <AudioPlayer src={trade.notes_audio_url} />}
-          {trade.notes && (
-            <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.notes_audio_url ? "mt-3" : ""}`}>
-              {trade.notes}
-            </p>
-          )}
+          {trade.notes_audio_url && <div className="mb-3"><AudioPlayer src={trade.notes_audio_url} /></div>}
+          <textarea
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            placeholder="Notes…"
+            rows={4}
+            className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+          />
         </Section>
+      ) : (
+        (trade.notes || trade.notes_audio_url) && (
+          <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
+            {trade.notes_audio_url && <AudioPlayer src={trade.notes_audio_url} />}
+            {trade.notes && (
+              <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.notes_audio_url ? "mt-3" : ""}`}>
+                {trade.notes}
+              </p>
+            )}
+          </Section>
+        )
       )}
 
       {/* Emotion */}
-      {(trade.emotion || trade.emotion_audio_url) && (
+      {editing ? (
         <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
-          {trade.emotion_audio_url && <AudioPlayer src={trade.emotion_audio_url} />}
-          {trade.emotion && (
-            <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.emotion_audio_url ? "mt-3" : ""}`}>
-              {trade.emotion}
-            </p>
-          )}
+          {trade.emotion_audio_url && <div className="mb-3"><AudioPlayer src={trade.emotion_audio_url} /></div>}
+          <textarea
+            value={form.emotion}
+            onChange={(e) => setForm({ ...form, emotion: e.target.value })}
+            placeholder="How did you feel?"
+            rows={3}
+            className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+          />
         </Section>
+      ) : (
+        (trade.emotion || trade.emotion_audio_url) && (
+          <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
+            {trade.emotion_audio_url && <AudioPlayer src={trade.emotion_audio_url} />}
+            {trade.emotion && (
+              <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.emotion_audio_url ? "mt-3" : ""}`}>
+                {trade.emotion}
+              </p>
+            )}
+          </Section>
+        )
       )}
 
       {/* Tags */}
