@@ -77,11 +77,16 @@ function ConversationView() {
     if (!userId) return;
     const txt = input.trim();
     if (!txt || sending) return;
+    if (cooldown > 0) {
+      toast.error(`Bitte warte ${cooldown}s bevor du erneut schreibst.`);
+      return;
+    }
     setSending(true);
     setInput("");
     try {
       await sendMessage({ conversationId, senderId: userId, content: txt, replyToId: replyTo?.id });
       setReplyTo(null);
+      setCooldown(COOLDOWN_SECONDS);
     } catch (e: any) {
       toast.error(friendlyError(e));
       setInput(txt);
