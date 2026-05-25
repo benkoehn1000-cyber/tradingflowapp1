@@ -176,6 +176,7 @@ function NewTradePage() {
 
   return (
     <div className="px-5 pt-12 pb-8">
+      <PaywallModal open={paywall} onClose={() => setPaywall(false)} reason="daily_limit" />
       <button onClick={() => navigate({ to: "/journal" })} className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl glass">
         <ArrowLeft className="h-4 w-4" />
       </button>
