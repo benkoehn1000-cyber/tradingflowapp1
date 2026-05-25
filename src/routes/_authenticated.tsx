@@ -50,7 +50,7 @@ function AuthLayout() {
     const KEY = "zt_paywall_shown";
     if (sessionStorage.getItem(KEY)) return;
     sessionStorage.setItem(KEY, "1");
-    const t = setTimeout(() => openPaywall("generic"), 800);
+    const t = setTimeout(() => openProTeaser(), 800);
     return () => clearTimeout(t);
   }, [ready, subLoading, isPro, isOnboarding, needsOnboarding]);
 
