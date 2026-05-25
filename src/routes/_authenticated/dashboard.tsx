@@ -182,13 +182,18 @@ function DashboardPage() {
 
   const equity = useMemo(() => {
     let acc = startingBalance;
-    return trades
+    const points = trades
       .filter((t) => now - new Date(t.traded_at).getTime() <= ms[range])
       .map((t) => {
         acc += Number(t.pnl) || 0;
         return { date: t.traded_at, value: Number(acc.toFixed(2)) };
       });
-  }, [trades, range, startingBalance]);
+    if (points.length === 0) return points;
+    // Prepend a baseline point so a single trade still draws a line/area
+    const firstTs = new Date(points[0].date).getTime();
+    const baseTs = Math.max(resetAt || firstTs - 86_400_000, firstTs - 86_400_000);
+    return [{ date: new Date(baseTs).toISOString(), value: Number(startingBalance.toFixed(2)) }, ...points];
+  }, [trades, range, startingBalance, resetAt]);
 
   const totalPnl = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
   const balance = startingBalance + totalPnl;
