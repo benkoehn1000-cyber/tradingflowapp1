@@ -315,20 +315,10 @@ function DashboardPage() {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            {atLimit ? (
-              <DropdownMenuItem
-                onClick={() => toast.info("Upgrade your plan to add more accounts (up to 5).")}
-                className="text-muted-foreground"
-              >
-                <Lock className="mr-2 h-4 w-4" />
-                Upgrade for more accounts
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={() => setCreateOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                Create new account
-              </DropdownMenuItem>
-            )}
+            <DropdownMenuItem onClick={() => setCreateOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Create new account
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => setConfirmReset(true)}
