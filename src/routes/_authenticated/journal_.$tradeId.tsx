@@ -127,16 +127,45 @@ function TradeDetailPage() {
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <button
-          onClick={() => (confirmDelete ? del.mutate() : setConfirmDelete(true))}
-          className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 ${
-            confirmDelete ? "bg-destructive text-destructive-foreground" : "glass text-muted-foreground"
-          }`}
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          {confirmDelete ? "Tap again to confirm" : "Delete"}
-        </button>
+        <div className="flex items-center gap-2">
+          {editing ? (
+            <>
+              <button
+                onClick={() => { setForm(tradeToForm(trade)); setEditing(false); }}
+                className="flex items-center gap-1.5 rounded-2xl glass px-3 py-2 text-xs font-semibold text-muted-foreground active:scale-95"
+              >
+                <X className="h-3.5 w-3.5" /> Cancel
+              </button>
+              <button
+                onClick={() => save.mutate()}
+                disabled={save.isPending}
+                className="flex items-center gap-1.5 rounded-2xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground active:scale-95 disabled:opacity-60"
+              >
+                <Check className="h-3.5 w-3.5" /> {save.isPending ? "Saving…" : "Save"}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => setEditing(true)}
+                className="flex items-center gap-1.5 rounded-2xl glass px-3 py-2 text-xs font-semibold text-muted-foreground active:scale-95"
+              >
+                <Pencil className="h-3.5 w-3.5" /> Edit
+              </button>
+              <button
+                onClick={() => (confirmDelete ? del.mutate() : setConfirmDelete(true))}
+                className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 ${
+                  confirmDelete ? "bg-destructive text-destructive-foreground" : "glass text-muted-foreground"
+                }`}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {confirmDelete ? "Tap again to confirm" : "Delete"}
+              </button>
+            </>
+          )}
+        </div>
       </div>
+
 
       {/* Headline */}
       <div className="flex items-start justify-between gap-3">
