@@ -38,6 +38,8 @@ function TradeDetailPage() {
   const qc = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<EditForm>(EMPTY_FORM);
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
@@ -50,6 +52,26 @@ function TradeDetailPage() {
       if (error) throw error;
       return data as Trade | null;
     },
+  });
+
+  // hydrate form when trade loads or edit opens
+  useEffect(() => {
+    if (trade) setForm(tradeToForm(trade));
+  }, [trade]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const patch = formToPatch(form);
+      const { error } = await supabase.from("trades").update(patch).eq("id", tradeId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Trade updated");
+      qc.invalidateQueries({ queryKey: ["trade", tradeId] });
+      qc.invalidateQueries({ queryKey: ["trades"] });
+      setEditing(false);
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Update failed"),
   });
 
   const del = useMutation({
