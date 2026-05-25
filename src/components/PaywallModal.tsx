@@ -18,8 +18,6 @@ export function PaywallModal() {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>("generic");
   const [plan, setPlan] = useState<Plan>("yearly");
-  const [loading, setLoading] = useState(false);
-  const { refresh } = useSubscription();
 
   useEffect(() => {
     return subscribePaywall((r) => {
@@ -42,25 +40,20 @@ export function PaywallModal() {
       ? "Free plan: 1 trading account. Go Pro for unlimited."
       : "Take your trading journal to the next level.";
 
-  const handleUpgrade = async () => {
-    setLoading(true);
-    try {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) throw new Error("Not signed in");
-      // Demo upgrade — wire to real payments later
-      const { error } = await supabase
-        .from("profiles")
-        .update({ subscription_tier: "pro" })
-        .eq("id", u.user.id);
-      if (error) throw error;
-      toast.success("Welcome to Pro! 🎉");
-      refresh();
-      setOpen(false);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Upgrade failed");
-    } finally {
-      setLoading(false);
+  const handleApplePay = () => {
+    // Apple In-App Purchase only runs inside the native iOS app (StoreKit).
+    // The web preview can't trigger the StoreKit sheet.
+    const isIOSApp =
+      typeof window !== "undefined" &&
+      ((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ?? false);
+    if (!isIOSApp) {
+      toast.error("Apple Pay is only available in the iOS app", {
+        description: "Open Zesty on your iPhone to subscribe via Apple.",
+      });
+      return;
     }
+    toast.info("Opening Apple Pay…");
+    // Real StoreKit / RevenueCat purchase flow will be wired here.
   };
 
   return (
