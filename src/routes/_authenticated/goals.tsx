@@ -341,7 +341,7 @@ function CompletedGoalRow({ goal, onDelete }: { goal: UserGoal; onDelete: () => 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold line-through decoration-success/40">{goal.title}</p>
         <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-          {elapsedDays} of {goal.target_days} days
+          Completed in {elapsedDays}/{goal.target_days} days
         </p>
       </div>
       <button
