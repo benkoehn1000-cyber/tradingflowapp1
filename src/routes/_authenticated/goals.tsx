@@ -329,9 +329,10 @@ function GoalCard({
 
 function CompletedGoalRow({ goal, onDelete }: { goal: UserGoal; onDelete: () => void }) {
   const completedAt = goal.completed_at ? new Date(goal.completed_at) : null;
-  const label = completedAt
-    ? completedAt.toLocaleDateString(undefined, { day: "numeric", month: "short" })
-    : "";
+  const createdAt = new Date(goal.created_at);
+  const elapsedDays = completedAt
+    ? Math.max(1, Math.ceil((completedAt.getTime() - createdAt.getTime()) / 86400000))
+    : 0;
   return (
     <div className="animate-fade-in group flex items-center gap-3 rounded-2xl border border-success/20 bg-gradient-to-r from-success/10 to-transparent px-4 py-3">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-success/20 text-success ring-1 ring-success/30">
@@ -339,7 +340,9 @@ function CompletedGoalRow({ goal, onDelete }: { goal: UserGoal; onDelete: () => 
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold line-through decoration-success/40">{goal.title}</p>
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Completed · {label}</p>
+        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+          {elapsedDays} of {goal.target_days} days
+        </p>
       </div>
       <button
         onClick={onDelete}
