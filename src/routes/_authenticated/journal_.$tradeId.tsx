@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn } from "lucide-react";
+import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check } from "lucide-react";
 import { toast } from "sonner";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
@@ -32,12 +32,82 @@ type Trade = {
   traded_at: string;
 };
 
+type EditForm = {
+  asset: string;
+  direction: "long" | "short" | null;
+  outcome: "win" | "loss" | "breakeven" | null;
+  pnl: string;
+  rr: string;
+  entry: string;
+  stop_loss: string;
+  take_profit: string;
+  notes: string;
+  emotion: string;
+};
+
+const EMPTY_FORM: EditForm = {
+  asset: "",
+  direction: null,
+  outcome: null,
+  pnl: "",
+  rr: "",
+  entry: "",
+  stop_loss: "",
+  take_profit: "",
+  notes: "",
+  emotion: "",
+};
+
+const tradeToForm = (t: Trade | null | undefined): EditForm =>
+  t
+    ? {
+        asset: t.asset ?? "",
+        direction: t.direction,
+        outcome: t.outcome,
+        pnl: t.pnl != null ? String(t.pnl) : "",
+        rr: t.rr != null ? String(t.rr) : "",
+        entry: t.entry != null ? String(t.entry) : "",
+        stop_loss: t.stop_loss != null ? String(t.stop_loss) : "",
+        take_profit: (t.take_profits?.[0] ?? t.take_profit) != null
+          ? String(t.take_profits?.[0] ?? t.take_profit)
+          : "",
+        notes: t.notes ?? "",
+        emotion: t.emotion ?? "",
+      }
+    : EMPTY_FORM;
+
+const numOrNull = (v: string) => {
+  const s = v.trim();
+  if (!s) return null;
+  const n = Number(s);
+  return isNaN(n) ? null : n;
+};
+
+const formToPatch = (f: EditForm) => {
+  const tp = numOrNull(f.take_profit);
+  return {
+    asset: f.asset.trim() || null,
+    direction: f.direction,
+    outcome: f.outcome,
+    pnl: numOrNull(f.pnl),
+    rr: numOrNull(f.rr),
+    entry: numOrNull(f.entry),
+    stop_loss: numOrNull(f.stop_loss),
+    take_profit: tp,
+    take_profits: tp != null ? [tp] : null,
+    notes: f.notes.trim() || null,
+    emotion: f.emotion.trim() || null,
+  };
+};
+
 function TradeDetailPage() {
   const { tradeId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<EditForm>(EMPTY_FORM);
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
@@ -50,6 +120,26 @@ function TradeDetailPage() {
       if (error) throw error;
       return data as Trade | null;
     },
+  });
+
+  // hydrate form when trade loads or edit opens
+  useEffect(() => {
+    if (trade) setForm(tradeToForm(trade));
+  }, [trade]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const patch = formToPatch(form);
+      const { error } = await supabase.from("trades").update(patch).eq("id", tradeId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Trade updated");
+      qc.invalidateQueries({ queryKey: ["trade", tradeId] });
+      qc.invalidateQueries({ queryKey: ["trades"] });
+      setEditing(false);
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Update failed"),
   });
 
   const del = useMutation({
@@ -105,53 +195,133 @@ function TradeDetailPage() {
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <button
-          onClick={() => (confirmDelete ? del.mutate() : setConfirmDelete(true))}
-          className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 ${
-            confirmDelete ? "bg-destructive text-destructive-foreground" : "glass text-muted-foreground"
-          }`}
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          {confirmDelete ? "Tap again to confirm" : "Delete"}
-        </button>
-      </div>
-
-      {/* Headline */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-            {new Date(trade.traded_at).toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
-          </p>
-          <h1 className="mt-1 truncate text-3xl font-extrabold tracking-tight">{headline}</h1>
-          <div className="mt-2 flex items-center gap-2">
-            {trade.direction && (
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                  trade.direction === "long" ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+        <div className="flex items-center gap-2">
+          {editing ? (
+            <>
+              <button
+                onClick={() => { setForm(tradeToForm(trade)); setEditing(false); }}
+                className="flex items-center gap-1.5 rounded-2xl glass px-3 py-2 text-xs font-semibold text-muted-foreground active:scale-95"
+              >
+                <X className="h-3.5 w-3.5" /> Cancel
+              </button>
+              <button
+                onClick={() => save.mutate()}
+                disabled={save.isPending}
+                className="flex items-center gap-1.5 rounded-2xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground active:scale-95 disabled:opacity-60"
+              >
+                <Check className="h-3.5 w-3.5" /> {save.isPending ? "Saving…" : "Save"}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => setEditing(true)}
+                className="flex items-center gap-1.5 rounded-2xl glass px-3 py-2 text-xs font-semibold text-muted-foreground active:scale-95"
+              >
+                <Pencil className="h-3.5 w-3.5" /> Edit
+              </button>
+              <button
+                onClick={() => (confirmDelete ? del.mutate() : setConfirmDelete(true))}
+                className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 ${
+                  confirmDelete ? "bg-destructive text-destructive-foreground" : "glass text-muted-foreground"
                 }`}
               >
-                {trade.direction}
-              </span>
-            )}
-            {trade.outcome && (
-              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                {trade.outcome}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className={`text-right ${color}`}>
-          <div className="flex items-center justify-end gap-1.5">
-            <Icon className="h-5 w-5" />
-            <span className="text-3xl font-extrabold tabular-nums">
-              {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
-            </span>
-          </div>
-          {trade.rr != null && (
-            <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">RR {trade.rr}</p>
+                <Trash2 className="h-3.5 w-3.5" />
+                {confirmDelete ? "Tap again to confirm" : "Delete"}
+              </button>
+            </>
           )}
         </div>
       </div>
+
+
+      {/* Headline */}
+      {editing ? (
+        <div className="space-y-3">
+          <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
+            {new Date(trade.traded_at).toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <EditField label="Asset" value={form.asset} onChange={(v) => setForm({ ...form, asset: v })} placeholder="BTC" />
+            <div>
+              <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Direction</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(["long", "short"] as const).map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => setForm({ ...form, direction: form.direction === d ? null : d })}
+                    className={`rounded-xl px-2 py-2 text-xs font-bold uppercase tracking-wider active:scale-95 ${
+                      form.direction === d
+                        ? d === "long" ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"
+                        : "bg-secondary text-muted-foreground"
+                    }`}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <EditField label="P&L (€)" value={form.pnl} onChange={(v) => setForm({ ...form, pnl: v })} type="number" placeholder="e.g. 125" />
+            <EditField label="RR" value={form.rr} onChange={(v) => setForm({ ...form, rr: v })} type="number" placeholder="1.5" />
+          </div>
+          <div>
+            <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Outcome</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(["win", "loss", "breakeven"] as const).map((o) => (
+                <button
+                  key={o}
+                  onClick={() => setForm({ ...form, outcome: form.outcome === o ? null : o })}
+                  className={`rounded-xl px-2 py-2 text-xs font-bold uppercase tracking-wider active:scale-95 ${
+                    form.outcome === o
+                      ? o === "win" ? "bg-success text-success-foreground" : o === "loss" ? "bg-destructive text-destructive-foreground" : "bg-secondary text-foreground"
+                      : "bg-secondary text-muted-foreground"
+                  }`}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
+              {new Date(trade.traded_at).toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+            </p>
+            <h1 className="mt-1 truncate text-3xl font-extrabold tracking-tight">{headline}</h1>
+            <div className="mt-2 flex items-center gap-2">
+              {trade.direction && (
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                    trade.direction === "long" ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+                  }`}
+                >
+                  {trade.direction}
+                </span>
+              )}
+              {trade.outcome && (
+                <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {trade.outcome}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className={`text-right ${color}`}>
+            <div className="flex items-center justify-end gap-1.5">
+              <Icon className="h-5 w-5" />
+              <span className="text-3xl font-extrabold tabular-nums">
+                {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
+              </span>
+            </div>
+            {trade.rr != null && (
+              <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">RR {trade.rr}</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Chart */}
       {trade.image_url && (
@@ -188,43 +358,79 @@ function TradeDetailPage() {
       )}
 
       {/* Trade levels */}
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        <Stat label="Entry" value={trade.entry} />
-        <Stat label="Stop Loss" value={trade.stop_loss} />
-        <Stat label="Take Profit" value={trade.take_profits?.[0] ?? trade.take_profit} />
-      </div>
-      {trade.take_profits && trade.take_profits.length > 1 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {trade.take_profits.slice(1).map((tp, i) => (
-            <span key={i} className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold tabular-nums">
-              TP{i + 2} {tp}
-            </span>
-          ))}
+      {editing ? (
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <EditField label="Entry" value={form.entry} onChange={(v) => setForm({ ...form, entry: v })} type="number" />
+          <EditField label="Stop Loss" value={form.stop_loss} onChange={(v) => setForm({ ...form, stop_loss: v })} type="number" />
+          <EditField label="Take Profit" value={form.take_profit} onChange={(v) => setForm({ ...form, take_profit: v })} type="number" />
         </div>
+      ) : (
+        <>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <Stat label="Entry" value={trade.entry} />
+            <Stat label="Stop Loss" value={trade.stop_loss} />
+            <Stat label="Take Profit" value={trade.take_profits?.[0] ?? trade.take_profit} />
+          </div>
+          {trade.take_profits && trade.take_profits.length > 1 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {trade.take_profits.slice(1).map((tp, i) => (
+                <span key={i} className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold tabular-nums">
+                  TP{i + 2} {tp}
+                </span>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {/* Notes (memo transcript + audio) */}
-      {(trade.notes || trade.notes_audio_url) && (
+      {editing ? (
         <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
-          {trade.notes_audio_url && <AudioPlayer src={trade.notes_audio_url} />}
-          {trade.notes && (
-            <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.notes_audio_url ? "mt-3" : ""}`}>
-              {trade.notes}
-            </p>
-          )}
+          {trade.notes_audio_url && <div className="mb-3"><AudioPlayer src={trade.notes_audio_url} /></div>}
+          <textarea
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            placeholder="Notes…"
+            rows={4}
+            className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+          />
         </Section>
+      ) : (
+        (trade.notes || trade.notes_audio_url) && (
+          <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
+            {trade.notes_audio_url && <AudioPlayer src={trade.notes_audio_url} />}
+            {trade.notes && (
+              <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.notes_audio_url ? "mt-3" : ""}`}>
+                {trade.notes}
+              </p>
+            )}
+          </Section>
+        )
       )}
 
       {/* Emotion */}
-      {(trade.emotion || trade.emotion_audio_url) && (
+      {editing ? (
         <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
-          {trade.emotion_audio_url && <AudioPlayer src={trade.emotion_audio_url} />}
-          {trade.emotion && (
-            <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.emotion_audio_url ? "mt-3" : ""}`}>
-              {trade.emotion}
-            </p>
-          )}
+          {trade.emotion_audio_url && <div className="mb-3"><AudioPlayer src={trade.emotion_audio_url} /></div>}
+          <textarea
+            value={form.emotion}
+            onChange={(e) => setForm({ ...form, emotion: e.target.value })}
+            placeholder="How did you feel?"
+            rows={3}
+            className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+          />
         </Section>
+      ) : (
+        (trade.emotion || trade.emotion_audio_url) && (
+          <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
+            {trade.emotion_audio_url && <AudioPlayer src={trade.emotion_audio_url} />}
+            {trade.emotion && (
+              <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.emotion_audio_url ? "mt-3" : ""}`}>
+                {trade.emotion}
+              </p>
+            )}
+          </Section>
+        )
       )}
 
       {/* Tags */}
@@ -330,6 +536,34 @@ function AudioPlayer({ src }: { src: string }) {
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
         className="hidden"
+      />
+    </div>
+  );
+}
+
+function EditField({
+  label,
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  type?: string;
+  placeholder?: string;
+}) {
+  return (
+    <div>
+      <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <input
+        type={type}
+        inputMode={type === "number" ? "decimal" : undefined}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-2xl bg-secondary px-3 py-2.5 text-sm font-semibold tabular-nums outline-none ring-primary/40 focus:ring-2"
       />
     </div>
   );
