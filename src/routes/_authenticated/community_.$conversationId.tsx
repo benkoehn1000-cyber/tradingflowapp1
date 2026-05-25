@@ -315,6 +315,26 @@ function ConversationView() {
             onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImage(f); e.target.value = ""; }}
           />
           <button
+            onClick={async () => {
+              setTradePicker(true);
+              if (trades.length === 0 && userId) {
+                setLoadingTrades(true);
+                const { data } = await supabase
+                  .from("trades")
+                  .select("id,title,asset,direction,entry,stop_loss,take_profit,pnl,rr,outcome,image_url,traded_at")
+                  .eq("user_id", userId)
+                  .order("traded_at", { ascending: false })
+                  .limit(50);
+                setTrades(data ?? []);
+                setLoadingTrades(false);
+              }
+            }}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary transition-transform active:scale-95"
+            aria-label="Share trade"
+          >
+            <BarChart3 className="h-4 w-4" />
+          </button>
+          <button
             onClick={() => setShowEmoji((v) => !v)}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary transition-transform active:scale-95"
             aria-label="Emoji"
