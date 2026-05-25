@@ -275,9 +275,13 @@ function ConversationView() {
                         <span>Message deleted</span>
                       ) : (
                         <>
-                          {m.image_url && (
-                            <img src={m.image_url} alt="" className="mb-1 max-h-64 rounded-xl object-cover" />
-                          )}
+                          {(() => {
+                            const isTrade = m.content?.startsWith("__trade__");
+                            if (m.image_url && !isTrade) {
+                              return <img src={m.image_url} alt="" className="mb-1 max-h-64 rounded-xl object-cover" />;
+                            }
+                            return null;
+                          })()}
                           {m.content && (() => {
                             if (m.content.startsWith("__trade__")) {
                               try {
@@ -285,24 +289,30 @@ function ConversationView() {
                                 const long = t.direction === "long";
                                 const pnl = Number(t.pnl ?? 0);
                                 const positive = pnl >= 0;
+                                const dateStr = t.traded_at ? format(new Date(t.traded_at), "MMM d, yyyy") : "";
                                 return (
-                                  <div className={`min-w-[200px] rounded-xl border ${mine ? "border-primary-foreground/20 bg-primary-foreground/10" : "border-border/60 bg-background/40"} p-2.5`}>
-                                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-70">
-                                      <BarChart3 className="h-3 w-3" /> Trade
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${long ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>
-                                        {long ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                                  <div className={`w-[240px] overflow-hidden rounded-xl border ${mine ? "border-primary-foreground/20 bg-primary-foreground/10" : "border-border/60 bg-background/40"}`}>
+                                    {m.image_url && (
+                                      <img src={m.image_url} alt="" className="aspect-video w-full object-cover" />
+                                    )}
+                                    <div className="p-2.5">
+                                      <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-70">
+                                        <BarChart3 className="h-3 w-3" /> Trade
                                       </div>
-                                      <div className="min-w-0 flex-1">
-                                        <p className="truncate text-sm font-semibold">{t.title || t.asset || "Trade"}</p>
-                                        <p className="truncate text-[10px] opacity-70">{t.asset ?? "—"} · {t.direction ?? ""}</p>
+                                      <div className="flex items-center gap-2">
+                                        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${long ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>
+                                          {long ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                          <p className="truncate text-sm font-semibold">{t.asset ?? "Trade"} <span className="opacity-60">· {long ? "Long" : "Short"}</span></p>
+                                          {dateStr && <p className="truncate text-[10px] opacity-60">{dateStr}</p>}
+                                        </div>
+                                        {t.pnl != null && (
+                                          <span className={`shrink-0 text-sm font-bold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
+                                            {positive ? "+" : ""}{pnl.toFixed(2)}
+                                          </span>
+                                        )}
                                       </div>
-                                    </div>
-                                    <div className="mt-2 grid grid-cols-3 gap-1.5 text-[10px]">
-                                      {t.entry != null && <div><span className="opacity-60">Entry</span><br /><span className="font-medium">{t.entry}</span></div>}
-                                      {t.rr != null && <div><span className="opacity-60">RR</span><br /><span className="font-medium">{Number(t.rr).toFixed(2)}</span></div>}
-                                      {t.pnl != null && <div><span className="opacity-60">PnL</span><br /><span className={`font-semibold ${positive ? "text-emerald-500" : "text-rose-500"}`}>{positive ? "+" : ""}{pnl.toFixed(2)}</span></div>}
                                     </div>
                                   </div>
                                 );
