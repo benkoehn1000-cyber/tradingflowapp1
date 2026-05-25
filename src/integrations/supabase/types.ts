@@ -230,11 +230,47 @@ export type Database = {
         }
         Relationships: []
       }
+      user_goal_checkins: {
+        Row: {
+          created_at: string
+          day: string
+          goal_id: string
+          id: string
+          passed: boolean
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day?: string
+          goal_id: string
+          id?: string
+          passed: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          goal_id?: string
+          id?: string
+          passed?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_goal_checkins_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "user_goals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_goals: {
         Row: {
           completed_at: string | null
           created_at: string
           id: string
+          target_days: number
           title: string
           user_id: string
         }
@@ -242,6 +278,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
+          target_days?: number
           title: string
           user_id: string
         }
@@ -249,6 +286,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
+          target_days?: number
           title?: string
           user_id?: string
         }
