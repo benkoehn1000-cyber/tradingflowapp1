@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, Plus, Users, MessageCircle, Globe2, ChevronRight, Hash } from "lucide-react";
 import { useMyConversations, useCurrentUser, usePresence, type Conversation, type Message, type Profile } from "@/hooks/use-community";
+import { useSubscription, openPaywall } from "@/hooks/use-subscription";
 import { formatDistanceToNow } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/community")({
@@ -17,6 +18,11 @@ function CommunityHome() {
   const [tab, setTab] = useState<Tab>("global");
   const [q, setQ] = useState("");
   const navigate = useNavigate();
+  const { isPro } = useSubscription();
+  const goCreateGroup = () => {
+    if (!isPro) { openPaywall("generic"); return; }
+    navigate({ to: "/community/create-group" });
+  };
 
   const global = convs.find((c) => c.type === "global");
   const dms = convs.filter((c) => c.type === "dm");
@@ -54,7 +60,7 @@ function CommunityHome() {
             <MessageCircle className="h-4 w-4" />
           </button>
           <button
-            onClick={() => navigate({ to: "/community/create-group" })}
+            onClick={goCreateGroup}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95"
             aria-label="Create group"
           >
@@ -105,7 +111,7 @@ function CommunityHome() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <EmptyState tab={tab} onCreate={() => navigate({ to: "/community/create-group" })} onNewDM={() => navigate({ to: "/community/new" })} />
+        <EmptyState tab={tab} onCreate={goCreateGroup} onNewDM={() => navigate({ to: "/community/new" })} />
       ) : (
         <ul className="space-y-2 animate-fade-in">
           {filtered.map((c) => (
