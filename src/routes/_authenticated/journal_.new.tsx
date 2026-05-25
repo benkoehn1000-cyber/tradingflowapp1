@@ -116,6 +116,7 @@ function NewTradePage() {
         emotion,
         outcome,
         rr: rr ? Number(rr) : null,
+        pnl: Number(pnl),
         image_url: imageUrl,
         asset: asset || null,
         direction,
