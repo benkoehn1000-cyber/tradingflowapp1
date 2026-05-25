@@ -43,6 +43,16 @@ function AuthLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { isPro, loading: subLoading } = useSubscription();
+  useEffect(() => {
+    if (!ready || subLoading || isPro || isOnboarding || needsOnboarding) return;
+    const KEY = "zt_paywall_shown";
+    if (sessionStorage.getItem(KEY)) return;
+    sessionStorage.setItem(KEY, "1");
+    const t = setTimeout(() => openPaywall("generic"), 800);
+    return () => clearTimeout(t);
+  }, [ready, subLoading, isPro, isOnboarding, needsOnboarding]);
+
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center">
