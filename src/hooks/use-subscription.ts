@@ -17,7 +17,9 @@ export function openPaywall(reason: Reason = "generic") {
 }
 export function subscribePaywall(cb: (r: Reason) => void) {
   listeners.add(cb);
-  return () => listeners.delete(cb);
+  return () => {
+    listeners.delete(cb);
+  };
 }
 
 export function useSubscription() {
