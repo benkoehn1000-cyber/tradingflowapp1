@@ -123,33 +123,16 @@ function GoalsPage() {
       </div>
 
       {missionText && (
-        <div className="mb-4 overflow-hidden rounded-3xl border border-primary/40 bg-gradient-to-br from-primary/20 via-primary/5 to-transparent p-5 shadow-lg shadow-primary/20">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/25">
-              <Sparkles className="h-5 w-5 text-primary" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] uppercase tracking-widest text-primary/80">Your Mission</p>
-              <p className="mt-1 text-base font-semibold leading-snug">{missionText}</p>
-              {missionDays && (
-                <>
-                  <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{missionDaysLeft} of {missionDays} days left</span>
-                    <span>{Math.round(missionPct)}%</span>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
-                    <div className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all" style={{ width: `${missionPct}%` }} />
-                  </div>
-                </>
-              )}
-              <button
-                onClick={completeMission}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-success/20 px-4 py-2.5 text-sm font-semibold text-success transition-all hover:bg-success/30 active:scale-95"
-              >
-                <Check className="h-4 w-4" strokeWidth={3} /> Mark as completed
-              </button>
-            </div>
-          </div>
+        <div className="mb-3">
+          <MissionCard
+            title={missionText}
+            daysLeft={missionDaysLeft ?? missionDays ?? 0}
+            targetDays={missionDays ?? 0}
+            pct={missionPct}
+            expanded={expandedId === "__mission__"}
+            onToggle={() => { haptic("selection"); setExpandedId(expandedId === "__mission__" ? null : "__mission__"); }}
+            onComplete={completeMission}
+          />
         </div>
       )}
 
