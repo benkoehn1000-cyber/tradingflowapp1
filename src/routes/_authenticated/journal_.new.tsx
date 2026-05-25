@@ -6,6 +6,7 @@ import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
 import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check, RotateCcw, Plus, X } from "lucide-react";
 import { VoiceNote } from "@/components/VoiceNote";
+import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
@@ -25,6 +26,7 @@ type Stage = "capture" | "uploading" | "analyzing" | "done";
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
+  const { canAddTrade } = useSubscription();
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
