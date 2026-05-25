@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { UpgradeBanner } from "@/components/UpgradeBanner";
 import { PaywallModal } from "@/components/PaywallModal";
+import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -41,6 +42,16 @@ function AuthLayout() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const { isPro, loading: subLoading } = useSubscription();
+  useEffect(() => {
+    if (!ready || subLoading || isPro || isOnboarding || needsOnboarding) return;
+    const KEY = "zt_paywall_shown";
+    if (sessionStorage.getItem(KEY)) return;
+    sessionStorage.setItem(KEY, "1");
+    const t = setTimeout(() => openPaywall("generic"), 800);
+    return () => clearTimeout(t);
+  }, [ready, subLoading, isPro, isOnboarding, needsOnboarding]);
 
   if (!ready) {
     return (
