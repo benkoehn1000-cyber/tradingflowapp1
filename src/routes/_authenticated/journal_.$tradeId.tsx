@@ -32,6 +32,74 @@ type Trade = {
   traded_at: string;
 };
 
+type EditForm = {
+  asset: string;
+  direction: "long" | "short" | null;
+  outcome: "win" | "loss" | "breakeven" | null;
+  pnl: string;
+  rr: string;
+  entry: string;
+  stop_loss: string;
+  take_profit: string;
+  notes: string;
+  emotion: string;
+};
+
+const EMPTY_FORM: EditForm = {
+  asset: "",
+  direction: null,
+  outcome: null,
+  pnl: "",
+  rr: "",
+  entry: "",
+  stop_loss: "",
+  take_profit: "",
+  notes: "",
+  emotion: "",
+};
+
+const tradeToForm = (t: Trade | null | undefined): EditForm =>
+  t
+    ? {
+        asset: t.asset ?? "",
+        direction: t.direction,
+        outcome: t.outcome,
+        pnl: t.pnl != null ? String(t.pnl) : "",
+        rr: t.rr != null ? String(t.rr) : "",
+        entry: t.entry != null ? String(t.entry) : "",
+        stop_loss: t.stop_loss != null ? String(t.stop_loss) : "",
+        take_profit: (t.take_profits?.[0] ?? t.take_profit) != null
+          ? String(t.take_profits?.[0] ?? t.take_profit)
+          : "",
+        notes: t.notes ?? "",
+        emotion: t.emotion ?? "",
+      }
+    : EMPTY_FORM;
+
+const numOrNull = (v: string) => {
+  const s = v.trim();
+  if (!s) return null;
+  const n = Number(s);
+  return isNaN(n) ? null : n;
+};
+
+const formToPatch = (f: EditForm) => {
+  const tp = numOrNull(f.take_profit);
+  return {
+    asset: f.asset.trim() || null,
+    direction: f.direction,
+    outcome: f.outcome,
+    pnl: numOrNull(f.pnl),
+    rr: numOrNull(f.rr),
+    entry: numOrNull(f.entry),
+    stop_loss: numOrNull(f.stop_loss),
+    take_profit: tp,
+    take_profits: tp != null ? [tp] : null,
+    notes: f.notes.trim() || null,
+    emotion: f.emotion.trim() || null,
+  };
+};
+
 function TradeDetailPage() {
   const { tradeId } = Route.useParams();
   const navigate = useNavigate();
