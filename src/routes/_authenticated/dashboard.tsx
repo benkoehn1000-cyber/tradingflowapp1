@@ -11,10 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import {
-  ArrowUpRight,
   Plus,
-  TrendingUp,
-  TrendingDown,
   MoreVertical,
   RotateCcw,
   Wallet,
@@ -22,6 +19,7 @@ import {
   Check,
   Crown,
 } from "lucide-react";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
