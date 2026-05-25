@@ -47,8 +47,10 @@ function NewTradePage() {
   // user-only fields
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
+  const [notesAudio, setNotesAudio] = useState<Blob | null>(null);
   const [strategy, setStrategy] = useState<string | null>(null);
   const [emotion, setEmotion] = useState<string | null>(null);
+  const [emotionAudio, setEmotionAudio] = useState<Blob | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
 
