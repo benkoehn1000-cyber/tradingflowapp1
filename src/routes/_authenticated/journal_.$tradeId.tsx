@@ -37,6 +37,7 @@ function TradeDetailPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
