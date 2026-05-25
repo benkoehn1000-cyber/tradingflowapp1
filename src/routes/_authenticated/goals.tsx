@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Flame, Trophy, Target as TargetIcon, Calendar } from "lucide-react";
+import { Flame, Trophy, Target as TargetIcon, Calendar, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
 
@@ -10,6 +10,9 @@ type Goal = {
   weekly_target: number;
   monthly_target: number;
   consistency_streak: number;
+  custom_goal_text: string | null;
+  custom_goal_days: number | null;
+  custom_goal_started_at: string | null;
 };
 
 function GoalsPage() {
