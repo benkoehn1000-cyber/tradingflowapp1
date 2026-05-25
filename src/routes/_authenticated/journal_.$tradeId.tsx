@@ -278,3 +278,59 @@ function Section({ icon, title, children }: { icon: React.ReactNode; title: stri
     </section>
   );
 }
+
+function AudioPlayer({ src }: { src: string }) {
+  const ref = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  const toggle = () => {
+    const a = ref.current;
+    if (!a) return;
+    if (playing) a.pause();
+    else a.play();
+  };
+
+  const fmt = (s: number) => {
+    if (!isFinite(s)) return "0:00";
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60).toString().padStart(2, "0");
+    return `${m}:${sec}`;
+  };
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-2.5">
+      <button
+        type="button"
+        onClick={toggle}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg active:scale-95"
+      >
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
+      </button>
+      <div className="min-w-0 flex-1">
+        <div className="h-1.5 overflow-hidden rounded-full bg-background/60">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-150"
+            style={{ width: duration ? `${(progress / duration) * 100}%` : "0%" }}
+          />
+        </div>
+        <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
+          <span>Voice memo</span>
+          <span className="tabular-nums">{fmt(progress)} / {fmt(duration)}</span>
+        </div>
+      </div>
+      <audio
+        ref={ref}
+        src={src}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
+        className="hidden"
+      />
+    </div>
+  );
+}
