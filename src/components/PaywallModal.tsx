@@ -126,10 +126,17 @@ export function PaywallModal() {
         <div className="px-6 pb-6 pt-5">
           <button
             onClick={handleApplePay}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98]"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98] disabled:opacity-60"
           >
-            <Apple className="h-4 w-4 fill-black" />
-            Subscribe with Apple · {plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Apple className="h-4 w-4 fill-black" />
+            )}
+            {loading
+              ? "Processing…"
+              : `Subscribe with Apple · ${plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}`}
           </button>
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
             Billed through your Apple ID. Cancel anytime in Settings.
