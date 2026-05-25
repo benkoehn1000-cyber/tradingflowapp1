@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, TrendingUp, TrendingDown, Minus, Sparkles } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/journal")({ component: JournalPage });
 
@@ -9,6 +9,7 @@ type Trade = {
   id: string;
   title: string;
   asset: string | null;
+  direction: "long" | "short" | null;
   outcome: "win" | "loss" | "breakeven" | null;
   pnl: number | null;
   rr: number | null;
@@ -23,7 +24,7 @@ function JournalPage() {
     queryFn: async (): Promise<Trade[]> => {
       const { data, error } = await supabase
         .from("trades")
-        .select("id,title,asset,outcome,pnl,rr,emotion,image_url,traded_at")
+        .select("id,title,asset,direction,outcome,pnl,rr,emotion,image_url,traded_at")
         .order("traded_at", { ascending: false });
       if (error) throw error;
       return data as Trade[];
@@ -31,7 +32,7 @@ function JournalPage() {
   });
 
   return (
-    <div className="px-5 pt-14">
+    <div className="px-5 pt-14 pb-32">
       <div className="mb-6 flex items-end justify-between">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Trading</p>
@@ -48,7 +49,7 @@ function JournalPage() {
       {isLoading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-32 rounded-3xl glass shimmer" />
+            <div key={i} className="h-28 rounded-3xl glass shimmer" />
           ))}
         </div>
       ) : trades.length === 0 ? (
@@ -77,45 +78,54 @@ function JournalPage() {
 }
 
 function TradeCard({ trade }: { trade: Trade }) {
-  const Icon = trade.outcome === "win" ? TrendingUp : trade.outcome === "loss" ? TrendingDown : Minus;
-  const color =
-    trade.outcome === "win" ? "text-success" : trade.outcome === "loss" ? "text-destructive" : "text-muted-foreground";
+  const pnl = trade.pnl ?? 0;
+  const isWin = pnl > 0 || trade.outcome === "win";
+  const isLoss = pnl < 0 || trade.outcome === "loss";
+  const Icon = isWin ? TrendingUp : isLoss ? TrendingDown : Minus;
+  const color = isWin ? "text-success" : isLoss ? "text-destructive" : "text-muted-foreground";
+  const accent = isWin ? "bg-success/15" : isLoss ? "bg-destructive/15" : "bg-muted/30";
+  const headline = trade.asset
+    ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
+    : trade.title;
+
   return (
-    <div className="glass overflow-hidden rounded-3xl">
-      <div className="flex gap-4 p-4">
+    <Link
+      to="/journal/$tradeId"
+      params={{ tradeId: trade.id }}
+      className="group block overflow-hidden rounded-3xl glass active:scale-[0.99] transition-transform"
+    >
+      <div className="flex items-center gap-4 p-4">
         {trade.image_url ? (
-          <img src={trade.image_url} alt="" className="h-20 w-20 flex-shrink-0 rounded-2xl object-cover" />
+          <img src={trade.image_url} alt="" className="h-16 w-16 flex-shrink-0 rounded-2xl object-cover" />
         ) : (
-          <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-2xl bg-secondary">
+          <div className={`flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl ${accent}`}>
             <Icon className={`h-6 w-6 ${color}`} />
           </div>
         )}
-        <div className="flex-1 overflow-hidden">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate font-semibold">{trade.title}</h3>
-            {trade.asset && (
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                {trade.asset}
+            <h3 className="truncate text-base font-bold tracking-tight">{headline}</h3>
+            {trade.direction && (
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  trade.direction === "long" ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+                }`}
+              >
+                {trade.direction}
               </span>
             )}
           </div>
-          {trade.emotion && (
-            <p className="mt-0.5 text-xs text-muted-foreground">{trade.emotion}</p>
-          )}
-          <div className="mt-2 flex items-center gap-3 text-xs">
-            <span className={`flex items-center gap-1 font-semibold ${color}`}>
-              <Icon className="h-3 w-3" />
-              {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
-            </span>
-            {trade.rr != null && (
-              <span className="text-muted-foreground">RR {trade.rr}</span>
-            )}
-            <span className="ml-auto text-muted-foreground">
-              {new Date(trade.traded_at).toLocaleDateString("en-US", { day: "2-digit", month: "short" })}
-            </span>
+          <p className={`mt-1 text-xl font-extrabold tabular-nums ${color}`}>
+            {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
+          </p>
+          <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+            {trade.rr != null && <span>RR {trade.rr}</span>}
+            {trade.rr != null && <span>·</span>}
+            <span>{new Date(trade.traded_at).toLocaleDateString("en-US", { day: "2-digit", month: "short" })}</span>
           </div>
         </div>
+        <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </div>
-    </div>
+    </Link>
   );
 }
