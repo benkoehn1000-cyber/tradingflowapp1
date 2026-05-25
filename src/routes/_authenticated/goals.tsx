@@ -232,7 +232,7 @@ function GoalCard({
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
-              urgent ? "bg-gradient-to-r from-warning to-destructive" : "bg-gradient-to-r from-primary to-success"
+              urgent ? "bg-gradient-to-r from-primary to-destructive" : "bg-gradient-to-r from-primary to-success"
             }`}
             style={{ width: `${pct}%` }}
           />
