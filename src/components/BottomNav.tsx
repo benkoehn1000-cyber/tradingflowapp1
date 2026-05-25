@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { BookOpen, Newspaper, Target, LayoutDashboard, MessageSquare } from "lucide-react";
+import { BookOpen, Newspaper, Target, LayoutDashboard, MessageSquare, Settings } from "lucide-react";
 import { haptic } from "@/hooks/use-haptics";
 
 const tabs = [
@@ -8,6 +8,7 @@ const tabs = [
   { to: "/news", label: "News", icon: Newspaper },
   { to: "/goals", label: "Goals", icon: Target },
   { to: "/chat", label: "AI", icon: MessageSquare },
+  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function BottomNav() {
