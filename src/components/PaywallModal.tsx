@@ -19,6 +19,7 @@ export function PaywallModal() {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>("generic");
   const [plan, setPlan] = useState<Plan>("yearly");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     return subscribePaywall((r) => {
