@@ -135,6 +135,39 @@ function SettingsPage() {
         </div>
       </section>
 
+      {/* Markets / What you trade */}
+      <section className="glass-strong space-y-4 rounded-3xl p-6">
+        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          <TrendingUp className="h-4 w-4" /> Was du tradest
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Steuert die Währungs-Filter auf der News-Seite (z. B. USD, EUR).
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {MARKET_OPTIONS.map((m) => {
+            const active = markets.includes(m);
+            return (
+              <button
+                key={m}
+                type="button"
+                onClick={() => toggleMarket(m)}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "glass text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {active && <Check className="h-3 w-3" />}
+                {m}
+              </button>
+            );
+          })}
+        </div>
+        <Button onClick={saveMarkets} disabled={savingMarkets} className="w-full sm:w-auto">
+          Speichern
+        </Button>
+      </section>
+
       {/* Email */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
