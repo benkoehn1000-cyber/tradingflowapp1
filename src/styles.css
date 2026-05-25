@@ -182,14 +182,14 @@ input, textarea, button, select { font-family: inherit; }
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, oklch(var(--primary) / 0.95), transparent);
-  box-shadow: 0 0 18px 4px oklch(var(--primary) / 0.55);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 95%, transparent), transparent);
+  box-shadow: 0 0 18px 4px color-mix(in oklab, var(--primary) 55%, transparent);
   animation: scan-bar 2s ease-in-out infinite;
   pointer-events: none;
 }
 .scan-glow {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, oklch(var(--primary) / 0.08), transparent 30%, transparent 70%, oklch(var(--primary) / 0.08));
+  background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 12%, transparent), transparent 30%, transparent 70%, color-mix(in oklab, var(--primary) 12%, transparent));
   pointer-events: none;
 }
