@@ -100,31 +100,15 @@ function GoalsPage() {
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
-  const checkIn = async (goalId: string, passed: boolean) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const today = new Date().toISOString().slice(0, 10);
-    haptic(passed ? "success" : "warning");
-    const { error } = await supabase
-      .from("user_goal_checkins")
-      .upsert({ goal_id: goalId, user_id: user.id, day: today, passed }, { onConflict: "goal_id,day" });
-    if (error) return toast.error(error.message);
-    qc.invalidateQueries({ queryKey: ["goal_checkins"] });
+  const completeGoal = async (id: string) => {
+    haptic("success");
+    await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
   const deleteGoal = async (id: string) => {
     await supabase.from("user_goals").delete().eq("id", id);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
-    qc.invalidateQueries({ queryKey: ["goal_checkins"] });
-  };
-
-  const statsFor = (goalId: string) => {
-    const list = checkins.filter((c) => c.goal_id === goalId);
-    const passed = list.filter((c) => c.passed).length;
-    const failed = list.filter((c) => !c.passed).length;
-    const today = new Date().toISOString().slice(0, 10);
-    const todayEntry = list.find((c) => c.day === today);
-    return { passed, failed, today: todayEntry?.passed ?? null };
   };
 
   return (
