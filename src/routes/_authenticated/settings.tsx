@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { User as UserIcon, Mail, Lock, LogOut, Settings as SettingsIcon } from "lucide-react";
+import { User as UserIcon, Mail, Lock, LogOut, Settings as SettingsIcon, TrendingUp, Check } from "lucide-react";
+
+const MARKET_OPTIONS = ["Stocks", "Forex", "Crypto", "Options", "Indices", "Futures", "Commodities"];
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
 
