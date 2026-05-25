@@ -82,30 +82,39 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_name: string | null
           avatar_url: string | null
           created_at: string
+          currency: string | null
           display_name: string | null
           id: string
           onboarding_completed: boolean
           onboarding_data: Json | null
+          starting_balance: number | null
           updated_at: string
         }
         Insert: {
+          account_name?: string | null
           avatar_url?: string | null
           created_at?: string
+          currency?: string | null
           display_name?: string | null
           id: string
           onboarding_completed?: boolean
           onboarding_data?: Json | null
+          starting_balance?: number | null
           updated_at?: string
         }
         Update: {
+          account_name?: string | null
           avatar_url?: string | null
           created_at?: string
+          currency?: string | null
           display_name?: string | null
           id?: string
           onboarding_completed?: boolean
           onboarding_data?: Json | null
+          starting_balance?: number | null
           updated_at?: string
         }
         Relationships: []
