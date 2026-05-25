@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2 } from "lucide-react";
+import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2, Clock, Ban, ShieldOff } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useConversation, useMessages, useMembers, useCurrentUser, useTyping, sendMessage, uploadChatImage, type Message } from "@/hooks/use-community";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
