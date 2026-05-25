@@ -20,6 +20,7 @@ import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedJournalNewRouteImport } from './routes/_authenticated/journal_.new'
+import { Route as AuthenticatedJournalTradeIdRouteImport } from './routes/_authenticated/journal_.$tradeId'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -75,6 +76,12 @@ const AuthenticatedJournalNewRoute = AuthenticatedJournalNewRouteImport.update({
   path: '/journal/new',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedJournalTradeIdRoute =
+  AuthenticatedJournalTradeIdRouteImport.update({
+    id: '/journal_/$tradeId',
+    path: '/journal/$tradeId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/news': typeof AuthenticatedNewsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
 }
 export interface FileRoutesByTo {
@@ -98,6 +106,7 @@ export interface FileRoutesByTo {
   '/news': typeof AuthenticatedNewsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
 }
 export interface FileRoutesById {
@@ -112,6 +121,7 @@ export interface FileRoutesById {
   '/_authenticated/news': typeof AuthenticatedNewsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/journal_/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/_authenticated/journal_/new': typeof AuthenticatedJournalNewRoute
 }
 export interface FileRouteTypes {
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/onboarding'
     | '/settings'
+    | '/journal/$tradeId'
     | '/journal/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/onboarding'
     | '/settings'
+    | '/journal/$tradeId'
     | '/journal/new'
   id:
     | '__root__'
@@ -151,6 +163,7 @@ export interface FileRouteTypes {
     | '/_authenticated/news'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
+    | '/_authenticated/journal_/$tradeId'
     | '/_authenticated/journal_/new'
   fileRoutesById: FileRoutesById
 }
@@ -239,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJournalNewRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/journal_/$tradeId': {
+      id: '/_authenticated/journal_/$tradeId'
+      path: '/journal/$tradeId'
+      fullPath: '/journal/$tradeId'
+      preLoaderRoute: typeof AuthenticatedJournalTradeIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -250,6 +270,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedNewsRoute: typeof AuthenticatedNewsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedJournalTradeIdRoute: typeof AuthenticatedJournalTradeIdRoute
   AuthenticatedJournalNewRoute: typeof AuthenticatedJournalNewRoute
 }
 
@@ -261,6 +282,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedNewsRoute: AuthenticatedNewsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedJournalTradeIdRoute: AuthenticatedJournalTradeIdRoute,
   AuthenticatedJournalNewRoute: AuthenticatedJournalNewRoute,
 }
 
@@ -276,3 +298,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
