@@ -94,6 +94,48 @@ function ConversationView() {
     setActionMsg(null);
   };
 
+  const refreshMembers = () => qc.invalidateQueries({ queryKey: ["community", "members", conversationId] });
+
+  const handleTimeout = async (targetUserId: string, days: number) => {
+    const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+    // Ensure row exists (global chat members are auto-added; for safety upsert)
+    const { error: upErr } = await supabase
+      .from("conversation_members")
+      .upsert(
+        { conversation_id: conversationId, user_id: targetUserId, muted_until: until, role: "member" },
+        { onConflict: "conversation_id,user_id" },
+      );
+    if (upErr) { toast.error(upErr.message); return; }
+    toast.success(`Timeout für ${days} Tage gesetzt`);
+    setActionMsg(null);
+    refreshMembers();
+  };
+
+  const handleBan = async (targetUserId: string) => {
+    const { error } = await supabase
+      .from("conversation_members")
+      .upsert(
+        { conversation_id: conversationId, user_id: targetUserId, banned: true, role: "member" },
+        { onConflict: "conversation_id,user_id" },
+      );
+    if (error) { toast.error(error.message); return; }
+    toast.success("Nutzer gebannt");
+    setActionMsg(null);
+    refreshMembers();
+  };
+
+  const handleUnban = async (targetUserId: string) => {
+    const { error } = await supabase
+      .from("conversation_members")
+      .update({ banned: false, muted_until: null })
+      .eq("conversation_id", conversationId)
+      .eq("user_id", targetUserId);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Aufgehoben");
+    setActionMsg(null);
+    refreshMembers();
+  };
+
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-background">
       {/* Header */}
