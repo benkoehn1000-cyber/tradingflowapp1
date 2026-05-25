@@ -35,7 +35,7 @@ function JoinByCode() {
       await supabase.from("group_invites").update({ uses: inv.uses + 1 }).eq("id", inv.id);
       navigate({ to: "/community/$conversationId", params: { conversationId: inv.conversation_id } });
     })();
-  }, [code, userId, navigate]);
+  }, [code, userId, navigate, isPro, subLoading]);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3">
