@@ -55,12 +55,15 @@ function ConversationView() {
 
   const friendlyError = (e: any): string => {
     const msg = String(e?.message ?? "");
-    if (msg.includes("BLOCKED_AUTO_MUTE")) return "Du wurdest wegen wiederholter Sprachverstöße für 24 Stunden stummgeschaltet.";
+    if (msg.includes("BLOCKED_AUTO_MUTE")) return "Du bist wegen wiederholter Sprachverstöße 24 Stunden in diesem Chat gesperrt.";
     if (msg.includes("BLOCKED_PROFANITY")) {
-      const m = msg.match(/(\d+)\s*\/\s*6/);
+      const m = msg.match(/Verwarnung\s+(\d+)/);
       const n = m ? m[1] : "?";
-      return `Nachricht enthält verbotene Wörter und wurde blockiert (${n}/6 Verstöße in 24h).`;
+      return `Verbotenes Wort blockiert – Verwarnung ${n} von 2. Beim nächsten Verstoß wirst du 24h gesperrt.`;
     }
+    if (msg.includes("row-level security")) return "Du bist in diesem Chat stummgeschaltet oder gebannt.";
+    return msg || "Senden fehlgeschlagen";
+  };
     if (msg.includes("is_conv_muted") || msg.includes("row-level security")) return "Du bist in diesem Chat stummgeschaltet oder gebannt.";
     return msg || "Senden fehlgeschlagen";
   };
