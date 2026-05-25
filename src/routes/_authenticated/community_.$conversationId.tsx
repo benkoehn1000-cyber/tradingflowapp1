@@ -438,6 +438,95 @@ function ConversationView() {
           </div>
         </div>
       )}
+
+      {/* Trade picker */}
+      {tradePicker && (
+        <div
+          onClick={() => setTradePicker(false)}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-background/60 backdrop-blur-sm animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-strong w-full max-w-md rounded-t-3xl border-t border-border/50 p-3 pb-[max(env(safe-area-inset-bottom),1rem)] animate-fade-in max-h-[75vh] overflow-y-auto"
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
+            <div className="mb-2 flex items-center justify-between px-2">
+              <h3 className="text-sm font-semibold">Trade teilen</h3>
+              <button onClick={() => setTradePicker(false)} className="rounded-full p-1.5 hover:bg-secondary">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {loadingTrades ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">Lade…</p>
+            ) : trades.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">Noch keine Trades im Journal.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {trades.map((t) => {
+                  const long = t.direction === "long";
+                  const pnl = Number(t.pnl ?? 0);
+                  const positive = pnl >= 0;
+                  return (
+                    <button
+                      key={t.id}
+                      onClick={async () => {
+                        if (!userId) return;
+                        const payload = {
+                          v: 1,
+                          id: t.id,
+                          title: t.title,
+                          asset: t.asset,
+                          direction: t.direction,
+                          entry: t.entry,
+                          sl: t.stop_loss,
+                          tp: t.take_profit,
+                          pnl: t.pnl,
+                          rr: t.rr,
+                          outcome: t.outcome,
+                          traded_at: t.traded_at,
+                        };
+                        const content = `__trade__${JSON.stringify(payload)}`;
+                        try {
+                          setSending(true);
+                          await sendMessage({
+                            conversationId,
+                            senderId: userId,
+                            content,
+                            imageUrl: t.image_url ?? undefined,
+                            replyToId: replyTo?.id,
+                          });
+                          setReplyTo(null);
+                          setTradePicker(false);
+                        } catch (e: any) {
+                          toast.error(e?.message ?? "Senden fehlgeschlagen");
+                        } finally {
+                          setSending(false);
+                        }
+                      }}
+                      className="flex w-full items-center gap-3 rounded-2xl border border-border/40 bg-card px-3 py-2.5 text-left hover:bg-secondary"
+                    >
+                      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${long ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>
+                        {long ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">{t.title || t.asset || "Trade"}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {t.asset ?? "—"} · {format(new Date(t.traded_at), "MMM d")}
+                        </p>
+                      </div>
+                      {t.pnl != null && (
+                        <span className={`text-sm font-semibold ${positive ? "text-emerald-500" : "text-rose-500"}`}>
+                          {positive ? "+" : ""}{pnl.toFixed(2)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
