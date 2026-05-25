@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounts: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          name: string
+          reset_at: string | null
+          starting_balance: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id?: string
+          name: string
+          reset_at?: string | null
+          starting_balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          name?: string
+          reset_at?: string | null
+          starting_balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string
@@ -82,8 +115,10 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_limit: number
           account_name: string | null
           account_reset_at: string | null
+          active_account_id: string | null
           avatar_url: string | null
           created_at: string
           currency: string | null
@@ -95,8 +130,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          account_limit?: number
           account_name?: string | null
           account_reset_at?: string | null
+          active_account_id?: string | null
           avatar_url?: string | null
           created_at?: string
           currency?: string | null
@@ -108,8 +145,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          account_limit?: number
           account_name?: string | null
           account_reset_at?: string | null
+          active_account_id?: string | null
           avatar_url?: string | null
           created_at?: string
           currency?: string | null

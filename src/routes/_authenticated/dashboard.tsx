@@ -10,11 +10,24 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowUpRight, Plus, TrendingUp, TrendingDown, MoreVertical, RotateCcw, Wallet, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  Plus,
+  TrendingUp,
+  TrendingDown,
+  MoreVertical,
+  RotateCcw,
+  Wallet,
+  Sparkles,
+  Check,
+  Lock,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -27,6 +40,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -48,17 +62,27 @@ type Range = "1W" | "1M" | "3M" | "ALL";
 
 type Profile = {
   display_name: string | null;
-  account_name: string | null;
+  active_account_id: string | null;
+  account_limit: number | null;
+};
+
+type Account = {
+  id: string;
+  name: string;
   starting_balance: number | null;
   currency: string | null;
-  account_reset_at: string | null;
+  reset_at: string | null;
 };
+
+const CURRENCY_SYMBOL = (c: string) =>
+  c === "USD" ? "$" : c === "GBP" ? "£" : c === "JPY" ? "¥" : c === "CHF" ? "Fr" : "€";
 
 function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [range, setRange] = useState<Range>("1M");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["profile", "me"],
@@ -67,18 +91,36 @@ function DashboardPage() {
       if (!u.user) return null;
       const { data } = await supabase
         .from("profiles")
-        .select("display_name, account_name, starting_balance, currency, account_reset_at")
+        .select("display_name, active_account_id, account_limit")
         .eq("id", u.user.id)
         .maybeSingle();
       return (data as Profile) ?? null;
     },
   });
 
-  const hasAccount = !!profile?.account_name && profile?.starting_balance != null;
-  const currency = profile?.currency ?? "EUR";
-  const currencySymbol = currency === "USD" ? "$" : currency === "GBP" ? "£" : currency === "JPY" ? "¥" : "€";
-  const startingBalance = Number(profile?.starting_balance ?? 0);
-  const resetAt = profile?.account_reset_at ? new Date(profile.account_reset_at).getTime() : 0;
+  const { data: accounts = [], isLoading: accountsLoading } = useQuery({
+    queryKey: ["accounts", "me"],
+    queryFn: async (): Promise<Account[]> => {
+      const { data } = await supabase
+        .from("accounts")
+        .select("id,name,starting_balance,currency,reset_at")
+        .order("created_at", { ascending: true });
+      return (data as Account[]) ?? [];
+    },
+  });
+
+  const activeAccount =
+    accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null;
+  const accountLimit = Math.max(1, profile?.account_limit ?? 1);
+  const accountIndex = activeAccount
+    ? accounts.findIndex((a) => a.id === activeAccount.id) + 1
+    : 0;
+
+  const hasAccount = !!activeAccount;
+  const currency = activeAccount?.currency ?? "EUR";
+  const currencySymbol = CURRENCY_SYMBOL(currency);
+  const startingBalance = Number(activeAccount?.starting_balance ?? 0);
+  const resetAt = activeAccount?.reset_at ? new Date(activeAccount.reset_at).getTime() : 0;
 
   const { data: allTrades = [] } = useQuery({
     queryKey: ["trades", "all"],
@@ -91,34 +133,43 @@ function DashboardPage() {
     },
   });
 
-  // Only count trades after the last account reset for stats / chart
   const trades = useMemo(
     () => allTrades.filter((t) => new Date(t.traded_at).getTime() >= resetAt),
     [allTrades, resetAt],
   );
 
-  const username = useMemo(() => {
-    const n = profile?.account_name?.trim() || profile?.display_name?.trim();
-    return n && n.length > 0 ? n : "Trader";
-  }, [profile]);
+  const username =
+    profile?.display_name?.trim() && profile.display_name.trim().length > 0
+      ? profile.display_name.trim()
+      : "Trader";
 
-  const handleReset = async () => {
+  const switchAccount = async (accountId: string) => {
+    if (accountId === activeAccount?.id) return;
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
     const { error } = await supabase
       .from("profiles")
-      .update({
-        account_name: null,
-        starting_balance: null,
-        account_reset_at: new Date().toISOString(),
-      })
+      .update({ active_account_id: accountId })
       .eq("id", u.user.id);
     if (error) {
       toast.error(error.message);
       return;
     }
-    toast.success("Account reset — your trades are kept.");
     queryClient.invalidateQueries({ queryKey: ["profile"] });
+  };
+
+  const handleReset = async () => {
+    if (!activeAccount) return;
+    const { error } = await supabase
+      .from("accounts")
+      .update({ reset_at: new Date().toISOString() })
+      .eq("id", activeAccount.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Account reset — your trades are kept.");
+    queryClient.invalidateQueries({ queryKey: ["accounts"] });
   };
 
   const now = Date.now();
@@ -207,9 +258,19 @@ function DashboardPage() {
     return "Good evening";
   })();
 
-  // No-account state → inline account setup (name, balance, currency only)
-  if (!profileLoading && !hasAccount) {
-    return <AccountSetup onDone={() => queryClient.invalidateQueries({ queryKey: ["profile", "me"] })} />;
+  const loaded = !profileLoading && !accountsLoading;
+  const atLimit = accounts.length >= accountLimit;
+
+  // No-account state → inline account setup
+  if (loaded && !hasAccount) {
+    return (
+      <AccountSetup
+        onDone={() => {
+          queryClient.invalidateQueries({ queryKey: ["profile"] });
+          queryClient.invalidateQueries({ queryKey: ["accounts"] });
+        }}
+      />
+    );
   }
 
   return (
@@ -231,7 +292,36 @@ function DashboardPage() {
               <MoreVertical className="h-4 w-4" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Accounts ({accounts.length}/{accountLimit})
+            </DropdownMenuLabel>
+            {accounts.map((a) => (
+              <DropdownMenuItem
+                key={a.id}
+                onClick={() => switchAccount(a.id)}
+                className="flex items-center justify-between gap-2"
+              >
+                <span className="truncate">{a.name}</span>
+                {a.id === activeAccount?.id && <Check className="h-3.5 w-3.5 text-primary" />}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            {atLimit ? (
+              <DropdownMenuItem
+                onClick={() => toast.info("Upgrade your plan to add more accounts (up to 5).")}
+                className="text-muted-foreground"
+              >
+                <Lock className="mr-2 h-4 w-4" />
+                Upgrade for more accounts
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => setCreateOpen(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                Create new account
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => setConfirmReset(true)}
               className="text-destructive focus:text-destructive"
@@ -247,12 +337,20 @@ function DashboardPage() {
       <div className="relative mb-5">
         <div className="absolute -inset-0.5 rounded-[28px] bg-gradient-to-r from-success/25 via-success/10 to-transparent opacity-40 blur" />
         <section className="relative overflow-hidden rounded-[28px] border border-white/5 bg-card/60 p-5 backdrop-blur-xl">
-          <div className="mb-3 flex items-start justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              Balance
-            </span>
+          <div className="mb-3 flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground shrink-0">
+                Account
+              </span>
+              <span className="truncate text-[12px] font-bold text-foreground">
+                {activeAccount?.name}
+              </span>
+              <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold tabular-nums text-muted-foreground">
+                {accountIndex} of {accountLimit}
+              </span>
+            </div>
             <div
-              className={`rounded-full border px-2 py-1 text-[10px] font-bold ${
+              className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold ${
                 todayPnl >= 0
                   ? "border-success/20 bg-success/10 text-success"
                   : "border-destructive/20 bg-destructive/10 text-destructive"
@@ -387,7 +485,7 @@ function DashboardPage() {
         />
       </section>
 
-      {/* Last 7 days — inline bars */}
+      {/* Last 7 days */}
       <section className="mb-6">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-[14px] font-bold tracking-tight">Last 7 days</h3>
@@ -468,7 +566,7 @@ function DashboardPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Reset account?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your balance and stats will be reset to zero. Your trades stay in your journal — only the dashboard starts fresh.
+              Balance and stats for "{activeAccount?.name}" reset to zero. Your trades stay in your journal — only the dashboard starts fresh.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -482,6 +580,19 @@ function DashboardPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="max-w-md p-0">
+          <AccountSetup
+            embedded
+            onDone={() => {
+              setCreateOpen(false);
+              queryClient.invalidateQueries({ queryKey: ["profile"] });
+              queryClient.invalidateQueries({ queryKey: ["accounts"] });
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -557,7 +668,7 @@ const CURRENCIES = [
   { code: "JPY", symbol: "¥" },
 ];
 
-function AccountSetup({ onDone }: { onDone: () => void }) {
+function AccountSetup({ onDone, embedded = false }: { onDone: () => void; embedded?: boolean }) {
   const [name, setName] = useState("");
   const [balance, setBalance] = useState("");
   const [currency, setCurrency] = useState("EUR");
@@ -571,16 +682,25 @@ function AccountSetup({ onDone }: { onDone: () => void }) {
     try {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) throw new Error("Not authenticated");
-      const { error } = await supabase
-        .from("profiles")
-        .update({
-          account_name: name.trim(),
+
+      const { data: inserted, error: insertErr } = await supabase
+        .from("accounts")
+        .insert({
+          user_id: u.user.id,
+          name: name.trim(),
           starting_balance: Number(balance),
           currency,
-          account_reset_at: null,
         })
+        .select("id")
+        .single();
+      if (insertErr) throw insertErr;
+
+      const { error: updErr } = await supabase
+        .from("profiles")
+        .update({ active_account_id: inserted.id })
         .eq("id", u.user.id);
-      if (error) throw error;
+      if (updErr) throw updErr;
+
       toast.success("Account created");
       onDone();
     } catch (e) {
@@ -591,7 +711,7 @@ function AccountSetup({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="mx-auto max-w-md px-5 pt-14 pb-10">
+    <div className={embedded ? "px-5 py-6" : "mx-auto max-w-md px-5 pt-14 pb-10"}>
       <div className="mb-7 flex flex-col items-center text-center">
         <div className="relative mb-5">
           <div className="absolute inset-0 rounded-full bg-primary/30 blur-2xl" />
