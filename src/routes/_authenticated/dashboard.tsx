@@ -309,7 +309,7 @@ function DashboardPage() {
             <DropdownMenuSeparator />
             {atLimit ? (
               <DropdownMenuItem
-                onClick={() => navigate({ to: "/settings" })}
+                onClick={() => toast.info("Upgrade your plan to add more accounts (up to 5).")}
                 className="text-muted-foreground"
               >
                 <Lock className="mr-2 h-4 w-4" />
