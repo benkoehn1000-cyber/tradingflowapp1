@@ -1,22 +1,10 @@
-import { Crown, Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 
 export function UpgradeBanner() {
   const { isPro, loading } = useSubscription();
-  if (loading) return null;
+  if (loading || isPro) return null;
 
-  if (isPro) {
-    return (
-      <div className="sticky top-0 z-30 border-b border-amber-400/20 bg-gradient-to-r from-amber-500/10 via-yellow-400/10 to-amber-500/10 px-4 py-2 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-md items-center justify-center gap-2 lg:max-w-xl">
-          <Crown className="h-3.5 w-3.5 text-amber-400" />
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-            Pro member
-          </span>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <button

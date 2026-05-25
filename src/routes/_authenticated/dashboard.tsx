@@ -20,6 +20,7 @@ import {
   Wallet,
   Sparkles,
   Check,
+  Crown,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -285,9 +286,14 @@ function DashboardPage() {
       <header className="mb-6 flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <span className="text-[13px] font-medium text-muted-foreground">{greeting},</span>
-          <h1 className="w-fit text-[28px] font-bold leading-tight tracking-tight text-success underline decoration-success/30 underline-offset-4">
-            {username}
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="w-fit text-[28px] font-bold leading-tight tracking-tight text-success underline decoration-success/30 underline-offset-4">
+              {username}
+            </h1>
+            {isPro && (
+              <Crown className="h-5 w-5 fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_oklch(0.85_0.18_85/0.6)]" />
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold tabular-nums text-muted-foreground">

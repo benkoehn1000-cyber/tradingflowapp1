@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Check, Crown, Loader2, Sparkles, X, Infinity as InfinityIcon, Camera, Brain, Wallet } from "lucide-react";
-import { subscribePaywall, useSubscription } from "@/hooks/use-subscription";
-import { supabase } from "@/integrations/supabase/client";
+import { Check, Crown, Sparkles, X, Infinity as InfinityIcon, Camera, Brain, Wallet, Apple } from "lucide-react";
+import { subscribePaywall } from "@/hooks/use-subscription";
 import { toast } from "sonner";
 
 type Plan = "monthly" | "yearly";
@@ -19,8 +18,6 @@ export function PaywallModal() {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>("generic");
   const [plan, setPlan] = useState<Plan>("yearly");
-  const [loading, setLoading] = useState(false);
-  const { refresh } = useSubscription();
 
   useEffect(() => {
     return subscribePaywall((r) => {
@@ -43,25 +40,20 @@ export function PaywallModal() {
       ? "Free plan: 1 trading account. Go Pro for unlimited."
       : "Take your trading journal to the next level.";
 
-  const handleUpgrade = async () => {
-    setLoading(true);
-    try {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) throw new Error("Not signed in");
-      // Demo upgrade — wire to real payments later
-      const { error } = await supabase
-        .from("profiles")
-        .update({ subscription_tier: "pro" })
-        .eq("id", u.user.id);
-      if (error) throw error;
-      toast.success("Welcome to Pro! 🎉");
-      refresh();
-      setOpen(false);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Upgrade failed");
-    } finally {
-      setLoading(false);
+  const handleApplePay = () => {
+    // Apple In-App Purchase only runs inside the native iOS app (StoreKit).
+    // The web preview can't trigger the StoreKit sheet.
+    const isIOSApp =
+      typeof window !== "undefined" &&
+      ((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ?? false);
+    if (!isIOSApp) {
+      toast.error("Apple Pay is only available in the iOS app", {
+        description: "Open Zesty on your iPhone to subscribe via Apple.",
+      });
+      return;
     }
+    toast.info("Opening Apple Pay…");
+    // Real StoreKit / RevenueCat purchase flow will be wired here.
   };
 
   return (
@@ -124,24 +116,17 @@ export function PaywallModal() {
           </div>
         </div>
 
-        {/* CTA */}
+        {/* CTA — Apple Pay only */}
         <div className="px-6 pb-6 pt-5">
           <button
-            onClick={handleUpgrade}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98] disabled:opacity-50"
+            onClick={handleApplePay}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98]"
           >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                <Crown className="h-4 w-4" />
-                Upgrade to Pro · {plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}
-              </>
-            )}
+            <Apple className="h-4 w-4 fill-black" />
+            Subscribe with Apple · {plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}
           </button>
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
-            Cancel anytime. Auto-renews until cancelled.
+            Billed through your Apple ID. Cancel anytime in Settings.
           </p>
         </div>
       </DialogContent>
