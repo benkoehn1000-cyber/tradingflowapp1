@@ -207,29 +207,9 @@ function DashboardPage() {
     return "Good evening";
   })();
 
-  // No-account state → blocking overlay prompting setup
+  // No-account state → inline account setup (name, balance, currency only)
   if (!profileLoading && !hasAccount) {
-    return (
-      <div className="mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center px-6 text-center">
-        <div className="relative mb-6">
-          <div className="absolute inset-0 rounded-full bg-primary/30 blur-2xl" />
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-card/80 backdrop-blur-xl">
-            <Wallet className="h-9 w-9 text-primary" />
-          </div>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight">No account yet</h1>
-        <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-          Set up your trading account to unlock the dashboard, balance & stats. Your past trades stay safe.
-        </p>
-        <button
-          onClick={() => navigate({ to: "/onboarding" })}
-          className="mt-7 flex items-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground glow active:scale-[0.98]"
-        >
-          <Sparkles className="h-4 w-4" />
-          Create your account
-        </button>
-      </div>
-    );
+    return <AccountSetup onDone={() => queryClient.invalidateQueries({ queryKey: ["profile", "me"] })} />;
   }
 
   return (
@@ -565,6 +545,114 @@ function TradeRow({ t, currencySymbol }: { t: Trade; currencySymbol: string }) {
       >
         {up ? "+" : "−"}{currencySymbol}{Math.abs(pnl).toFixed(0)}
       </p>
+    </div>
+  );
+}
+
+const CURRENCIES = [
+  { code: "EUR", symbol: "€" },
+  { code: "USD", symbol: "$" },
+  { code: "GBP", symbol: "£" },
+  { code: "CHF", symbol: "Fr" },
+  { code: "JPY", symbol: "¥" },
+];
+
+function AccountSetup({ onDone }: { onDone: () => void }) {
+  const [name, setName] = useState("");
+  const [balance, setBalance] = useState("");
+  const [currency, setCurrency] = useState("EUR");
+  const [saving, setSaving] = useState(false);
+
+  const canSave = name.trim().length >= 2 && Number(balance) > 0 && !!currency;
+
+  const save = async () => {
+    if (!canSave) return;
+    setSaving(true);
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) throw new Error("Not authenticated");
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          account_name: name.trim(),
+          starting_balance: Number(balance),
+          currency,
+          account_reset_at: null,
+        })
+        .eq("id", u.user.id);
+      if (error) throw error;
+      toast.success("Account created");
+      onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to save");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-md px-5 pt-14 pb-10">
+      <div className="mb-7 flex flex-col items-center text-center">
+        <div className="relative mb-5">
+          <div className="absolute inset-0 rounded-full bg-primary/30 blur-2xl" />
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-card/80 backdrop-blur-xl">
+            <Wallet className="h-7 w-7 text-primary" />
+          </div>
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Just the basics — your past trades stay safe.</p>
+      </div>
+
+      <div className="space-y-5">
+        <div>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Account name</label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Main FTMO"
+            className="w-full rounded-2xl border border-white/10 bg-card/60 px-4 py-3.5 text-sm outline-none transition focus:border-primary/60"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Starting balance</label>
+          <input
+            value={balance}
+            onChange={(e) => setBalance(e.target.value.replace(/[^\d.]/g, ""))}
+            placeholder="10000"
+            inputMode="decimal"
+            className="w-full rounded-2xl border border-white/10 bg-card/60 px-4 py-3.5 text-sm tabular-nums outline-none transition focus:border-primary/60"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Currency</label>
+          <div className="grid grid-cols-5 gap-2">
+            {CURRENCIES.map((c) => (
+              <button
+                key={c.code}
+                onClick={() => setCurrency(c.code)}
+                className={`rounded-xl border px-2 py-2.5 text-sm font-semibold transition active:scale-95 ${
+                  currency === c.code
+                    ? "border-primary/60 bg-primary/15 text-foreground"
+                    : "border-white/10 bg-card/60 text-muted-foreground"
+                }`}
+              >
+                {c.code}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button
+          onClick={save}
+          disabled={!canSave || saving}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground glow transition active:scale-[0.98] disabled:opacity-40"
+        >
+          <Sparkles className="h-4 w-4" />
+          {saving ? "Saving…" : "Create account"}
+        </button>
+      </div>
     </div>
   );
 }
