@@ -75,7 +75,7 @@ function ConversationView() {
       await sendMessage({ conversationId, senderId: userId, content: txt, replyToId: replyTo?.id });
       setReplyTo(null);
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to send");
+      toast.error(friendlyError(e));
       setInput(txt);
     } finally {
       setSending(false);
