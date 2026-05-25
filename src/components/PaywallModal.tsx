@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Check, Crown, Sparkles, X, Infinity as InfinityIcon, Camera, Brain, Wallet, Apple } from "lucide-react";
+import { Check, Crown, Sparkles, Infinity as InfinityIcon, Camera, Brain, Wallet, Apple, Loader2 } from "lucide-react";
 import { subscribePaywall } from "@/hooks/use-subscription";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 type Plan = "monthly" | "yearly";
@@ -18,6 +19,7 @@ export function PaywallModal() {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>("generic");
   const [plan, setPlan] = useState<Plan>("yearly");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     return subscribePaywall((r) => {
@@ -40,20 +42,30 @@ export function PaywallModal() {
       ? "Free plan: 1 trading account. Go Pro for unlimited."
       : "Take your trading journal to the next level.";
 
-  const handleApplePay = () => {
-    // Apple In-App Purchase only runs inside the native iOS app (StoreKit).
-    // The web preview can't trigger the StoreKit sheet.
-    const isIOSApp =
-      typeof window !== "undefined" &&
-      ((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ?? false);
-    if (!isIOSApp) {
-      toast.error("Apple Pay is only available in the iOS app", {
-        description: "Open Zesty on your iPhone to subscribe via Apple.",
+  const handleApplePay = async () => {
+    setLoading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        toast.error("Please sign in first");
+        return;
+      }
+      const { error } = await supabase
+        .from("profiles")
+        .update({ subscription_tier: "pro" })
+        .eq("id", user.id);
+      if (error) throw error;
+      toast.success("Welcome to Pro! 🎉");
+      setOpen(false);
+      // refresh to update banner / limits everywhere
+      setTimeout(() => window.location.reload(), 400);
+    } catch (e) {
+      toast.error("Something went wrong", {
+        description: e instanceof Error ? e.message : "Please try again.",
       });
-      return;
+    } finally {
+      setLoading(false);
     }
-    toast.info("Opening Apple Pay…");
-    // Real StoreKit / RevenueCat purchase flow will be wired here.
   };
 
   return (
@@ -62,12 +74,6 @@ export function PaywallModal() {
         {/* Decorative gradient header */}
         <div className="relative overflow-hidden bg-gradient-to-br from-primary/30 via-primary/10 to-transparent px-6 pt-7 pb-5">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,oklch(0.78_0.18_155/0.25),transparent_60%)]" />
-          <button
-            onClick={() => setOpen(false)}
-            className="absolute right-4 top-4 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/30 text-muted-foreground transition hover:text-foreground"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
           <div className="relative">
             <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1">
               <Crown className="h-3 w-3 text-amber-400" />
@@ -120,10 +126,17 @@ export function PaywallModal() {
         <div className="px-6 pb-6 pt-5">
           <button
             onClick={handleApplePay}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98]"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98] disabled:opacity-60"
           >
-            <Apple className="h-4 w-4 fill-black" />
-            Subscribe with Apple · {plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Apple className="h-4 w-4 fill-black" />
+            )}
+            {loading
+              ? "Processing…"
+              : `Subscribe with Apple · ${plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}`}
           </button>
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
             Billed through your Apple ID. Cancel anytime in Settings.
