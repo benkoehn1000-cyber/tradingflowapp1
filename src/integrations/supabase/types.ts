@@ -494,11 +494,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_strikes: {
+        Row: {
+          content_snippet: string | null
+          conversation_id: string | null
+          created_at: string
+          id: string
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          content_snippet?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          content_snippet?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      contains_banned_word: { Args: { _text: string }; Returns: boolean }
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
       is_conv_admin: {
         Args: { _conv: string; _user: string }
