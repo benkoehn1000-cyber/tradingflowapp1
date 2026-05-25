@@ -1,0 +1,325 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2 } from "lucide-react";
+import { useConversation, useMessages, useMembers, useCurrentUser, useTyping, sendMessage, uploadChatImage, type Message } from "@/hooks/use-community";
+import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/_authenticated/community_/$conversationId")({
+  component: ConversationView,
+});
+
+const EMOJIS = ["👍", "❤️", "🔥", "😂", "🙏", "🚀", "💯", "😢", "😮", "🎯", "📈", "📉"];
+
+function ConversationView() {
+  const { conversationId } = Route.useParams();
+  const navigate = useNavigate();
+  const userId = useCurrentUser();
+  const { data: conv } = useConversation(conversationId);
+  const { data: messages = [] } = useMessages(conversationId);
+  const { data: members = [] } = useMembers(conversationId);
+  const { typingUsers, sendTyping } = useTyping(conversationId);
+
+  const [input, setInput] = useState("");
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [sending, setSending] = useState(false);
+  const [showEmoji, setShowEmoji] = useState(false);
+  const [actionMsg, setActionMsg] = useState<Message | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, typingUsers.length]);
+
+  useEffect(() => { inputRef.current?.focus(); }, [conversationId]);
+
+  const isDM = conv?.type === "dm";
+  const isGlobal = conv?.type === "global";
+  const otherMember = isDM ? members.find((m) => m.user_id !== userId) : null;
+  const title = isDM
+    ? otherMember?.profile?.display_name ?? otherMember?.profile?.username ?? "Direct message"
+    : conv?.name ?? (isGlobal ? "Global Chat" : "Chat");
+  const avatar = isDM ? otherMember?.profile?.avatar_url : conv?.image_url;
+  const myRole = members.find((m) => m.user_id === userId)?.role;
+  const isAdmin = myRole === "owner" || myRole === "admin" || myRole === "mod";
+
+  const memberById = Object.fromEntries(members.map((m) => [m.user_id, m]));
+
+  const handleSend = async () => {
+    if (!userId) return;
+    const txt = input.trim();
+    if (!txt || sending) return;
+    setSending(true);
+    setInput("");
+    try {
+      await sendMessage({ conversationId, senderId: userId, content: txt, replyToId: replyTo?.id });
+      setReplyTo(null);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Failed to send");
+      setInput(txt);
+    } finally {
+      setSending(false);
+      inputRef.current?.focus();
+    }
+  };
+
+  const handleImage = async (file: File) => {
+    if (!userId) return;
+    try {
+      setSending(true);
+      const url = await uploadChatImage(file, userId);
+      await sendMessage({ conversationId, senderId: userId, imageUrl: url, replyToId: replyTo?.id });
+      setReplyTo(null);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Upload failed");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleDelete = async (m: Message) => {
+    const { error } = await supabase.from("messages").update({ deleted_at: new Date().toISOString(), content: null, image_url: null }).eq("id", m.id);
+    if (error) toast.error(error.message);
+    setActionMsg(null);
+  };
+
+  const handleCopy = (m: Message) => {
+    if (m.content) navigator.clipboard.writeText(m.content);
+    toast.success("Copied");
+    setActionMsg(null);
+  };
+
+  return (
+    <div className="fixed inset-0 z-40 flex flex-col bg-background">
+      {/* Header */}
+      <header className="glass-strong flex items-center gap-3 border-b border-border/40 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3">
+        <button onClick={() => navigate({ to: "/community" })} className="flex h-9 w-9 items-center justify-center rounded-full transition-transform active:scale-95">
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <div className="relative">
+          {avatar ? (
+            <img src={avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
+          ) : isGlobal ? (
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary/30 to-primary/10">
+              <Globe2 className="h-4 w-4 text-primary" />
+            </div>
+          ) : (
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-sm font-semibold">
+              {conv?.type === "group" ? <Hash className="h-4 w-4 text-muted-foreground" /> : (title.charAt(0).toUpperCase())}
+            </div>
+          )}
+          {isDM && otherMember?.profile?.is_online && (
+            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-500" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{title}</p>
+          <p className="truncate text-[10px] text-muted-foreground">
+            {isDM
+              ? otherMember?.profile?.is_online ? "Online" : "Offline"
+              : `${members.length} member${members.length !== 1 ? "s" : ""}`}
+          </p>
+        </div>
+        {conv?.type === "group" && (
+          <Link
+            to="/community/groups/$id/settings"
+            params={{ id: conversationId }}
+            className="flex h-9 w-9 items-center justify-center rounded-full transition-transform active:scale-95"
+          >
+            <Settings className="h-4 w-4" />
+          </Link>
+        )}
+      </header>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto px-3 py-4">
+        {messages.length === 0 && (
+          <div className="flex h-full flex-col items-center justify-center text-center">
+            <p className="text-sm text-muted-foreground">No messages yet</p>
+            <p className="mt-1 text-xs text-muted-foreground/70">Say hi to start the conversation</p>
+          </div>
+        )}
+        <ul className="space-y-1.5">
+          {messages.map((m, i) => {
+            const mine = m.sender_id === userId;
+            const prev = messages[i - 1];
+            const showAvatar = !mine && (!prev || prev.sender_id !== m.sender_id);
+            const showTimestamp = !prev || new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() > 5 * 60_000;
+            const senderProf = memberById[m.sender_id]?.profile;
+            const repliedTo = m.reply_to_id ? messages.find((x) => x.id === m.reply_to_id) : null;
+            return (
+              <li key={m.id}>
+                {showTimestamp && (
+                  <p className="my-3 text-center text-[10px] text-muted-foreground">{format(new Date(m.created_at), "MMM d · HH:mm")}</p>
+                )}
+                <div className={`flex items-end gap-2 ${mine ? "justify-end" : "justify-start"} animate-fade-in`}>
+                  {!mine && (
+                    <div className="w-7 shrink-0">
+                      {showAvatar && (senderProf?.avatar_url ? (
+                        <img src={senderProf.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
+                      ) : (
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-[10px] font-semibold">
+                          {(senderProf?.display_name ?? senderProf?.username ?? "?").charAt(0).toUpperCase()}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    onClick={() => setActionMsg(m)}
+                    className={`group max-w-[78%] text-left ${mine ? "items-end" : "items-start"} flex flex-col`}
+                  >
+                    {!mine && showAvatar && !isDM && (
+                      <span className="mb-0.5 ml-3 text-[10px] font-medium text-muted-foreground">
+                        {senderProf?.display_name ?? senderProf?.username ?? "User"}
+                      </span>
+                    )}
+                    <div
+                      className={`relative rounded-2xl px-3.5 py-2 text-sm transition-transform group-active:scale-[0.98] ${
+                        mine
+                          ? "rounded-br-md bg-primary text-primary-foreground"
+                          : "rounded-bl-md bg-card border border-border/50"
+                      } ${m.deleted_at ? "italic opacity-60" : ""}`}
+                    >
+                      {repliedTo && (
+                        <div className={`mb-1.5 rounded-lg border-l-2 px-2 py-1 text-[10px] ${mine ? "border-primary-foreground/50 bg-primary-foreground/10" : "border-primary bg-primary/5"}`}>
+                          <p className="truncate opacity-80">{repliedTo.content ?? "📷 Photo"}</p>
+                        </div>
+                      )}
+                      {m.deleted_at ? (
+                        <span>Message deleted</span>
+                      ) : (
+                        <>
+                          {m.image_url && (
+                            <img src={m.image_url} alt="" className="mb-1 max-h-64 rounded-xl object-cover" />
+                          )}
+                          {m.content && <p className="whitespace-pre-wrap break-words">{m.content}</p>}
+                        </>
+                      )}
+                    </div>
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+          {typingUsers.length > 0 && (
+            <li className="flex items-center gap-2 px-9 py-1 animate-fade-in">
+              <div className="flex gap-1 rounded-2xl bg-card border border-border/50 px-3 py-2">
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground" />
+              </div>
+            </li>
+          )}
+        </ul>
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Reply preview */}
+      {replyTo && (
+        <div className="glass flex items-center gap-2 border-t border-border/40 px-4 py-2">
+          <Reply className="h-3.5 w-3.5 text-primary" />
+          <p className="flex-1 truncate text-xs text-muted-foreground">Replying to: {replyTo.content ?? "Photo"}</p>
+          <button onClick={() => setReplyTo(null)} className="rounded-full p-1"><X className="h-3.5 w-3.5" /></button>
+        </div>
+      )}
+
+      {/* Input */}
+      <div className="glass-strong border-t border-border/40 px-3 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+        {showEmoji && (
+          <div className="mb-2 flex flex-wrap gap-2 rounded-2xl border border-border/40 bg-card p-2">
+            {EMOJIS.map((e) => (
+              <button
+                key={e}
+                onClick={() => { setInput((v) => v + e); setShowEmoji(false); inputRef.current?.focus(); }}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-xl transition-transform active:scale-90 hover:bg-secondary"
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="flex items-end gap-2">
+          <button
+            onClick={() => fileRef.current?.click()}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary transition-transform active:scale-95"
+            aria-label="Attach image"
+          >
+            <ImageIcon className="h-4 w-4" />
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImage(f); e.target.value = ""; }}
+          />
+          <button
+            onClick={() => setShowEmoji((v) => !v)}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary transition-transform active:scale-95"
+            aria-label="Emoji"
+          >
+            <Smile className="h-4 w-4" />
+          </button>
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(e) => { setInput(e.target.value); sendTyping(); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
+            }}
+            placeholder="Message"
+            rows={1}
+            className="min-h-10 max-h-32 flex-1 resize-none rounded-2xl border border-border/50 bg-card px-4 py-2.5 text-sm outline-none focus:border-primary/50"
+          />
+          <button
+            onClick={handleSend}
+            disabled={!input.trim() || sending}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all active:scale-95 disabled:opacity-40"
+          >
+            <Send className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Action sheet */}
+      {actionMsg && (
+        <div
+          onClick={() => setActionMsg(null)}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-background/60 backdrop-blur-sm animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-strong w-full max-w-md rounded-t-3xl border-t border-border/50 p-3 pb-[max(env(safe-area-inset-bottom),1rem)] animate-fade-in"
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
+            <button
+              onClick={() => { setReplyTo(actionMsg); setActionMsg(null); inputRef.current?.focus(); }}
+              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-secondary"
+            >
+              <Reply className="h-4 w-4" /> Reply
+            </button>
+            {actionMsg.content && (
+              <button
+                onClick={() => handleCopy(actionMsg)}
+                className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-secondary"
+              >
+                <Copy className="h-4 w-4" /> Copy
+              </button>
+            )}
+            {(actionMsg.sender_id === userId || isAdmin) && !actionMsg.deleted_at && (
+              <button
+                onClick={() => handleDelete(actionMsg)}
+                className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm text-destructive hover:bg-destructive/10"
+              >
+                <Trash2 className="h-4 w-4" /> Delete
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
