@@ -111,10 +111,6 @@ function NewTradePage() {
     return supabase.storage.from("trade-audio").getPublicUrl(path).data.publicUrl;
   };
 
-  const { data: sub } = useSubscription();
-  const [paywall, setPaywall] = useState(false);
-
-  const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
     if (!pnl.trim()) return toast.error("P&L fehlt");
     setSaving(true);
