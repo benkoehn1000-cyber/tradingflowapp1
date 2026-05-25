@@ -71,6 +71,80 @@ export type Database = {
         }
         Relationships: []
       }
+      conversation_members: {
+        Row: {
+          banned: boolean
+          conversation_id: string
+          joined_at: string
+          last_read_at: string
+          muted_until: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          banned?: boolean
+          conversation_id: string
+          joined_at?: string
+          last_read_at?: string
+          muted_until?: string | null
+          role?: string
+          user_id: string
+        }
+        Update: {
+          banned?: boolean
+          conversation_id?: string
+          joined_at?: string
+          last_read_at?: string
+          muted_until?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_members_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string | null
+          owner_id: string | null
+          type: string
+          updated_at: string
+          visibility: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string | null
+          owner_id?: string | null
+          type: string
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string | null
+          owner_id?: string | null
+          type?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           consistency_streak: number | null
@@ -113,6 +187,95 @@ export type Database = {
         }
         Relationships: []
       }
+      group_invites: {
+        Row: {
+          code: string
+          conversation_id: string
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          id: string
+          max_uses: number | null
+          uses: number
+        }
+        Insert: {
+          code: string
+          conversation_id: string
+          created_at?: string
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          uses?: number
+        }
+        Update: {
+          code?: string
+          conversation_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          uses?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          content: string | null
+          conversation_id: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          image_url: string | null
+          reply_to_id: string | null
+          sender_id: string
+        }
+        Insert: {
+          content?: string | null
+          conversation_id: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          image_url?: string | null
+          reply_to_id?: string | null
+          sender_id: string
+        }
+        Update: {
+          content?: string | null
+          conversation_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          image_url?: string | null
+          reply_to_id?: string | null
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_reply_to_id_fkey"
+            columns: ["reply_to_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_limit: number
@@ -124,12 +287,15 @@ export type Database = {
           currency: string | null
           display_name: string | null
           id: string
+          is_online: boolean
+          last_seen: string | null
           news_prefs: Json
           onboarding_completed: boolean
           onboarding_data: Json | null
           starting_balance: number | null
           subscription_tier: string
           updated_at: string
+          username: string | null
         }
         Insert: {
           account_limit?: number
@@ -141,12 +307,15 @@ export type Database = {
           currency?: string | null
           display_name?: string | null
           id: string
+          is_online?: boolean
+          last_seen?: string | null
           news_prefs?: Json
           onboarding_completed?: boolean
           onboarding_data?: Json | null
           starting_balance?: number | null
           subscription_tier?: string
           updated_at?: string
+          username?: string | null
         }
         Update: {
           account_limit?: number
@@ -158,12 +327,15 @@ export type Database = {
           currency?: string | null
           display_name?: string | null
           id?: string
+          is_online?: boolean
+          last_seen?: string | null
           news_prefs?: Json
           onboarding_completed?: boolean
           onboarding_data?: Json | null
           starting_balance?: number | null
           subscription_tier?: string
           updated_at?: string
+          username?: string | null
         }
         Relationships: []
       }
@@ -242,6 +414,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       user_goal_checkins: {
         Row: {
           created_at: string
@@ -309,7 +499,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      conv_role: { Args: { _conv: string; _user: string }; Returns: string }
+      is_conv_admin: {
+        Args: { _conv: string; _user: string }
+        Returns: boolean
+      }
+      is_conv_member: {
+        Args: { _conv: string; _user: string }
+        Returns: boolean
+      }
+      is_conv_mod: { Args: { _conv: string; _user: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

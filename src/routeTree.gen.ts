@@ -18,9 +18,15 @@ import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/n
 import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCommunityRouteImport } from './routes/_authenticated/community'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedJournalNewRouteImport } from './routes/_authenticated/journal_.new'
 import { Route as AuthenticatedJournalTradeIdRouteImport } from './routes/_authenticated/journal_.$tradeId'
+import { Route as AuthenticatedCommunityNewRouteImport } from './routes/_authenticated/community_.new'
+import { Route as AuthenticatedCommunityCreateGroupRouteImport } from './routes/_authenticated/community_.create-group'
+import { Route as AuthenticatedCommunityConversationIdRouteImport } from './routes/_authenticated/community_.$conversationId'
+import { Route as AuthenticatedCommunityJoinCodeRouteImport } from './routes/_authenticated/community_.join.$code'
+import { Route as AuthenticatedCommunityGroupsIdSettingsRouteImport } from './routes/_authenticated/community_.groups.$id.settings'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -66,6 +72,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedCommunityRoute = AuthenticatedCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
   id: '/chat',
   path: '/chat',
@@ -82,32 +93,74 @@ const AuthenticatedJournalTradeIdRoute =
     path: '/journal/$tradeId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedCommunityNewRoute =
+  AuthenticatedCommunityNewRouteImport.update({
+    id: '/community_/new',
+    path: '/community/new',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCommunityCreateGroupRoute =
+  AuthenticatedCommunityCreateGroupRouteImport.update({
+    id: '/community_/create-group',
+    path: '/community/create-group',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCommunityConversationIdRoute =
+  AuthenticatedCommunityConversationIdRouteImport.update({
+    id: '/community_/$conversationId',
+    path: '/community/$conversationId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCommunityJoinCodeRoute =
+  AuthenticatedCommunityJoinCodeRouteImport.update({
+    id: '/community_/join/$code',
+    path: '/community/join/$code',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCommunityGroupsIdSettingsRoute =
+  AuthenticatedCommunityGroupsIdSettingsRouteImport.update({
+    id: '/community_/groups/$id/settings',
+    path: '/community/groups/$id/settings',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/community': typeof AuthenticatedCommunityRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/goals': typeof AuthenticatedGoalsRoute
   '/journal': typeof AuthenticatedJournalRoute
   '/news': typeof AuthenticatedNewsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/community/create-group': typeof AuthenticatedCommunityCreateGroupRoute
+  '/community/new': typeof AuthenticatedCommunityNewRoute
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
+  '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
+  '/community/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/community': typeof AuthenticatedCommunityRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/goals': typeof AuthenticatedGoalsRoute
   '/journal': typeof AuthenticatedJournalRoute
   '/news': typeof AuthenticatedNewsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/community/create-group': typeof AuthenticatedCommunityCreateGroupRoute
+  '/community/new': typeof AuthenticatedCommunityNewRoute
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
+  '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
+  '/community/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -115,14 +168,20 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
+  '/_authenticated/community': typeof AuthenticatedCommunityRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/goals': typeof AuthenticatedGoalsRoute
   '/_authenticated/journal': typeof AuthenticatedJournalRoute
   '/_authenticated/news': typeof AuthenticatedNewsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/community_/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/_authenticated/community_/create-group': typeof AuthenticatedCommunityCreateGroupRoute
+  '/_authenticated/community_/new': typeof AuthenticatedCommunityNewRoute
   '/_authenticated/journal_/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/_authenticated/journal_/new': typeof AuthenticatedJournalNewRoute
+  '/_authenticated/community_/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
+  '/_authenticated/community_/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,41 +189,59 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/chat'
+    | '/community'
     | '/dashboard'
     | '/goals'
     | '/journal'
     | '/news'
     | '/onboarding'
     | '/settings'
+    | '/community/$conversationId'
+    | '/community/create-group'
+    | '/community/new'
     | '/journal/$tradeId'
     | '/journal/new'
+    | '/community/join/$code'
+    | '/community/groups/$id/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/chat'
+    | '/community'
     | '/dashboard'
     | '/goals'
     | '/journal'
     | '/news'
     | '/onboarding'
     | '/settings'
+    | '/community/$conversationId'
+    | '/community/create-group'
+    | '/community/new'
     | '/journal/$tradeId'
     | '/journal/new'
+    | '/community/join/$code'
+    | '/community/groups/$id/settings'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/login'
     | '/_authenticated/chat'
+    | '/_authenticated/community'
     | '/_authenticated/dashboard'
     | '/_authenticated/goals'
     | '/_authenticated/journal'
     | '/_authenticated/news'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
+    | '/_authenticated/community_/$conversationId'
+    | '/_authenticated/community_/create-group'
+    | '/_authenticated/community_/new'
     | '/_authenticated/journal_/$tradeId'
     | '/_authenticated/journal_/new'
+    | '/_authenticated/community_/join/$code'
+    | '/_authenticated/community_/groups/$id/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -238,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/community': {
+      id: '/_authenticated/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof AuthenticatedCommunityRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/chat': {
       id: '/_authenticated/chat'
       path: '/chat'
@@ -259,31 +343,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJournalTradeIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/community_/new': {
+      id: '/_authenticated/community_/new'
+      path: '/community/new'
+      fullPath: '/community/new'
+      preLoaderRoute: typeof AuthenticatedCommunityNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/community_/create-group': {
+      id: '/_authenticated/community_/create-group'
+      path: '/community/create-group'
+      fullPath: '/community/create-group'
+      preLoaderRoute: typeof AuthenticatedCommunityCreateGroupRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/community_/$conversationId': {
+      id: '/_authenticated/community_/$conversationId'
+      path: '/community/$conversationId'
+      fullPath: '/community/$conversationId'
+      preLoaderRoute: typeof AuthenticatedCommunityConversationIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/community_/join/$code': {
+      id: '/_authenticated/community_/join/$code'
+      path: '/community/join/$code'
+      fullPath: '/community/join/$code'
+      preLoaderRoute: typeof AuthenticatedCommunityJoinCodeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/community_/groups/$id/settings': {
+      id: '/_authenticated/community_/groups/$id/settings'
+      path: '/community/groups/$id/settings'
+      fullPath: '/community/groups/$id/settings'
+      preLoaderRoute: typeof AuthenticatedCommunityGroupsIdSettingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
+  AuthenticatedCommunityRoute: typeof AuthenticatedCommunityRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
   AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
   AuthenticatedNewsRoute: typeof AuthenticatedNewsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedCommunityConversationIdRoute: typeof AuthenticatedCommunityConversationIdRoute
+  AuthenticatedCommunityCreateGroupRoute: typeof AuthenticatedCommunityCreateGroupRoute
+  AuthenticatedCommunityNewRoute: typeof AuthenticatedCommunityNewRoute
   AuthenticatedJournalTradeIdRoute: typeof AuthenticatedJournalTradeIdRoute
   AuthenticatedJournalNewRoute: typeof AuthenticatedJournalNewRoute
+  AuthenticatedCommunityJoinCodeRoute: typeof AuthenticatedCommunityJoinCodeRoute
+  AuthenticatedCommunityGroupsIdSettingsRoute: typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedChatRoute: AuthenticatedChatRoute,
+  AuthenticatedCommunityRoute: AuthenticatedCommunityRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
   AuthenticatedJournalRoute: AuthenticatedJournalRoute,
   AuthenticatedNewsRoute: AuthenticatedNewsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedCommunityConversationIdRoute:
+    AuthenticatedCommunityConversationIdRoute,
+  AuthenticatedCommunityCreateGroupRoute:
+    AuthenticatedCommunityCreateGroupRoute,
+  AuthenticatedCommunityNewRoute: AuthenticatedCommunityNewRoute,
   AuthenticatedJournalTradeIdRoute: AuthenticatedJournalTradeIdRoute,
   AuthenticatedJournalNewRoute: AuthenticatedJournalNewRoute,
+  AuthenticatedCommunityJoinCodeRoute: AuthenticatedCommunityJoinCodeRoute,
+  AuthenticatedCommunityGroupsIdSettingsRoute:
+    AuthenticatedCommunityGroupsIdSettingsRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
