@@ -87,43 +87,13 @@ function liveUrlFor(title: string): string | null {
 function NewsPage() {
   const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
-  const STORAGE_KEY = "news-filters-v1";
-
-
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
-  const [impactFilter, setImpactFilter] = useState<Set<string>>(() => {
-    if (typeof window === "undefined") return new Set();
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return new Set();
-      const parsed = JSON.parse(raw);
-      return new Set<string>(parsed.impactFilter ?? []);
-    } catch { return new Set(); }
-  });
-  const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(() => {
-    if (typeof window === "undefined") return new Set();
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return new Set();
-      const parsed = JSON.parse(raw);
-      return new Set<string>(parsed.selectedCurrencies ?? []);
-    } catch { return new Set(); }
-  });
-  const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(() => {
-    if (typeof window === "undefined") return new Set();
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return new Set();
-      const parsed = JSON.parse(raw);
-      return new Set<string>(parsed.customCurrencies ?? []);
-    } catch { return new Set(); }
-  });
+  const [impactFilter, setImpactFilter] = useState<Set<string>>(new Set());
+  const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
+  const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(new Set());
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
   const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
-  const [hasSavedPrefs] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return !!window.localStorage.getItem(STORAGE_KEY);
-  });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
     const d = new Date();
@@ -132,39 +102,58 @@ function NewsPage() {
   });
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  // Persist filter prefs
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        impactFilter: Array.from(impactFilter),
-        selectedCurrencies: Array.from(selectedCurrencies),
-        customCurrencies: Array.from(customCurrencies),
-      }),
-    );
-  }, [impactFilter, selectedCurrencies, customCurrencies]);
-
+  // Load per-user prefs + markets from Supabase
   useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return;
+      if (!u.user) { setPrefsLoaded(true); return; }
       const { data: prof } = await supabase
         .from("profiles")
-        .select("onboarding_data")
+        .select("onboarding_data, news_prefs")
         .eq("id", u.user.id)
         .maybeSingle();
-      const raw = (prof?.onboarding_data as { markets?: string[] } | null)?.markets ?? [];
-      setUserMarkets(raw);
-      // Only auto-apply when the user has no saved prefs yet
-      if (hasSavedPrefs) return;
-      const autoCcy = currenciesFromMarkets(raw);
-      if (autoCcy.length > 0) {
-        setSelectedCurrencies(new Set(autoCcy));
-        setAutoApplied(true);
+      const markets = (prof?.onboarding_data as { markets?: string[] } | null)?.markets ?? [];
+      setUserMarkets(markets);
+
+      const prefs = (prof?.news_prefs as {
+        impactFilter?: string[];
+        selectedCurrencies?: string[];
+        customCurrencies?: string[];
+      } | null) ?? {};
+      const saved = !!(prefs.impactFilter?.length || prefs.selectedCurrencies?.length || prefs.customCurrencies?.length);
+      if (saved) {
+        setImpactFilter(new Set(prefs.impactFilter ?? []));
+        setSelectedCurrencies(new Set(prefs.selectedCurrencies ?? []));
+        setCustomCurrencies(new Set(prefs.customCurrencies ?? []));
+      } else {
+        const autoCcy = currenciesFromMarkets(markets);
+        if (autoCcy.length > 0) {
+          setSelectedCurrencies(new Set(autoCcy));
+          setAutoApplied(true);
+        }
       }
+      setPrefsLoaded(true);
     })();
-  }, [hasSavedPrefs]);
+  }, []);
+
+  // Persist filter prefs to Supabase per user
+  useEffect(() => {
+    if (!prefsLoaded) return;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      await supabase
+        .from("profiles")
+        .update({
+          news_prefs: {
+            impactFilter: Array.from(impactFilter),
+            selectedCurrencies: Array.from(selectedCurrencies),
+            customCurrencies: Array.from(customCurrencies),
+          },
+        })
+        .eq("id", u.user.id);
+    })();
+  }, [prefsLoaded, impactFilter, selectedCurrencies, customCurrencies]);
 
   const events: CalendarEvent[] = data?.events ?? [];
 
