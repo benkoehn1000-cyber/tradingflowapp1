@@ -238,25 +238,53 @@ function DashboardPage() {
     return { count: c, kind };
   }, [trades]);
 
-  const last7 = useMemo(() => {
-    const days = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() - (6 - i));
-      return { day: d, pnl: 0 };
+  const [barPeriod, setBarPeriod] = useState<"week" | "month" | "year">("week");
+
+  const bars = useMemo(() => {
+    if (barPeriod === "week") {
+      const days = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - (6 - i));
+        return { key: d.getTime(), label: d.toLocaleDateString("en-US", { weekday: "narrow" }), pnl: 0 };
+      });
+      for (const t of trades) {
+        const td = new Date(t.traded_at);
+        td.setHours(0, 0, 0, 0);
+        const idx = days.findIndex((d) => d.key === td.getTime());
+        if (idx >= 0) days[idx].pnl += Number(t.pnl) || 0;
+      }
+      return days;
+    }
+    if (barPeriod === "month") {
+      const year = new Date().getFullYear();
+      const months = Array.from({ length: 12 }, (_, i) => ({
+        key: i,
+        label: new Date(year, i, 1).toLocaleDateString("en-US", { month: "narrow" }),
+        pnl: 0,
+      }));
+      for (const t of trades) {
+        const td = new Date(t.traded_at);
+        if (td.getFullYear() === year) months[td.getMonth()].pnl += Number(t.pnl) || 0;
+      }
+      return months;
+    }
+    // year
+    const thisYear = new Date().getFullYear();
+    const years = Array.from({ length: 6 }, (_, i) => {
+      const y = thisYear - 5 + i;
+      return { key: y, label: String(y).slice(2), pnl: 0 };
     });
     for (const t of trades) {
-      const td = new Date(t.traded_at);
-      td.setHours(0, 0, 0, 0);
-      const idx = days.findIndex((d) => d.day.getTime() === td.getTime());
-      if (idx >= 0) days[idx].pnl += Number(t.pnl) || 0;
+      const y = new Date(t.traded_at).getFullYear();
+      const idx = years.findIndex((it) => it.key === y);
+      if (idx >= 0) years[idx].pnl += Number(t.pnl) || 0;
     }
-    return days;
-  }, [trades]);
+    return years;
+  }, [trades, barPeriod]);
 
-  const maxAbs = Math.max(1, ...last7.map((d) => Math.abs(d.pnl)));
+  const maxAbs = Math.max(1, ...bars.map((d) => Math.abs(d.pnl)));
 
-  const recent = [...trades].slice(-3).reverse();
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -489,26 +517,36 @@ function DashboardPage() {
         />
       </section>
 
-      {/* Last 7 days */}
+      {/* Performance bars */}
       <section className="mb-6">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-[14px] font-bold tracking-tight">Last 7 days</h3>
-          <span
-            className={`text-[12px] font-bold tabular-nums ${
-              weekly >= 0 ? "text-success" : "text-destructive"
-            }`}
-          >
-            {weekly >= 0 ? "+" : "−"}{currencySymbol}{Math.abs(weekly).toFixed(2)}
-          </span>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h3 className="text-[14px] font-bold tracking-tight">
+            {barPeriod === "week" ? "Last 7 days" : barPeriod === "month" ? "This year" : "Last 6 years"}
+          </h3>
+          <div className="flex rounded-lg border border-white/5 bg-black/40 p-0.5">
+            {(["week", "month", "year"] as const).map((p) => (
+              <button
+                key={p}
+                onClick={() => setBarPeriod(p)}
+                className={`rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-all ${
+                  barPeriod === p
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex h-16 items-end justify-between gap-2 px-1">
-          {last7.map((d, i) => {
+        <div className="flex h-16 items-end justify-between gap-1.5 px-1">
+          {bars.map((d, i) => {
             const ratio = Math.abs(d.pnl) / maxAbs;
             const h = Math.max(6, Math.round(ratio * 64));
-            const isLast = i === last7.length - 1;
+            const isLast = i === bars.length - 1;
             const up = d.pnl >= 0;
             return (
-              <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+              <div key={d.key} className="flex flex-1 flex-col items-center gap-1.5">
                 <div
                   className={`w-full rounded-t-sm transition-all ${
                     d.pnl === 0
@@ -522,7 +560,7 @@ function DashboardPage() {
                   style={{ height: `${h}px` }}
                 />
                 <span className="text-[9px] font-medium text-muted-foreground">
-                  {d.day.toLocaleDateString("en-US", { weekday: "narrow" })}
+                  {d.label}
                 </span>
               </div>
             );
@@ -530,40 +568,6 @@ function DashboardPage() {
         </div>
       </section>
 
-      {/* Recent trades */}
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-[14px] font-bold tracking-tight">Recent trades</h3>
-          <button
-            onClick={() => navigate({ to: "/journal" })}
-            className="flex items-center gap-0.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground"
-          >
-            See all
-            <ArrowUpRight className="h-3 w-3" />
-          </button>
-        </div>
-
-        {recent.length === 0 ? (
-          <button
-            onClick={() => navigate({ to: "/journal" })}
-            className="flex w-full flex-col items-center justify-center rounded-2xl border border-white/5 bg-card/60 py-8 text-center transition active:scale-[0.99]"
-          >
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-success/20 bg-success/10 text-success">
-              <Plus className="h-5 w-5" />
-            </div>
-            <p className="text-[13px] font-bold">Log your first trade</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Track P&amp;L, RR & emotion
-            </p>
-          </button>
-        ) : (
-          <div className="space-y-2">
-            {recent.map((t) => (
-              <TradeRow key={t.id} t={t} currencySymbol={currencySymbol} />
-            ))}
-          </div>
-        )}
-      </section>
 
       <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
         <AlertDialogContent>
