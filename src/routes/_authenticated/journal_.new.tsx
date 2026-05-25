@@ -6,6 +6,8 @@ import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
 import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check, RotateCcw, Plus, X } from "lucide-react";
 import { VoiceNote } from "@/components/VoiceNote";
+import { useSubscription, countTradesToday } from "@/hooks/use-subscription";
+import { PaywallModal } from "@/components/PaywallModal";
 
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
@@ -111,6 +113,9 @@ function NewTradePage() {
     return supabase.storage.from("trade-audio").getPublicUrl(path).data.publicUrl;
   };
 
+  const { data: sub } = useSubscription();
+  const [paywall, setPaywall] = useState(false);
+
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
     if (!pnl.trim()) return toast.error("P&L fehlt");
@@ -118,6 +123,14 @@ function NewTradePage() {
     try {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
+      if (!sub?.isPro) {
+        const today = await countTradesToday(userData.user.id);
+        if (today >= 1) {
+          setPaywall(true);
+          setSaving(false);
+          return;
+        }
+      }
       const tps = takeProfits.map((t) => Number(t)).filter((n) => !isNaN(n) && n !== 0);
       const [notesAudioUrl, emotionAudioUrl] = await Promise.all([
         notesAudio ? uploadAudio(notesAudio, userData.user.id, "notes") : Promise.resolve(null),
