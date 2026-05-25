@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon } from "lucide-react";
+import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn } from "lucide-react";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
@@ -24,6 +24,8 @@ type Trade = {
   strategy: string | null;
   emotion: string | null;
   notes: string | null;
+  notes_audio_url: string | null;
+  emotion_audio_url: string | null;
   tags: string[] | null;
   image_url: string | null;
   ai_analysis: { reasoning?: string; confidence?: number } | null;
@@ -35,6 +37,7 @@ function TradeDetailPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
@@ -152,8 +155,35 @@ function TradeDetailPage() {
 
       {/* Chart */}
       {trade.image_url && (
-        <div className="mt-5 overflow-hidden rounded-3xl glass">
-          <img src={trade.image_url} alt="" className="w-full object-cover" />
+        <button
+          type="button"
+          onClick={() => setZoomOpen(true)}
+          className="group relative mt-5 block w-full overflow-hidden rounded-3xl glass active:scale-[0.99]"
+        >
+          <img
+            src={trade.image_url}
+            alt=""
+            className="h-[60vh] max-h-[520px] w-full scale-[1.08] object-cover transition-transform duration-500 group-hover:scale-[1.12]"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent" />
+          <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-background/70 backdrop-blur-md">
+            <ZoomIn className="h-4 w-4" />
+          </span>
+        </button>
+      )}
+
+      {zoomOpen && trade.image_url && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-background/95 backdrop-blur-md animate-fade-in"
+          onClick={() => setZoomOpen(false)}
+        >
+          <button
+            className="absolute right-4 top-12 flex h-10 w-10 items-center justify-center rounded-full bg-secondary"
+            onClick={() => setZoomOpen(false)}
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img src={trade.image_url} alt="" className="max-h-[90vh] max-w-[95vw] object-contain" />
         </div>
       )}
 
@@ -173,17 +203,27 @@ function TradeDetailPage() {
         </div>
       )}
 
-      {/* Notes (memo transcript) */}
-      {trade.notes && (
+      {/* Notes (memo transcript + audio) */}
+      {(trade.notes || trade.notes_audio_url) && (
         <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{trade.notes}</p>
+          {trade.notes_audio_url && <AudioPlayer src={trade.notes_audio_url} />}
+          {trade.notes && (
+            <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.notes_audio_url ? "mt-3" : ""}`}>
+              {trade.notes}
+            </p>
+          )}
         </Section>
       )}
 
       {/* Emotion */}
-      {trade.emotion && (
+      {(trade.emotion || trade.emotion_audio_url) && (
         <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{trade.emotion}</p>
+          {trade.emotion_audio_url && <AudioPlayer src={trade.emotion_audio_url} />}
+          {trade.emotion && (
+            <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.emotion_audio_url ? "mt-3" : ""}`}>
+              {trade.emotion}
+            </p>
+          )}
         </Section>
       )}
 
@@ -236,5 +276,61 @@ function Section({ icon, title, children }: { icon: React.ReactNode; title: stri
       </div>
       {children}
     </section>
+  );
+}
+
+function AudioPlayer({ src }: { src: string }) {
+  const ref = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  const toggle = () => {
+    const a = ref.current;
+    if (!a) return;
+    if (playing) a.pause();
+    else a.play();
+  };
+
+  const fmt = (s: number) => {
+    if (!isFinite(s)) return "0:00";
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60).toString().padStart(2, "0");
+    return `${m}:${sec}`;
+  };
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-2.5">
+      <button
+        type="button"
+        onClick={toggle}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg active:scale-95"
+      >
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
+      </button>
+      <div className="min-w-0 flex-1">
+        <div className="h-1.5 overflow-hidden rounded-full bg-background/60">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-150"
+            style={{ width: duration ? `${(progress / duration) * 100}%` : "0%" }}
+          />
+        </div>
+        <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
+          <span>Voice memo</span>
+          <span className="tabular-nums">{fmt(progress)} / {fmt(duration)}</span>
+        </div>
+      </div>
+      <audio
+        ref={ref}
+        src={src}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
+        className="hidden"
+      />
+    </div>
   );
 }

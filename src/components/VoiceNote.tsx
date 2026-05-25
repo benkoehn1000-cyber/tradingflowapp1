@@ -7,12 +7,13 @@ type Props = {
   label: string;
   value: string;
   onChange: (v: string) => void;
+  onAudioChange?: (blob: Blob | null) => void;
   placeholder?: string;
 };
 
 type SR = any;
 
-export function VoiceNote({ label, value, onChange, placeholder }: Props) {
+export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }: Props) {
   const [open, setOpen] = useState(false);
   const [recording, setRecording] = useState(false);
   const [liveText, setLiveText] = useState("");
@@ -73,6 +74,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
             if (prev) URL.revokeObjectURL(prev);
             return URL.createObjectURL(blob);
           });
+          onAudioChange?.(blob);
         }
       };
       mr.start();
@@ -225,6 +227,7 @@ export function VoiceNote({ label, value, onChange, placeholder }: Props) {
     if (audioUrl) URL.revokeObjectURL(audioUrl);
     setAudioUrl(null);
     setPlaying(false);
+    onAudioChange?.(null);
   };
 
   return (

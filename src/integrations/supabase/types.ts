@@ -168,10 +168,12 @@ export type Database = {
           created_at: string
           direction: string | null
           emotion: string | null
+          emotion_audio_url: string | null
           entry: number | null
           id: string
           image_url: string | null
           notes: string | null
+          notes_audio_url: string | null
           outcome: string | null
           pnl: number | null
           rr: number | null
@@ -190,10 +192,12 @@ export type Database = {
           created_at?: string
           direction?: string | null
           emotion?: string | null
+          emotion_audio_url?: string | null
           entry?: number | null
           id?: string
           image_url?: string | null
           notes?: string | null
+          notes_audio_url?: string | null
           outcome?: string | null
           pnl?: number | null
           rr?: number | null
@@ -212,10 +216,12 @@ export type Database = {
           created_at?: string
           direction?: string | null
           emotion?: string | null
+          emotion_audio_url?: string | null
           entry?: number | null
           id?: string
           image_url?: string | null
           notes?: string | null
+          notes_audio_url?: string | null
           outcome?: string | null
           pnl?: number | null
           rr?: number | null

@@ -47,8 +47,10 @@ function NewTradePage() {
   // user-only fields
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
+  const [notesAudio, setNotesAudio] = useState<Blob | null>(null);
   const [strategy, setStrategy] = useState<string | null>(null);
   const [emotion, setEmotion] = useState<string | null>(null);
+  const [emotionAudio, setEmotionAudio] = useState<Blob | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
 
@@ -101,6 +103,14 @@ function NewTradePage() {
     setTagInput("");
   };
 
+  const uploadAudio = async (blob: Blob, userId: string, kind: string): Promise<string | null> => {
+    const ext = (blob.type.split("/")[1] || "webm").split(";")[0];
+    const path = `${userId}/${Date.now()}-${kind}.${ext}`;
+    const { error } = await supabase.storage.from("trade-audio").upload(path, blob, { contentType: blob.type });
+    if (error) { console.error(error); return null; }
+    return supabase.storage.from("trade-audio").getPublicUrl(path).data.publicUrl;
+  };
+
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
     if (!pnl.trim()) return toast.error("P&L fehlt");
@@ -109,11 +119,17 @@ function NewTradePage() {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
       const tps = takeProfits.map((t) => Number(t)).filter((n) => !isNaN(n) && n !== 0);
+      const [notesAudioUrl, emotionAudioUrl] = await Promise.all([
+        notesAudio ? uploadAudio(notesAudio, userData.user.id, "notes") : Promise.resolve(null),
+        emotionAudio ? uploadAudio(emotionAudio, userData.user.id, "emotion") : Promise.resolve(null),
+      ]);
       const { error } = await supabase.from("trades").insert({
         user_id: userData.user.id,
         title,
         notes: notes || null,
+        notes_audio_url: notesAudioUrl,
         emotion,
+        emotion_audio_url: emotionAudioUrl,
         outcome,
         rr: rr ? Number(rr) : null,
         pnl: Number(pnl),
@@ -312,8 +328,9 @@ function NewTradePage() {
           {/* User-only fields */}
           <div className="mt-4 space-y-4">
             <Field label="Title" value={title} onChange={setTitle} placeholder="e.g. BTC Long Breakout" />
-            <VoiceNote label="Notes" value={notes} onChange={setNotes} placeholder="What did you see? Type or speak…" />
-            <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} placeholder="How did you feel?" />
+            <VoiceNote label="Notes" value={notes} onChange={setNotes} onAudioChange={setNotesAudio} placeholder="What did you see? Type or speak…" />
+            <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} onAudioChange={setEmotionAudio} placeholder="How did you feel?" />
+
           </div>
 
 
