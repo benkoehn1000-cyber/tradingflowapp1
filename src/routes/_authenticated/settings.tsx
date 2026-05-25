@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { User as UserIcon, Mail, Lock, LogOut, Settings as SettingsIcon } from "lucide-react";
+import { User as UserIcon, Mail, Lock, LogOut, Settings as SettingsIcon, TrendingUp, Check } from "lucide-react";
+
+const MARKET_OPTIONS = ["Stocks", "Forex", "Crypto", "Options", "Indices", "Futures", "Commodities"];
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
 
@@ -31,6 +33,30 @@ function SettingsPage() {
   const [savingName, setSavingName] = useState(false);
   const [savingEmail, setSavingEmail] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
+  const [savingMarkets, setSavingMarkets] = useState(false);
+  const [markets, setMarkets] = useState<string[]>([]);
+  const [marketsInit, setMarketsInit] = useState(false);
+
+  if (profile && !marketsInit) {
+    const initial = (profile.onboarding_data?.markets as string[] | undefined) ?? [];
+    setMarkets(initial);
+    setMarketsInit(true);
+  }
+
+  const toggleMarket = (m: string) => {
+    setMarkets((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]));
+  };
+
+  const saveMarkets = async () => {
+    if (!profile?.id) return;
+    setSavingMarkets(true);
+    const nextData = { ...(profile.onboarding_data ?? {}), markets };
+    const { error } = await supabase.from("profiles").update({ onboarding_data: nextData }).eq("id", profile.id);
+    setSavingMarkets(false);
+    if (error) return toast.error(error.message);
+    toast.success("Märkte aktualisiert");
+    qc.invalidateQueries({ queryKey: ["profile", "me"] });
+  };
 
   const saveName = async () => {
     if (!displayName.trim()) return;
@@ -107,6 +133,39 @@ function SettingsPage() {
             <Button onClick={saveName} disabled={savingName || !displayName.trim()}>Speichern</Button>
           </div>
         </div>
+      </section>
+
+      {/* Markets / What you trade */}
+      <section className="glass-strong space-y-4 rounded-3xl p-6">
+        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          <TrendingUp className="h-4 w-4" /> Was du tradest
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Steuert die Währungs-Filter auf der News-Seite (z. B. USD, EUR).
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {MARKET_OPTIONS.map((m) => {
+            const active = markets.includes(m);
+            return (
+              <button
+                key={m}
+                type="button"
+                onClick={() => toggleMarket(m)}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "glass text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {active && <Check className="h-3 w-3" />}
+                {m}
+              </button>
+            );
+          })}
+        </div>
+        <Button onClick={saveMarkets} disabled={savingMarkets} className="w-full sm:w-auto">
+          Speichern
+        </Button>
       </section>
 
       {/* Email */}
