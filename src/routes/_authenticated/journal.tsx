@@ -21,6 +21,8 @@ type Trade = {
 
 function JournalPage() {
   const navigate = useNavigate();
+  const { canAddTrade } = useSubscription();
+  const handleNew = () => (canAddTrade ? navigate({ to: "/journal/new" }) : openPaywall("trades"));
   const { data: trades = [], isLoading } = useQuery({
     queryKey: ["trades"],
     queryFn: async (): Promise<Trade[]> => {
@@ -41,7 +43,7 @@ function JournalPage() {
           <h1 className="mt-1 text-3xl font-bold tracking-tight">Journey</h1>
         </div>
         <button
-          onClick={() => navigate({ to: "/journal/new" })}
+          onClick={handleNew}
           className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground glow transition-transform active:scale-95"
         >
           <Plus className="h-5 w-5" strokeWidth={2.5} />
