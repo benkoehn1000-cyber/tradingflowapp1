@@ -26,7 +26,7 @@ type UserGoal = {
   created_at: string;
 };
 
-type Checkin = { goal_id: string; day: string; passed: boolean };
+
 
 function GoalsPage() {
   const qc = useQueryClient();
