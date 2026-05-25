@@ -280,27 +280,24 @@ function NewTradePage() {
 
               <div>
                 <Label>Outcome</Label>
-                <div>
-                  <Label>Outcome</Label>
-                  <div className="mt-2 grid grid-cols-3 gap-1">
-                    {(["win", "loss", "breakeven"] as const).map((o) => (
-                      <button
-                        key={o}
-                        onClick={() => setOutcome(o)}
-                        className={`rounded-xl py-2 text-[11px] font-semibold capitalize transition-all ${
-                          outcome === o
-                            ? o === "win"
-                              ? "bg-success text-success-foreground"
-                              : o === "loss"
-                              ? "bg-destructive text-destructive-foreground"
-                              : "bg-primary text-primary-foreground"
-                            : "bg-secondary text-muted-foreground"
-                        }`}
-                      >
-                        {o === "breakeven" ? "BE" : o}
-                      </button>
-                    ))}
-                  </div>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {(["win", "loss", "breakeven"] as const).map((o) => (
+                    <button
+                      key={o}
+                      onClick={() => setOutcome(o)}
+                      className={`rounded-xl py-2.5 text-xs font-semibold capitalize transition-all ${
+                        outcome === o
+                          ? o === "win"
+                            ? "bg-success text-success-foreground"
+                            : o === "loss"
+                            ? "bg-destructive text-destructive-foreground"
+                            : "bg-primary text-primary-foreground"
+                          : "bg-secondary text-muted-foreground"
+                      }`}
+                    >
+                      {o === "breakeven" ? "BE" : o}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
