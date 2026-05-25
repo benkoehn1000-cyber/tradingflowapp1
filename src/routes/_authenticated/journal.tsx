@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight } from "lucide-react";
+import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 
 export const Route = createFileRoute("/_authenticated/journal")({ component: JournalPage });
 
