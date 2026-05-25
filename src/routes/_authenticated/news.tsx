@@ -87,6 +87,7 @@ function NewsPage() {
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<Set<string>>(new Set());
+  const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
 
   function toggleImpact(impact: string) {
     setImpactFilter((prev) => {
@@ -96,7 +97,6 @@ function NewsPage() {
       return next;
     });
   }
-  const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(new Set());
   const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
