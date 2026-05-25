@@ -26,6 +26,14 @@ function ConversationView() {
   const [input, setInput] = useState("");
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [sending, setSending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const COOLDOWN_SECONDS = 5;
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setInterval(() => setCooldown((c) => (c <= 1 ? 0 : c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [cooldown]);
   const [showEmoji, setShowEmoji] = useState(false);
   const [actionMsg, setActionMsg] = useState<Message | null>(null);
   const [tradePicker, setTradePicker] = useState(false);
@@ -69,11 +77,16 @@ function ConversationView() {
     if (!userId) return;
     const txt = input.trim();
     if (!txt || sending) return;
+    if (cooldown > 0) {
+      toast.error(`Bitte warte ${cooldown}s bevor du erneut schreibst.`);
+      return;
+    }
     setSending(true);
     setInput("");
     try {
       await sendMessage({ conversationId, senderId: userId, content: txt, replyToId: replyTo?.id });
       setReplyTo(null);
+      setCooldown(COOLDOWN_SECONDS);
     } catch (e: any) {
       toast.error(friendlyError(e));
       setInput(txt);
@@ -399,10 +412,10 @@ function ConversationView() {
           />
           <button
             onClick={handleSend}
-            disabled={!input.trim() || sending}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all active:scale-95 disabled:opacity-40"
+            disabled={!input.trim() || sending || cooldown > 0}
+            className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full bg-primary px-3 text-primary-foreground transition-all active:scale-95 disabled:opacity-40"
           >
-            <Send className="h-4 w-4" />
+            {cooldown > 0 ? <span className="text-xs font-medium tabular-nums">{cooldown}s</span> : <Send className="h-4 w-4" />}
           </button>
         </div>
       </div>
