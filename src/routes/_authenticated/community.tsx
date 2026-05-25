@@ -111,7 +111,7 @@ function CommunityHome() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <EmptyState tab={tab} onCreate={() => navigate({ to: "/community/create-group" })} onNewDM={() => navigate({ to: "/community/new" })} />
+        <EmptyState tab={tab} onCreate={goCreateGroup} onNewDM={() => navigate({ to: "/community/new" })} />
       ) : (
         <ul className="space-y-2 animate-fade-in">
           {filtered.map((c) => (
