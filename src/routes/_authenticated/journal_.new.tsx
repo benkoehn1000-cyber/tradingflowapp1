@@ -274,7 +274,12 @@ function NewTradePage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
+                <Field label="P&L" value={pnl} onChange={setPnl} type="number" placeholder="e.g. 125" />
                 <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
+              </div>
+
+              <div>
+                <Label>Outcome</Label>
                 <div>
                   <Label>Outcome</Label>
                   <div className="mt-2 grid grid-cols-3 gap-1">
