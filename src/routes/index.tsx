@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
 
     const last = localStorage.getItem(LAST_ROUTE_KEY);
     if (last && last.startsWith("/") && last !== "/") {
-      throw redirect({ to: last });
+      throw redirect({ href: last });
     }
     throw redirect({ to: "/dashboard" });
   },
