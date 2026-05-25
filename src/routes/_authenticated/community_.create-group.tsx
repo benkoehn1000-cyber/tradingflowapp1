@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Camera, Hash, Lock, Link2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadChatImage, useCurrentUser } from "@/hooks/use-community";
+import { useSubscription, openPaywall } from "@/hooks/use-subscription";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/community_/create-group")({
