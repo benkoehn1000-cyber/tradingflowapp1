@@ -25,10 +25,7 @@ export const Route = createFileRoute("/_authenticated/news")({
   },
 });
 
-type ImpactKey = "all" | "High" | "Medium" | "Low";
-
-const IMPACT_FILTERS: { key: ImpactKey; label: string }[] = [
-  { key: "all", label: "All impacts" },
+const IMPACT_FILTERS: { key: "High" | "Medium" | "Low"; label: string }[] = [
   { key: "High", label: "High" },
   { key: "Medium", label: "Medium" },
   { key: "Low", label: "Low" },
