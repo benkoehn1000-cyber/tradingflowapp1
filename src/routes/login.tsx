@@ -44,18 +44,21 @@ function LoginPage() {
     }
   };
 
-  const handleGoogle = async () => {
+  const handleOAuth = async (provider: "google" | "apple") => {
     setLoading(true);
-    const res = await lovable.auth.signInWithOAuth("google", {
+    const res = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: window.location.origin,
     });
     if (res.error) {
-      toast.error(res.error.message ?? "Google sign-in failed");
+      toast.error(res.error.message ?? `${provider} sign-in failed`);
       setLoading(false);
       return;
     }
     if (!res.redirected) navigate({ to: "/journal" });
   };
+  const handleGoogle = () => handleOAuth("google");
+  const handleApple = () => handleOAuth("apple");
+
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10">
