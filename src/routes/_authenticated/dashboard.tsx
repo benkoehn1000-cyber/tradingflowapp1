@@ -141,8 +141,6 @@ function DashboardPage() {
   const username =
     profile?.display_name?.trim() && profile.display_name.trim().length > 0
       ? profile.display_name.trim()
-      : activeAccount?.name?.trim() && activeAccount.name.trim().length > 0
-      ? activeAccount.name.trim()
       : "Trader";
 
   const switchAccount = async (accountId: string) => {
