@@ -85,12 +85,12 @@ function JournalPage() {
           <p className="mt-1 text-xs text-muted-foreground">
             Upload a chart screenshot — the AI will analyze it automatically.
           </p>
-          <Link
-            to="/journal/new"
+          <button
+            onClick={handleNew}
             className="mt-5 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
           >
             Add first trade
-          </Link>
+          </button>
         </div>
       ) : (
         <div className="space-y-3">
