@@ -64,9 +64,6 @@ function ConversationView() {
     if (msg.includes("row-level security")) return "Du bist in diesem Chat stummgeschaltet oder gebannt.";
     return msg || "Senden fehlgeschlagen";
   };
-    if (msg.includes("is_conv_muted") || msg.includes("row-level security")) return "Du bist in diesem Chat stummgeschaltet oder gebannt.";
-    return msg || "Senden fehlgeschlagen";
-  };
 
   const handleSend = async () => {
     if (!userId) return;
