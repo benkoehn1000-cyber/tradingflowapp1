@@ -168,41 +168,92 @@ function TradeDetailPage() {
 
 
       {/* Headline */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      {editing ? (
+        <div className="space-y-3">
           <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
             {new Date(trade.traded_at).toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
           </p>
-          <h1 className="mt-1 truncate text-3xl font-extrabold tracking-tight">{headline}</h1>
-          <div className="mt-2 flex items-center gap-2">
-            {trade.direction && (
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                  trade.direction === "long" ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
-                }`}
-              >
-                {trade.direction}
+          <div className="grid grid-cols-2 gap-2">
+            <EditField label="Asset" value={form.asset} onChange={(v) => setForm({ ...form, asset: v })} placeholder="BTC" />
+            <div>
+              <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Direction</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(["long", "short"] as const).map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => setForm({ ...form, direction: form.direction === d ? null : d })}
+                    className={`rounded-xl px-2 py-2 text-xs font-bold uppercase tracking-wider active:scale-95 ${
+                      form.direction === d
+                        ? d === "long" ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"
+                        : "bg-secondary text-muted-foreground"
+                    }`}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <EditField label="P&L (€)" value={form.pnl} onChange={(v) => setForm({ ...form, pnl: v })} type="number" placeholder="e.g. 125" />
+            <EditField label="RR" value={form.rr} onChange={(v) => setForm({ ...form, rr: v })} type="number" placeholder="1.5" />
+          </div>
+          <div>
+            <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Outcome</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(["win", "loss", "breakeven"] as const).map((o) => (
+                <button
+                  key={o}
+                  onClick={() => setForm({ ...form, outcome: form.outcome === o ? null : o })}
+                  className={`rounded-xl px-2 py-2 text-xs font-bold uppercase tracking-wider active:scale-95 ${
+                    form.outcome === o
+                      ? o === "win" ? "bg-success text-success-foreground" : o === "loss" ? "bg-destructive text-destructive-foreground" : "bg-secondary text-foreground"
+                      : "bg-secondary text-muted-foreground"
+                  }`}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
+              {new Date(trade.traded_at).toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+            </p>
+            <h1 className="mt-1 truncate text-3xl font-extrabold tracking-tight">{headline}</h1>
+            <div className="mt-2 flex items-center gap-2">
+              {trade.direction && (
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                    trade.direction === "long" ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+                  }`}
+                >
+                  {trade.direction}
+                </span>
+              )}
+              {trade.outcome && (
+                <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {trade.outcome}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className={`text-right ${color}`}>
+            <div className="flex items-center justify-end gap-1.5">
+              <Icon className="h-5 w-5" />
+              <span className="text-3xl font-extrabold tabular-nums">
+                {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
               </span>
-            )}
-            {trade.outcome && (
-              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                {trade.outcome}
-              </span>
+            </div>
+            {trade.rr != null && (
+              <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">RR {trade.rr}</p>
             )}
           </div>
         </div>
-        <div className={`text-right ${color}`}>
-          <div className="flex items-center justify-end gap-1.5">
-            <Icon className="h-5 w-5" />
-            <span className="text-3xl font-extrabold tabular-nums">
-              {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
-            </span>
-          </div>
-          {trade.rr != null && (
-            <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">RR {trade.rr}</p>
-          )}
-        </div>
-      </div>
+      )}
 
       {/* Chart */}
       {trade.image_url && (
