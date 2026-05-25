@@ -67,6 +67,7 @@ function AuthLayout() {
       <Outlet />
       {!isOnboarding && !needsOnboarding && <BottomNav />}
       <PaywallModal />
+      <ProTeaserModal />
     </div>
   );
 }
