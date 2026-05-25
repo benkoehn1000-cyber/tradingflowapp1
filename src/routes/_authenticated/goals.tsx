@@ -163,21 +163,16 @@ function GoalsPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {userGoals.map((g) => {
-            const s = statsFor(g.id);
-            return (
-              <GoalCard
-                key={g.id}
-                goal={g}
-                stats={s}
-                expanded={expandedId === g.id}
-                onToggle={() => { haptic("selection"); setExpandedId(expandedId === g.id ? null : g.id); }}
-                onPass={() => checkIn(g.id, true)}
-                onFail={() => checkIn(g.id, false)}
-                onDelete={() => deleteGoal(g.id)}
-              />
-            );
-          })}
+          {userGoals.filter((g) => !g.completed_at).map((g) => (
+            <GoalCard
+              key={g.id}
+              goal={g}
+              expanded={expandedId === g.id}
+              onToggle={() => { haptic("selection"); setExpandedId(expandedId === g.id ? null : g.id); }}
+              onComplete={() => completeGoal(g.id)}
+              onDelete={() => deleteGoal(g.id)}
+            />
+          ))}
         </div>
       )}
 
