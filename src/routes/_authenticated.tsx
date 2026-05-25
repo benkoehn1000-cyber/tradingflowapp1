@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { UpgradeBanner } from "@/components/UpgradeBanner";
 import { PaywallModal } from "@/components/PaywallModal";
-import { openPaywall, useSubscription } from "@/hooks/use-subscription";
+import { ProTeaserModal, openProTeaser } from "@/components/ProTeaserModal";
+import { useSubscription } from "@/hooks/use-subscription";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -49,7 +50,7 @@ function AuthLayout() {
     const KEY = "zt_paywall_shown";
     if (sessionStorage.getItem(KEY)) return;
     sessionStorage.setItem(KEY, "1");
-    const t = setTimeout(() => openPaywall("generic"), 800);
+    const t = setTimeout(() => openProTeaser(), 800);
     return () => clearTimeout(t);
   }, [ready, subLoading, isPro, isOnboarding, needsOnboarding]);
 
@@ -66,6 +67,7 @@ function AuthLayout() {
       <Outlet />
       {!isOnboarding && !needsOnboarding && <BottomNav />}
       <PaywallModal />
+      <ProTeaserModal />
     </div>
   );
 }
