@@ -171,3 +171,25 @@ input, textarea, button, select { font-family: inherit; }
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
+
+@keyframes scan-bar {
+  0%   { top: 0%; }
+  50%  { top: calc(100% - 3px); }
+  100% { top: 0%; }
+}
+.scan-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 95%, transparent), transparent);
+  box-shadow: 0 0 18px 4px color-mix(in oklab, var(--primary) 55%, transparent);
+  animation: scan-bar 2s ease-in-out infinite;
+  pointer-events: none;
+}
+.scan-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 12%, transparent), transparent 30%, transparent 70%, color-mix(in oklab, var(--primary) 12%, transparent));
+  pointer-events: none;
+}
