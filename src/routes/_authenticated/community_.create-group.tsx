@@ -15,6 +15,13 @@ type Visibility = "public" | "private" | "invite_only";
 function CreateGroup() {
   const navigate = useNavigate();
   const userId = useCurrentUser();
+  const { isPro, loading: subLoading } = useSubscription();
+  useEffect(() => {
+    if (!subLoading && !isPro) {
+      openPaywall("generic");
+      navigate({ to: "/community" });
+    }
+  }, [isPro, subLoading, navigate]);
   const fileRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
