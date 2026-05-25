@@ -87,11 +87,8 @@ function liveUrlFor(title: string): string | null {
 function NewsPage() {
   const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
-  const [userMarkets, setUserMarkets] = useState<string[]>([]);
-  const [impactFilter, setImpactFilter] = useState<Set<string>>(new Set());
-  const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
-  const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(new Set());
   const STORAGE_KEY = "news-filters-v1";
+
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<Set<string>>(() => {
