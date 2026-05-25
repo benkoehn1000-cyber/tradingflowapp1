@@ -2,6 +2,8 @@ import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@ta
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
+import { UpgradeBanner } from "@/components/UpgradeBanner";
+import { PaywallModal } from "@/components/PaywallModal";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -49,8 +51,10 @@ function AuthLayout() {
   }
   return (
     <div className={`min-h-screen-safe ${isOnboarding ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
+      {!isOnboarding && !needsOnboarding && <UpgradeBanner />}
       <Outlet />
       {!isOnboarding && !needsOnboarding && <BottomNav />}
+      <PaywallModal />
     </div>
   );
 }
