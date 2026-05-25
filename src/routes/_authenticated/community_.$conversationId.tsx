@@ -412,10 +412,10 @@ function ConversationView() {
           />
           <button
             onClick={handleSend}
-            disabled={!input.trim() || sending}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all active:scale-95 disabled:opacity-40"
+            disabled={!input.trim() || sending || cooldown > 0}
+            className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full bg-primary px-3 text-primary-foreground transition-all active:scale-95 disabled:opacity-40"
           >
-            <Send className="h-4 w-4" />
+            {cooldown > 0 ? <span className="text-xs font-medium tabular-nums">{cooldown}s</span> : <Send className="h-4 w-4" />}
           </button>
         </div>
       </div>
