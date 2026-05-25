@@ -169,24 +169,24 @@ function NewTradePage() {
           </div>
         )}
         {(stage === "uploading" || stage === "analyzing") && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/75 backdrop-blur-md">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-full bg-primary/30 blur-xl animate-pulse" />
-              <div className="relative flex h-14 w-14 items-center justify-center rounded-full glass-strong">
-                {stage === "uploading" ? (
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                ) : (
-                  <Sparkles className="h-6 w-6 text-primary animate-pulse" />
-                )}
-              </div>
+          <>
+            {/* Scanning bar over the image */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="scan-glow" />
+              <div className="scan-bar" />
             </div>
-            <p className="text-sm font-semibold">
-              {stage === "uploading" ? "Uploading…" : "AI is working…"}
-            </p>
-            {stage === "analyzing" && (
-              <p className="text-xs text-muted-foreground">Detecting asset, entry, SL, TP</p>
-            )}
-          </div>
+            {/* Compact status pill */}
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1.5 backdrop-blur-md border border-border/40">
+              {stage === "uploading" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
+              )}
+              <p className="text-[11px] font-semibold tracking-wide">
+                {stage === "uploading" ? "Uploading…" : "AI is analyzing…"}
+              </p>
+            </div>
+          </>
         )}
       </div>
 
