@@ -42,6 +42,9 @@ export type Database = {
         Row: {
           consistency_streak: number | null
           created_at: string
+          custom_goal_days: number | null
+          custom_goal_started_at: string | null
+          custom_goal_text: string | null
           daily_target: number | null
           id: string
           monthly_target: number | null
@@ -52,6 +55,9 @@ export type Database = {
         Insert: {
           consistency_streak?: number | null
           created_at?: string
+          custom_goal_days?: number | null
+          custom_goal_started_at?: string | null
+          custom_goal_text?: string | null
           daily_target?: number | null
           id?: string
           monthly_target?: number | null
@@ -62,6 +68,9 @@ export type Database = {
         Update: {
           consistency_streak?: number | null
           created_at?: string
+          custom_goal_days?: number | null
+          custom_goal_started_at?: string | null
+          custom_goal_text?: string | null
           daily_target?: number | null
           id?: string
           monthly_target?: number | null
