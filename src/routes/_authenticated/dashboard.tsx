@@ -634,37 +634,6 @@ function StatTile({
   );
 }
 
-function TradeRow({ t, currencySymbol }: { t: Trade; currencySymbol: string }) {
-  const pnl = Number(t.pnl) || 0;
-  const up = pnl >= 0;
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/5 bg-card/60 p-3.5">
-      <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
-          up
-            ? "border-success/20 bg-success/10 text-success"
-            : "border-destructive/20 bg-destructive/10 text-destructive"
-        }`}
-      >
-        {up ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-bold leading-tight">{t.title}</p>
-        <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-          {(t.asset ?? "—").toUpperCase()} · {(t.direction ?? "—").toUpperCase()}
-          {t.rr ? ` · ${Number(t.rr).toFixed(2)}R` : ""}
-        </p>
-      </div>
-      <p
-        className={`shrink-0 text-[14px] font-bold tabular-nums ${
-          up ? "text-success" : "text-destructive"
-        }`}
-      >
-        {up ? "+" : "−"}{currencySymbol}{Math.abs(pnl).toFixed(0)}
-      </p>
-    </div>
-  );
-}
 
 const CURRENCIES = [
   { code: "EUR", symbol: "€" },
