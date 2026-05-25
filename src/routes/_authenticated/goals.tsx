@@ -80,6 +80,8 @@ function GoalsPage() {
   const [newDays, setNewDays] = useState("30");
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [completingId, setCompletingId] = useState<string | null>(null);
+  const [showAllCompleted, setShowAllCompleted] = useState(false);
 
   const addGoal = async () => {
     if (!newTitle.trim()) return;
@@ -97,14 +99,26 @@ function GoalsPage() {
 
   const completeGoal = async (id: string) => {
     haptic("success");
-    await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
-    qc.invalidateQueries({ queryKey: ["user_goals"] });
+    setCompletingId(id);
+    setExpandedId(null);
+    // Let the animation play before persisting + refetching
+    setTimeout(async () => {
+      await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
+      await qc.invalidateQueries({ queryKey: ["user_goals"] });
+      setCompletingId(null);
+    }, 900);
   };
 
   const deleteGoal = async (id: string) => {
     await supabase.from("user_goals").delete().eq("id", id);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
+
+  const activeGoals = userGoals.filter((g) => !g.completed_at);
+  const completedGoals = userGoals
+    .filter((g) => g.completed_at)
+    .sort((a, b) => new Date(b.completed_at!).getTime() - new Date(a.completed_at!).getTime());
+  const visibleCompleted = showAllCompleted ? completedGoals : completedGoals.slice(0, 1);
 
   return (
     <div className="px-5 pt-14 pb-32">
@@ -136,7 +150,7 @@ function GoalsPage() {
         </div>
       )}
 
-      {userGoals.length === 0 && !missionText ? (
+      {activeGoals.length === 0 && !missionText && completedGoals.length === 0 ? (
         <div className="glass mt-10 rounded-3xl p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
             <Target className="h-7 w-7 text-primary" />
@@ -146,16 +160,42 @@ function GoalsPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {userGoals.filter((g) => !g.completed_at).map((g) => (
+          {activeGoals.map((g) => (
             <GoalCard
               key={g.id}
               goal={g}
               expanded={expandedId === g.id}
+              completing={completingId === g.id}
               onToggle={() => { haptic("selection"); setExpandedId(expandedId === g.id ? null : g.id); }}
               onComplete={() => completeGoal(g.id)}
               onDelete={() => deleteGoal(g.id)}
             />
           ))}
+        </div>
+      )}
+
+      {completedGoals.length > 0 && (
+        <div className="mt-8">
+          <div className="mb-3 flex items-end justify-between">
+            <div>
+              <p className="text-[10px] uppercase tracking-widest text-success/80">Erledigt</p>
+              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Completed</h2>
+            </div>
+            <span className="text-xs text-muted-foreground">{completedGoals.length}</span>
+          </div>
+          <div className="space-y-2">
+            {visibleCompleted.map((g) => (
+              <CompletedGoalRow key={g.id} goal={g} onDelete={() => deleteGoal(g.id)} />
+            ))}
+          </div>
+          {completedGoals.length > 1 && (
+            <button
+              onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
+              className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
+            >
+              {showAllCompleted ? "Show less" : `Show more (${completedGoals.length - 1})`}
+            </button>
+          )}
         </div>
       )}
 
