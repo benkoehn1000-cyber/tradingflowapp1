@@ -40,6 +40,7 @@ export type Member = {
   joined_at: string;
   last_read_at: string;
   banned: boolean;
+  muted_until: string | null;
   profile?: Profile | null;
 };
 
