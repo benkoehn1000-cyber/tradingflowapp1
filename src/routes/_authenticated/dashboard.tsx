@@ -207,29 +207,9 @@ function DashboardPage() {
     return "Good evening";
   })();
 
-  // No-account state → blocking overlay prompting setup
+  // No-account state → inline account setup (name, balance, currency only)
   if (!profileLoading && !hasAccount) {
-    return (
-      <div className="mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center px-6 text-center">
-        <div className="relative mb-6">
-          <div className="absolute inset-0 rounded-full bg-primary/30 blur-2xl" />
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-card/80 backdrop-blur-xl">
-            <Wallet className="h-9 w-9 text-primary" />
-          </div>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight">No account yet</h1>
-        <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-          Set up your trading account to unlock the dashboard, balance & stats. Your past trades stay safe.
-        </p>
-        <button
-          onClick={() => navigate({ to: "/onboarding" })}
-          className="mt-7 flex items-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground glow active:scale-[0.98]"
-        >
-          <Sparkles className="h-4 w-4" />
-          Create your account
-        </button>
-      </div>
-    );
+    return <AccountSetup onDone={() => queryClient.invalidateQueries({ queryKey: ["profile", "me"] })} />;
   }
 
   return (
