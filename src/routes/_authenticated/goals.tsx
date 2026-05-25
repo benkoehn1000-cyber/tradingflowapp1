@@ -43,6 +43,39 @@ function GoalsPage() {
     },
   });
 
+  const { data: mission } = useQuery({
+    queryKey: ["onboarding_goal"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("goals")
+        .select("custom_goal_text, custom_goal_days, custom_goal_started_at")
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const completeMission = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    haptic("success");
+    await supabase
+      .from("goals")
+      .update({ custom_goal_text: null, custom_goal_days: null, custom_goal_started_at: null })
+      .eq("user_id", user.id);
+    qc.invalidateQueries({ queryKey: ["onboarding_goal"] });
+  };
+
+  const missionText = mission?.custom_goal_text ?? null;
+  const missionDays = mission?.custom_goal_days ?? null;
+  const missionStart = mission?.custom_goal_started_at ? new Date(mission.custom_goal_started_at) : null;
+  let missionDaysLeft: number | null = null;
+  let missionPct = 0;
+  if (missionStart && missionDays) {
+    const elapsed = (Date.now() - missionStart.getTime()) / 86400000;
+    missionDaysLeft = Math.max(0, Math.ceil(missionDays - elapsed));
+    missionPct = Math.max(0, Math.min(100, (elapsed / missionDays) * 100));
+  }
+
   const [addOpen, setAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState("30");
