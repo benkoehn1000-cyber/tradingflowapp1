@@ -7,6 +7,7 @@ type Props = {
   label: string;
   value: string;
   onChange: (v: string) => void;
+  onAudioChange?: (blob: Blob | null) => void;
   placeholder?: string;
 };
 
