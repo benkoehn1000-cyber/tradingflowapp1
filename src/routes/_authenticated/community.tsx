@@ -18,6 +18,11 @@ function CommunityHome() {
   const [tab, setTab] = useState<Tab>("global");
   const [q, setQ] = useState("");
   const navigate = useNavigate();
+  const { isPro } = useSubscription();
+  const goCreateGroup = () => {
+    if (!isPro) { openPaywall("generic"); return; }
+    navigate({ to: "/community/create-group" });
+  };
 
   const global = convs.find((c) => c.type === "global");
   const dms = convs.filter((c) => c.type === "dm");
