@@ -74,6 +74,7 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
             if (prev) URL.revokeObjectURL(prev);
             return URL.createObjectURL(blob);
           });
+          onAudioChange?.(blob);
         }
       };
       mr.start();
