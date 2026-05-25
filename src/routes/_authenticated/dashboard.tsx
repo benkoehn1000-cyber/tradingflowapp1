@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -10,7 +10,24 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowUpRight, Plus, TrendingUp, TrendingDown } from "lucide-react";
+import { ArrowUpRight, Plus, TrendingUp, TrendingDown, MoreVertical, RotateCcw, Wallet, Sparkles } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
@@ -29,25 +46,41 @@ type Trade = {
 
 type Range = "1W" | "1M" | "3M" | "ALL";
 
+type Profile = {
+  display_name: string | null;
+  account_name: string | null;
+  starting_balance: number | null;
+  currency: string | null;
+  account_reset_at: string | null;
+};
+
 function DashboardPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [range, setRange] = useState<Range>("1M");
+  const [confirmReset, setConfirmReset] = useState(false);
 
-  const { data: profile } = useQuery({
+  const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["profile", "me"],
-    queryFn: async () => {
+    queryFn: async (): Promise<Profile | null> => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return null;
       const { data } = await supabase
         .from("profiles")
-        .select("display_name")
+        .select("display_name, account_name, starting_balance, currency, account_reset_at")
         .eq("id", u.user.id)
         .maybeSingle();
-      return { display_name: data?.display_name ?? null };
+      return (data as Profile) ?? null;
     },
   });
 
-  const { data: trades = [] } = useQuery({
+  const hasAccount = !!profile?.account_name && profile?.starting_balance != null;
+  const currency = profile?.currency ?? "EUR";
+  const currencySymbol = currency === "USD" ? "$" : currency === "GBP" ? "£" : currency === "JPY" ? "¥" : "€";
+  const startingBalance = Number(profile?.starting_balance ?? 0);
+  const resetAt = profile?.account_reset_at ? new Date(profile.account_reset_at).getTime() : 0;
+
+  const { data: allTrades = [] } = useQuery({
     queryKey: ["trades", "all"],
     queryFn: async (): Promise<Trade[]> => {
       const { data } = await supabase
@@ -58,10 +91,35 @@ function DashboardPage() {
     },
   });
 
+  // Only count trades after the last account reset for stats / chart
+  const trades = useMemo(
+    () => allTrades.filter((t) => new Date(t.traded_at).getTime() >= resetAt),
+    [allTrades, resetAt],
+  );
+
   const username = useMemo(() => {
-    const n = profile?.display_name?.trim();
+    const n = profile?.account_name?.trim() || profile?.display_name?.trim();
     return n && n.length > 0 ? n : "Trader";
   }, [profile]);
+
+  const handleReset = async () => {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        account_name: null,
+        starting_balance: null,
+        account_reset_at: new Date().toISOString(),
+      })
+      .eq("id", u.user.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Account reset — your trades are kept.");
+    queryClient.invalidateQueries({ queryKey: ["profile"] });
+  };
 
   const now = Date.now();
   const ms: Record<Range, number> = {
@@ -72,16 +130,17 @@ function DashboardPage() {
   };
 
   const equity = useMemo(() => {
-    let acc = 0;
+    let acc = startingBalance;
     return trades
       .filter((t) => now - new Date(t.traded_at).getTime() <= ms[range])
       .map((t) => {
         acc += Number(t.pnl) || 0;
         return { date: t.traded_at, value: Number(acc.toFixed(2)) };
       });
-  }, [trades, range]);
+  }, [trades, range, startingBalance]);
 
-  const total = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
+  const totalPnl = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
+  const balance = startingBalance + totalPnl;
   const wins = trades.filter((t) => t.outcome === "win").length;
   const losses = trades.filter((t) => t.outcome === "loss").length;
   const winrate = trades.length ? (wins / trades.length) * 100 : 0;
@@ -148,23 +207,69 @@ function DashboardPage() {
     return "Good evening";
   })();
 
+  // No-account state → blocking overlay prompting setup
+  if (!profileLoading && !hasAccount) {
+    return (
+      <div className="mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center px-6 text-center">
+        <div className="relative mb-6">
+          <div className="absolute inset-0 rounded-full bg-primary/30 blur-2xl" />
+          <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-card/80 backdrop-blur-xl">
+            <Wallet className="h-9 w-9 text-primary" />
+          </div>
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight">No account yet</h1>
+        <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+          Set up your trading account to unlock the dashboard, balance & stats. Your past trades stay safe.
+        </p>
+        <button
+          onClick={() => navigate({ to: "/onboarding" })}
+          className="mt-7 flex items-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground glow active:scale-[0.98]"
+        >
+          <Sparkles className="h-4 w-4" />
+          Create your account
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-md px-5 pt-12 pb-10 lg:max-w-xl lg:px-8 lg:pt-14">
       {/* Header */}
-      <header className="mb-6 flex flex-col gap-1">
-        <span className="text-[13px] font-medium text-muted-foreground">{greeting},</span>
-        <h1 className="w-fit text-[28px] font-bold leading-tight tracking-tight text-success underline decoration-success/30 underline-offset-4">
-          {username}
-        </h1>
+      <header className="mb-6 flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <span className="text-[13px] font-medium text-muted-foreground">{greeting},</span>
+          <h1 className="w-fit text-[28px] font-bold leading-tight tracking-tight text-success underline decoration-success/30 underline-offset-4">
+            {username}
+          </h1>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label="Account options"
+              className="mt-1 flex h-9 w-9 items-center justify-center rounded-full border border-white/5 bg-card/60 text-muted-foreground transition active:scale-95 hover:text-foreground"
+            >
+              <MoreVertical className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuItem
+              onClick={() => setConfirmReset(true)}
+              className="text-destructive focus:text-destructive"
+            >
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Reset account
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
-      {/* Hero P&L card with glow ring */}
+      {/* Hero balance card */}
       <div className="relative mb-5">
         <div className="absolute -inset-0.5 rounded-[28px] bg-gradient-to-r from-success/25 via-success/10 to-transparent opacity-40 blur" />
         <section className="relative overflow-hidden rounded-[28px] border border-white/5 bg-card/60 p-5 backdrop-blur-xl">
           <div className="mb-3 flex items-start justify-between">
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              Net P&amp;L
+              Balance
             </span>
             <div
               className={`rounded-full border px-2 py-1 text-[10px] font-bold ${
@@ -173,16 +278,22 @@ function DashboardPage() {
                   : "border-destructive/20 bg-destructive/10 text-destructive"
               }`}
             >
-              {todayPnl >= 0 ? "+" : "−"}${Math.abs(todayPnl).toFixed(0)} TODAY
+              {todayPnl >= 0 ? "+" : "−"}{currencySymbol}{Math.abs(todayPnl).toFixed(0)} TODAY
             </div>
           </div>
 
           <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-light text-muted-foreground">$</span>
+            <span className="text-2xl font-light text-muted-foreground">{currencySymbol}</span>
             <span className="text-5xl font-bold tracking-tighter tabular-nums">
-              {total.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+              {balance.toLocaleString("en-US", { maximumFractionDigits: 0 })}
             </span>
           </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Start {currencySymbol}{startingBalance.toLocaleString("en-US", { maximumFractionDigits: 0 })} ·{" "}
+            <span className={totalPnl >= 0 ? "text-success" : "text-destructive"}>
+              {totalPnl >= 0 ? "+" : "−"}{currencySymbol}{Math.abs(totalPnl).toFixed(0)} P&amp;L
+            </span>
+          </p>
 
           {/* Equity chart */}
           <div className="mt-5 h-28">
@@ -216,7 +327,7 @@ function DashboardPage() {
                         day: "numeric",
                       })
                     }
-                    formatter={(v: number) => [`$${v.toFixed(2)}`, "Equity"]}
+                    formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
                   />
                   <Area
                     type="monotone"
@@ -290,7 +401,7 @@ function DashboardPage() {
         <StatTile
           dotClass="bg-purple-400"
           label="Best trade"
-          value={best ? `+$${(Number(best.pnl) || 0).toFixed(0)}` : "—"}
+          value={best ? `+${currencySymbol}${(Number(best.pnl) || 0).toFixed(0)}` : "—"}
           sub={best?.asset ?? "No trades"}
           valueClass={best ? "text-success" : ""}
         />
@@ -305,7 +416,7 @@ function DashboardPage() {
               weekly >= 0 ? "text-success" : "text-destructive"
             }`}
           >
-            {weekly >= 0 ? "+" : "−"}${Math.abs(weekly).toFixed(2)}
+            {weekly >= 0 ? "+" : "−"}{currencySymbol}{Math.abs(weekly).toFixed(2)}
           </span>
         </div>
         <div className="flex h-16 items-end justify-between gap-2 px-1">
@@ -366,11 +477,31 @@ function DashboardPage() {
         ) : (
           <div className="space-y-2">
             {recent.map((t) => (
-              <TradeRow key={t.id} t={t} />
+              <TradeRow key={t.id} t={t} currencySymbol={currencySymbol} />
             ))}
           </div>
         )}
       </section>
+
+      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Your balance and stats will be reset to zero. Your trades stay in your journal — only the dashboard starts fresh.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleReset}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Reset
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -406,7 +537,7 @@ function StatTile({
   );
 }
 
-function TradeRow({ t }: { t: Trade }) {
+function TradeRow({ t, currencySymbol }: { t: Trade; currencySymbol: string }) {
   const pnl = Number(t.pnl) || 0;
   const up = pnl >= 0;
   return (
@@ -432,7 +563,7 @@ function TradeRow({ t }: { t: Trade }) {
           up ? "text-success" : "text-destructive"
         }`}
       >
-        {up ? "+" : "−"}${Math.abs(pnl).toFixed(0)}
+        {up ? "+" : "−"}{currencySymbol}{Math.abs(pnl).toFixed(0)}
       </p>
     </div>
   );
