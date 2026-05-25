@@ -80,6 +80,8 @@ function GoalsPage() {
   const [newDays, setNewDays] = useState("30");
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [completingId, setCompletingId] = useState<string | null>(null);
+  const [showAllCompleted, setShowAllCompleted] = useState(false);
 
   const addGoal = async () => {
     if (!newTitle.trim()) return;
@@ -97,14 +99,26 @@ function GoalsPage() {
 
   const completeGoal = async (id: string) => {
     haptic("success");
-    await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
-    qc.invalidateQueries({ queryKey: ["user_goals"] });
+    setCompletingId(id);
+    setExpandedId(null);
+    // Let the animation play before persisting + refetching
+    setTimeout(async () => {
+      await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
+      await qc.invalidateQueries({ queryKey: ["user_goals"] });
+      setCompletingId(null);
+    }, 900);
   };
 
   const deleteGoal = async (id: string) => {
     await supabase.from("user_goals").delete().eq("id", id);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
+
+  const activeGoals = userGoals.filter((g) => !g.completed_at);
+  const completedGoals = userGoals
+    .filter((g) => g.completed_at)
+    .sort((a, b) => new Date(b.completed_at!).getTime() - new Date(a.completed_at!).getTime());
+  const visibleCompleted = showAllCompleted ? completedGoals : completedGoals.slice(0, 1);
 
   return (
     <div className="px-5 pt-14 pb-32">
@@ -136,7 +150,7 @@ function GoalsPage() {
         </div>
       )}
 
-      {userGoals.length === 0 && !missionText ? (
+      {activeGoals.length === 0 && !missionText && completedGoals.length === 0 ? (
         <div className="glass mt-10 rounded-3xl p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
             <Target className="h-7 w-7 text-primary" />
@@ -146,16 +160,42 @@ function GoalsPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {userGoals.filter((g) => !g.completed_at).map((g) => (
+          {activeGoals.map((g) => (
             <GoalCard
               key={g.id}
               goal={g}
               expanded={expandedId === g.id}
+              completing={completingId === g.id}
               onToggle={() => { haptic("selection"); setExpandedId(expandedId === g.id ? null : g.id); }}
               onComplete={() => completeGoal(g.id)}
               onDelete={() => deleteGoal(g.id)}
             />
           ))}
+        </div>
+      )}
+
+      {completedGoals.length > 0 && (
+        <div className="mt-8">
+          <div className="mb-3 flex items-end justify-between">
+            <div>
+              <p className="text-[10px] uppercase tracking-widest text-success/80">Erledigt</p>
+              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Completed</h2>
+            </div>
+            <span className="text-xs text-muted-foreground">{completedGoals.length}</span>
+          </div>
+          <div className="space-y-2">
+            {visibleCompleted.map((g) => (
+              <CompletedGoalRow key={g.id} goal={g} onDelete={() => deleteGoal(g.id)} />
+            ))}
+          </div>
+          {completedGoals.length > 1 && (
+            <button
+              onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
+              className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
+            >
+              {showAllCompleted ? "Show less" : `Show more (${completedGoals.length - 1})`}
+            </button>
+          )}
         </div>
       )}
 
@@ -185,10 +225,11 @@ function GoalsPage() {
 }
 
 function GoalCard({
-  goal, expanded, onToggle, onComplete, onDelete,
+  goal, expanded, completing, onToggle, onComplete, onDelete,
 }: {
   goal: UserGoal;
   expanded: boolean;
+  completing: boolean;
   onToggle: () => void;
   onComplete: () => void;
   onDelete: () => void;
@@ -201,28 +242,57 @@ function GoalCard({
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-border/40 bg-card/60 backdrop-blur-xl transition-all duration-300">
-      <button onClick={onToggle} className="w-full p-5 text-left">
-        <div className="flex items-center justify-between">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-semibold">{goal.title}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {daysLeft} of {goal.target_days} days left
-            </p>
+    <div
+      className={`group relative overflow-hidden rounded-3xl border transition-all duration-700 ${
+        completing
+          ? "scale-[0.96] translate-y-6 border-success/60 bg-gradient-to-br from-success/30 via-success/15 to-success/5 shadow-[0_20px_60px_-15px_rgb(34_197_94/0.6)] opacity-90"
+          : "border-border/40 bg-gradient-to-br from-card/80 via-card/60 to-card/40 backdrop-blur-xl hover:border-border/70"
+      }`}
+    >
+      {/* decorative glow */}
+      <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl transition-opacity duration-500 ${
+        completing ? "bg-success/40 opacity-100" : urgent ? "bg-destructive/20 opacity-100" : "bg-primary/20 opacity-70"
+      }`} />
+
+      {completing && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-1 text-success animate-scale-in">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success/30 ring-4 ring-success/40">
+              <Check className="h-7 w-7" strokeWidth={3} />
+            </div>
+            <p className="mt-1 text-xs font-bold uppercase tracking-widest">Erledigt</p>
           </div>
-          {expanded ? <ChevronUp className="ml-3 h-4 w-4 text-muted-foreground" /> : <ChevronDown className="ml-3 h-4 w-4 text-muted-foreground" />}
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
+      )}
+
+      <button onClick={onToggle} className="relative w-full p-5 text-left" disabled={completing}>
+        <div className="flex items-center gap-3">
+          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${
+            urgent ? "bg-destructive/15 text-destructive ring-destructive/30" : "bg-primary/15 text-primary ring-primary/25"
+          }`}>
+            <Target className="h-5 w-5" strokeWidth={2.5} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-semibold tracking-tight">{goal.title}</p>
+            <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="font-medium tabular-nums text-foreground/80">{daysLeft}</span>
+              <span>of {goal.target_days} days left</span>
+              <span className="ml-auto rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold tabular-nums">{Math.round(pct)}%</span>
+            </div>
+          </div>
+          {expanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+        </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary/60">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
-              urgent ? "bg-gradient-to-r from-primary to-destructive" : "bg-gradient-to-r from-primary to-success"
+              urgent ? "bg-gradient-to-r from-primary via-warning to-destructive" : "bg-gradient-to-r from-primary via-primary to-success"
             }`}
             style={{ width: `${pct}%` }}
           />
         </div>
       </button>
 
-      {expanded && (
+      {expanded && !completing && (
         <div className="animate-fade-in border-t border-border/40 p-4">
           <SwipeCompleteBar onConfirm={onComplete} />
           <div className="mt-3 flex justify-end">
@@ -253,6 +323,31 @@ function GoalCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+function CompletedGoalRow({ goal, onDelete }: { goal: UserGoal; onDelete: () => void }) {
+  const completedAt = goal.completed_at ? new Date(goal.completed_at) : null;
+  const label = completedAt
+    ? completedAt.toLocaleDateString(undefined, { day: "numeric", month: "short" })
+    : "";
+  return (
+    <div className="animate-fade-in group flex items-center gap-3 rounded-2xl border border-success/20 bg-gradient-to-r from-success/10 to-transparent px-4 py-3">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-success/20 text-success ring-1 ring-success/30">
+        <Check className="h-4 w-4" strokeWidth={3} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold line-through decoration-success/40">{goal.title}</p>
+        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Completed · {label}</p>
+      </div>
+      <button
+        onClick={onDelete}
+        className="opacity-0 group-hover:opacity-100 flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/15 hover:text-destructive transition-all"
+        aria-label="Remove"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
     </div>
   );
 }
