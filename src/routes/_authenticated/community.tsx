@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, Plus, Users, MessageCircle, Globe2, ChevronRight, Hash } from "lucide-react";
 import { useMyConversations, useCurrentUser, usePresence, type Conversation, type Message, type Profile } from "@/hooks/use-community";
+import { useSubscription, openPaywall } from "@/hooks/use-subscription";
 import { formatDistanceToNow } from "date-fns";
 
 export const Route = createFileRoute("/_authenticated/community")({
