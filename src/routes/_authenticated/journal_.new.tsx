@@ -41,6 +41,7 @@ function NewTradePage() {
   const [stopLoss, setStopLoss] = useState("");
   const [takeProfits, setTakeProfits] = useState<string[]>([""]);
   const [rr, setRr] = useState("");
+  const [pnl, setPnl] = useState("");
   const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven" | null>(null);
 
   // user-only fields
@@ -102,6 +103,7 @@ function NewTradePage() {
 
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
+    if (!pnl.trim()) return toast.error("P&L fehlt");
     setSaving(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
@@ -114,6 +116,7 @@ function NewTradePage() {
         emotion,
         outcome,
         rr: rr ? Number(rr) : null,
+        pnl: Number(pnl),
         image_url: imageUrl,
         asset: asset || null,
         direction,
@@ -271,28 +274,30 @@ function NewTradePage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
+                <Field label="P&L" value={pnl} onChange={setPnl} type="number" placeholder="e.g. 125" />
                 <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
-                <div>
-                  <Label>Outcome</Label>
-                  <div className="mt-2 grid grid-cols-3 gap-1">
-                    {(["win", "loss", "breakeven"] as const).map((o) => (
-                      <button
-                        key={o}
-                        onClick={() => setOutcome(o)}
-                        className={`rounded-xl py-2 text-[11px] font-semibold capitalize transition-all ${
-                          outcome === o
-                            ? o === "win"
-                              ? "bg-success text-success-foreground"
-                              : o === "loss"
-                              ? "bg-destructive text-destructive-foreground"
-                              : "bg-primary text-primary-foreground"
-                            : "bg-secondary text-muted-foreground"
-                        }`}
-                      >
-                        {o === "breakeven" ? "BE" : o}
-                      </button>
-                    ))}
-                  </div>
+              </div>
+
+              <div>
+                <Label>Outcome</Label>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {(["win", "loss", "breakeven"] as const).map((o) => (
+                    <button
+                      key={o}
+                      onClick={() => setOutcome(o)}
+                      className={`rounded-xl py-2.5 text-xs font-semibold capitalize transition-all ${
+                        outcome === o
+                          ? o === "win"
+                            ? "bg-success text-success-foreground"
+                            : o === "loss"
+                            ? "bg-destructive text-destructive-foreground"
+                            : "bg-primary text-primary-foreground"
+                          : "bg-secondary text-muted-foreground"
+                      }`}
+                    >
+                      {o === "breakeven" ? "BE" : o}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
