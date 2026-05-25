@@ -54,6 +54,14 @@ function AuthLayout() {
     return () => clearTimeout(t);
   }, [ready, subLoading, isPro, isOnboarding, needsOnboarding]);
 
+  // Persist last visited route so refresh / re-open returns to the same page
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (isOnboarding) return;
+    if (!location.pathname || location.pathname === "/") return;
+    localStorage.setItem("tj_last_route", location.pathname + location.search);
+  }, [location.pathname, location.search, isOnboarding]);
+
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center">
