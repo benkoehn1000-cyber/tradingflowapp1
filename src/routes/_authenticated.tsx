@@ -23,6 +23,7 @@ function AuthLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const isOnboarding = location.pathname.startsWith("/onboarding");
+  const isConversation = /^\/community\/[^/]+/.test(location.pathname);
 
   useEffect(() => {
     (async () => {
@@ -70,10 +71,10 @@ function AuthLayout() {
     );
   }
   return (
-    <div className={`min-h-screen-safe ${isOnboarding ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
-      {!isOnboarding && !needsOnboarding && <UpgradeBanner />}
+    <div className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
+      {!isOnboarding && !needsOnboarding && !isConversation && <UpgradeBanner />}
       <Outlet />
-      {!isOnboarding && !needsOnboarding && <BottomNav />}
+      {!isOnboarding && !needsOnboarding && !isConversation && <BottomNav />}
       <PaywallModal />
       <ProTeaserModal />
     </div>

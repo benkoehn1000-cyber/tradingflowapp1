@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2, Clock, Ban, ShieldOff } from "lucide-react";
+import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2, Clock, Ban, ShieldOff, BarChart3, TrendingUp, TrendingDown } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useConversation, useMessages, useMembers, useCurrentUser, useTyping, sendMessage, uploadChatImage, type Message } from "@/hooks/use-community";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +28,9 @@ function ConversationView() {
   const [sending, setSending] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const [actionMsg, setActionMsg] = useState<Message | null>(null);
+  const [tradePicker, setTradePicker] = useState(false);
+  const [trades, setTrades] = useState<any[]>([]);
+  const [loadingTrades, setLoadingTrades] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -250,7 +253,40 @@ function ConversationView() {
                           {m.image_url && (
                             <img src={m.image_url} alt="" className="mb-1 max-h-64 rounded-xl object-cover" />
                           )}
-                          {m.content && <p className="whitespace-pre-wrap break-words">{m.content}</p>}
+                          {m.content && (() => {
+                            if (m.content.startsWith("__trade__")) {
+                              try {
+                                const t = JSON.parse(m.content.slice("__trade__".length));
+                                const long = t.direction === "long";
+                                const pnl = Number(t.pnl ?? 0);
+                                const positive = pnl >= 0;
+                                return (
+                                  <div className={`min-w-[200px] rounded-xl border ${mine ? "border-primary-foreground/20 bg-primary-foreground/10" : "border-border/60 bg-background/40"} p-2.5`}>
+                                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-70">
+                                      <BarChart3 className="h-3 w-3" /> Trade
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${long ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>
+                                        {long ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                                      </div>
+                                      <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm font-semibold">{t.title || t.asset || "Trade"}</p>
+                                        <p className="truncate text-[10px] opacity-70">{t.asset ?? "—"} · {t.direction ?? ""}</p>
+                                      </div>
+                                    </div>
+                                    <div className="mt-2 grid grid-cols-3 gap-1.5 text-[10px]">
+                                      {t.entry != null && <div><span className="opacity-60">Entry</span><br /><span className="font-medium">{t.entry}</span></div>}
+                                      {t.rr != null && <div><span className="opacity-60">RR</span><br /><span className="font-medium">{Number(t.rr).toFixed(2)}</span></div>}
+                                      {t.pnl != null && <div><span className="opacity-60">PnL</span><br /><span className={`font-semibold ${positive ? "text-emerald-500" : "text-rose-500"}`}>{positive ? "+" : ""}{pnl.toFixed(2)}</span></div>}
+                                    </div>
+                                  </div>
+                                );
+                              } catch {
+                                return <p className="whitespace-pre-wrap break-words">{m.content}</p>;
+                              }
+                            }
+                            return <p className="whitespace-pre-wrap break-words">{m.content}</p>;
+                          })()}
                         </>
                       )}
                     </div>
@@ -311,6 +347,26 @@ function ConversationView() {
             className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImage(f); e.target.value = ""; }}
           />
+          <button
+            onClick={async () => {
+              setTradePicker(true);
+              if (trades.length === 0 && userId) {
+                setLoadingTrades(true);
+                const { data } = await supabase
+                  .from("trades")
+                  .select("id,title,asset,direction,entry,stop_loss,take_profit,pnl,rr,outcome,image_url,traded_at")
+                  .eq("user_id", userId)
+                  .order("traded_at", { ascending: false })
+                  .limit(50);
+                setTrades(data ?? []);
+                setLoadingTrades(false);
+              }
+            }}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary transition-transform active:scale-95"
+            aria-label="Share trade"
+          >
+            <BarChart3 className="h-4 w-4" />
+          </button>
           <button
             onClick={() => setShowEmoji((v) => !v)}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary transition-transform active:scale-95"
@@ -412,6 +468,95 @@ function ConversationView() {
                 </>
               );
             })()}
+          </div>
+        </div>
+      )}
+
+      {/* Trade picker */}
+      {tradePicker && (
+        <div
+          onClick={() => setTradePicker(false)}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-background/60 backdrop-blur-sm animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-strong w-full max-w-md rounded-t-3xl border-t border-border/50 p-3 pb-[max(env(safe-area-inset-bottom),1rem)] animate-fade-in max-h-[75vh] overflow-y-auto"
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
+            <div className="mb-2 flex items-center justify-between px-2">
+              <h3 className="text-sm font-semibold">Trade teilen</h3>
+              <button onClick={() => setTradePicker(false)} className="rounded-full p-1.5 hover:bg-secondary">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {loadingTrades ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">Lade…</p>
+            ) : trades.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">Noch keine Trades im Journal.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {trades.map((t) => {
+                  const long = t.direction === "long";
+                  const pnl = Number(t.pnl ?? 0);
+                  const positive = pnl >= 0;
+                  return (
+                    <button
+                      key={t.id}
+                      onClick={async () => {
+                        if (!userId) return;
+                        const payload = {
+                          v: 1,
+                          id: t.id,
+                          title: t.title,
+                          asset: t.asset,
+                          direction: t.direction,
+                          entry: t.entry,
+                          sl: t.stop_loss,
+                          tp: t.take_profit,
+                          pnl: t.pnl,
+                          rr: t.rr,
+                          outcome: t.outcome,
+                          traded_at: t.traded_at,
+                        };
+                        const content = `__trade__${JSON.stringify(payload)}`;
+                        try {
+                          setSending(true);
+                          await sendMessage({
+                            conversationId,
+                            senderId: userId,
+                            content,
+                            imageUrl: t.image_url ?? undefined,
+                            replyToId: replyTo?.id,
+                          });
+                          setReplyTo(null);
+                          setTradePicker(false);
+                        } catch (e: any) {
+                          toast.error(e?.message ?? "Senden fehlgeschlagen");
+                        } finally {
+                          setSending(false);
+                        }
+                      }}
+                      className="flex w-full items-center gap-3 rounded-2xl border border-border/40 bg-card px-3 py-2.5 text-left hover:bg-secondary"
+                    >
+                      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${long ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>
+                        {long ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">{t.title || t.asset || "Trade"}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {t.asset ?? "—"} · {format(new Date(t.traded_at), "MMM d")}
+                        </p>
+                      </div>
+                      {t.pnl != null && (
+                        <span className={`text-sm font-semibold ${positive ? "text-emerald-500" : "text-rose-500"}`}>
+                          {positive ? "+" : ""}{pnl.toFixed(2)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}
