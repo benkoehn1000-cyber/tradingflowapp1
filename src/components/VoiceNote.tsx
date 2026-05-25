@@ -227,6 +227,7 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     if (audioUrl) URL.revokeObjectURL(audioUrl);
     setAudioUrl(null);
     setPlaying(false);
+    onAudioChange?.(null);
   };
 
   return (
