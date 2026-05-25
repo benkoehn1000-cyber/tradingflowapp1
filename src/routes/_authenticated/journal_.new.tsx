@@ -111,20 +111,13 @@ function NewTradePage() {
     return supabase.storage.from("trade-audio").getPublicUrl(path).data.publicUrl;
   };
 
+  const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
     if (!pnl.trim()) return toast.error("P&L fehlt");
     setSaving(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
-      if (!sub?.isPro) {
-        const today = await countTradesToday(userData.user.id);
-        if (today >= 1) {
-          setPaywall(true);
-          setSaving(false);
-          return;
-        }
-      }
       const tps = takeProfits.map((t) => Number(t)).filter((n) => !isNaN(n) && n !== 0);
       const [notesAudioUrl, emotionAudioUrl] = await Promise.all([
         notesAudio ? uploadAudio(notesAudio, userData.user.id, "notes") : Promise.resolve(null),
