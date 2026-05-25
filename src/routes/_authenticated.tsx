@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { UpgradeBanner } from "@/components/UpgradeBanner";
 import { PaywallModal } from "@/components/PaywallModal";
-import { openPaywall, useSubscription } from "@/hooks/use-subscription";
+import { ProTeaserModal, openProTeaser } from "@/components/ProTeaserModal";
+import { useSubscription } from "@/hooks/use-subscription";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
