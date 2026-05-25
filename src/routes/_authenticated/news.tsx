@@ -20,15 +20,11 @@ const calendarQueryOptions = {
 export const Route = createFileRoute("/_authenticated/news")({
   component: NewsPage,
   loader: ({ context }) => {
-    // Prefetch in parallel during navigation so data is hot on render
     void context.queryClient.prefetchQuery(calendarQueryOptions);
   },
 });
 
-type ImpactKey = "all" | "High" | "Medium" | "Low";
-
-const IMPACT_FILTERS: { key: ImpactKey; label: string }[] = [
-  { key: "all", label: "All impacts" },
+const IMPACT_FILTERS: { key: "High" | "Medium" | "Low"; label: string }[] = [
   { key: "High", label: "High" },
   { key: "Medium", label: "Medium" },
   { key: "Low", label: "Low" },
@@ -44,7 +40,6 @@ const MARKET_CURRENCY_MAP: Record<string, string[]> = {
   Rohstoffe: ["USD"],
 };
 
-// Map onboarding markets -> Yahoo Finance tickers
 const MARKET_TICKERS: Record<string, string[]> = {
   Indizes: ["^NDX", "^GSPC", "^GDAXI"],
   Aktien: ["^GSPC", "^NDX"],
@@ -89,7 +84,7 @@ function NewsPage() {
   const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
-  const [impactFilter, setImpactFilter] = useState<ImpactKey>("all");
+  const [impactFilter, setImpactFilter] = useState<Set<string>>(new Set());
   const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
   const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(new Set());
   const [currencyInput, setCurrencyInput] = useState("");
@@ -120,9 +115,6 @@ function NewsPage() {
       }
     })();
   }, []);
-
-
-
 
   const events: CalendarEvent[] = data?.events ?? [];
 
@@ -157,7 +149,7 @@ function NewsPage() {
   const filtered = useMemo(() => {
     return events.filter((e) => {
       if (e.impact === "Holiday") return true;
-      if (impactFilter !== "all" && e.impact !== impactFilter) return false;
+      if (impactFilter.size > 0 && !impactFilter.has(e.impact)) return false;
       if (selectedCurrencies.size > 0 && !selectedCurrencies.has(e.country)) return false;
       return true;
     });
@@ -172,6 +164,15 @@ function NewsPage() {
     });
   }
 
+  function toggleImpact(impact: string) {
+    setImpactFilter((prev) => {
+      const next = new Set(prev);
+      if (next.has(impact)) next.delete(impact);
+      else next.add(impact);
+      return next;
+    });
+  }
+
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
   const toKey = (d: Date) => {
@@ -182,7 +183,6 @@ function NewsPage() {
   };
   const selectedKey = toKey(selectedDate);
 
-  // Always show exactly one day — the selected date.
   const dayBucket: DayBucket = useMemo(() => {
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
@@ -202,7 +202,6 @@ function NewsPage() {
     d.setHours(0, 0, 0, 0);
     setSelectedDate(d);
   }
-
 
   return (
     <div className="px-5 pt-14 pb-32">
@@ -235,12 +234,12 @@ function NewsPage() {
                   {IMPACT_FILTERS.map((f) => (
                     <button
                       key={f.key}
-                      onClick={() => setImpactFilter(f.key)}
+                      onClick={() => toggleImpact(f.key)}
                       className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
-                        impactFilter === f.key ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
+                        impactFilter.has(f.key) ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
                       }`}
                     >
-                      {f.key !== "all" && <ImpactDot impact={f.key} />}
+                      <ImpactDot impact={f.key} />
                       {f.label}
                     </button>
                   ))}
@@ -326,10 +325,7 @@ function NewsPage() {
         </Sheet>
       </div>
 
-
-
-
-      {/* Day navigator — arrows + date picker */}
+      {/* Day navigator */}
       <div className="mb-5">
         {selectedKey === todayKey && (
           <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
@@ -397,19 +393,18 @@ function NewsPage() {
         )}
       </div>
 
-
       {/* Active filter chips */}
-      {(impactFilter !== "all" || selectedCurrencies.size > 0) && (
+      {(impactFilter.size > 0 || selectedCurrencies.size > 0) && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {autoApplied && selectedCurrencies.size > 0 && (
             <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Auto:</span>
           )}
-          {impactFilter !== "all" && (
-            <span className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold">
-              <ImpactDot impact={impactFilter} /> {impactFilter}
-              <button onClick={() => setImpactFilter("all")} className="text-muted-foreground">×</button>
+          {Array.from(impactFilter).map((imp) => (
+            <span key={imp} className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold">
+              <ImpactDot impact={imp} /> {imp}
+              <button onClick={() => toggleImpact(imp)} className="text-muted-foreground">×</button>
             </span>
-          )}
+          ))}
           {Array.from(selectedCurrencies).map((c) => (
             <span key={c} className="glass flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold">
               {c}
@@ -439,9 +434,9 @@ function NewsPage() {
             )}
 
             {day.items.length > 0 && (
-              <div className="glass overflow-hidden rounded-3xl">
+              <div className="space-y-2">
                 {day.items.map((e, i) => (
-                  <EventItem key={i} e={e} divider={i !== 0} />
+                  <EventItem key={i} e={e} />
                 ))}
               </div>
             )}
@@ -455,16 +450,12 @@ function NewsPage() {
         );
       })()}
 
-
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
         Calendar data via faireconomy.media · Quotes via Yahoo Finance · Informational use only
       </p>
     </div>
   );
 }
-
-
-
 
 function HolidayBanner({ weekday, holidays }: { weekday: string; holidays: CalendarEvent[] }) {
   const countries = Array.from(new Set(holidays.map((h) => h.country)));
@@ -493,14 +484,21 @@ function ImpactDot({ impact }: { impact: string }) {
   return <span className={`inline-block h-2 w-2 rounded-full ${cls}`} />;
 }
 
+function impactBorderClass(impact: string): string {
+  if (impact === "High") return "border-destructive/40";
+  if (impact === "Medium") return "border-[oklch(0.78_0.15_70)]/40";
+  if (impact === "Low") return "border-success/40";
+  return "border-border/40";
+}
+
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-function EventItem({ e, divider }: { e: CalendarEvent; divider: boolean }) {
+function EventItem({ e }: { e: CalendarEvent }) {
   const live = liveUrlFor(e.title);
   return (
-    <div className={`px-4 py-3 ${divider ? "border-t border-white/5" : ""}`}>
+    <div className={`rounded-2xl border ${impactBorderClass(e.impact)} bg-card/40 backdrop-blur-xl px-4 py-3`}>
       <div className="flex items-start gap-3">
         <div className="w-14 shrink-0">
           <p className="text-[11px] font-semibold tabular-nums text-foreground">{formatTime(e.date)}</p>
