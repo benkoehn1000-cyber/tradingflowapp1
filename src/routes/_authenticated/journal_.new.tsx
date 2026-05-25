@@ -41,6 +41,7 @@ function NewTradePage() {
   const [stopLoss, setStopLoss] = useState("");
   const [takeProfits, setTakeProfits] = useState<string[]>([""]);
   const [rr, setRr] = useState("");
+  const [pnl, setPnl] = useState("");
   const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven" | null>(null);
 
   // user-only fields
