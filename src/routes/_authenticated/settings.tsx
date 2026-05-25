@@ -33,6 +33,30 @@ function SettingsPage() {
   const [savingName, setSavingName] = useState(false);
   const [savingEmail, setSavingEmail] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
+  const [savingMarkets, setSavingMarkets] = useState(false);
+  const [markets, setMarkets] = useState<string[]>([]);
+  const [marketsInit, setMarketsInit] = useState(false);
+
+  if (profile && !marketsInit) {
+    const initial = (profile.onboarding_data?.markets as string[] | undefined) ?? [];
+    setMarkets(initial);
+    setMarketsInit(true);
+  }
+
+  const toggleMarket = (m: string) => {
+    setMarkets((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]));
+  };
+
+  const saveMarkets = async () => {
+    if (!profile?.id) return;
+    setSavingMarkets(true);
+    const nextData = { ...(profile.onboarding_data ?? {}), markets };
+    const { error } = await supabase.from("profiles").update({ onboarding_data: nextData }).eq("id", profile.id);
+    setSavingMarkets(false);
+    if (error) return toast.error(error.message);
+    toast.success("Märkte aktualisiert");
+    qc.invalidateQueries({ queryKey: ["profile", "me"] });
+  };
 
   const saveName = async () => {
     if (!displayName.trim()) return;
