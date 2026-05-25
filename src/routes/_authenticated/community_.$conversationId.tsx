@@ -372,6 +372,46 @@ function ConversationView() {
                 <Trash2 className="h-4 w-4" /> Delete
               </button>
             )}
+            {isAdmin && actionMsg.sender_id !== userId && !isDM && (() => {
+              const target = memberById[actionMsg.sender_id];
+              const targetRole = target?.role;
+              // Don't allow moderating owner/admin
+              if (targetRole === "owner" || targetRole === "admin") return null;
+              const isBanned = target?.banned;
+              const isMuted = target?.muted_until && new Date(target.muted_until) > new Date();
+              return (
+                <>
+                  <div className="mt-2 mb-1 px-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Moderation
+                  </div>
+                  {(isBanned || isMuted) && (
+                    <button
+                      onClick={() => handleUnban(actionMsg.sender_id)}
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-secondary"
+                    >
+                      <ShieldOff className="h-4 w-4" /> Bann / Timeout aufheben
+                    </button>
+                  )}
+                  {[5, 15, 30].map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => handleTimeout(actionMsg.sender_id, d)}
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-secondary"
+                    >
+                      <Clock className="h-4 w-4" /> Timeout {d} Tage
+                    </button>
+                  ))}
+                  {!isBanned && (
+                    <button
+                      onClick={() => handleBan(actionMsg.sender_id)}
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm text-destructive hover:bg-destructive/10"
+                    >
+                      <Ban className="h-4 w-4" /> Bannen
+                    </button>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
