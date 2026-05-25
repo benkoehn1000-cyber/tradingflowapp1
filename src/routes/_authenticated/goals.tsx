@@ -257,69 +257,130 @@ function GoalCard({
   );
 }
 
+function MissionCard({
+  title, daysLeft, targetDays, pct, expanded, onToggle, onComplete,
+}: {
+  title: string;
+  daysLeft: number;
+  targetDays: number;
+  pct: number;
+  expanded: boolean;
+  onToggle: () => void;
+  onComplete: () => void;
+}) {
+  const urgent = pct >= 80;
+  return (
+    <div className="overflow-hidden rounded-3xl border border-border/40 bg-card/60 backdrop-blur-xl transition-all duration-300">
+      <button onClick={onToggle} className="w-full p-5 text-left">
+        <div className="flex items-center justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <p className="text-[10px] uppercase tracking-widest text-primary/80">Your Mission</p>
+            </div>
+            <p className="mt-1 truncate text-base font-semibold">{title}</p>
+            {targetDays > 0 && (
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {daysLeft} of {targetDays} days left
+              </p>
+            )}
+          </div>
+          {expanded ? <ChevronUp className="ml-3 h-4 w-4 text-muted-foreground" /> : <ChevronDown className="ml-3 h-4 w-4 text-muted-foreground" />}
+        </div>
+        {targetDays > 0 && (
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                urgent ? "bg-gradient-to-r from-primary to-destructive" : "bg-gradient-to-r from-primary to-success"
+              }`}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        )}
+      </button>
+
+      {expanded && (
+        <div className="animate-fade-in border-t border-border/40 p-4">
+          <SwipeCompleteBar onConfirm={onComplete} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
-  const [dy, setDy] = useState(0);
+  const [dx, setDx] = useState(0);
   const [confirmed, setConfirmed] = useState(false);
-  const startY = useRef<number | null>(null);
+  const startX = useRef<number | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
-  const heightRef = useRef(0);
-  const THRESHOLD = 0.55;
+  const widthRef = useRef(0);
+  const THRESHOLD = 0.7;
 
-  useEffect(() => { if (ref.current) heightRef.current = ref.current.offsetHeight; }, []);
+  useEffect(() => { if (ref.current) widthRef.current = ref.current.offsetWidth; }, []);
 
-  const onDown = (y: number) => {
-    startY.current = y;
-    if (ref.current) heightRef.current = ref.current.offsetHeight;
+  const onDown = (x: number) => {
+    startX.current = x;
+    if (ref.current) widthRef.current = ref.current.offsetWidth;
   };
-  const onMove = (y: number) => {
-    if (startY.current === null) return;
-    setDy(Math.max(0, Math.min(heightRef.current, y - startY.current)));
+  const onMove = (x: number) => {
+    if (startX.current === null) return;
+    setDx(Math.max(0, Math.min(widthRef.current, x - startX.current)));
   };
   const onUp = () => {
-    if (startY.current === null) return;
-    const p = dy / Math.max(1, heightRef.current);
+    if (startX.current === null) return;
+    const p = dx / Math.max(1, widthRef.current);
     if (p >= THRESHOLD) {
       setConfirmed(true);
-      setDy(heightRef.current);
+      setDx(widthRef.current);
       setTimeout(() => onConfirm(), 350);
     } else {
-      setDy(0);
+      setDx(0);
     }
-    startY.current = null;
+    startX.current = null;
   };
 
-  const pct = heightRef.current ? dy / heightRef.current : 0;
+  const pct = widthRef.current ? dx / widthRef.current : 0;
   const reached = pct >= THRESHOLD;
+  const knob = 56;
 
   return (
     <div
       ref={ref}
-      className={`relative h-24 overflow-hidden rounded-2xl border border-success/30 bg-gradient-to-b from-success/15 to-success/30 transition-transform ${confirmed ? "scale-105 shadow-[0_0_60px_-5px_rgb(34_197_94/0.6)]" : ""}`}
+      className={`relative h-14 overflow-hidden rounded-2xl border border-success/30 bg-gradient-to-r from-success/10 to-success/20 transition-transform ${confirmed ? "scale-105 shadow-[0_0_60px_-5px_rgb(34_197_94/0.6)]" : ""}`}
       style={{ touchAction: "none" }}
-      onTouchStart={(e) => onDown(e.touches[0].clientY)}
-      onTouchMove={(e) => onMove(e.touches[0].clientY)}
+      onTouchStart={(e) => onDown(e.touches[0].clientX)}
+      onTouchMove={(e) => onMove(e.touches[0].clientX)}
       onTouchEnd={onUp}
-      onMouseDown={(e) => onDown(e.clientY)}
-      onMouseMove={(e) => { if (startY.current !== null) onMove(e.clientY); }}
+      onMouseDown={(e) => onDown(e.clientX)}
+      onMouseMove={(e) => { if (startX.current !== null) onMove(e.clientX); }}
       onMouseUp={onUp}
-      onMouseLeave={() => { if (startY.current !== null) onUp(); }}
+      onMouseLeave={() => { if (startX.current !== null) onUp(); }}
     >
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-success/60 to-success/80"
-        style={{ height: `${pct * 100}%`, transition: startY.current === null ? "height 350ms ease-out" : "none" }}
+        className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-success/50 to-success/80"
+        style={{ width: `${pct * 100}%`, transition: startX.current === null ? "width 350ms ease-out" : "none" }}
       />
-      <div className="relative flex h-full flex-col items-center justify-center gap-1 select-none text-success">
+      <div className="relative flex h-full items-center justify-center select-none text-success">
         {reached ? (
-          <>
-            <Check className="h-7 w-7 animate-scale-in" strokeWidth={3} />
+          <div className="flex items-center gap-2">
+            <Check className="h-5 w-5 animate-scale-in" strokeWidth={3} />
             <p className="text-sm font-bold uppercase tracking-wider">Geschafft!</p>
-          </>
+          </div>
         ) : (
-          <>
-            <ChevronDown className={`h-6 w-6 ${pct > 0.1 ? "animate-bounce" : "animate-pulse"}`} />
-            <p className="text-sm font-bold uppercase tracking-wider">Swipe to complete</p>
-          </>
+          <p className="text-sm font-bold uppercase tracking-wider">Swipe to complete →</p>
         )}
+      </div>
+      <div
+        className="absolute top-1 bottom-1 flex items-center justify-center rounded-xl bg-success text-success-foreground shadow-lg"
+        style={{
+          width: knob,
+          left: 4,
+          transform: `translateX(${dx}px)`,
+          transition: startX.current === null ? "transform 350ms ease-out" : "none",
+          maxWidth: `calc(100% - 8px)`,
+        }}
+      >
+        <Check className="h-5 w-5" strokeWidth={3} />
       </div>
     </div>
   );
