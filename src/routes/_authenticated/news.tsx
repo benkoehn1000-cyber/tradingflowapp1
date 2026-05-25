@@ -91,8 +91,42 @@ function NewsPage() {
   const [impactFilter, setImpactFilter] = useState<Set<string>>(new Set());
   const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(new Set());
   const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(new Set());
+  const STORAGE_KEY = "news-filters-v1";
+
+  const [userMarkets, setUserMarkets] = useState<string[]>([]);
+  const [impactFilter, setImpactFilter] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      return new Set<string>(parsed.impactFilter ?? []);
+    } catch { return new Set(); }
+  });
+  const [selectedCurrencies, setSelectedCurrencies] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      return new Set<string>(parsed.selectedCurrencies ?? []);
+    } catch { return new Set(); }
+  });
+  const [customCurrencies, setCustomCurrencies] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      return new Set<string>(parsed.customCurrencies ?? []);
+    } catch { return new Set(); }
+  });
   const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
+  const [hasSavedPrefs] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return !!window.localStorage.getItem(STORAGE_KEY);
+  });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
     const d = new Date();
@@ -100,6 +134,19 @@ function NewsPage() {
     return d;
   });
   const [pickerOpen, setPickerOpen] = useState(false);
+
+  // Persist filter prefs
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        impactFilter: Array.from(impactFilter),
+        selectedCurrencies: Array.from(selectedCurrencies),
+        customCurrencies: Array.from(customCurrencies),
+      }),
+    );
+  }, [impactFilter, selectedCurrencies, customCurrencies]);
 
   useEffect(() => {
     (async () => {
@@ -112,13 +159,15 @@ function NewsPage() {
         .maybeSingle();
       const raw = (prof?.onboarding_data as { markets?: string[] } | null)?.markets ?? [];
       setUserMarkets(raw);
+      // Only auto-apply when the user has no saved prefs yet
+      if (hasSavedPrefs) return;
       const autoCcy = currenciesFromMarkets(raw);
       if (autoCcy.length > 0) {
         setSelectedCurrencies(new Set(autoCcy));
         setAutoApplied(true);
       }
     })();
-  }, []);
+  }, [hasSavedPrefs]);
 
   const events: CalendarEvent[] = data?.events ?? [];
 
