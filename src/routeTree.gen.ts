@@ -22,6 +22,7 @@ import { Route as AuthenticatedCommunityRouteImport } from './routes/_authentica
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedJournalNewRouteImport } from './routes/_authenticated/journal_.new'
 import { Route as AuthenticatedJournalTradeIdRouteImport } from './routes/_authenticated/journal_.$tradeId'
+import { Route as AuthenticatedCommunityNewRouteImport } from './routes/_authenticated/community_.new'
 import { Route as AuthenticatedCommunityConversationIdRouteImport } from './routes/_authenticated/community_.$conversationId'
 
 const LoginRoute = LoginRouteImport.update({
@@ -89,6 +90,12 @@ const AuthenticatedJournalTradeIdRoute =
     path: '/journal/$tradeId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedCommunityNewRoute =
+  AuthenticatedCommunityNewRouteImport.update({
+    id: '/community_/new',
+    path: '/community/new',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedCommunityConversationIdRoute =
   AuthenticatedCommunityConversationIdRouteImport.update({
     id: '/community_/$conversationId',
@@ -108,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/community/new': typeof AuthenticatedCommunityNewRoute
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/community/new': typeof AuthenticatedCommunityNewRoute
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
 }
@@ -140,6 +149,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/community_/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/_authenticated/community_/new': typeof AuthenticatedCommunityNewRoute
   '/_authenticated/journal_/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/_authenticated/journal_/new': typeof AuthenticatedJournalNewRoute
 }
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/community/$conversationId'
+    | '/community/new'
     | '/journal/$tradeId'
     | '/journal/new'
   fileRoutesByTo: FileRoutesByTo
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/community/$conversationId'
+    | '/community/new'
     | '/journal/$tradeId'
     | '/journal/new'
   id:
@@ -188,6 +200,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/_authenticated/community_/$conversationId'
+    | '/_authenticated/community_/new'
     | '/_authenticated/journal_/$tradeId'
     | '/_authenticated/journal_/new'
   fileRoutesById: FileRoutesById
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJournalTradeIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/community_/new': {
+      id: '/_authenticated/community_/new'
+      path: '/community/new'
+      fullPath: '/community/new'
+      preLoaderRoute: typeof AuthenticatedCommunityNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/community_/$conversationId': {
       id: '/_authenticated/community_/$conversationId'
       path: '/community/$conversationId'
@@ -311,6 +331,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedCommunityConversationIdRoute: typeof AuthenticatedCommunityConversationIdRoute
+  AuthenticatedCommunityNewRoute: typeof AuthenticatedCommunityNewRoute
   AuthenticatedJournalTradeIdRoute: typeof AuthenticatedJournalTradeIdRoute
   AuthenticatedJournalNewRoute: typeof AuthenticatedJournalNewRoute
 }
@@ -326,6 +347,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedCommunityConversationIdRoute:
     AuthenticatedCommunityConversationIdRoute,
+  AuthenticatedCommunityNewRoute: AuthenticatedCommunityNewRoute,
   AuthenticatedJournalTradeIdRoute: AuthenticatedJournalTradeIdRoute,
   AuthenticatedJournalNewRoute: AuthenticatedJournalNewRoute,
 }
