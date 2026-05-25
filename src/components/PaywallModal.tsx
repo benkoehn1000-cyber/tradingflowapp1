@@ -116,24 +116,17 @@ export function PaywallModal() {
           </div>
         </div>
 
-        {/* CTA */}
+        {/* CTA — Apple Pay only */}
         <div className="px-6 pb-6 pt-5">
           <button
-            onClick={handleUpgrade}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98] disabled:opacity-50"
+            onClick={handleApplePay}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98]"
           >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                <Crown className="h-4 w-4" />
-                Upgrade to Pro · {plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}
-              </>
-            )}
+            <Apple className="h-4 w-4 fill-black" />
+            Subscribe with Apple · {plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}
           </button>
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
-            Cancel anytime. Auto-renews until cancelled.
+            Billed through your Apple ID. Cancel anytime in Settings.
           </p>
         </div>
       </DialogContent>
