@@ -33,11 +33,15 @@ const IMPACT_FILTERS: { key: "High" | "Medium" | "Low"; label: string }[] = [
 const MARKET_CURRENCY_MAP: Record<string, string[]> = {
   Forex: ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"],
   Indizes: ["USD", "EUR", "GBP", "JPY"],
+  Indices: ["USD", "EUR", "GBP", "JPY"],
   Aktien: ["USD"],
+  Stocks: ["USD"],
   Futures: ["USD"],
   Crypto: ["USD"],
   Optionen: ["USD"],
+  Options: ["USD"],
   Rohstoffe: ["USD"],
+  Commodities: ["USD"],
 };
 
 const MARKET_TICKERS: Record<string, string[]> = {
