@@ -23,6 +23,7 @@ import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/c
 import { Route as AuthenticatedJournalNewRouteImport } from './routes/_authenticated/journal_.new'
 import { Route as AuthenticatedJournalTradeIdRouteImport } from './routes/_authenticated/journal_.$tradeId'
 import { Route as AuthenticatedCommunityNewRouteImport } from './routes/_authenticated/community_.new'
+import { Route as AuthenticatedCommunityCreateGroupRouteImport } from './routes/_authenticated/community_.create-group'
 import { Route as AuthenticatedCommunityConversationIdRouteImport } from './routes/_authenticated/community_.$conversationId'
 
 const LoginRoute = LoginRouteImport.update({
@@ -96,6 +97,12 @@ const AuthenticatedCommunityNewRoute =
     path: '/community/new',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedCommunityCreateGroupRoute =
+  AuthenticatedCommunityCreateGroupRouteImport.update({
+    id: '/community_/create-group',
+    path: '/community/create-group',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedCommunityConversationIdRoute =
   AuthenticatedCommunityConversationIdRouteImport.update({
     id: '/community_/$conversationId',
@@ -115,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/community/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/community/new': typeof AuthenticatedCommunityNewRoute
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
@@ -131,6 +139,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/community/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/community/new': typeof AuthenticatedCommunityNewRoute
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
@@ -149,6 +158,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/community_/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
+  '/_authenticated/community_/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/_authenticated/community_/new': typeof AuthenticatedCommunityNewRoute
   '/_authenticated/journal_/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/_authenticated/journal_/new': typeof AuthenticatedJournalNewRoute
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/community/$conversationId'
+    | '/community/create-group'
     | '/community/new'
     | '/journal/$tradeId'
     | '/journal/new'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/community/$conversationId'
+    | '/community/create-group'
     | '/community/new'
     | '/journal/$tradeId'
     | '/journal/new'
@@ -200,6 +212,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/_authenticated/community_/$conversationId'
+    | '/_authenticated/community_/create-group'
     | '/_authenticated/community_/new'
     | '/_authenticated/journal_/$tradeId'
     | '/_authenticated/journal_/new'
@@ -311,6 +324,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommunityNewRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/community_/create-group': {
+      id: '/_authenticated/community_/create-group'
+      path: '/community/create-group'
+      fullPath: '/community/create-group'
+      preLoaderRoute: typeof AuthenticatedCommunityCreateGroupRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/community_/$conversationId': {
       id: '/_authenticated/community_/$conversationId'
       path: '/community/$conversationId'
@@ -331,6 +351,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedCommunityConversationIdRoute: typeof AuthenticatedCommunityConversationIdRoute
+  AuthenticatedCommunityCreateGroupRoute: typeof AuthenticatedCommunityCreateGroupRoute
   AuthenticatedCommunityNewRoute: typeof AuthenticatedCommunityNewRoute
   AuthenticatedJournalTradeIdRoute: typeof AuthenticatedJournalTradeIdRoute
   AuthenticatedJournalNewRoute: typeof AuthenticatedJournalNewRoute
@@ -347,6 +368,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedCommunityConversationIdRoute:
     AuthenticatedCommunityConversationIdRoute,
+  AuthenticatedCommunityCreateGroupRoute:
+    AuthenticatedCommunityCreateGroupRoute,
   AuthenticatedCommunityNewRoute: AuthenticatedCommunityNewRoute,
   AuthenticatedJournalTradeIdRoute: AuthenticatedJournalTradeIdRoute,
   AuthenticatedJournalNewRoute: AuthenticatedJournalNewRoute,
