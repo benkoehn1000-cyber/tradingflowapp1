@@ -288,7 +288,6 @@ function DashboardPage() {
           </h1>
         </div>
         <div className="flex items-center gap-2">
-          <UpgradeBanner />
           <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold tabular-nums text-muted-foreground">
             {accountIndex} of {accountLimit}
           </span>
