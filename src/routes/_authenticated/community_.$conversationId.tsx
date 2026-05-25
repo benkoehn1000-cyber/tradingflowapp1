@@ -117,11 +117,22 @@ function ConversationView() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{title}</p>
-          <p className="truncate text-[10px] text-muted-foreground">
-            {isDM
-              ? otherMember?.profile?.is_online ? "Online" : "Offline"
-              : `${members.length} member${members.length !== 1 ? "s" : ""}`}
-          </p>
+          {isDM ? (
+            <p className="truncate text-[10px] text-muted-foreground">
+              {otherMember?.profile?.is_online ? "Online" : "Offline"}
+            </p>
+          ) : (() => {
+            const onlineCount = members.filter((m) => m.profile?.is_online && !m.banned).length;
+            return (
+              <p className="truncate text-[10px] text-muted-foreground flex items-center gap-1.5">
+                <span>{members.length} member{members.length !== 1 ? "s" : ""}</span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span>{onlineCount} online</span>
+                </span>
+              </p>
+            );
+          })()}
         </div>
         {conv?.type === "group" && (
           <Link
