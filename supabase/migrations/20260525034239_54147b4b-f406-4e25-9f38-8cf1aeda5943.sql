@@ -1,0 +1,4 @@
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS account_name TEXT,
+  ADD COLUMN IF NOT EXISTS starting_balance NUMERIC,
+  ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'EUR';
