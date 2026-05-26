@@ -102,26 +102,33 @@ export function SharedTradeCard({
 
         <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.1 }}>{asset ?? "Trade"}</span>
-          {direction && (
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                padding: "3px 8px",
-                borderRadius: 999,
-                fontSize: 11,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
-                border: `1px solid ${tone.border}`,
-                background: tone.badgeBg,
-                color: tone.text,
-                boxShadow: `0 0 12px ${tone.glow}`,
-              }}
-            >
-              {direction === "long" ? "Long" : "Short"}
-            </span>
-          )}
+          {direction && (() => {
+            const isLong = direction === "long";
+            const dirBorder = isLong ? "rgba(45, 212, 191, 0.56)" : "rgba(251, 113, 133, 0.56)";
+            const dirBg = isLong ? "rgba(45, 212, 191, 0.10)" : "rgba(244, 63, 94, 0.10)";
+            const dirText = isLong ? "#67e8f9" : "#fda4af";
+            const dirGlow = isLong ? "rgba(45, 212, 191, 0.16)" : "rgba(244, 63, 94, 0.16)";
+            return (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "3px 8px",
+                  borderRadius: 999,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: 0.5,
+                  border: `1px solid ${dirBorder}`,
+                  background: dirBg,
+                  color: dirText,
+                  boxShadow: `0 0 12px ${dirGlow}`,
+                }}
+              >
+                {isLong ? "Long" : "Short"}
+              </span>
+            );
+          })()}
         </div>
 
         {imageUrl && (
