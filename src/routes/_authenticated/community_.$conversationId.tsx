@@ -35,6 +35,7 @@ function ConversationView() {
     return () => clearInterval(t);
   }, [cooldown]);
   const [showEmoji, setShowEmoji] = useState(false);
+  const [zoomImg, setZoomImg] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<Message | null>(null);
   const [tradePicker, setTradePicker] = useState(false);
   const [trades, setTrades] = useState<any[]>([]);
@@ -278,7 +279,11 @@ function ConversationView() {
                           {(() => {
                             const isTrade = m.content?.startsWith("__trade__");
                             if (m.image_url && !isTrade) {
-                              return <img src={m.image_url} alt="" className="mb-1 max-h-64 rounded-xl object-cover" />;
+                              return (
+                                <button type="button" onClick={(e) => { e.stopPropagation(); setZoomImg(m.image_url!); }} className="block">
+                                  <img src={m.image_url} alt="" className="mb-1 max-h-64 rounded-xl object-cover" />
+                                </button>
+                              );
                             }
                             return null;
                           })()}
@@ -305,13 +310,18 @@ function ConversationView() {
                                       </div>
                                     </div>
                                     {m.image_url && (
-                                      <img src={m.image_url} alt="" className="aspect-video w-full rounded-lg object-cover" />
+                                      <button type="button" onClick={(e) => { e.stopPropagation(); setZoomImg(m.image_url!); }} className="block w-full">
+                                        <img src={m.image_url} alt="" className="aspect-video w-full rounded-lg object-cover" />
+                                      </button>
                                     )}
                                     {t.pnl != null && (
-                                      <div className="pt-2 text-center">
-                                        <span className={`text-xl font-bold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
-                                          {positive ? "+" : ""}{pnl.toFixed(2)}
-                                        </span>
+                                      <div className="mt-2 flex justify-center">
+                                        <div className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${positive ? "bg-emerald-500/10" : "bg-rose-500/10"}`}>
+                                          {positive ? <TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> : <TrendingDown className="h-3.5 w-3.5 text-rose-500" />}
+                                          <span className={`text-sm font-semibold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
+                                            {positive ? "+" : ""}{pnl.toFixed(2)}
+                                          </span>
+                                        </div>
                                       </div>
                                     )}
                                   </div>
@@ -593,6 +603,14 @@ function ConversationView() {
               </div>
             )}
           </div>
+        </div>
+      )}
+      {zoomImg && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-background/95 backdrop-blur-md animate-fade-in" onClick={() => setZoomImg(null)}>
+          <button className="absolute right-4 top-12 flex h-10 w-10 items-center justify-center rounded-full bg-secondary" onClick={() => setZoomImg(null)}>
+            <X className="h-5 w-5" />
+          </button>
+          <img src={zoomImg} alt="" className="max-h-[90vh] max-w-[95vw] object-contain" />
         </div>
       )}
     </div>
