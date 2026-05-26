@@ -6,6 +6,7 @@ import { useConversation, useMessages, useMembers, useCurrentUser, useTyping, se
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { SharedTradeCard } from "@/components/SharedTradeCard";
 
 export const Route = createFileRoute("/_authenticated/community_/$conversationId")({
   component: ConversationView,
@@ -261,10 +262,12 @@ function ConversationView() {
                       </span>
                     )}
                     <div
-                      className={`relative rounded-2xl px-3.5 py-2 text-sm transition-transform group-active:scale-[0.98] ${
-                        mine
-                          ? "rounded-br-md bg-primary text-primary-foreground"
-                          : "rounded-bl-md bg-card border border-border/50"
+                      className={`relative text-sm transition-transform group-active:scale-[0.98] ${
+                        m.content?.startsWith("__trade__")
+                          ? "bg-transparent p-0"
+                          : mine
+                            ? "rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-primary-foreground"
+                            : "rounded-2xl rounded-bl-md border border-border/50 bg-card px-3.5 py-2"
                       } ${m.deleted_at ? "italic opacity-60" : ""}`}
                     >
                       {repliedTo && (
@@ -291,40 +294,16 @@ function ConversationView() {
                             if (m.content.startsWith("__trade__")) {
                               try {
                                 const t = JSON.parse(m.content.slice("__trade__".length));
-                                const long = t.direction === "long";
-                                const pnl = Number(t.pnl ?? 0);
-                                const positive = pnl >= 0;
-                                const dateStr = t.traded_at ? format(new Date(t.traded_at), "MMM d, yyyy") : "";
                                 return (
-                                  <div className="w-[240px] overflow-hidden rounded-xl">
-                                    <div className="pb-2">
-                                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider opacity-70">
-                                        <span className="flex items-center gap-1"><BarChart3 className="h-3 w-3" /> Trade</span>
-                                        {dateStr && <span>{dateStr}</span>}
-                                      </div>
-                                      <div className="mt-1 flex items-center gap-1.5">
-                                        <span className="truncate text-base font-bold">{t.asset ?? "Trade"}</span>
-                                        <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${long ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"}`}>
-                                          {long ? "Long" : "Short"}
-                                        </span>
-                                      </div>
-                                    </div>
-                                    {m.image_url && (
-                                      <button type="button" onClick={(e) => { e.stopPropagation(); setZoomImg(m.image_url!); }} className="block w-full">
-                                        <img src={m.image_url} alt="" className="aspect-video w-full rounded-lg object-cover" />
-                                      </button>
-                                    )}
-                                    {t.pnl != null && (
-                                      <div className="mt-2 flex justify-center">
-                                        <div className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${positive ? "border-emerald-500" : "border-rose-500"}`}>
-                                          {positive ? <TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> : <TrendingDown className="h-3.5 w-3.5 text-rose-500" />}
-                                          <span className={`text-sm font-semibold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
-                                            {positive ? "+" : ""}{pnl.toFixed(2)}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    )}
-                                  </div>
+                                  <SharedTradeCard
+                                    asset={t.asset}
+                                    direction={t.direction}
+                                    pnl={t.pnl}
+                                    tradedAt={t.traded_at}
+                                    imageUrl={m.image_url}
+                                    width={240}
+                                    onImageClick={m.image_url ? () => setZoomImg(m.image_url!) : undefined}
+                                  />
                                 );
                               } catch {
                                 return <p className="whitespace-pre-wrap break-words">{m.content}</p>;
