@@ -572,8 +572,14 @@ function EventItem({ e }: { e: CalendarEvent }) {
               <ExternalLink className="h-2.5 w-2.5" />
             </a>
           )}
-          {(e.forecast || e.previous) && (
-            <div className="mt-1.5 flex gap-3 text-[10px] tabular-nums">
+          {(e.actual || e.forecast || e.previous) && (
+            <div className="mt-1.5 flex flex-wrap gap-3 text-[10px] tabular-nums">
+              {e.actual && (
+                <span>
+                  <span className="text-muted-foreground">Actual </span>
+                  <span className="font-semibold text-success">{e.actual}</span>
+                </span>
+              )}
               {e.forecast && (
                 <span>
                   <span className="text-muted-foreground">Forecast </span>
@@ -588,6 +594,7 @@ function EventItem({ e }: { e: CalendarEvent }) {
               )}
             </div>
           )}
+
         </div>
       </div>
     </div>
