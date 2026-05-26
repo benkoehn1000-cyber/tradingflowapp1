@@ -13,9 +13,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 const calendarQueryOptions = {
   queryKey: ["economic-calendar"] as const,
   queryFn: () => getEconomicCalendar(),
-  staleTime: 10 * 60 * 1000, // 10 min
+  staleTime: 30 * 1000, // 30s — keep snappy for live "Actual" releases
   gcTime: 60 * 60 * 1000, // 1 h
+  refetchInterval: 60 * 1000, // refresh every minute in background
+  refetchOnWindowFocus: true,
+  refetchOnReconnect: true,
 };
+
 
 export const Route = createFileRoute("/_authenticated/news")({
   component: NewsPage,
