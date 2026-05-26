@@ -35,6 +35,7 @@ function ConversationView() {
     return () => clearInterval(t);
   }, [cooldown]);
   const [showEmoji, setShowEmoji] = useState(false);
+  const [zoomImg, setZoomImg] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<Message | null>(null);
   const [tradePicker, setTradePicker] = useState(false);
   const [trades, setTrades] = useState<any[]>([]);
