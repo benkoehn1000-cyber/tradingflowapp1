@@ -605,6 +605,14 @@ function ConversationView() {
           </div>
         </div>
       )}
+      {zoomImg && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-background/95 backdrop-blur-md animate-fade-in" onClick={() => setZoomImg(null)}>
+          <button className="absolute right-4 top-12 flex h-10 w-10 items-center justify-center rounded-full bg-secondary" onClick={() => setZoomImg(null)}>
+            <X className="h-5 w-5" />
+          </button>
+          <img src={zoomImg} alt="" className="max-h-[90vh] max-w-[95vw] object-contain" />
+        </div>
+      )}
     </div>
   );
 }
