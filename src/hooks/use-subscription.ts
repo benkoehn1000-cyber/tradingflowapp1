@@ -58,7 +58,7 @@ export function useSubscription() {
     tier,
     tradesToday,
     dailyTradeLimit: isPro ? Infinity : DAILY_TRADE_LIMIT_FREE,
-    accountLimit: isPro ? Infinity : ACCOUNT_LIMIT_FREE,
+    accountLimit: isPro ? ACCOUNT_LIMIT_PRO : ACCOUNT_LIMIT_FREE,
     canAddTrade: isPro || tradesToday < DAILY_TRADE_LIMIT_FREE,
     loading: isLoading,
     refresh: () => qc.invalidateQueries({ queryKey: ["subscription"] }),
