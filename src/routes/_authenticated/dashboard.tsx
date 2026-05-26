@@ -365,35 +365,16 @@ function DashboardPage() {
                 <MoreVertical className="h-4 w-4" />
               </button>
             </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60">
-            <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Accounts ({accounts.length}/{accountLimit})
-            </DropdownMenuLabel>
-            {accounts.map((a) => (
+            <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuItem
-                key={a.id}
-                onClick={() => switchAccount(a.id)}
-                className="flex items-center justify-between gap-2"
+                onClick={() => setConfirmReset(true)}
+                className="text-destructive focus:text-destructive"
               >
-                <span className="truncate">{a.name}</span>
-                {a.id === activeAccount?.id && <Check className="h-3.5 w-3.5 text-primary" />}
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Reset account
               </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => (atLimit && !isPro ? openPaywall("accounts") : setCreateOpen(true))}>
-              <Plus className="mr-2 h-4 w-4" />
-              Create new account
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => setConfirmReset(true)}
-              className="text-destructive focus:text-destructive"
-            >
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Reset account
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 
