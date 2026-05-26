@@ -27,12 +27,12 @@ const getTone = (pnl?: number | null) => {
 
   if (pnl >= 0) {
     return {
-      border: "rgba(45, 212, 191, 0.56)",
-      glow: "rgba(45, 212, 191, 0.16)",
-      cornerGlow: "rgba(56, 189, 248, 0.16)",
-      soft: "rgba(94, 234, 212, 0.12)",
-      text: "#67e8f9",
-      badgeBg: "rgba(45, 212, 191, 0.10)",
+      border: "rgba(34, 197, 94, 0.60)",
+      glow: "rgba(34, 197, 94, 0.20)",
+      cornerGlow: "rgba(34, 197, 94, 0.14)",
+      soft: "rgba(34, 197, 94, 0.12)",
+      text: "#4ade80",
+      badgeBg: "rgba(34, 197, 94, 0.10)",
     };
   }
 
