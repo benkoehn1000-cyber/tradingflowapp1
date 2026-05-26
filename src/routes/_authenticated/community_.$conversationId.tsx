@@ -316,7 +316,7 @@ function ConversationView() {
                                     )}
                                     {t.pnl != null && (
                                       <div className="mt-2 flex justify-center">
-                                        <div className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${positive ? "bg-emerald-500/10" : "bg-rose-500/10"}`}>
+                                        <div className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${positive ? "border-emerald-500" : "border-rose-500"}`}>
                                           {positive ? <TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> : <TrendingDown className="h-3.5 w-3.5 text-rose-500" />}
                                           <span className={`text-sm font-semibold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
                                             {positive ? "+" : ""}{pnl.toFixed(2)}
