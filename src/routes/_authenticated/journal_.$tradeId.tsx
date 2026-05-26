@@ -1,9 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check } from "lucide-react";
+import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, Download, Copy, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
+import { format } from "date-fns";
+import { toPng } from "html-to-image";
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
