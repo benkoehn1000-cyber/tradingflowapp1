@@ -125,6 +125,26 @@ function NewTradePage() {
     try {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
+
+      // Resolve active account so the trade lands in the right account's journal
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("active_account_id")
+        .eq("id", userData.user.id)
+        .maybeSingle();
+      let accountId = prof?.active_account_id ?? null;
+      if (!accountId) {
+        const { data: firstAcc } = await supabase
+          .from("accounts")
+          .select("id")
+          .eq("user_id", userData.user.id)
+          .order("created_at", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        accountId = firstAcc?.id ?? null;
+      }
+      if (!accountId) throw new Error("Bitte zuerst einen Account anlegen.");
+
       const tps = takeProfits.map((t) => Number(t)).filter((n) => !isNaN(n) && n !== 0);
       const [notesAudioUrl, emotionAudioUrl] = await Promise.all([
         notesAudio ? uploadAudio(notesAudio, userData.user.id, "notes") : Promise.resolve(null),
@@ -132,6 +152,7 @@ function NewTradePage() {
       ]);
       const { error } = await supabase.from("trades").insert({
         user_id: userData.user.id,
+        account_id: accountId,
         title,
         notes: notes || null,
         notes_audio_url: notesAudioUrl,
