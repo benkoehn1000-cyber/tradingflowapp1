@@ -31,6 +31,7 @@ export type Profile = {
   avatar_url: string | null;
   is_online: boolean;
   last_seen: string | null;
+  subscription_tier: "free" | "pro" | null;
 };
 
 export type Member = {
