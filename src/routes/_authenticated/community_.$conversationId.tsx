@@ -291,9 +291,9 @@ function ConversationView() {
                                 const positive = pnl >= 0;
                                 const dateStr = t.traded_at ? format(new Date(t.traded_at), "MMM d, yyyy") : "";
                                 return (
-                                  <div className={`w-[240px] overflow-hidden rounded-xl border ${mine ? "border-primary-foreground/20 bg-background/60 text-foreground" : "border-border/60 bg-background/60 text-foreground"}`}>
-                                    <div className="px-3 pt-2.5 pb-2">
-                                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                  <div className="w-[240px] overflow-hidden rounded-xl">
+                                    <div className="pb-2">
+                                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider opacity-70">
                                         <span className="flex items-center gap-1"><BarChart3 className="h-3 w-3" /> Trade</span>
                                         {dateStr && <span>{dateStr}</span>}
                                       </div>
@@ -305,12 +305,11 @@ function ConversationView() {
                                       </div>
                                     </div>
                                     {m.image_url && (
-                                      <img src={m.image_url} alt="" className="aspect-video w-full object-cover" />
+                                      <img src={m.image_url} alt="" className="aspect-video w-full rounded-lg object-cover" />
                                     )}
                                     {t.pnl != null && (
-                                      <div className="flex items-center justify-center gap-1 px-3 py-2.5">
-                                        {positive ? <TrendingUp className="h-5 w-5 text-emerald-500" /> : <TrendingDown className="h-5 w-5 text-rose-500" />}
-                                        <span className={`text-2xl font-extrabold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
+                                      <div className="pt-2 text-center">
+                                        <span className={`text-xl font-bold tabular-nums ${positive ? "text-emerald-500" : "text-rose-500"}`}>
                                           {positive ? "+" : ""}{pnl.toFixed(2)}
                                         </span>
                                       </div>
