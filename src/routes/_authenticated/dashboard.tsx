@@ -157,7 +157,8 @@ function DashboardPage() {
       toast.error(error.message);
       return;
     }
-    queryClient.invalidateQueries({ queryKey: ["profile"] });
+    // Quick reload so every page (journal, dashboard) re-reads with the new account
+    window.location.reload();
   };
 
   const handleReset = async () => {
