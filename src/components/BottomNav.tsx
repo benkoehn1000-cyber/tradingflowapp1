@@ -5,9 +5,9 @@ import { haptic } from "@/hooks/use-haptics";
 const tabs = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard },
   { to: "/journal", label: "Journal", icon: BookOpen },
-  { to: "/community", label: "Chat", icon: Users },
   { to: "/news", label: "News", icon: Newspaper },
   { to: "/goals", label: "Goals", icon: Target },
+  { to: "/community", label: "Chat", icon: Users },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
