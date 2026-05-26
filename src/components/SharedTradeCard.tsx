@@ -27,12 +27,12 @@ const getTone = (pnl?: number | null) => {
 
   if (pnl >= 0) {
     return {
-      border: "rgba(45, 212, 191, 0.56)",
-      glow: "rgba(45, 212, 191, 0.16)",
-      cornerGlow: "rgba(56, 189, 248, 0.16)",
-      soft: "rgba(94, 234, 212, 0.12)",
-      text: "#67e8f9",
-      badgeBg: "rgba(45, 212, 191, 0.10)",
+      border: "rgba(34, 197, 94, 0.60)",
+      glow: "rgba(34, 197, 94, 0.20)",
+      cornerGlow: "rgba(34, 197, 94, 0.14)",
+      soft: "rgba(34, 197, 94, 0.12)",
+      text: "#4ade80",
+      badgeBg: "rgba(34, 197, 94, 0.10)",
     };
   }
 
@@ -104,10 +104,10 @@ export function SharedTradeCard({
           <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.1 }}>{asset ?? "Trade"}</span>
           {direction && (() => {
             const isLong = direction === "long";
-            const dirBorder = isLong ? "rgba(45, 212, 191, 0.56)" : "rgba(251, 113, 133, 0.56)";
-            const dirBg = isLong ? "rgba(45, 212, 191, 0.10)" : "rgba(244, 63, 94, 0.10)";
-            const dirText = isLong ? "#67e8f9" : "#fda4af";
-            const dirGlow = isLong ? "rgba(45, 212, 191, 0.16)" : "rgba(244, 63, 94, 0.16)";
+            const dirBorder = isLong ? "rgba(34, 197, 94, 0.60)" : "rgba(251, 113, 133, 0.56)";
+            const dirBg = isLong ? "rgba(34, 197, 94, 0.10)" : "rgba(244, 63, 94, 0.10)";
+            const dirText = isLong ? "#4ade80" : "#fda4af";
+            const dirGlow = isLong ? "rgba(34, 197, 94, 0.20)" : "rgba(244, 63, 94, 0.16)";
             return (
               <span
                 style={{
