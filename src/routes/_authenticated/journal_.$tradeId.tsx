@@ -1,9 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check } from "lucide-react";
+import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, Download, Copy, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
+import { format } from "date-fns";
+import { toPng } from "html-to-image";
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
@@ -108,6 +110,9 @@ function TradeDetailPage() {
   const [zoomOpen, setZoomOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareBusy, setShareBusy] = useState<null | "download" | "copy">(null);
+  const shareCardRef = useRef<HTMLDivElement>(null);
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
@@ -185,6 +190,53 @@ function TradeDetailPage() {
   const headline = trade.asset
     ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
     : trade.title;
+
+  const generateShareImage = async () => {
+    if (!shareCardRef.current) return null;
+    return await toPng(shareCardRef.current, {
+      pixelRatio: 3,
+      cacheBust: true,
+      backgroundColor: "#0a0a0a",
+    });
+  };
+
+  const handleDownload = async () => {
+    try {
+      setShareBusy("download");
+      const dataUrl = await generateShareImage();
+      if (!dataUrl) return;
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `trade-${trade.asset ?? "share"}-${format(new Date(trade.traded_at), "yyyy-MM-dd")}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast.success("Image saved");
+      setShareOpen(false);
+    } catch {
+      toast.error("Could not save image");
+    } finally {
+      setShareBusy(null);
+    }
+  };
+
+  const handleCopy = async () => {
+    try {
+      setShareBusy("copy");
+      const dataUrl = await generateShareImage();
+      if (!dataUrl) return;
+      const blob = await (await fetch(dataUrl)).blob();
+      // @ts-ignore
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      toast.success("Image copied");
+      setShareOpen(false);
+    } catch {
+      toast.error("Copy not supported on this device");
+    } finally {
+      setShareBusy(null);
+    }
+  };
+
 
   return (
     <div className="px-5 pt-12 pb-32">
@@ -458,6 +510,114 @@ function TradeDetailPage() {
         <div className="mt-6 rounded-3xl border border-dashed border-border/60 p-5 text-center text-xs text-muted-foreground">
           <Mic className="mx-auto mb-2 h-5 w-5" />
           No memo or notes were saved for this trade.
+        </div>
+      )}
+
+      {/* Share button */}
+      {!editing && (
+        <div className="fixed inset-x-0 bottom-0 z-40 px-5 pb-6 pt-3 bg-gradient-to-t from-background via-background/95 to-transparent">
+          <button
+            onClick={() => setShareOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg active:scale-[0.98]"
+          >
+            <Share className="h-4 w-4" />
+            Share your trade
+          </button>
+        </div>
+      )}
+
+      {/* Hidden share card — rendered offscreen, matches chat look */}
+      <div className="pointer-events-none fixed left-[-9999px] top-0" aria-hidden>
+        <div
+          ref={shareCardRef}
+          style={{ width: 360, padding: 20, background: "#0a0a0a", color: "#fafafa", fontFamily: "system-ui, -apple-system, sans-serif" }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: 1, opacity: 0.7 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <BarChart3 size={12} /> Trade
+            </span>
+            <span>{format(new Date(trade.traded_at), "MMM d, yyyy")}</span>
+          </div>
+          <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ fontSize: 20, fontWeight: 700 }}>{trade.asset ?? "Trade"}</span>
+            {trade.direction && (
+              <span
+                style={{
+                  padding: "3px 8px",
+                  borderRadius: 6,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: 0.5,
+                  background: trade.direction === "long" ? "rgba(16,185,129,0.15)" : "rgba(244,63,94,0.15)",
+                  color: trade.direction === "long" ? "rgb(16,185,129)" : "rgb(244,63,94)",
+                }}
+              >
+                {trade.direction === "long" ? "Long" : "Short"}
+              </span>
+            )}
+          </div>
+          {trade.image_url && (
+            <img
+              src={trade.image_url}
+              alt=""
+              crossOrigin="anonymous"
+              style={{ marginTop: 12, width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 12, display: "block" }}
+            />
+          )}
+          {trade.pnl != null && (
+            <div style={{ marginTop: 14, display: "flex", justifyContent: "center" }}>
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "6px 14px",
+                  borderRadius: 999,
+                  background: pnl >= 0 ? "rgba(16,185,129,0.12)" : "rgba(244,63,94,0.12)",
+                }}
+              >
+                {pnl >= 0 ? <TrendingUp size={16} color="rgb(16,185,129)" /> : <TrendingDown size={16} color="rgb(244,63,94)" />}
+                <span style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: "tabular-nums", color: pnl >= 0 ? "rgb(16,185,129)" : "rgb(244,63,94)" }}>
+                  {pnl >= 0 ? "+" : ""}{pnl.toFixed(2)}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* iOS-style action sheet */}
+      {shareOpen && (
+        <div className="fixed inset-0 z-[110] flex items-end justify-center bg-background/70 backdrop-blur-sm animate-fade-in" onClick={() => !shareBusy && setShareOpen(false)}>
+          <div className="w-full max-w-md p-3 pb-6 animate-slide-in-bottom" onClick={(e) => e.stopPropagation()}>
+            <div className="overflow-hidden rounded-2xl bg-card/95 backdrop-blur-xl">
+              <button
+                onClick={handleDownload}
+                disabled={!!shareBusy}
+                className="flex w-full items-center justify-center gap-2 px-4 py-4 text-[17px] font-medium text-foreground active:bg-secondary/60 disabled:opacity-50"
+              >
+                <Download className="h-5 w-5" />
+                {shareBusy === "download" ? "Saving…" : "Save Image"}
+              </button>
+              <div className="h-px bg-border/60" />
+              <button
+                onClick={handleCopy}
+                disabled={!!shareBusy}
+                className="flex w-full items-center justify-center gap-2 px-4 py-4 text-[17px] font-medium text-foreground active:bg-secondary/60 disabled:opacity-50"
+              >
+                <Copy className="h-5 w-5" />
+                {shareBusy === "copy" ? "Copying…" : "Copy Image"}
+              </button>
+            </div>
+            <button
+              onClick={() => setShareOpen(false)}
+              disabled={!!shareBusy}
+              className="mt-2 w-full rounded-2xl bg-card/95 backdrop-blur-xl px-4 py-4 text-[17px] font-semibold text-primary active:bg-secondary/60"
+            >
+              Cancel
+            </button>
+          </div>
         </div>
       )}
     </div>
