@@ -519,18 +519,6 @@ function TradeDetailPage() {
         </div>
       )}
 
-      {/* Share button */}
-      {!editing && (
-        <div className="fixed inset-x-0 bottom-24 z-[55] px-5 md:bottom-6 md:pl-72">
-          <button
-            onClick={() => setShareOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg active:scale-[0.98]"
-          >
-            <Share className="h-4 w-4" />
-            Share your trade
-          </button>
-        </div>
-      )}
 
       {/* Hidden share card — rendered offscreen, matches chat look */}
       <div className="pointer-events-none fixed left-[-9999px] top-0" aria-hidden>
