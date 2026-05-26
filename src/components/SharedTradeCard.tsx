@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { BarChart3, TrendingDown, TrendingUp } from "lucide-react";
+import type { MouseEvent } from "react";
 
 type SharedTradeCardProps = {
   asset?: string | null;
@@ -9,7 +10,7 @@ type SharedTradeCardProps = {
   imageUrl?: string | null;
   width?: number | string;
   imageCrossOrigin?: "anonymous" | "use-credentials";
-  onImageClick?: () => void;
+  onImageClick?: (event: MouseEvent<HTMLDivElement>) => void;
 };
 
 const getTone = (pnl?: number | null) => {
@@ -59,6 +60,12 @@ export function SharedTradeCard({
   const positive = numericPnl != null ? numericPnl >= 0 : null;
   const tone = getTone(numericPnl);
   const dateLabel = tradedAt ? format(new Date(tradedAt), "MMM d, yyyy") : null;
+  const handleImageClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!onImageClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onImageClick(event);
+  };
 
   return (
     <div
@@ -119,7 +126,7 @@ export function SharedTradeCard({
 
         {imageUrl && (
           <div
-            onClick={onImageClick}
+            onClick={handleImageClick}
             style={{
               marginTop: 14,
               cursor: onImageClick ? "zoom-in" : "default",
