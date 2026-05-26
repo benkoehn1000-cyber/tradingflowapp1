@@ -190,7 +190,12 @@ function ConversationView() {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{title}</p>
+          <p className="flex items-center gap-1 truncate text-sm font-semibold">
+            <span className="truncate">{title}</span>
+            {isDM && otherMember?.profile?.subscription_tier === "pro" && (
+              <Crown className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400 drop-shadow-[0_0_4px_oklch(0.85_0.18_85/0.6)]" />
+            )}
+          </p>
           {isDM ? (
             <p className="truncate text-[10px] text-muted-foreground">
               {otherMember?.profile?.is_online ? "Online" : "Offline"}
