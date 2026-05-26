@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { toPng } from "html-to-image";
+import { SharedTradeCard } from "@/components/SharedTradeCard";
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
@@ -524,61 +525,16 @@ function TradeDetailPage() {
       <div className="pointer-events-none fixed left-[-9999px] top-0" aria-hidden>
         <div
           ref={shareCardRef}
-          style={{ width: 360, padding: "28px 20px 24px", background: "#0a0a0a", color: "#fafafa", fontFamily: "system-ui, -apple-system, sans-serif" }}
+          style={{ width: 360 }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: 1, opacity: 0.7 }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-              <BarChart3 size={12} /> Trade
-            </span>
-            <span>{format(new Date(trade.traded_at), "MMM d, yyyy")}</span>
-          </div>
-          <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 20, fontWeight: 700 }}>{trade.asset ?? "Trade"}</span>
-            {trade.direction && (
-              <span
-                style={{
-                  padding: "3px 8px",
-                  borderRadius: 6,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                  background: trade.direction === "long" ? "rgba(16,185,129,0.15)" : "rgba(244,63,94,0.15)",
-                  color: trade.direction === "long" ? "rgb(16,185,129)" : "rgb(244,63,94)",
-                }}
-              >
-                {trade.direction === "long" ? "Long" : "Short"}
-              </span>
-            )}
-          </div>
-          {trade.image_url && (
-            <img
-              src={trade.image_url}
-              alt=""
-              crossOrigin="anonymous"
-              style={{ marginTop: 12, width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 12, display: "block" }}
-            />
-          )}
-          {trade.pnl != null && (
-            <div style={{ marginTop: 14, display: "flex", justifyContent: "center" }}>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "6px 14px",
-                  borderRadius: 999,
-                  background: "transparent",
-                  border: pnl >= 0 ? "1.5px solid rgb(16,185,129)" : "1.5px solid rgb(244,63,94)",
-                }}
-              >
-                {pnl >= 0 ? <TrendingUp size={16} color="rgb(16,185,129)" /> : <TrendingDown size={16} color="rgb(244,63,94)" />}
-                <span style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: "tabular-nums", color: pnl >= 0 ? "rgb(56,189,178)" : "rgb(244,63,94)" }}>
-                  {pnl >= 0 ? "+" : ""}{pnl.toFixed(2)}
-                </span>
-              </div>
-            </div>
-          )}
+          <SharedTradeCard
+            asset={trade.asset}
+            direction={trade.direction}
+            pnl={trade.pnl}
+            tradedAt={trade.traded_at}
+            imageUrl={trade.image_url}
+            imageCrossOrigin="anonymous"
+          />
         </div>
       </div>
 
