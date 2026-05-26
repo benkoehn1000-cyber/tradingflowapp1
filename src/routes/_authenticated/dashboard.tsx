@@ -325,9 +325,37 @@ function DashboardPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold tabular-nums text-muted-foreground">
-            {accountIndex} of {accountLimit}
-          </span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                aria-label="Switch account"
+                className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-foreground transition active:scale-95 hover:bg-white/10"
+              >
+                <span className="max-w-[80px] truncate">{activeAccount?.name ?? "Account"}</span>
+                <span className="tabular-nums text-muted-foreground">{accountIndex}/{accountLimit}</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Switch account ({accounts.length}/{accountLimit})
+              </DropdownMenuLabel>
+              {accounts.map((a) => (
+                <DropdownMenuItem
+                  key={a.id}
+                  onClick={() => switchAccount(a.id)}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <span className="truncate">{a.name}</span>
+                  {a.id === activeAccount?.id && <Check className="h-3.5 w-3.5 text-primary" />}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => (atLimit ? (isPro ? toast.error(`Max ${accountLimit} accounts`) : openPaywall("accounts")) : setCreateOpen(true))}>
+                <Plus className="mr-2 h-4 w-4" />
+                Create new account
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
