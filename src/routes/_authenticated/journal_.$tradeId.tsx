@@ -268,9 +268,9 @@ function TradeDetailPage() {
             <>
               <button
                 onClick={() => setShareOpen(true)}
-                className="flex items-center gap-1.5 rounded-2xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground active:scale-95"
+                className="flex items-center gap-1.5 rounded-2xl bg-primary px-7 py-2 text-xs font-semibold text-primary-foreground active:scale-95 whitespace-nowrap"
               >
-                <Share className="h-3.5 w-3.5" /> Share
+                <Share className="h-3.5 w-3.5" /> Share your trades
               </button>
               <button
                 onClick={() => setEditing(true)}
