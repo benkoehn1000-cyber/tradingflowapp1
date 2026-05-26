@@ -478,11 +478,12 @@ function NewsPage() {
 
             {day.items.length > 0 && (
               <div className="space-y-2">
-                {day.items.map((e, i) => (
-                  <EventItem key={i} e={e} />
+                {day.items.map((e) => (
+                  <EventItem key={e.id} e={e} />
                 ))}
               </div>
             )}
+
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
