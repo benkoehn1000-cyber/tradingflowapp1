@@ -106,10 +106,14 @@ function NewTradePage() {
   };
 
   const uploadAudio = async (blob: Blob, userId: string, kind: string): Promise<string | null> => {
-    const ext = (blob.type.split("/")[1] || "webm").split(";")[0];
+    const ext = (blob.type.split("/")[1] || "webm").split(";")[0].split(":")[0] || "webm";
     const path = `${userId}/${Date.now()}-${kind}.${ext}`;
-    const { error } = await supabase.storage.from("trade-audio").upload(path, blob, { contentType: blob.type });
-    if (error) { console.error(error); return null; }
+    const { error } = await supabase.storage.from("trade-audio").upload(path, blob, { contentType: blob.type, upsert: false });
+    if (error) {
+      console.error("Voice memo upload failed:", error);
+      toast.error(`Voice memo (${kind}) konnte nicht gespeichert werden`);
+      return null;
+    }
     return supabase.storage.from("trade-audio").getPublicUrl(path).data.publicUrl;
   };
 

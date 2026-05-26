@@ -515,7 +515,7 @@ function TradeDetailPage() {
 
       {/* Share button */}
       {!editing && (
-        <div className="fixed inset-x-0 bottom-0 z-40 px-5 pb-6 pt-3 bg-gradient-to-t from-background via-background/95 to-transparent">
+        <div className="fixed inset-x-0 bottom-24 z-[55] px-5 md:bottom-6 md:pl-72">
           <button
             onClick={() => setShareOpen(true)}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg active:scale-[0.98]"
