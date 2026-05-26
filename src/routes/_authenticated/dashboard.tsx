@@ -111,7 +111,7 @@ function DashboardPage() {
 
   const activeAccount =
     accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null;
-  const accountLimit = Math.max(1, profile?.account_limit ?? 1);
+  const accountLimit = isPro ? 5 : Math.max(1, profile?.account_limit ?? 1);
   const accountIndex = activeAccount
     ? accounts.findIndex((a) => a.id === activeAccount.id) + 1
     : 0;
@@ -123,11 +123,13 @@ function DashboardPage() {
   const resetAt = activeAccount?.reset_at ? new Date(activeAccount.reset_at).getTime() : 0;
 
   const { data: allTrades = [] } = useQuery({
-    queryKey: ["trades", "all"],
+    queryKey: ["trades", "byAccount", activeAccount?.id ?? "none"],
+    enabled: !!activeAccount?.id,
     queryFn: async (): Promise<Trade[]> => {
       const { data } = await supabase
         .from("trades")
         .select("id,title,asset,direction,pnl,rr,outcome,traded_at")
+        .eq("account_id", activeAccount!.id)
         .order("traded_at", { ascending: true });
       return (data as Trade[]) ?? [];
     },
