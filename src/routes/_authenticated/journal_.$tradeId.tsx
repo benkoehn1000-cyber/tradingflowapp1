@@ -239,7 +239,7 @@ function TradeDetailPage() {
 
 
   return (
-    <div className="px-5 pt-12 pb-32">
+    <div className="px-5 pt-12 pb-8">
       <div className="mb-4 flex items-center justify-between">
         <button
           onClick={() => navigate({ to: "/journal" })}
@@ -273,13 +273,19 @@ function TradeDetailPage() {
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </button>
               <button
+                onClick={() => setShareOpen(true)}
+                className="flex items-center gap-1.5 rounded-2xl glass px-3 py-2 text-xs font-semibold text-muted-foreground active:scale-95"
+              >
+                <Share className="h-3.5 w-3.5" /> Share
+              </button>
+              <button
                 onClick={() => (confirmDelete ? del.mutate() : setConfirmDelete(true))}
                 className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 ${
                   confirmDelete ? "bg-destructive text-destructive-foreground" : "glass text-muted-foreground"
                 }`}
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                {confirmDelete ? "Tap again to confirm" : "Delete"}
+                {confirmDelete ? "Tap again" : "Delete"}
               </button>
             </>
           )}
@@ -513,18 +519,6 @@ function TradeDetailPage() {
         </div>
       )}
 
-      {/* Share button */}
-      {!editing && (
-        <div className="fixed inset-x-0 bottom-24 z-[55] px-5 md:bottom-6 md:pl-72">
-          <button
-            onClick={() => setShareOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg active:scale-[0.98]"
-          >
-            <Share className="h-4 w-4" />
-            Share your trade
-          </button>
-        </div>
-      )}
 
       {/* Hidden share card — rendered offscreen, matches chat look */}
       <div className="pointer-events-none fixed left-[-9999px] top-0" aria-hidden>
