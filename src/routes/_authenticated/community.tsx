@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, Plus, Users, MessageCircle, Globe2, ChevronRight, Hash } from "lucide-react";
+import { Search, Plus, Users, MessageCircle, Globe2, ChevronRight, Hash, Crown } from "lucide-react";
 import { useMyConversations, useCurrentUser, usePresence, type Conversation, type Message, type Profile } from "@/hooks/use-community";
 import { useSubscription, openPaywall } from "@/hooks/use-subscription";
 import { formatDistanceToNow } from "date-fns";
@@ -167,7 +167,12 @@ function ChatRow({ conv, currentUserId }: { conv: Conversation & { lastMessage?:
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-sm font-semibold">{title}</p>
+            <p className="flex min-w-0 items-center gap-1 truncate text-sm font-semibold">
+              <span className="truncate">{title}</span>
+              {isDM && conv.otherProfile?.subscription_tier === "pro" && (
+                <Crown className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400 drop-shadow-[0_0_4px_oklch(0.85_0.18_85/0.6)]" />
+              )}
+            </p>
             {time && <span className="shrink-0 text-[10px] text-muted-foreground">{time}</span>}
           </div>
           <div className="flex items-center justify-between gap-2">

@@ -341,6 +341,7 @@ export type Database = {
       }
       trades: {
         Row: {
+          account_id: string | null
           ai_analysis: Json | null
           asset: string | null
           created_at: string
@@ -365,6 +366,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          account_id?: string | null
           ai_analysis?: Json | null
           asset?: string | null
           created_at?: string
@@ -389,6 +391,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          account_id?: string | null
           ai_analysis?: Json | null
           asset?: string | null
           created_at?: string

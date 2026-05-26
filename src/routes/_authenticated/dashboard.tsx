@@ -111,7 +111,7 @@ function DashboardPage() {
 
   const activeAccount =
     accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null;
-  const accountLimit = Math.max(1, profile?.account_limit ?? 1);
+  const accountLimit = isPro ? 5 : Math.max(1, profile?.account_limit ?? 1);
   const accountIndex = activeAccount
     ? accounts.findIndex((a) => a.id === activeAccount.id) + 1
     : 0;
@@ -123,11 +123,13 @@ function DashboardPage() {
   const resetAt = activeAccount?.reset_at ? new Date(activeAccount.reset_at).getTime() : 0;
 
   const { data: allTrades = [] } = useQuery({
-    queryKey: ["trades", "all"],
+    queryKey: ["trades", "byAccount", activeAccount?.id ?? "none"],
+    enabled: !!activeAccount?.id,
     queryFn: async (): Promise<Trade[]> => {
       const { data } = await supabase
         .from("trades")
         .select("id,title,asset,direction,pnl,rr,outcome,traded_at")
+        .eq("account_id", activeAccount!.id)
         .order("traded_at", { ascending: true });
       return (data as Trade[]) ?? [];
     },
@@ -155,7 +157,8 @@ function DashboardPage() {
       toast.error(error.message);
       return;
     }
-    queryClient.invalidateQueries({ queryKey: ["profile"] });
+    // Quick reload so every page (journal, dashboard) re-reads with the new account
+    window.location.reload();
   };
 
   const handleReset = async () => {
@@ -322,9 +325,37 @@ function DashboardPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold tabular-nums text-muted-foreground">
-            {accountIndex} of {accountLimit}
-          </span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                aria-label="Switch account"
+                className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-foreground transition active:scale-95 hover:bg-white/10"
+              >
+                <span className="max-w-[80px] truncate">{activeAccount?.name ?? "Account"}</span>
+                <span className="tabular-nums text-muted-foreground">{accountIndex}/{accountLimit}</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Switch account ({accounts.length}/{accountLimit})
+              </DropdownMenuLabel>
+              {accounts.map((a) => (
+                <DropdownMenuItem
+                  key={a.id}
+                  onClick={() => switchAccount(a.id)}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <span className="truncate">{a.name}</span>
+                  {a.id === activeAccount?.id && <Check className="h-3.5 w-3.5 text-primary" />}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => (atLimit ? (isPro ? toast.error(`Max ${accountLimit} accounts`) : openPaywall("accounts")) : setCreateOpen(true))}>
+                <Plus className="mr-2 h-4 w-4" />
+                Create new account
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -334,35 +365,16 @@ function DashboardPage() {
                 <MoreVertical className="h-4 w-4" />
               </button>
             </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60">
-            <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Accounts ({accounts.length}/{accountLimit})
-            </DropdownMenuLabel>
-            {accounts.map((a) => (
+            <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuItem
-                key={a.id}
-                onClick={() => switchAccount(a.id)}
-                className="flex items-center justify-between gap-2"
+                onClick={() => setConfirmReset(true)}
+                className="text-destructive focus:text-destructive"
               >
-                <span className="truncate">{a.name}</span>
-                {a.id === activeAccount?.id && <Check className="h-3.5 w-3.5 text-primary" />}
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Reset account
               </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => (atLimit && !isPro ? openPaywall("accounts") : setCreateOpen(true))}>
-              <Plus className="mr-2 h-4 w-4" />
-              Create new account
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => setConfirmReset(true)}
-              className="text-destructive focus:text-destructive"
-            >
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Reset account
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 

@@ -23,12 +23,29 @@ function JournalPage() {
   const navigate = useNavigate();
   const { canAddTrade } = useSubscription();
   const handleNew = () => (canAddTrade ? navigate({ to: "/journal/new" }) : openPaywall("trades"));
+
+  const { data: activeAccountId } = useQuery({
+    queryKey: ["profile", "activeAccountId"],
+    queryFn: async (): Promise<string | null> => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return null;
+      const { data } = await supabase
+        .from("profiles")
+        .select("active_account_id")
+        .eq("id", u.user.id)
+        .maybeSingle();
+      return data?.active_account_id ?? null;
+    },
+  });
+
   const { data: trades = [], isLoading } = useQuery({
-    queryKey: ["trades"],
+    queryKey: ["trades", "byAccount", activeAccountId ?? "none"],
+    enabled: !!activeAccountId,
     queryFn: async (): Promise<Trade[]> => {
       const { data, error } = await supabase
         .from("trades")
         .select("id,title,asset,direction,outcome,pnl,rr,emotion,image_url,traded_at")
+        .eq("account_id", activeAccountId!)
         .order("traded_at", { ascending: false });
       if (error) throw error;
       return data as Trade[];

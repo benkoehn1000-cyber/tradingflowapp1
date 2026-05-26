@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2, Clock, Ban, ShieldOff, BarChart3, TrendingUp, TrendingDown } from "lucide-react";
+import { ArrowLeft, Send, Image as ImageIcon, Settings, X, Reply, Trash2, Copy, Smile, Hash, Globe2, Clock, Ban, ShieldOff, BarChart3, TrendingUp, TrendingDown, Crown } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useConversation, useMessages, useMembers, useCurrentUser, useTyping, sendMessage, uploadChatImage, type Message } from "@/hooks/use-community";
 import { supabase } from "@/integrations/supabase/client";
@@ -190,7 +190,12 @@ function ConversationView() {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{title}</p>
+          <p className="flex items-center gap-1 truncate text-sm font-semibold">
+            <span className="truncate">{title}</span>
+            {isDM && otherMember?.profile?.subscription_tier === "pro" && (
+              <Crown className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400 drop-shadow-[0_0_4px_oklch(0.85_0.18_85/0.6)]" />
+            )}
+          </p>
           {isDM ? (
             <p className="truncate text-[10px] text-muted-foreground">
               {otherMember?.profile?.is_online ? "Online" : "Offline"}
@@ -257,8 +262,11 @@ function ConversationView() {
                     className={`group max-w-[78%] text-left ${mine ? "items-end" : "items-start"} flex flex-col`}
                   >
                     {!mine && showAvatar && !isDM && (
-                      <span className="mb-0.5 ml-3 text-[10px] font-medium text-muted-foreground">
+                      <span className="mb-0.5 ml-3 flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
                         {senderProf?.display_name ?? senderProf?.username ?? "User"}
+                        {senderProf?.subscription_tier === "pro" && (
+                          <Crown className="h-2.5 w-2.5 fill-amber-400 text-amber-400 drop-shadow-[0_0_4px_oklch(0.85_0.18_85/0.6)]" />
+                        )}
                       </span>
                     )}
                     <div

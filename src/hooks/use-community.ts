@@ -31,6 +31,7 @@ export type Profile = {
   avatar_url: string | null;
   is_online: boolean;
   last_seen: string | null;
+  subscription_tier: "free" | "pro" | null;
 };
 
 export type Member = {
@@ -93,7 +94,7 @@ export function useMyConversations() {
         if (otherIds.length > 0) {
           const { data: profs } = await supabase
             .from("profiles")
-            .select("id,display_name,username,avatar_url,is_online,last_seen")
+            .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
             .in("id", otherIds);
           const profById: Record<string, Profile> = {};
           (profs ?? []).forEach((p) => { profById[p.id] = p as Profile; });
@@ -225,7 +226,7 @@ export function useMembers(conversationId: string | undefined) {
       if (ids.length === 0) return [];
       const { data: profs } = await supabase
         .from("profiles")
-        .select("id,display_name,username,avatar_url,is_online,last_seen")
+        .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
         .in("id", ids);
       const profMap: Record<string, Profile> = {};
       (profs ?? []).forEach((p) => { profMap[p.id] = p as Profile; });
@@ -241,7 +242,7 @@ export function useProfilesByIds(ids: string[]) {
     queryFn: async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("id,display_name,username,avatar_url,is_online,last_seen")
+        .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
         .in("id", ids);
       return (data ?? []) as Profile[];
     },
@@ -311,7 +312,7 @@ export async function searchUsers(q: string, currentUserId: string): Promise<Pro
   if (!q.trim()) return [];
   const { data } = await supabase
     .from("profiles")
-    .select("id,display_name,username,avatar_url,is_online,last_seen")
+    .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
     .or(`display_name.ilike.%${q}%,username.ilike.%${q}%`)
     .neq("id", currentUserId)
     .limit(20);
