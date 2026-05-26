@@ -13,9 +13,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 const calendarQueryOptions = {
   queryKey: ["economic-calendar"] as const,
   queryFn: () => getEconomicCalendar(),
-  staleTime: 10 * 60 * 1000, // 10 min
+  staleTime: 30 * 1000, // 30s — keep snappy for live "Actual" releases
   gcTime: 60 * 60 * 1000, // 1 h
+  refetchInterval: 60 * 1000, // refresh every minute in background
+  refetchOnWindowFocus: true,
+  refetchOnReconnect: true,
 };
+
 
 export const Route = createFileRoute("/_authenticated/news")({
   component: NewsPage,
@@ -474,11 +478,12 @@ function NewsPage() {
 
             {day.items.length > 0 && (
               <div className="space-y-2">
-                {day.items.map((e, i) => (
-                  <EventItem key={i} e={e} />
+                {day.items.map((e) => (
+                  <EventItem key={e.id} e={e} />
                 ))}
               </div>
             )}
+
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
@@ -567,8 +572,14 @@ function EventItem({ e }: { e: CalendarEvent }) {
               <ExternalLink className="h-2.5 w-2.5" />
             </a>
           )}
-          {(e.forecast || e.previous) && (
-            <div className="mt-1.5 flex gap-3 text-[10px] tabular-nums">
+          {(e.actual || e.forecast || e.previous) && (
+            <div className="mt-1.5 flex flex-wrap gap-3 text-[10px] tabular-nums">
+              {e.actual && (
+                <span>
+                  <span className="text-muted-foreground">Actual </span>
+                  <span className="font-semibold text-success">{e.actual}</span>
+                </span>
+              )}
               {e.forecast && (
                 <span>
                   <span className="text-muted-foreground">Forecast </span>
@@ -583,6 +594,7 @@ function EventItem({ e }: { e: CalendarEvent }) {
               )}
             </div>
           )}
+
         </div>
       </div>
     </div>
