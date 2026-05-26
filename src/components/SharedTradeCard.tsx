@@ -104,10 +104,10 @@ export function SharedTradeCard({
           <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.1 }}>{asset ?? "Trade"}</span>
           {direction && (() => {
             const isLong = direction === "long";
-            const dirBorder = isLong ? "rgba(45, 212, 191, 0.56)" : "rgba(251, 113, 133, 0.56)";
-            const dirBg = isLong ? "rgba(45, 212, 191, 0.10)" : "rgba(244, 63, 94, 0.10)";
-            const dirText = isLong ? "#67e8f9" : "#fda4af";
-            const dirGlow = isLong ? "rgba(45, 212, 191, 0.16)" : "rgba(244, 63, 94, 0.16)";
+            const dirBorder = isLong ? "rgba(34, 197, 94, 0.60)" : "rgba(251, 113, 133, 0.56)";
+            const dirBg = isLong ? "rgba(34, 197, 94, 0.10)" : "rgba(244, 63, 94, 0.10)";
+            const dirText = isLong ? "#4ade80" : "#fda4af";
+            const dirGlow = isLong ? "rgba(34, 197, 94, 0.20)" : "rgba(244, 63, 94, 0.16)";
             return (
               <span
                 style={{
