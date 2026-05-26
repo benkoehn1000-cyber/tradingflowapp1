@@ -239,7 +239,7 @@ function TradeDetailPage() {
 
 
   return (
-    <div className="px-5 pt-12 pb-32">
+    <div className="px-5 pt-12 pb-8">
       <div className="mb-4 flex items-center justify-between">
         <button
           onClick={() => navigate({ to: "/journal" })}
