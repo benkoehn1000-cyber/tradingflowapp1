@@ -257,8 +257,11 @@ function ConversationView() {
                     className={`group max-w-[78%] text-left ${mine ? "items-end" : "items-start"} flex flex-col`}
                   >
                     {!mine && showAvatar && !isDM && (
-                      <span className="mb-0.5 ml-3 text-[10px] font-medium text-muted-foreground">
+                      <span className="mb-0.5 ml-3 flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
                         {senderProf?.display_name ?? senderProf?.username ?? "User"}
+                        {senderProf?.subscription_tier === "pro" && (
+                          <Crown className="h-2.5 w-2.5 fill-amber-400 text-amber-400 drop-shadow-[0_0_4px_oklch(0.85_0.18_85/0.6)]" />
+                        )}
                       </span>
                     )}
                     <div
