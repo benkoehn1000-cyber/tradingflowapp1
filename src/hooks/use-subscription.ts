@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const DAILY_TRADE_LIMIT_FREE = 1;
 export const ACCOUNT_LIMIT_FREE = 1;
+export const ACCOUNT_LIMIT_PRO = 5;
 
 type SubInfo = {
   tier: "free" | "pro";
