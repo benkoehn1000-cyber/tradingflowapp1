@@ -273,13 +273,19 @@ function TradeDetailPage() {
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </button>
               <button
+                onClick={() => setShareOpen(true)}
+                className="flex items-center gap-1.5 rounded-2xl glass px-3 py-2 text-xs font-semibold text-muted-foreground active:scale-95"
+              >
+                <Share className="h-3.5 w-3.5" /> Share
+              </button>
+              <button
                 onClick={() => (confirmDelete ? del.mutate() : setConfirmDelete(true))}
                 className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 ${
                   confirmDelete ? "bg-destructive text-destructive-foreground" : "glass text-muted-foreground"
                 }`}
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                {confirmDelete ? "Tap again to confirm" : "Delete"}
+                {confirmDelete ? "Tap again" : "Delete"}
               </button>
             </>
           )}
