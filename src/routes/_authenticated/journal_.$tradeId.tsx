@@ -1,12 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, Download, Copy } from "lucide-react";
+import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
-import { format } from "date-fns";
-import { toPng } from "html-to-image";
-import { SharedTradeCard } from "@/components/SharedTradeCard";
+
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
@@ -111,9 +109,6 @@ function TradeDetailPage() {
   const [zoomOpen, setZoomOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
-  const [shareOpen, setShareOpen] = useState(false);
-  const [shareBusy, setShareBusy] = useState<null | "download" | "copy">(null);
-  const shareCardRef = useRef<HTMLDivElement>(null);
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
@@ -192,51 +187,6 @@ function TradeDetailPage() {
     ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
     : trade.title;
 
-  const generateShareImage = async () => {
-    if (!shareCardRef.current) return null;
-    return await toPng(shareCardRef.current, {
-      pixelRatio: 3,
-      cacheBust: true,
-      backgroundColor: "#0a0a0a",
-    });
-  };
-
-  const handleDownload = async () => {
-    try {
-      setShareBusy("download");
-      const dataUrl = await generateShareImage();
-      if (!dataUrl) return;
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = `trade-${trade.asset ?? "share"}-${format(new Date(trade.traded_at), "yyyy-MM-dd")}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      toast.success("Image saved");
-      setShareOpen(false);
-    } catch {
-      toast.error("Could not save image");
-    } finally {
-      setShareBusy(null);
-    }
-  };
-
-  const handleCopy = async () => {
-    try {
-      setShareBusy("copy");
-      const dataUrl = await generateShareImage();
-      if (!dataUrl) return;
-      const blob = await (await fetch(dataUrl)).blob();
-      // @ts-ignore
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("Image copied");
-      setShareOpen(false);
-    } catch {
-      toast.error("Copy not supported on this device");
-    } finally {
-      setShareBusy(null);
-    }
-  };
 
 
   return (
@@ -268,7 +218,15 @@ function TradeDetailPage() {
           ) : (
             <>
               <button
-                onClick={() => setShareOpen(true)}
+                onClick={async () => {
+                  const url = `${window.location.origin}/share/${tradeId}`;
+                  try {
+                    await navigator.clipboard.writeText(url);
+                    toast.success("Link copied", { description: url });
+                  } catch {
+                    toast.message("Share link", { description: url });
+                  }
+                }}
                 className="flex items-center gap-1.5 rounded-2xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground active:scale-95 whitespace-nowrap"
               >
                 <Share className="h-3.5 w-3.5" /> Share Trade
@@ -520,57 +478,6 @@ function TradeDetailPage() {
         </div>
       )}
 
-
-      {/* Hidden share card — rendered offscreen, matches chat look */}
-      <div className="pointer-events-none fixed left-[-9999px] top-0" aria-hidden>
-        <div
-          ref={shareCardRef}
-          style={{ width: 360 }}
-        >
-          <SharedTradeCard
-            asset={trade.asset}
-            direction={trade.direction}
-            pnl={trade.pnl}
-            tradedAt={trade.traded_at}
-            imageUrl={trade.image_url}
-            imageCrossOrigin="anonymous"
-          />
-        </div>
-      </div>
-
-      {/* iOS-style action sheet */}
-      {shareOpen && (
-        <div className="fixed inset-0 z-[110] flex items-end justify-center bg-background/70 backdrop-blur-sm animate-fade-in" onClick={() => !shareBusy && setShareOpen(false)}>
-          <div className="w-full max-w-md p-3 pb-6 animate-slide-in-bottom" onClick={(e) => e.stopPropagation()}>
-            <div className="overflow-hidden rounded-2xl bg-card/95 backdrop-blur-xl">
-              <button
-                onClick={handleDownload}
-                disabled={!!shareBusy}
-                className="flex w-full items-center justify-center gap-2 px-4 py-4 text-[17px] font-medium text-foreground active:bg-secondary/60 disabled:opacity-50"
-              >
-                <Download className="h-5 w-5" />
-                {shareBusy === "download" ? "Saving…" : "Save Image"}
-              </button>
-              <div className="h-px bg-border/60" />
-              <button
-                onClick={handleCopy}
-                disabled={!!shareBusy}
-                className="flex w-full items-center justify-center gap-2 px-4 py-4 text-[17px] font-medium text-foreground active:bg-secondary/60 disabled:opacity-50"
-              >
-                <Copy className="h-5 w-5" />
-                {shareBusy === "copy" ? "Copying…" : "Copy Image"}
-              </button>
-            </div>
-            <button
-              onClick={() => setShareOpen(false)}
-              disabled={!!shareBusy}
-              className="mt-2 w-full rounded-2xl bg-card/95 backdrop-blur-xl px-4 py-4 text-[17px] font-semibold text-primary active:bg-secondary/60"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

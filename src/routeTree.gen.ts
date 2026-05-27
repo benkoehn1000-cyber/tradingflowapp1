@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ShareTradeIdRouteImport } from './routes/share.$tradeId'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNewsRouteImport } from './routes/_authenticated/news'
@@ -40,6 +41,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShareTradeIdRoute = ShareTradeIdRouteImport.update({
+  id: '/share/$tradeId',
+  path: '/share/$tradeId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/news': typeof AuthenticatedNewsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/share/$tradeId': typeof ShareTradeIdRoute
   '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
   '/community/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/community/new': typeof AuthenticatedCommunityNewRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/news': typeof AuthenticatedNewsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/share/$tradeId': typeof ShareTradeIdRoute
   '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
   '/community/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/community/new': typeof AuthenticatedCommunityNewRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/_authenticated/news': typeof AuthenticatedNewsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/share/$tradeId': typeof ShareTradeIdRoute
   '/_authenticated/community_/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
   '/_authenticated/community_/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/_authenticated/community_/new': typeof AuthenticatedCommunityNewRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/onboarding'
     | '/settings'
+    | '/share/$tradeId'
     | '/community/$conversationId'
     | '/community/create-group'
     | '/community/new'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/onboarding'
     | '/settings'
+    | '/share/$tradeId'
     | '/community/$conversationId'
     | '/community/create-group'
     | '/community/new'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/_authenticated/news'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
+    | '/share/$tradeId'
     | '/_authenticated/community_/$conversationId'
     | '/_authenticated/community_/create-group'
     | '/_authenticated/community_/new'
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ShareTradeIdRoute: typeof ShareTradeIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -271,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/share/$tradeId': {
+      id: '/share/$tradeId'
+      path: '/share/$tradeId'
+      fullPath: '/share/$tradeId'
+      preLoaderRoute: typeof ShareTradeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/settings': {
@@ -428,6 +448,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
+  ShareTradeIdRoute: ShareTradeIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
