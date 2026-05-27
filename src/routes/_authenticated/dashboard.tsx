@@ -348,9 +348,19 @@ function DashboardPage() {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => (atLimit ? (isPro ? toast.error(`Max ${accountLimit} accounts`) : openPaywall("accounts")) : setCreateOpen(true))}>
+              <DropdownMenuItem
+                onClick={() =>
+                  atLimit
+                    ? accounts.length >= 5
+                      ? setUnlockOpen(true)
+                      : openPaywall("accounts")
+                    : setCreateOpen(true)
+                }
+              >
                 <Plus className="mr-2 h-4 w-4" />
-                Create new account
+                {atLimit && accounts.length >= 5
+                  ? "Unlock more for €0.99"
+                  : "Create new account"}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
