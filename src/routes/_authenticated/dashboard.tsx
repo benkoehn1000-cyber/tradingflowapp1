@@ -18,6 +18,8 @@ import {
   Sparkles,
   Check,
   Crown,
+  Loader2,
+  Apple,
 } from "lucide-react";
 
 import {
