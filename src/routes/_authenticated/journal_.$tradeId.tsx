@@ -471,6 +471,48 @@ function TradeDetailPage() {
         </div>
       )}
 
+      {shareOpen && (
+        <div
+          className="fixed inset-0 z-[110] flex items-end justify-center bg-background/70 backdrop-blur-sm animate-fade-in sm:items-center"
+          onClick={() => setShareOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm p-3 pb-6 animate-slide-in-bottom"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="overflow-hidden rounded-3xl bg-card/95 backdrop-blur-xl p-5 text-center">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                <Share className="h-5 w-5" />
+              </div>
+              <h3 className="text-base font-bold">Share this trade</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Generate a public link to share your trade.
+              </p>
+              <button
+                onClick={async () => {
+                  const url = `${window.location.origin}/share/${tradeId}`;
+                  try {
+                    await navigator.clipboard.writeText(url);
+                    toast.success("Link copied", { description: url });
+                  } catch {
+                    toast.message("Share link", { description: url });
+                  }
+                  setShareOpen(false);
+                }}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground active:scale-95"
+              >
+                <Share className="h-4 w-4" /> Share
+              </button>
+              <button
+                onClick={() => setShareOpen(false)}
+                className="mt-2 w-full rounded-2xl px-4 py-3 text-sm font-semibold text-muted-foreground active:bg-secondary/50"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
