@@ -248,6 +248,44 @@ function LoginPage() {
           </button>
         </div>
       </div>
+
+      {twoFaEmail && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => !otpLoading && setTwoFaEmail(null)}
+        >
+          <div
+            className="glass w-full max-w-sm space-y-4 rounded-3xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2">
+              <Mail className="h-5 w-5 text-primary" />
+              <h2 className="text-lg font-bold">Zwei-Faktor</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Wir haben einen 6-stelligen Code an <strong>{twoFaEmail}</strong> gesendet.
+            </p>
+            <div className="flex justify-center py-2">
+              <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
+                <InputOTPGroup>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <InputOTPSlot key={i} index={i} />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+            <Button onClick={verify2fa} disabled={otpLoading || otpCode.length !== 6} className="w-full">
+              {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Bestätigen & Einloggen"}
+            </Button>
+            <button
+              className="w-full text-center text-xs text-muted-foreground underline"
+              onClick={resend2fa}
+            >
+              Code erneut senden
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
