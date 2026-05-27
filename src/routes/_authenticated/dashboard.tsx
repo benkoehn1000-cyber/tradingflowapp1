@@ -82,7 +82,10 @@ function DashboardPage() {
   const [range, setRange] = useState<Range>("1M");
   const [confirmReset, setConfirmReset] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [unlockOpen, setUnlockOpen] = useState(false);
+  const [unlockLoading, setUnlockLoading] = useState(false);
   const { isPro } = useSubscription();
+
 
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["profile", "me"],
