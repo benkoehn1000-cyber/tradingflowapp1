@@ -330,12 +330,12 @@ function DashboardPage() {
                 className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-foreground transition active:scale-95 hover:bg-white/10"
               >
                 <span className="max-w-[80px] truncate">{activeAccount?.name ?? "Account"}</span>
-                <span className="tabular-nums text-muted-foreground">{accountIndex}/{accountLimit}</span>
+                <span className="tabular-nums text-muted-foreground">{accounts.length}/5</span>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
               <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Switch account ({accounts.length}/{accountLimit})
+                Switch account ({accounts.length}/5)
               </DropdownMenuLabel>
               {accounts.map((a) => (
                 <DropdownMenuItem
