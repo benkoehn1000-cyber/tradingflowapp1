@@ -109,6 +109,7 @@ function TradeDetailPage() {
   const [zoomOpen, setZoomOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
