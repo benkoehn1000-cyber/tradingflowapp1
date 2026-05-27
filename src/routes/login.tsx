@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
-import { Sparkles, Mail, Lock, Loader2 } from "lucide-react";
+import { Sparkles, Mail, Lock, Loader2, User, AtSign } from "lucide-react";
 
 export const Route = createFileRoute("/login")({ component: LoginPage });
 
@@ -12,6 +12,8 @@ function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -25,13 +27,29 @@ function LoginPage() {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const uname = username.trim().toLowerCase();
+        const dname = displayName.trim();
+        if (!/^[a-z0-9_]{3,20}$/.test(uname)) {
+          throw new Error("Username: 3-20 Zeichen (a-z, 0-9, _)");
+        }
+        if (dname.length < 2) throw new Error("Anzeigename mindestens 2 Zeichen");
+        const { data: avail } = await supabase.rpc("username_available", { _username: uname });
+        if (!avail) throw new Error("Username ist bereits vergeben");
+
+        const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { display_name: dname, username: uname },
+          },
         });
         if (error) throw error;
-        toast.success("Account created! You are signed in.");
+        const uid = signUpData.user?.id;
+        if (uid) {
+          await supabase.from("profiles").update({ display_name: dname, username: uname }).eq("id", uid);
+        }
+        toast.success("Account erstellt!");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -88,6 +106,32 @@ function LoginPage() {
         </div>
 
         <form onSubmit={handleEmail} className="space-y-3">
+          {mode === "signup" && (
+            <>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  required
+                  placeholder="Anzeigename"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
+                />
+              </div>
+              <div className="relative">
+                <AtSign className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  required
+                  placeholder="Username (einzigartig)"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+                  className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
+                />
+              </div>
+            </>
+          )}
           <div className="relative">
             <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
