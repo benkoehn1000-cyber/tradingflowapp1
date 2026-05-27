@@ -290,9 +290,6 @@ function SettingsPage() {
           disabled={!newPassword || newPassword !== confirmPassword}
           onConfirm={async () => { await startOtp("change_password"); }}
         />
-        <Button onClick={sendResetEmail} variant="outline" className="w-full">
-          Reset-Link per E-Mail (alternativ)
-        </Button>
       </section>
 
       {/* Sign out */}
