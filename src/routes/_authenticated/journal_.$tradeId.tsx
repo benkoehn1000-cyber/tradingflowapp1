@@ -192,51 +192,6 @@ function TradeDetailPage() {
     ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
     : trade.title;
 
-  const generateShareImage = async () => {
-    if (!shareCardRef.current) return null;
-    return await toPng(shareCardRef.current, {
-      pixelRatio: 3,
-      cacheBust: true,
-      backgroundColor: "#0a0a0a",
-    });
-  };
-
-  const handleDownload = async () => {
-    try {
-      setShareBusy("download");
-      const dataUrl = await generateShareImage();
-      if (!dataUrl) return;
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = `trade-${trade.asset ?? "share"}-${format(new Date(trade.traded_at), "yyyy-MM-dd")}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      toast.success("Image saved");
-      setShareOpen(false);
-    } catch {
-      toast.error("Could not save image");
-    } finally {
-      setShareBusy(null);
-    }
-  };
-
-  const handleCopy = async () => {
-    try {
-      setShareBusy("copy");
-      const dataUrl = await generateShareImage();
-      if (!dataUrl) return;
-      const blob = await (await fetch(dataUrl)).blob();
-      // @ts-ignore
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("Image copied");
-      setShareOpen(false);
-    } catch {
-      toast.error("Copy not supported on this device");
-    } finally {
-      setShareBusy(null);
-    }
-  };
 
 
   return (
