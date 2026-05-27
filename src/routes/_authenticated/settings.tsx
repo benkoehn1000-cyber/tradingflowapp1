@@ -157,14 +157,58 @@ function SettingsPage() {
     navigate({ to: "/login" });
   };
 
+  const openDelete = () => {
+    setDeleteOpen(true);
+    setDeleteStep("accept");
+    setAccept1(false);
+    setAccept2(false);
+    setDeleteOtp("");
+    setDeleteCodeVerified(false);
+  };
+
+  const sendDeleteCode = async () => {
+    if (!profile?.email) return;
+    if (!accept1 || !accept2) {
+      toast.error("Bitte beide Bedingungen akzeptieren");
+      return;
+    }
+    setDeleteOtpSending(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: profile.email,
+      options: { shouldCreateUser: false },
+    });
+    setDeleteOtpSending(false);
+    if (error) {
+      toast.error(error.message);
+      throw error;
+    }
+    toast.success("Code an " + profile.email + " gesendet");
+    setDeleteStep("code");
+  };
+
+  const verifyDeleteCode = async () => {
+    if (deleteOtp.length !== 6 || !profile?.email) return;
+    setDeleteOtpVerifying(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email: profile.email,
+      token: deleteOtp,
+      type: "email",
+    });
+    setDeleteOtpVerifying(false);
+    if (error) return toast.error("Ungültiger Code");
+    setDeleteCodeVerified(true);
+    setDeleteStep("final");
+    toast.success("Code bestätigt");
+  };
+
   const deleteAccount = async () => {
-    if (!accept1 || !accept2) return toast.error("Bitte beide Bedingungen akzeptieren");
-    if (confirmText !== "LÖSCHEN") return toast.error('Tippe "LÖSCHEN" zur Bestätigung');
+    if (!deleteCodeVerified) return toast.error("Bitte zuerst Code bestätigen");
     setDeleting(true);
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setDeleting(false);
-      return toast.error(error.message);
+      toast.error(error.message);
+      throw error;
     }
     await supabase.auth.signOut();
     toast.success("Account gelöscht");
