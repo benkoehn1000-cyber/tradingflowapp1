@@ -526,7 +526,7 @@ function SettingsPage() {
                   label="→ Swipe um endgültig zu löschen"
                   confirmedLabel="Wird gelöscht…"
                   loading={deleting}
-                  onConfirm={deleteAccount}
+                  onConfirm={async () => { await deleteAccount().catch(() => {}); }}
                 />
                 <Button
                   variant="outline"
