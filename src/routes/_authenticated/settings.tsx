@@ -47,8 +47,12 @@ function SettingsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [accept1, setAccept1] = useState(false);
   const [accept2, setAccept2] = useState(false);
-  const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [deleteStep, setDeleteStep] = useState<"accept" | "code" | "final">("accept");
+  const [deleteOtp, setDeleteOtp] = useState("");
+  const [deleteCodeVerified, setDeleteCodeVerified] = useState(false);
+  const [deleteOtpSending, setDeleteOtpSending] = useState(false);
+  const [deleteOtpVerifying, setDeleteOtpVerifying] = useState(false);
 
   // OTP modal state
   const [otpPurpose, setOtpPurpose] = useState<OtpPurpose | null>(null);
@@ -153,14 +157,58 @@ function SettingsPage() {
     navigate({ to: "/login" });
   };
 
+  const openDelete = () => {
+    setDeleteOpen(true);
+    setDeleteStep("accept");
+    setAccept1(false);
+    setAccept2(false);
+    setDeleteOtp("");
+    setDeleteCodeVerified(false);
+  };
+
+  const sendDeleteCode = async () => {
+    if (!profile?.email) return;
+    if (!accept1 || !accept2) {
+      toast.error("Bitte beide Bedingungen akzeptieren");
+      return;
+    }
+    setDeleteOtpSending(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: profile.email,
+      options: { shouldCreateUser: false },
+    });
+    setDeleteOtpSending(false);
+    if (error) {
+      toast.error(error.message);
+      throw error;
+    }
+    toast.success("Code an " + profile.email + " gesendet");
+    setDeleteStep("code");
+  };
+
+  const verifyDeleteCode = async () => {
+    if (deleteOtp.length !== 6 || !profile?.email) return;
+    setDeleteOtpVerifying(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email: profile.email,
+      token: deleteOtp,
+      type: "email",
+    });
+    setDeleteOtpVerifying(false);
+    if (error) return toast.error("Ungültiger Code");
+    setDeleteCodeVerified(true);
+    setDeleteStep("final");
+    toast.success("Code bestätigt");
+  };
+
   const deleteAccount = async () => {
-    if (!accept1 || !accept2) return toast.error("Bitte beide Bedingungen akzeptieren");
-    if (confirmText !== "LÖSCHEN") return toast.error('Tippe "LÖSCHEN" zur Bestätigung');
+    if (!deleteCodeVerified) return toast.error("Bitte zuerst Code bestätigen");
     setDeleting(true);
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setDeleting(false);
-      return toast.error(error.message);
+      toast.error(error.message);
+      throw error;
     }
     await supabase.auth.signOut();
     toast.success("Account gelöscht");
@@ -301,7 +349,7 @@ function SettingsPage() {
         <p className="text-xs text-muted-foreground">
           Wenn du deinen Account löschst, werden alle deine Daten (Trades, Accounts, Nachrichten, Ziele) unwiderruflich entfernt.
         </p>
-        <Button variant="destructive" onClick={() => setDeleteOpen(true)} className="w-full">
+        <Button variant="destructive" onClick={openDelete} className="w-full">
           <Trash2 className="mr-2 h-4 w-4" /> Account löschen
         </Button>
       </section>
@@ -360,11 +408,11 @@ function SettingsPage() {
         </div>
       )}
 
-      {/* Delete confirm */}
+      {/* Delete confirm — 3 steps: accept → swipe → code → final swipe */}
       {deleteOpen && (
         <div
           className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => !deleting && setDeleteOpen(false)}
+          onClick={() => !deleting && !deleteOtpVerifying && setDeleteOpen(false)}
         >
           <div
             className="glass-strong w-full max-w-md space-y-4 rounded-3xl p-6"
@@ -374,61 +422,122 @@ function SettingsPage() {
               <AlertTriangle className="h-5 w-5" />
               <h2 className="text-lg font-bold">Account wirklich löschen?</h2>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Diese Aktion ist <strong>endgültig</strong> und kann nicht rückgängig gemacht werden.
-            </p>
 
-            <label className="flex items-start gap-3 rounded-2xl bg-secondary/40 p-3">
-              <input
-                type="checkbox"
-                checked={accept1}
-                onChange={(e) => setAccept1(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-destructive"
-              />
-              <span className="text-xs">
-                Ich verstehe, dass alle meine Trades, Accounts und Statistiken dauerhaft gelöscht werden.
-              </span>
-            </label>
-            <label className="flex items-start gap-3 rounded-2xl bg-secondary/40 p-3">
-              <input
-                type="checkbox"
-                checked={accept2}
-                onChange={(e) => setAccept2(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-destructive"
-              />
-              <span className="text-xs">
-                Ich verstehe, dass alle meine Community-Nachrichten und Mitgliedschaften gelöscht werden.
-              </span>
-            </label>
-
-            <div className="space-y-2">
-              <Label htmlFor="confirm">Tippe <strong>LÖSCHEN</strong> zur Bestätigung</Label>
-              <Input
-                id="confirm"
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-                placeholder="LÖSCHEN"
-              />
+            {/* Step indicator */}
+            <div className="flex gap-1">
+              {(["accept", "code", "final"] as const).map((s) => (
+                <div
+                  key={s}
+                  className={`h-1 flex-1 rounded-full ${
+                    deleteStep === s
+                      ? "bg-destructive"
+                      : (deleteStep === "code" && s === "accept") ||
+                          (deleteStep === "final" && s !== "final")
+                        ? "bg-destructive/60"
+                        : "bg-secondary"
+                  }`}
+                />
+              ))}
             </div>
 
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setDeleteOpen(false)}
-                disabled={deleting}
-              >
-                Abbrechen
-              </Button>
-              <Button
-                variant="destructive"
-                className="flex-1"
-                onClick={deleteAccount}
-                disabled={deleting || !accept1 || !accept2 || confirmText !== "LÖSCHEN"}
-              >
-                {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Endgültig löschen"}
-              </Button>
-            </div>
+            {deleteStep === "accept" && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Diese Aktion ist <strong>endgültig</strong> und kann nicht rückgängig gemacht werden.
+                </p>
+                <label className="flex items-start gap-3 rounded-2xl bg-secondary/40 p-3">
+                  <input
+                    type="checkbox"
+                    checked={accept1}
+                    onChange={(e) => setAccept1(e.target.checked)}
+                    className="mt-1 h-4 w-4 accent-destructive"
+                  />
+                  <span className="text-xs">
+                    Ich verstehe, dass alle meine Trades, Accounts und Statistiken dauerhaft gelöscht werden.
+                  </span>
+                </label>
+                <label className="flex items-start gap-3 rounded-2xl bg-secondary/40 p-3">
+                  <input
+                    type="checkbox"
+                    checked={accept2}
+                    onChange={(e) => setAccept2(e.target.checked)}
+                    className="mt-1 h-4 w-4 accent-destructive"
+                  />
+                  <span className="text-xs">
+                    Ich verstehe, dass alle meine Community-Nachrichten und Mitgliedschaften gelöscht werden.
+                  </span>
+                </label>
+                <SwipeConfirm
+                  label="→ Swipe um Code anzufordern"
+                  confirmedLabel="Code gesendet"
+                  loading={deleteOtpSending}
+                  disabled={!accept1 || !accept2}
+                  onConfirm={async () => { await sendDeleteCode().catch(() => {}); }}
+                />
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setDeleteOpen(false)}
+                  disabled={deleteOtpSending}
+                >
+                  Abbrechen
+                </Button>
+              </>
+            )}
+
+            {deleteStep === "code" && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Wir haben einen 6-stelligen Code an <strong>{profile?.email}</strong> gesendet. Gib ihn ein, um fortzufahren.
+                </p>
+                <div className="flex justify-center py-2">
+                  <InputOTP maxLength={6} value={deleteOtp} onChange={setDeleteOtp}>
+                    <InputOTPGroup>
+                      {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <InputOTPSlot key={i} index={i} />
+                      ))}
+                    </InputOTPGroup>
+                  </InputOTP>
+                </div>
+                <Button
+                  variant="destructive"
+                  className="w-full"
+                  onClick={verifyDeleteCode}
+                  disabled={deleteOtpVerifying || deleteOtp.length !== 6}
+                >
+                  {deleteOtpVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Code bestätigen"}
+                </Button>
+                <button
+                  className="w-full text-center text-xs text-muted-foreground underline"
+                  onClick={() => { sendDeleteCode().catch(() => {}); }}
+                  disabled={deleteOtpSending}
+                >
+                  Code erneut senden
+                </button>
+              </>
+            )}
+
+            {deleteStep === "final" && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Letzter Schritt: Swipe unten, um deinen Account <strong>endgültig</strong> zu löschen.
+                </p>
+                <SwipeConfirm
+                  label="→ Swipe um endgültig zu löschen"
+                  confirmedLabel="Wird gelöscht…"
+                  loading={deleting}
+                  onConfirm={async () => { await deleteAccount().catch(() => {}); }}
+                />
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setDeleteOpen(false)}
+                  disabled={deleting}
+                >
+                  Abbrechen
+                </Button>
+              </>
+            )}
           </div>
         </div>
       )}
