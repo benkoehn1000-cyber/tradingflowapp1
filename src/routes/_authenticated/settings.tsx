@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { SwipeConfirm } from "@/components/SwipeConfirm";
 import { toast } from "sonner";
 import {
   User as UserIcon,
@@ -18,9 +19,12 @@ import {
   AlertTriangle,
   Trash2,
   Loader2,
+  CheckCircle2,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
+
+type OtpPurpose = "verify_email" | "enable_2fa" | "change_password";
 
 function SettingsPage() {
   const navigate = useNavigate();
@@ -40,17 +44,22 @@ function SettingsPage() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [savingName, setSavingName] = useState(false);
-  const [savingPw, setSavingPw] = useState(false);
-  const [savingTwoFa, setSavingTwoFa] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [accept1, setAccept1] = useState(false);
   const [accept2, setAccept2] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
 
+  // OTP modal state
+  const [otpPurpose, setOtpPurpose] = useState<OtpPurpose | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
+
   const nameChanges = profile?.display_name_change_count ?? 0;
   const canChangeName = nameChanges < 1;
   const twoFa = profile?.two_factor_email_enabled ?? false;
+  const emailVerified = !!profile?.email_confirmed_at;
 
   const saveName = async () => {
     const next = displayName.trim();
@@ -68,45 +77,72 @@ function SettingsPage() {
     qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
 
-  const verifyEmail = async () => {
+  const startOtp = async (purpose: OtpPurpose) => {
     if (!profile?.email) return;
-    const { error } = await supabase.auth.resend({ type: "signup", email: profile.email });
+    if (purpose === "change_password") {
+      if (newPassword.length < 6) return toast.error("Mindestens 6 Zeichen");
+      if (newPassword !== confirmPassword) return toast.error("Passwörter stimmen nicht überein");
+    }
+    setOtpSending(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: profile.email,
+      options: { shouldCreateUser: false },
+    });
+    setOtpSending(false);
     if (error) return toast.error(error.message);
-    toast.success("Verifizierungs-E-Mail gesendet");
+    setOtpPurpose(purpose);
+    setOtpCode("");
+    toast.success("6-stelliger Code an " + profile.email + " gesendet");
   };
 
-  const toggleTwoFa = async (enabled: boolean) => {
+  const verifyOtp = async () => {
+    if (otpCode.length !== 6 || !profile?.email || !otpPurpose) return;
+    setOtpLoading(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email: profile.email,
+      token: otpCode,
+      type: "email",
+    });
+    if (error) {
+      setOtpLoading(false);
+      return toast.error("Ungültiger Code");
+    }
+
+    try {
+      if (otpPurpose === "enable_2fa") {
+        await supabase
+          .from("profiles")
+          .update({ two_factor_email_enabled: true })
+          .eq("id", profile.id);
+        toast.success("Zwei-Faktor aktiviert");
+      } else if (otpPurpose === "change_password") {
+        const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
+        if (pwErr) throw pwErr;
+        setNewPassword("");
+        setConfirmPassword("");
+        toast.success("Passwort geändert");
+      } else if (otpPurpose === "verify_email") {
+        toast.success("E-Mail verifiziert");
+      }
+      qc.invalidateQueries({ queryKey: ["profile", "me"] });
+      setOtpPurpose(null);
+      setOtpCode("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Fehler");
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const disable2fa = async () => {
     if (!profile?.id) return;
-    setSavingTwoFa(true);
     const { error } = await supabase
       .from("profiles")
-      .update({ two_factor_email_enabled: enabled })
+      .update({ two_factor_email_enabled: false })
       .eq("id", profile.id);
-    setSavingTwoFa(false);
     if (error) return toast.error(error.message);
+    toast.success("Zwei-Faktor deaktiviert");
     qc.invalidateQueries({ queryKey: ["profile", "me"] });
-    if (enabled && profile.email) {
-      await supabase.auth.signInWithOtp({ email: profile.email, options: { shouldCreateUser: false } });
-      toast.success("Bestätigungs-E-Mail gesendet");
-    } else {
-      toast.success(enabled ? "2FA aktiviert" : "2FA deaktiviert");
-    }
-  };
-
-  const changePassword = async () => {
-    if (newPassword.length < 6) return toast.error("Mindestens 6 Zeichen");
-    if (newPassword !== confirmPassword) return toast.error("Passwörter stimmen nicht überein");
-    if (twoFa && profile?.email) {
-      await supabase.auth.signInWithOtp({ email: profile.email, options: { shouldCreateUser: false } });
-      toast.message("Bestätige zuerst über die E-Mail, dann erneut klicken");
-    }
-    setSavingPw(true);
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    setSavingPw(false);
-    if (error) return toast.error(error.message);
-    toast.success("Passwort aktualisiert");
-    setNewPassword("");
-    setConfirmPassword("");
   };
 
   const sendResetEmail = async () => {
@@ -136,6 +172,13 @@ function SettingsPage() {
     toast.success("Account gelöscht");
     navigate({ to: "/login" });
   };
+
+  const otpTitle =
+    otpPurpose === "verify_email"
+      ? "E-Mail verifizieren"
+      : otpPurpose === "enable_2fa"
+        ? "Zwei-Faktor aktivieren"
+        : "Passwort ändern";
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 pb-32 pt-8 md:pl-72">
@@ -202,36 +245,61 @@ function SettingsPage() {
             {profile?.email || "—"}
             <Lock className="h-3.5 w-3.5 text-muted-foreground" />
           </p>
-          {profile?.email_confirmed_at ? (
-            <p className="text-xs text-emerald-400">✓ Verifiziert</p>
+          {emailVerified ? (
+            <p className="flex items-center gap-1 text-xs text-emerald-400">
+              <CheckCircle2 className="h-3 w-3" /> Verifiziert
+            </p>
           ) : (
             <p className="text-xs text-amber-400">Nicht verifiziert</p>
           )}
         </div>
-        {!profile?.email_confirmed_at && (
-          <Button variant="outline" onClick={verifyEmail} className="w-full">
-            E-Mail verifizieren
-          </Button>
+        {!emailVerified && (
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">Swipe zum Bestätigen — du bekommst einen 6-stelligen Code per E-Mail.</p>
+            <SwipeConfirm
+              label="→ Swipe um Code anzufordern"
+              confirmedLabel="Code gesendet"
+              loading={otpSending && otpPurpose === null}
+              onConfirm={() => startOtp("verify_email")}
+            />
+          </div>
         )}
       </section>
 
-      {/* Password & 2FA */}
+      {/* 2FA */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <Lock className="h-4 w-4" /> Passwort
+          <ShieldCheck className="h-4 w-4" /> Zwei-Faktor (E-Mail)
         </div>
+        {twoFa ? (
+          <>
+            <p className="flex items-center gap-1 text-sm text-emerald-400">
+              <CheckCircle2 className="h-4 w-4" /> Aktiviert — du bekommst bei jedem Login einen Code per E-Mail.
+            </p>
+            <Button variant="outline" onClick={disable2fa} className="w-full">
+              Deaktivieren
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-xs text-muted-foreground">
+              Schütze deinen Account: bei jedem Login wird ein 6-stelliger Code per E-Mail verlangt.
+            </p>
+            <SwipeConfirm
+              label="→ Swipe um zu aktivieren"
+              confirmedLabel="Code gesendet"
+              loading={otpSending}
+              onConfirm={() => startOtp("enable_2fa")}
+            />
+          </>
+        )}
+      </section>
 
-        <div className="flex items-center justify-between rounded-2xl bg-secondary/40 p-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            <div>
-              <p className="text-sm font-medium">Zwei-Faktor per E-Mail</p>
-              <p className="text-xs text-muted-foreground">Bestätigung beim Passwortwechsel</p>
-            </div>
-          </div>
-          <Switch checked={twoFa} disabled={savingTwoFa} onCheckedChange={toggleTwoFa} />
+      {/* Password */}
+      <section className="glass-strong space-y-4 rounded-3xl p-6">
+        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          <Lock className="h-4 w-4" /> Passwort ändern
         </div>
-
         <div className="space-y-2">
           <Label htmlFor="pw">Neues Passwort</Label>
           <Input id="pw" type="password" placeholder="Mindestens 6 Zeichen" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
@@ -240,10 +308,16 @@ function SettingsPage() {
           <Label htmlFor="pw2">Passwort bestätigen</Label>
           <Input id="pw2" type="password" placeholder="Wiederholen" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button onClick={changePassword} disabled={savingPw || !newPassword} className="flex-1">Passwort ändern</Button>
-          <Button onClick={sendResetEmail} variant="outline" className="flex-1">Reset-Link per E-Mail</Button>
-        </div>
+        <SwipeConfirm
+          label="→ Swipe um Code anzufordern"
+          confirmedLabel="Code gesendet"
+          loading={otpSending}
+          disabled={!newPassword || newPassword !== confirmPassword}
+          onConfirm={() => startOtp("change_password")}
+        />
+        <Button onClick={sendResetEmail} variant="outline" className="w-full">
+          Reset-Link per E-Mail (alternativ)
+        </Button>
       </section>
 
       {/* Sign out */}
@@ -266,6 +340,61 @@ function SettingsPage() {
         </Button>
       </section>
 
+      {/* OTP modal */}
+      {otpPurpose && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => !otpLoading && setOtpPurpose(null)}
+        >
+          <div
+            className="glass-strong w-full max-w-md space-y-4 rounded-3xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2">
+              <Mail className="h-5 w-5 text-primary" />
+              <h2 className="text-lg font-bold">{otpTitle}</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Wir haben einen 6-stelligen Code an <strong>{profile?.email}</strong> gesendet. Gib ihn unten ein.
+            </p>
+            <div className="flex justify-center py-2">
+              <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
+                <InputOTPGroup>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <InputOTPSlot key={i} index={i} />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setOtpPurpose(null)}
+                disabled={otpLoading}
+              >
+                Abbrechen
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={verifyOtp}
+                disabled={otpLoading || otpCode.length !== 6}
+              >
+                {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Bestätigen"}
+              </Button>
+            </div>
+            <button
+              className="w-full text-center text-xs text-muted-foreground underline"
+              onClick={() => startOtp(otpPurpose)}
+              disabled={otpSending}
+            >
+              Code erneut senden
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Delete confirm */}
       {deleteOpen && (
         <div
           className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
