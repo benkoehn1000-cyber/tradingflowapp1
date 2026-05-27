@@ -260,7 +260,7 @@ function SettingsPage() {
               label="→ Swipe um Code anzufordern"
               confirmedLabel="Code gesendet"
               loading={otpSending && otpPurpose === null}
-              onConfirm={async () => { await startOtp("verify_email")}
+              onConfirm={async () => { await startOtp("verify_email"); }}
             />
           </div>
         )}
@@ -289,7 +289,7 @@ function SettingsPage() {
               label="→ Swipe um zu aktivieren"
               confirmedLabel="Code gesendet"
               loading={otpSending}
-              onConfirm={async () => { await startOtp("enable_2fa")}
+              onConfirm={async () => { await startOtp("enable_2fa"); }}
             />
           </>
         )}
@@ -313,7 +313,7 @@ function SettingsPage() {
           confirmedLabel="Code gesendet"
           loading={otpSending}
           disabled={!newPassword || newPassword !== confirmPassword}
-          onConfirm={async () => { await startOtp("change_password")}
+          onConfirm={async () => { await startOtp("change_password"); }}
         />
         <Button onClick={sendResetEmail} variant="outline" className="w-full">
           Reset-Link per E-Mail (alternativ)
