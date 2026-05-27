@@ -56,8 +56,30 @@ function LoginPage() {
         }
         toast.success("Account erstellt!");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: signInData, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        const uid = signInData.user?.id;
+        if (uid) {
+          const { data: prof } = await supabase
+            .from("profiles")
+            .select("two_factor_email_enabled")
+            .eq("id", uid)
+            .maybeSingle();
+          if (prof?.two_factor_email_enabled) {
+            // Gate access: sign out, then send OTP for verification before letting them in
+            await supabase.auth.signOut();
+            const { error: otpErr } = await supabase.auth.signInWithOtp({
+              email,
+              options: { shouldCreateUser: false },
+            });
+            if (otpErr) throw otpErr;
+            setTwoFaEmail(email);
+            setOtpCode("");
+            toast.success("Code an " + email + " gesendet");
+            setLoading(false);
+            return;
+          }
+        }
       }
       navigate({ to: "/journal" });
     } catch (err) {
@@ -65,6 +87,30 @@ function LoginPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const verify2fa = async () => {
+    if (otpCode.length !== 6 || !twoFaEmail) return;
+    setOtpLoading(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email: twoFaEmail,
+      token: otpCode,
+      type: "email",
+    });
+    setOtpLoading(false);
+    if (error) return toast.error("Ungültiger Code");
+    setTwoFaEmail(null);
+    navigate({ to: "/journal" });
+  };
+
+  const resend2fa = async () => {
+    if (!twoFaEmail) return;
+    const { error } = await supabase.auth.signInWithOtp({
+      email: twoFaEmail,
+      options: { shouldCreateUser: false },
+    });
+    if (error) return toast.error(error.message);
+    toast.success("Code erneut gesendet");
   };
 
   const handleOAuth = async (provider: "google" | "apple") => {
