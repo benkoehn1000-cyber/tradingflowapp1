@@ -67,8 +67,8 @@ function SettingsPage() {
 
   const saveName = async () => {
     const next = displayName.trim();
-    if (next.length < 2) return toast.error("Mindestens 2 Zeichen");
-    if (!canChangeName) return toast.error("Anzeigename kann nur einmal geändert werden");
+    if (next.length < 2) return toast.error("At least 2 characters");
+    if (!canChangeName) return toast.error("Username can only be changed once");
     setSavingName(true);
     const { error } = await supabase
       .from("profiles")
@@ -76,7 +76,7 @@ function SettingsPage() {
       .eq("id", profile!.id);
     setSavingName(false);
     if (error) return toast.error(error.message);
-    toast.success("Anzeigename aktualisiert");
+    toast.success("Username updated");
     setDisplayName("");
     qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
@@ -84,8 +84,8 @@ function SettingsPage() {
   const startOtp = async (purpose: OtpPurpose) => {
     if (!profile?.email) return;
     if (purpose === "change_password") {
-      if (newPassword.length < 6) return toast.error("Mindestens 6 Zeichen");
-      if (newPassword !== confirmPassword) return toast.error("Passwörter stimmen nicht überein");
+      if (newPassword.length < 6) return toast.error("At least 6 characters");
+      if (newPassword !== confirmPassword) return toast.error("Passwords don't match");
     }
     setOtpSending(true);
     const { error } = await supabase.auth.signInWithOtp({
@@ -96,7 +96,7 @@ function SettingsPage() {
     if (error) return toast.error(error.message);
     setOtpPurpose(purpose);
     setOtpCode("");
-    toast.success("6-stelliger Code an " + profile.email + " gesendet");
+    toast.success("6-digit code sent to " + profile.email);
   };
 
   const verifyOtp = async () => {
@@ -109,7 +109,7 @@ function SettingsPage() {
     });
     if (error) {
       setOtpLoading(false);
-      return toast.error("Ungültiger Code");
+      return toast.error("Invalid code");
     }
 
     try {
@@ -118,21 +118,21 @@ function SettingsPage() {
           .from("profiles")
           .update({ two_factor_email_enabled: true })
           .eq("id", profile.id);
-        toast.success("Zwei-Faktor aktiviert");
+        toast.success("Two-factor enabled");
       } else if (otpPurpose === "change_password") {
         const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
         if (pwErr) throw pwErr;
         setNewPassword("");
         setConfirmPassword("");
-        toast.success("Passwort geändert");
+        toast.success("Password changed");
       } else if (otpPurpose === "verify_email") {
-        toast.success("E-Mail verifiziert");
+        toast.success("Email verified");
       }
       qc.invalidateQueries({ queryKey: ["profile", "me"] });
       setOtpPurpose(null);
       setOtpCode("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Fehler");
+      toast.error(err instanceof Error ? err.message : "Error");
     } finally {
       setOtpLoading(false);
     }
@@ -145,7 +145,7 @@ function SettingsPage() {
       .update({ two_factor_email_enabled: false })
       .eq("id", profile.id);
     if (error) return toast.error(error.message);
-    toast.success("Zwei-Faktor deaktiviert");
+    toast.success("Two-factor disabled");
     qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
 
@@ -168,10 +168,6 @@ function SettingsPage() {
 
   const sendDeleteCode = async () => {
     if (!profile?.email) return;
-    if (!accept1 || !accept2) {
-      toast.error("Bitte beide Bedingungen akzeptieren");
-      return;
-    }
     setDeleteOtpSending(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: profile.email,
@@ -182,7 +178,7 @@ function SettingsPage() {
       toast.error(error.message);
       throw error;
     }
-    toast.success("Code an " + profile.email + " gesendet");
+    toast.success("Code sent to " + profile.email);
     setDeleteStep("code");
   };
 
@@ -195,14 +191,14 @@ function SettingsPage() {
       type: "email",
     });
     setDeleteOtpVerifying(false);
-    if (error) return toast.error("Ungültiger Code");
+    if (error) return toast.error("Invalid code");
     setDeleteCodeVerified(true);
     setDeleteStep("final");
-    toast.success("Code bestätigt");
+    toast.success("Code confirmed");
   };
 
   const deleteAccount = async () => {
-    if (!deleteCodeVerified) return toast.error("Bitte zuerst Code bestätigen");
+    if (!deleteCodeVerified) return toast.error("Please confirm the code first");
     setDeleting(true);
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
@@ -211,16 +207,17 @@ function SettingsPage() {
       throw error;
     }
     await supabase.auth.signOut();
-    toast.success("Account gelöscht");
+    toast.success("Account deleted");
     navigate({ to: "/login" });
   };
 
   const otpTitle =
     otpPurpose === "verify_email"
-      ? "E-Mail verifizieren"
+      ? "Verify email"
       : otpPurpose === "enable_2fa"
-        ? "Zwei-Faktor aktivieren"
-        : "Passwort ändern";
+        ? "Enable two-factor"
+        : "Change password";
+
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 pb-32 pt-8 md:pl-72">
@@ -230,14 +227,14 @@ function SettingsPage() {
         </div>
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-sm text-muted-foreground">Verwalte deinen Account</p>
+          <p className="text-sm text-muted-foreground">Manage your account</p>
         </div>
       </div>
 
       {/* Profile */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <UserIcon className="h-4 w-4" /> Profil
+          <UserIcon className="h-4 w-4" /> Profile
         </div>
 
         <div className="space-y-1">
@@ -254,28 +251,28 @@ function SettingsPage() {
       {/* Email */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <Mail className="h-4 w-4" /> E-Mail
+          <Mail className="h-4 w-4" /> Email
         </div>
         <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">Deine E-Mail (nicht änderbar)</p>
+          <p className="text-xs text-muted-foreground">Your email (cannot be changed)</p>
           <p className="flex items-center gap-2 text-lg font-semibold">
             {profile?.email || "—"}
             <Lock className="h-3.5 w-3.5 text-muted-foreground" />
           </p>
           {emailVerified ? (
             <p className="flex items-center gap-1 text-xs text-emerald-400">
-              <CheckCircle2 className="h-3 w-3" /> Verifiziert
+              <CheckCircle2 className="h-3 w-3" /> Verified
             </p>
           ) : (
-            <p className="text-xs text-amber-400">Nicht verifiziert</p>
+            <p className="text-xs text-amber-400">Not verified</p>
           )}
         </div>
         {!emailVerified && (
           <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">Swipe zum Bestätigen — du bekommst einen 6-stelligen Code per E-Mail.</p>
+            <p className="text-xs text-muted-foreground">Swipe to confirm — you'll receive a 6-digit code by email.</p>
             <SwipeConfirm
-              label="→ Swipe um Code anzufordern"
-              confirmedLabel="Code gesendet"
+              label="→ Swipe to request code"
+              confirmedLabel="Code sent"
               loading={otpSending && otpPurpose === null}
               onConfirm={async () => { await startOtp("verify_email"); }}
             />
@@ -286,25 +283,25 @@ function SettingsPage() {
       {/* 2FA */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <ShieldCheck className="h-4 w-4" /> Zwei-Faktor (E-Mail)
+          <ShieldCheck className="h-4 w-4" /> Two-factor (email)
         </div>
         {twoFa ? (
           <>
             <p className="flex items-center gap-1 text-sm text-emerald-400">
-              <CheckCircle2 className="h-4 w-4" /> Aktiviert — du bekommst bei jedem Login einen Code per E-Mail.
+              <CheckCircle2 className="h-4 w-4" /> Enabled — you'll receive a code by email on every login.
             </p>
             <Button variant="outline" onClick={disable2fa} className="w-full">
-              Deaktivieren
+              Disable
             </Button>
           </>
         ) : (
           <>
             <p className="text-xs text-muted-foreground">
-              Schütze deinen Account: bei jedem Login wird ein 6-stelliger Code per E-Mail verlangt.
+              Protect your account: a 6-digit code will be required by email on every login.
             </p>
             <SwipeConfirm
-              label="→ Swipe um zu aktivieren"
-              confirmedLabel="Code gesendet"
+              label="→ Swipe to enable"
+              confirmedLabel="Code sent"
               loading={otpSending}
               onConfirm={async () => { await startOtp("enable_2fa"); }}
             />
@@ -315,19 +312,19 @@ function SettingsPage() {
       {/* Password */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <Lock className="h-4 w-4" /> Passwort ändern
+          <Lock className="h-4 w-4" /> Change password
         </div>
         <div className="space-y-2">
-          <Label htmlFor="pw">Neues Passwort</Label>
-          <Input id="pw" type="password" placeholder="Mindestens 6 Zeichen" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          <Label htmlFor="pw">New password</Label>
+          <Input id="pw" type="password" placeholder="At least 6 characters" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="pw2">Passwort bestätigen</Label>
-          <Input id="pw2" type="password" placeholder="Wiederholen" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+          <Label htmlFor="pw2">Confirm password</Label>
+          <Input id="pw2" type="password" placeholder="Repeat" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
         </div>
         <SwipeConfirm
-          label="→ Swipe um Code anzufordern"
-          confirmedLabel="Code gesendet"
+          label="→ Swipe to request code"
+          confirmedLabel="Code sent"
           loading={otpSending}
           disabled={!newPassword || newPassword !== confirmPassword}
           onConfirm={async () => { await startOtp("change_password"); }}
@@ -336,23 +333,24 @@ function SettingsPage() {
 
       {/* Sign out */}
       <section className="glass-strong rounded-3xl p-6">
-        <Button onClick={signOut} variant="outline" className="w-full">
-          <LogOut className="mr-2 h-4 w-4" /> Abmelden
+        <Button onClick={signOut} variant="destructive" className="w-full">
+          <LogOut className="mr-2 h-4 w-4" /> Sign out
         </Button>
       </section>
 
       {/* Delete account */}
-      <section className="space-y-3 rounded-3xl border border-destructive/40 bg-destructive/5 p-6">
-        <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
-          <AlertTriangle className="h-4 w-4" /> Gefahrenzone
+      <section className="glass-strong space-y-3 rounded-3xl p-6 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15">
+          <AlertTriangle className="h-6 w-6 text-destructive" />
         </div>
-        <p className="text-xs text-muted-foreground">
-          Wenn du deinen Account löschst, werden alle deine Daten (Trades, Accounts, Nachrichten, Ziele) unwiderruflich entfernt.
+        <p className="text-sm text-muted-foreground">
+          If this account is deleted, all of your data will be deleted.
         </p>
         <Button variant="destructive" onClick={openDelete} className="w-full">
-          <Trash2 className="mr-2 h-4 w-4" /> Account löschen
+          <Trash2 className="mr-2 h-4 w-4" /> Delete account
         </Button>
       </section>
+
 
       {/* OTP modal */}
       {otpPurpose && (
@@ -369,7 +367,7 @@ function SettingsPage() {
               <h2 className="text-lg font-bold">{otpTitle}</h2>
             </div>
             <p className="text-sm text-muted-foreground">
-              Wir haben einen 6-stelligen Code an <strong>{profile?.email}</strong> gesendet. Gib ihn unten ein.
+              We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it below.
             </p>
             <div className="flex justify-center py-2">
               <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
@@ -387,14 +385,14 @@ function SettingsPage() {
                 onClick={() => setOtpPurpose(null)}
                 disabled={otpLoading}
               >
-                Abbrechen
+                Cancel
               </Button>
               <Button
                 className="flex-1"
                 onClick={verifyOtp}
                 disabled={otpLoading || otpCode.length !== 6}
               >
-                {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Bestätigen"}
+                {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm"}
               </Button>
             </div>
             <button
@@ -402,13 +400,13 @@ function SettingsPage() {
               onClick={() => startOtp(otpPurpose)}
               disabled={otpSending}
             >
-              Code erneut senden
+              Resend code
             </button>
           </div>
         </div>
       )}
 
-      {/* Delete confirm — 3 steps: accept → swipe → code → final swipe */}
+      {/* Delete confirm — 3 steps: swipe → code → final swipe */}
       {deleteOpen && (
         <div
           className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
@@ -420,7 +418,7 @@ function SettingsPage() {
           >
             <div className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-5 w-5" />
-              <h2 className="text-lg font-bold">Account wirklich löschen?</h2>
+              <h2 className="text-lg font-bold">Delete account?</h2>
             </div>
 
             {/* Step indicator */}
@@ -443,35 +441,12 @@ function SettingsPage() {
             {deleteStep === "accept" && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Diese Aktion ist <strong>endgültig</strong> und kann nicht rückgängig gemacht werden.
+                  This action is <strong>permanent</strong> and cannot be undone. All your data will be deleted.
                 </p>
-                <label className="flex items-start gap-3 rounded-2xl bg-secondary/40 p-3">
-                  <input
-                    type="checkbox"
-                    checked={accept1}
-                    onChange={(e) => setAccept1(e.target.checked)}
-                    className="mt-1 h-4 w-4 accent-destructive"
-                  />
-                  <span className="text-xs">
-                    Ich verstehe, dass alle meine Trades, Accounts und Statistiken dauerhaft gelöscht werden.
-                  </span>
-                </label>
-                <label className="flex items-start gap-3 rounded-2xl bg-secondary/40 p-3">
-                  <input
-                    type="checkbox"
-                    checked={accept2}
-                    onChange={(e) => setAccept2(e.target.checked)}
-                    className="mt-1 h-4 w-4 accent-destructive"
-                  />
-                  <span className="text-xs">
-                    Ich verstehe, dass alle meine Community-Nachrichten und Mitgliedschaften gelöscht werden.
-                  </span>
-                </label>
                 <SwipeConfirm
-                  label="→ Swipe um Code anzufordern"
-                  confirmedLabel="Code gesendet"
+                  label="→ Swipe to request code"
+                  confirmedLabel="Code sent"
                   loading={deleteOtpSending}
-                  disabled={!accept1 || !accept2}
                   onConfirm={async () => { await sendDeleteCode().catch(() => {}); }}
                 />
                 <Button
@@ -480,7 +455,7 @@ function SettingsPage() {
                   onClick={() => setDeleteOpen(false)}
                   disabled={deleteOtpSending}
                 >
-                  Abbrechen
+                  Cancel
                 </Button>
               </>
             )}
@@ -488,7 +463,7 @@ function SettingsPage() {
             {deleteStep === "code" && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Wir haben einen 6-stelligen Code an <strong>{profile?.email}</strong> gesendet. Gib ihn ein, um fortzufahren.
+                  We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it to continue.
                 </p>
                 <div className="flex justify-center py-2">
                   <InputOTP maxLength={6} value={deleteOtp} onChange={setDeleteOtp}>
@@ -505,14 +480,14 @@ function SettingsPage() {
                   onClick={verifyDeleteCode}
                   disabled={deleteOtpVerifying || deleteOtp.length !== 6}
                 >
-                  {deleteOtpVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Code bestätigen"}
+                  {deleteOtpVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm code"}
                 </Button>
                 <button
                   className="w-full text-center text-xs text-muted-foreground underline"
                   onClick={() => { sendDeleteCode().catch(() => {}); }}
                   disabled={deleteOtpSending}
                 >
-                  Code erneut senden
+                  Resend code
                 </button>
               </>
             )}
@@ -520,11 +495,11 @@ function SettingsPage() {
             {deleteStep === "final" && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Letzter Schritt: Swipe unten, um deinen Account <strong>endgültig</strong> zu löschen.
+                  Final step: swipe below to <strong>permanently</strong> delete your account.
                 </p>
                 <SwipeConfirm
-                  label="→ Swipe um endgültig zu löschen"
-                  confirmedLabel="Wird gelöscht…"
+                  label="→ Swipe to delete permanently"
+                  confirmedLabel="Deleting…"
                   loading={deleting}
                   onConfirm={async () => { await deleteAccount().catch(() => {}); }}
                 />
@@ -534,7 +509,7 @@ function SettingsPage() {
                   onClick={() => setDeleteOpen(false)}
                   disabled={deleting}
                 >
-                  Abbrechen
+                  Cancel
                 </Button>
               </>
             )}
@@ -544,3 +519,4 @@ function SettingsPage() {
     </div>
   );
 }
+
