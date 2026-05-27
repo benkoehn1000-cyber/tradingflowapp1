@@ -47,8 +47,12 @@ function SettingsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [accept1, setAccept1] = useState(false);
   const [accept2, setAccept2] = useState(false);
-  const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [deleteStep, setDeleteStep] = useState<"accept" | "code" | "final">("accept");
+  const [deleteOtp, setDeleteOtp] = useState("");
+  const [deleteCodeVerified, setDeleteCodeVerified] = useState(false);
+  const [deleteOtpSending, setDeleteOtpSending] = useState(false);
+  const [deleteOtpVerifying, setDeleteOtpVerifying] = useState(false);
 
   // OTP modal state
   const [otpPurpose, setOtpPurpose] = useState<OtpPurpose | null>(null);
