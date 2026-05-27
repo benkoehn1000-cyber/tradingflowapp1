@@ -157,31 +157,19 @@ function LoginPage() {
 
         <form onSubmit={handleEmail} className="space-y-3">
           {mode === "signup" && (
-            <>
-              <div className="relative">
-                <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  required
-                  placeholder="Anzeigename"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
-                />
-              </div>
-              <div className="relative">
-                <AtSign className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  required
-                  placeholder="Username (einzigartig)"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
-                  className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
-                />
-              </div>
-            </>
+            <div className="relative">
+              <AtSign className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                required
+                placeholder="Username (einzigartig)"
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+                className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
+              />
+            </div>
           )}
+
           <div className="relative">
             <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
