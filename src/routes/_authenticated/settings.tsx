@@ -145,14 +145,8 @@ function SettingsPage() {
     qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
 
-  const sendResetEmail = async () => {
-    if (!profile?.email) return;
-    const { error } = await supabase.auth.resetPasswordForEmail(profile.email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) return toast.error(error.message);
-    toast.success("Reset-Link gesendet");
-  };
+
+
 
   const signOut = async () => {
     await supabase.auth.signOut();
