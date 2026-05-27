@@ -472,7 +472,7 @@ function SettingsPage() {
                   confirmedLabel="Code gesendet"
                   loading={deleteOtpSending}
                   disabled={!accept1 || !accept2}
-                  onConfirm={sendDeleteCode}
+                  onConfirm={async () => { await sendDeleteCode().catch(() => {}); }}
                 />
                 <Button
                   variant="outline"
