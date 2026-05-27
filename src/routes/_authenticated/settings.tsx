@@ -67,8 +67,8 @@ function SettingsPage() {
 
   const saveName = async () => {
     const next = displayName.trim();
-    if (next.length < 2) return toast.error("Mindestens 2 Zeichen");
-    if (!canChangeName) return toast.error("Anzeigename kann nur einmal geändert werden");
+    if (next.length < 2) return toast.error("At least 2 characters");
+    if (!canChangeName) return toast.error("Username can only be changed once");
     setSavingName(true);
     const { error } = await supabase
       .from("profiles")
@@ -76,7 +76,7 @@ function SettingsPage() {
       .eq("id", profile!.id);
     setSavingName(false);
     if (error) return toast.error(error.message);
-    toast.success("Anzeigename aktualisiert");
+    toast.success("Username updated");
     setDisplayName("");
     qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
@@ -84,8 +84,8 @@ function SettingsPage() {
   const startOtp = async (purpose: OtpPurpose) => {
     if (!profile?.email) return;
     if (purpose === "change_password") {
-      if (newPassword.length < 6) return toast.error("Mindestens 6 Zeichen");
-      if (newPassword !== confirmPassword) return toast.error("Passwörter stimmen nicht überein");
+      if (newPassword.length < 6) return toast.error("At least 6 characters");
+      if (newPassword !== confirmPassword) return toast.error("Passwords don't match");
     }
     setOtpSending(true);
     const { error } = await supabase.auth.signInWithOtp({
@@ -96,7 +96,7 @@ function SettingsPage() {
     if (error) return toast.error(error.message);
     setOtpPurpose(purpose);
     setOtpCode("");
-    toast.success("6-stelliger Code an " + profile.email + " gesendet");
+    toast.success("6-digit code sent to " + profile.email);
   };
 
   const verifyOtp = async () => {
@@ -109,7 +109,7 @@ function SettingsPage() {
     });
     if (error) {
       setOtpLoading(false);
-      return toast.error("Ungültiger Code");
+      return toast.error("Invalid code");
     }
 
     try {
@@ -118,21 +118,21 @@ function SettingsPage() {
           .from("profiles")
           .update({ two_factor_email_enabled: true })
           .eq("id", profile.id);
-        toast.success("Zwei-Faktor aktiviert");
+        toast.success("Two-factor enabled");
       } else if (otpPurpose === "change_password") {
         const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
         if (pwErr) throw pwErr;
         setNewPassword("");
         setConfirmPassword("");
-        toast.success("Passwort geändert");
+        toast.success("Password changed");
       } else if (otpPurpose === "verify_email") {
-        toast.success("E-Mail verifiziert");
+        toast.success("Email verified");
       }
       qc.invalidateQueries({ queryKey: ["profile", "me"] });
       setOtpPurpose(null);
       setOtpCode("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Fehler");
+      toast.error(err instanceof Error ? err.message : "Error");
     } finally {
       setOtpLoading(false);
     }
@@ -145,7 +145,7 @@ function SettingsPage() {
       .update({ two_factor_email_enabled: false })
       .eq("id", profile.id);
     if (error) return toast.error(error.message);
-    toast.success("Zwei-Faktor deaktiviert");
+    toast.success("Two-factor disabled");
     qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
 
@@ -168,10 +168,6 @@ function SettingsPage() {
 
   const sendDeleteCode = async () => {
     if (!profile?.email) return;
-    if (!accept1 || !accept2) {
-      toast.error("Bitte beide Bedingungen akzeptieren");
-      return;
-    }
     setDeleteOtpSending(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: profile.email,
@@ -182,7 +178,7 @@ function SettingsPage() {
       toast.error(error.message);
       throw error;
     }
-    toast.success("Code an " + profile.email + " gesendet");
+    toast.success("Code sent to " + profile.email);
     setDeleteStep("code");
   };
 
@@ -195,14 +191,14 @@ function SettingsPage() {
       type: "email",
     });
     setDeleteOtpVerifying(false);
-    if (error) return toast.error("Ungültiger Code");
+    if (error) return toast.error("Invalid code");
     setDeleteCodeVerified(true);
     setDeleteStep("final");
-    toast.success("Code bestätigt");
+    toast.success("Code confirmed");
   };
 
   const deleteAccount = async () => {
-    if (!deleteCodeVerified) return toast.error("Bitte zuerst Code bestätigen");
+    if (!deleteCodeVerified) return toast.error("Please confirm the code first");
     setDeleting(true);
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
@@ -211,16 +207,17 @@ function SettingsPage() {
       throw error;
     }
     await supabase.auth.signOut();
-    toast.success("Account gelöscht");
+    toast.success("Account deleted");
     navigate({ to: "/login" });
   };
 
   const otpTitle =
     otpPurpose === "verify_email"
-      ? "E-Mail verifizieren"
+      ? "Verify email"
       : otpPurpose === "enable_2fa"
-        ? "Zwei-Faktor aktivieren"
-        : "Passwort ändern";
+        ? "Enable two-factor"
+        : "Change password";
+
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 pb-32 pt-8 md:pl-72">
