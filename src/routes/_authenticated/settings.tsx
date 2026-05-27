@@ -367,7 +367,7 @@ function SettingsPage() {
               <h2 className="text-lg font-bold">{otpTitle}</h2>
             </div>
             <p className="text-sm text-muted-foreground">
-              Wir haben einen 6-stelligen Code an <strong>{profile?.email}</strong> gesendet. Gib ihn unten ein.
+              We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it below.
             </p>
             <div className="flex justify-center py-2">
               <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
@@ -385,14 +385,14 @@ function SettingsPage() {
                 onClick={() => setOtpPurpose(null)}
                 disabled={otpLoading}
               >
-                Abbrechen
+                Cancel
               </Button>
               <Button
                 className="flex-1"
                 onClick={verifyOtp}
                 disabled={otpLoading || otpCode.length !== 6}
               >
-                {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Bestätigen"}
+                {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm"}
               </Button>
             </div>
             <button
@@ -400,13 +400,13 @@ function SettingsPage() {
               onClick={() => startOtp(otpPurpose)}
               disabled={otpSending}
             >
-              Code erneut senden
+              Resend code
             </button>
           </div>
         </div>
       )}
 
-      {/* Delete confirm — 3 steps: accept → swipe → code → final swipe */}
+      {/* Delete confirm — 3 steps: swipe → code → final swipe */}
       {deleteOpen && (
         <div
           className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
@@ -418,7 +418,7 @@ function SettingsPage() {
           >
             <div className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-5 w-5" />
-              <h2 className="text-lg font-bold">Account wirklich löschen?</h2>
+              <h2 className="text-lg font-bold">Delete account?</h2>
             </div>
 
             {/* Step indicator */}
@@ -441,35 +441,12 @@ function SettingsPage() {
             {deleteStep === "accept" && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Diese Aktion ist <strong>endgültig</strong> und kann nicht rückgängig gemacht werden.
+                  This action is <strong>permanent</strong> and cannot be undone. All your data will be deleted.
                 </p>
-                <label className="flex items-start gap-3 rounded-2xl bg-secondary/40 p-3">
-                  <input
-                    type="checkbox"
-                    checked={accept1}
-                    onChange={(e) => setAccept1(e.target.checked)}
-                    className="mt-1 h-4 w-4 accent-destructive"
-                  />
-                  <span className="text-xs">
-                    Ich verstehe, dass alle meine Trades, Accounts und Statistiken dauerhaft gelöscht werden.
-                  </span>
-                </label>
-                <label className="flex items-start gap-3 rounded-2xl bg-secondary/40 p-3">
-                  <input
-                    type="checkbox"
-                    checked={accept2}
-                    onChange={(e) => setAccept2(e.target.checked)}
-                    className="mt-1 h-4 w-4 accent-destructive"
-                  />
-                  <span className="text-xs">
-                    Ich verstehe, dass alle meine Community-Nachrichten und Mitgliedschaften gelöscht werden.
-                  </span>
-                </label>
                 <SwipeConfirm
-                  label="→ Swipe um Code anzufordern"
-                  confirmedLabel="Code gesendet"
+                  label="→ Swipe to request code"
+                  confirmedLabel="Code sent"
                   loading={deleteOtpSending}
-                  disabled={!accept1 || !accept2}
                   onConfirm={async () => { await sendDeleteCode().catch(() => {}); }}
                 />
                 <Button
@@ -478,7 +455,7 @@ function SettingsPage() {
                   onClick={() => setDeleteOpen(false)}
                   disabled={deleteOtpSending}
                 >
-                  Abbrechen
+                  Cancel
                 </Button>
               </>
             )}
@@ -486,7 +463,7 @@ function SettingsPage() {
             {deleteStep === "code" && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Wir haben einen 6-stelligen Code an <strong>{profile?.email}</strong> gesendet. Gib ihn ein, um fortzufahren.
+                  We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it to continue.
                 </p>
                 <div className="flex justify-center py-2">
                   <InputOTP maxLength={6} value={deleteOtp} onChange={setDeleteOtp}>
@@ -503,14 +480,14 @@ function SettingsPage() {
                   onClick={verifyDeleteCode}
                   disabled={deleteOtpVerifying || deleteOtp.length !== 6}
                 >
-                  {deleteOtpVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Code bestätigen"}
+                  {deleteOtpVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm code"}
                 </Button>
                 <button
                   className="w-full text-center text-xs text-muted-foreground underline"
                   onClick={() => { sendDeleteCode().catch(() => {}); }}
                   disabled={deleteOtpSending}
                 >
-                  Code erneut senden
+                  Resend code
                 </button>
               </>
             )}
@@ -518,11 +495,11 @@ function SettingsPage() {
             {deleteStep === "final" && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Letzter Schritt: Swipe unten, um deinen Account <strong>endgültig</strong> zu löschen.
+                  Final step: swipe below to <strong>permanently</strong> delete your account.
                 </p>
                 <SwipeConfirm
-                  label="→ Swipe um endgültig zu löschen"
-                  confirmedLabel="Wird gelöscht…"
+                  label="→ Swipe to delete permanently"
+                  confirmedLabel="Deleting…"
                   loading={deleting}
                   onConfirm={async () => { await deleteAccount().catch(() => {}); }}
                 />
@@ -532,7 +509,7 @@ function SettingsPage() {
                   onClick={() => setDeleteOpen(false)}
                   disabled={deleting}
                 >
-                  Abbrechen
+                  Cancel
                 </Button>
               </>
             )}
@@ -542,3 +519,4 @@ function SettingsPage() {
     </div>
   );
 }
+
