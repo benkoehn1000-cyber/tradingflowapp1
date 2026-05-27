@@ -286,6 +286,7 @@ export type Database = {
           created_at: string
           currency: string | null
           display_name: string | null
+          display_name_change_count: number
           id: string
           is_online: boolean
           last_seen: string | null
@@ -294,6 +295,7 @@ export type Database = {
           onboarding_data: Json | null
           starting_balance: number | null
           subscription_tier: string
+          two_factor_email_enabled: boolean
           updated_at: string
           username: string | null
         }
@@ -306,6 +308,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           display_name?: string | null
+          display_name_change_count?: number
           id: string
           is_online?: boolean
           last_seen?: string | null
@@ -314,6 +317,7 @@ export type Database = {
           onboarding_data?: Json | null
           starting_balance?: number | null
           subscription_tier?: string
+          two_factor_email_enabled?: boolean
           updated_at?: string
           username?: string | null
         }
@@ -326,6 +330,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           display_name?: string | null
+          display_name_change_count?: number
           id?: string
           is_online?: boolean
           last_seen?: string | null
@@ -334,6 +339,7 @@ export type Database = {
           onboarding_data?: Json | null
           starting_balance?: number | null
           subscription_tier?: string
+          two_factor_email_enabled?: boolean
           updated_at?: string
           username?: string | null
         }
@@ -531,6 +537,7 @@ export type Database = {
     Functions: {
       contains_banned_word: { Args: { _text: string }; Returns: boolean }
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
+      delete_my_account: { Args: never; Returns: undefined }
       is_conv_admin: {
         Args: { _conv: string; _user: string }
         Returns: boolean
@@ -544,6 +551,7 @@ export type Database = {
         Args: { _conv: string; _user: string }
         Returns: boolean
       }
+      username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
