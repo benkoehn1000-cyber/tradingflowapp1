@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 import { Sparkles, Mail, Lock, Loader2, User, AtSign } from "lucide-react";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/login")({ component: LoginPage });
 
@@ -15,6 +17,9 @@ function LoginPage() {
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
+  const [twoFaEmail, setTwoFaEmail] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -51,8 +56,30 @@ function LoginPage() {
         }
         toast.success("Account erstellt!");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: signInData, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        const uid = signInData.user?.id;
+        if (uid) {
+          const { data: prof } = await supabase
+            .from("profiles")
+            .select("two_factor_email_enabled")
+            .eq("id", uid)
+            .maybeSingle();
+          if (prof?.two_factor_email_enabled) {
+            // Gate access: sign out, then send OTP for verification before letting them in
+            await supabase.auth.signOut();
+            const { error: otpErr } = await supabase.auth.signInWithOtp({
+              email,
+              options: { shouldCreateUser: false },
+            });
+            if (otpErr) throw otpErr;
+            setTwoFaEmail(email);
+            setOtpCode("");
+            toast.success("Code an " + email + " gesendet");
+            setLoading(false);
+            return;
+          }
+        }
       }
       navigate({ to: "/journal" });
     } catch (err) {
@@ -60,6 +87,30 @@ function LoginPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const verify2fa = async () => {
+    if (otpCode.length !== 6 || !twoFaEmail) return;
+    setOtpLoading(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email: twoFaEmail,
+      token: otpCode,
+      type: "email",
+    });
+    setOtpLoading(false);
+    if (error) return toast.error("Ungültiger Code");
+    setTwoFaEmail(null);
+    navigate({ to: "/journal" });
+  };
+
+  const resend2fa = async () => {
+    if (!twoFaEmail) return;
+    const { error } = await supabase.auth.signInWithOtp({
+      email: twoFaEmail,
+      options: { shouldCreateUser: false },
+    });
+    if (error) return toast.error(error.message);
+    toast.success("Code erneut gesendet");
   };
 
   const handleOAuth = async (provider: "google" | "apple") => {
@@ -197,6 +248,44 @@ function LoginPage() {
           </button>
         </div>
       </div>
+
+      {twoFaEmail && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => !otpLoading && setTwoFaEmail(null)}
+        >
+          <div
+            className="glass w-full max-w-sm space-y-4 rounded-3xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2">
+              <Mail className="h-5 w-5 text-primary" />
+              <h2 className="text-lg font-bold">Zwei-Faktor</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Wir haben einen 6-stelligen Code an <strong>{twoFaEmail}</strong> gesendet.
+            </p>
+            <div className="flex justify-center py-2">
+              <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
+                <InputOTPGroup>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <InputOTPSlot key={i} index={i} />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+            <Button onClick={verify2fa} disabled={otpLoading || otpCode.length !== 6} className="w-full">
+              {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Bestätigen & Einloggen"}
+            </Button>
+            <button
+              className="w-full text-center text-xs text-muted-foreground underline"
+              onClick={resend2fa}
+            >
+              Code erneut senden
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
