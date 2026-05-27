@@ -227,14 +227,14 @@ function SettingsPage() {
         </div>
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-sm text-muted-foreground">Verwalte deinen Account</p>
+          <p className="text-sm text-muted-foreground">Manage your account</p>
         </div>
       </div>
 
       {/* Profile */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <UserIcon className="h-4 w-4" /> Profil
+          <UserIcon className="h-4 w-4" /> Profile
         </div>
 
         <div className="space-y-1">
@@ -251,28 +251,28 @@ function SettingsPage() {
       {/* Email */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <Mail className="h-4 w-4" /> E-Mail
+          <Mail className="h-4 w-4" /> Email
         </div>
         <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">Deine E-Mail (nicht änderbar)</p>
+          <p className="text-xs text-muted-foreground">Your email (cannot be changed)</p>
           <p className="flex items-center gap-2 text-lg font-semibold">
             {profile?.email || "—"}
             <Lock className="h-3.5 w-3.5 text-muted-foreground" />
           </p>
           {emailVerified ? (
             <p className="flex items-center gap-1 text-xs text-emerald-400">
-              <CheckCircle2 className="h-3 w-3" /> Verifiziert
+              <CheckCircle2 className="h-3 w-3" /> Verified
             </p>
           ) : (
-            <p className="text-xs text-amber-400">Nicht verifiziert</p>
+            <p className="text-xs text-amber-400">Not verified</p>
           )}
         </div>
         {!emailVerified && (
           <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">Swipe zum Bestätigen — du bekommst einen 6-stelligen Code per E-Mail.</p>
+            <p className="text-xs text-muted-foreground">Swipe to confirm — you'll receive a 6-digit code by email.</p>
             <SwipeConfirm
-              label="→ Swipe um Code anzufordern"
-              confirmedLabel="Code gesendet"
+              label="→ Swipe to request code"
+              confirmedLabel="Code sent"
               loading={otpSending && otpPurpose === null}
               onConfirm={async () => { await startOtp("verify_email"); }}
             />
@@ -283,25 +283,25 @@ function SettingsPage() {
       {/* 2FA */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <ShieldCheck className="h-4 w-4" /> Zwei-Faktor (E-Mail)
+          <ShieldCheck className="h-4 w-4" /> Two-factor (email)
         </div>
         {twoFa ? (
           <>
             <p className="flex items-center gap-1 text-sm text-emerald-400">
-              <CheckCircle2 className="h-4 w-4" /> Aktiviert — du bekommst bei jedem Login einen Code per E-Mail.
+              <CheckCircle2 className="h-4 w-4" /> Enabled — you'll receive a code by email on every login.
             </p>
             <Button variant="outline" onClick={disable2fa} className="w-full">
-              Deaktivieren
+              Disable
             </Button>
           </>
         ) : (
           <>
             <p className="text-xs text-muted-foreground">
-              Schütze deinen Account: bei jedem Login wird ein 6-stelliger Code per E-Mail verlangt.
+              Protect your account: a 6-digit code will be required by email on every login.
             </p>
             <SwipeConfirm
-              label="→ Swipe um zu aktivieren"
-              confirmedLabel="Code gesendet"
+              label="→ Swipe to enable"
+              confirmedLabel="Code sent"
               loading={otpSending}
               onConfirm={async () => { await startOtp("enable_2fa"); }}
             />
@@ -312,19 +312,19 @@ function SettingsPage() {
       {/* Password */}
       <section className="glass-strong space-y-4 rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <Lock className="h-4 w-4" /> Passwort ändern
+          <Lock className="h-4 w-4" /> Change password
         </div>
         <div className="space-y-2">
-          <Label htmlFor="pw">Neues Passwort</Label>
-          <Input id="pw" type="password" placeholder="Mindestens 6 Zeichen" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          <Label htmlFor="pw">New password</Label>
+          <Input id="pw" type="password" placeholder="At least 6 characters" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="pw2">Passwort bestätigen</Label>
-          <Input id="pw2" type="password" placeholder="Wiederholen" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+          <Label htmlFor="pw2">Confirm password</Label>
+          <Input id="pw2" type="password" placeholder="Repeat" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
         </div>
         <SwipeConfirm
-          label="→ Swipe um Code anzufordern"
-          confirmedLabel="Code gesendet"
+          label="→ Swipe to request code"
+          confirmedLabel="Code sent"
           loading={otpSending}
           disabled={!newPassword || newPassword !== confirmPassword}
           onConfirm={async () => { await startOtp("change_password"); }}
@@ -333,23 +333,24 @@ function SettingsPage() {
 
       {/* Sign out */}
       <section className="glass-strong rounded-3xl p-6">
-        <Button onClick={signOut} variant="outline" className="w-full">
-          <LogOut className="mr-2 h-4 w-4" /> Abmelden
+        <Button onClick={signOut} variant="destructive" className="w-full">
+          <LogOut className="mr-2 h-4 w-4" /> Sign out
         </Button>
       </section>
 
       {/* Delete account */}
-      <section className="space-y-3 rounded-3xl border border-destructive/40 bg-destructive/5 p-6">
-        <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
-          <AlertTriangle className="h-4 w-4" /> Gefahrenzone
+      <section className="glass-strong space-y-3 rounded-3xl p-6 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15">
+          <AlertTriangle className="h-6 w-6 text-destructive" />
         </div>
-        <p className="text-xs text-muted-foreground">
-          Wenn du deinen Account löschst, werden alle deine Daten (Trades, Accounts, Nachrichten, Ziele) unwiderruflich entfernt.
+        <p className="text-sm text-muted-foreground">
+          If this account is deleted, all of your data will be deleted.
         </p>
         <Button variant="destructive" onClick={openDelete} className="w-full">
-          <Trash2 className="mr-2 h-4 w-4" /> Account löschen
+          <Trash2 className="mr-2 h-4 w-4" /> Delete account
         </Button>
       </section>
+
 
       {/* OTP modal */}
       {otpPurpose && (
