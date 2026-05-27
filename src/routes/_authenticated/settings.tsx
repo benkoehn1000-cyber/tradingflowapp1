@@ -509,7 +509,7 @@ function SettingsPage() {
                 </Button>
                 <button
                   className="w-full text-center text-xs text-muted-foreground underline"
-                  onClick={sendDeleteCode}
+                  onClick={() => { sendDeleteCode().catch(() => {}); }}
                   disabled={deleteOtpSending}
                 >
                   Code erneut senden
