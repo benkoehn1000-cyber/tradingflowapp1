@@ -111,10 +111,8 @@ function DashboardPage() {
 
   const activeAccount =
     accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null;
-  const accountLimit = isPro ? 5 : Math.max(1, profile?.account_limit ?? 1);
-  const accountIndex = activeAccount
-    ? accounts.findIndex((a) => a.id === activeAccount.id) + 1
-    : 0;
+  const accountLimit = Math.max(5, profile?.account_limit ?? 5);
+
 
   const hasAccount = !!activeAccount;
   const currency = activeAccount?.currency ?? "EUR";
