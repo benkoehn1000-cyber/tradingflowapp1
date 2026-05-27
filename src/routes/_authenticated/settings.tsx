@@ -349,7 +349,7 @@ function SettingsPage() {
         <p className="text-xs text-muted-foreground">
           Wenn du deinen Account löschst, werden alle deine Daten (Trades, Accounts, Nachrichten, Ziele) unwiderruflich entfernt.
         </p>
-        <Button variant="destructive" onClick={() => setDeleteOpen(true)} className="w-full">
+        <Button variant="destructive" onClick={openDelete} className="w-full">
           <Trash2 className="mr-2 h-4 w-4" /> Account löschen
         </Button>
       </section>
