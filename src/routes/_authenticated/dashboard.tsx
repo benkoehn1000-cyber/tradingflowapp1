@@ -364,7 +364,7 @@ function DashboardPage() {
               >
                 <Plus className="mr-2 h-4 w-4" />
                 {atLimit && accounts.length >= 5
-                  ? "Unlock more for €0.99"
+                  ? "Unlock more for €0.49"
                   : "Create new account"}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -667,7 +667,7 @@ function DashboardPage() {
               ) : (
                 <Apple className="h-4 w-4 fill-black" />
               )}
-              {unlockLoading ? "Processing…" : "Unlock for €0.99 lifetime"}
+              {unlockLoading ? "Processing…" : "Unlock for €0.49 lifetime"}
             </button>
             <p className="mt-3 text-center text-[10px] text-muted-foreground">
               Billed through your Apple ID. One-time purchase.
