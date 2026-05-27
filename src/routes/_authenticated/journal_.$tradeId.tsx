@@ -268,7 +268,15 @@ function TradeDetailPage() {
           ) : (
             <>
               <button
-                onClick={() => setShareOpen(true)}
+                onClick={async () => {
+                  const url = `${window.location.origin}/share/${tradeId}`;
+                  try {
+                    await navigator.clipboard.writeText(url);
+                    toast.success("Link copied", { description: url });
+                  } catch {
+                    toast.message("Share link", { description: url });
+                  }
+                }}
                 className="flex items-center gap-1.5 rounded-2xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground active:scale-95 whitespace-nowrap"
               >
                 <Share className="h-3.5 w-3.5" /> Share Trade
