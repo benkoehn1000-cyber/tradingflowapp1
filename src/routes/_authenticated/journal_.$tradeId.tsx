@@ -528,57 +528,6 @@ function TradeDetailPage() {
         </div>
       )}
 
-
-      {/* Hidden share card — rendered offscreen, matches chat look */}
-      <div className="pointer-events-none fixed left-[-9999px] top-0" aria-hidden>
-        <div
-          ref={shareCardRef}
-          style={{ width: 360 }}
-        >
-          <SharedTradeCard
-            asset={trade.asset}
-            direction={trade.direction}
-            pnl={trade.pnl}
-            tradedAt={trade.traded_at}
-            imageUrl={trade.image_url}
-            imageCrossOrigin="anonymous"
-          />
-        </div>
-      </div>
-
-      {/* iOS-style action sheet */}
-      {shareOpen && (
-        <div className="fixed inset-0 z-[110] flex items-end justify-center bg-background/70 backdrop-blur-sm animate-fade-in" onClick={() => !shareBusy && setShareOpen(false)}>
-          <div className="w-full max-w-md p-3 pb-6 animate-slide-in-bottom" onClick={(e) => e.stopPropagation()}>
-            <div className="overflow-hidden rounded-2xl bg-card/95 backdrop-blur-xl">
-              <button
-                onClick={handleDownload}
-                disabled={!!shareBusy}
-                className="flex w-full items-center justify-center gap-2 px-4 py-4 text-[17px] font-medium text-foreground active:bg-secondary/60 disabled:opacity-50"
-              >
-                <Download className="h-5 w-5" />
-                {shareBusy === "download" ? "Saving…" : "Save Image"}
-              </button>
-              <div className="h-px bg-border/60" />
-              <button
-                onClick={handleCopy}
-                disabled={!!shareBusy}
-                className="flex w-full items-center justify-center gap-2 px-4 py-4 text-[17px] font-medium text-foreground active:bg-secondary/60 disabled:opacity-50"
-              >
-                <Copy className="h-5 w-5" />
-                {shareBusy === "copy" ? "Copying…" : "Copy Image"}
-              </button>
-            </div>
-            <button
-              onClick={() => setShareOpen(false)}
-              disabled={!!shareBusy}
-              className="mt-2 w-full rounded-2xl bg-card/95 backdrop-blur-xl px-4 py-4 text-[17px] font-semibold text-primary active:bg-secondary/60"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
