@@ -18,6 +18,8 @@ import {
   Sparkles,
   Check,
   Crown,
+  Loader2,
+  Apple,
 } from "lucide-react";
 
 import {
@@ -82,7 +84,10 @@ function DashboardPage() {
   const [range, setRange] = useState<Range>("1M");
   const [confirmReset, setConfirmReset] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [unlockOpen, setUnlockOpen] = useState(false);
+  const [unlockLoading, setUnlockLoading] = useState(false);
   const { isPro } = useSubscription();
+
 
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["profile", "me"],
@@ -111,10 +116,8 @@ function DashboardPage() {
 
   const activeAccount =
     accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null;
-  const accountLimit = isPro ? 5 : Math.max(1, profile?.account_limit ?? 1);
-  const accountIndex = activeAccount
-    ? accounts.findIndex((a) => a.id === activeAccount.id) + 1
-    : 0;
+  const accountLimit = Math.max(5, profile?.account_limit ?? 5);
+
 
   const hasAccount = !!activeAccount;
   const currency = activeAccount?.currency ?? "EUR";
@@ -332,12 +335,12 @@ function DashboardPage() {
                 className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-foreground transition active:scale-95 hover:bg-white/10"
               >
                 <span className="max-w-[80px] truncate">{activeAccount?.name ?? "Account"}</span>
-                <span className="tabular-nums text-muted-foreground">{accountIndex}/{accountLimit}</span>
+                <span className="tabular-nums text-muted-foreground">{accounts.length}/5</span>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
               <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Switch account ({accounts.length}/{accountLimit})
+                Switch account ({accounts.length}/5)
               </DropdownMenuLabel>
               {accounts.map((a) => (
                 <DropdownMenuItem
@@ -350,9 +353,19 @@ function DashboardPage() {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => (atLimit ? (isPro ? toast.error(`Max ${accountLimit} accounts`) : openPaywall("accounts")) : setCreateOpen(true))}>
+              <DropdownMenuItem
+                onClick={() =>
+                  atLimit
+                    ? accounts.length >= 5
+                      ? setUnlockOpen(true)
+                      : openPaywall("accounts")
+                    : setCreateOpen(true)
+                }
+              >
                 <Plus className="mr-2 h-4 w-4" />
-                Create new account
+                {atLimit && accounts.length >= 5
+                  ? "Unlock more for €0.99"
+                  : "Create new account"}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -609,6 +622,57 @@ function DashboardPage() {
               queryClient.invalidateQueries({ queryKey: ["accounts"] });
             }}
           />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={unlockOpen} onOpenChange={setUnlockOpen}>
+        <DialogContent className="overflow-hidden border-white/10 bg-card p-0 sm:max-w-sm">
+          <div className="relative overflow-hidden bg-gradient-to-br from-primary/30 via-primary/10 to-transparent px-6 pt-7 pb-5">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,oklch(0.78_0.18_155/0.25),transparent_60%)]" />
+            <div className="relative">
+              <h2 className="text-2xl font-bold tracking-tight">Need more accounts?</h2>
+              <p className="mt-1 text-[13px] text-muted-foreground">
+                You already have 5 accounts. Unlock unlimited accounts for a one-time payment.
+              </p>
+            </div>
+          </div>
+          <div className="px-6 pb-6 pt-5">
+            <button
+              onClick={async () => {
+                setUnlockLoading(true);
+                try {
+                  const { data: u } = await supabase.auth.getUser();
+                  if (!u.user) { toast.error("Please sign in first"); return; }
+                  const { error } = await supabase
+                    .from("profiles")
+                    .update({ account_limit: 20 })
+                    .eq("id", u.user.id);
+                  if (error) throw error;
+                  toast.success("Unlocked! You can now create more accounts.");
+                  setUnlockOpen(false);
+                  queryClient.invalidateQueries({ queryKey: ["profile"] });
+                } catch (e) {
+                  toast.error("Something went wrong", {
+                    description: e instanceof Error ? e.message : "Please try again.",
+                  });
+                } finally {
+                  setUnlockLoading(false);
+                }
+              }}
+              disabled={unlockLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98] disabled:opacity-60"
+            >
+              {unlockLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Apple className="h-4 w-4 fill-black" />
+              )}
+              {unlockLoading ? "Processing…" : "Unlock for €0.99 lifetime"}
+            </button>
+            <p className="mt-3 text-center text-[10px] text-muted-foreground">
+              Billed through your Apple ID. One-time purchase.
+            </p>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
