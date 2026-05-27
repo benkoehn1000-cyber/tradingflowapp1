@@ -207,31 +207,6 @@ function SettingsPage() {
           </p>
         </div>
 
-        <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">Anzeigename</p>
-          <p className="text-lg font-semibold">{profile?.display_name || "—"}</p>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="name">
-            Anzeigename ändern
-            <span className="ml-1 text-xs text-muted-foreground">
-              {canChangeName ? "(nur einmal möglich)" : "(bereits geändert)"}
-            </span>
-          </Label>
-          <div className="flex gap-2">
-            <Input
-              id="name"
-              placeholder="Neuer Anzeigename"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              disabled={!canChangeName}
-            />
-            <Button onClick={saveName} disabled={savingName || !displayName.trim() || !canChangeName}>
-              Speichern
-            </Button>
-          </div>
-        </div>
       </section>
 
       {/* Email */}
