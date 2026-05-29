@@ -444,10 +444,29 @@ function SettingsPage() {
                 <p className="text-sm text-muted-foreground">
                   This action is <strong>permanent</strong> and cannot be undone. All your data will be deleted.
                 </p>
+                <div className="space-y-3 rounded-2xl bg-secondary/40 p-4">
+                  <label className="flex cursor-pointer items-start gap-3 text-sm">
+                    <Checkbox
+                      checked={accept1}
+                      onCheckedChange={(v) => setAccept1(v === true)}
+                      className="mt-0.5"
+                    />
+                    <span>I accept that all of my data, including trades, journal entries and statistics, will be permanently deleted.</span>
+                  </label>
+                  <label className="flex cursor-pointer items-start gap-3 text-sm">
+                    <Checkbox
+                      checked={accept2}
+                      onCheckedChange={(v) => setAccept2(v === true)}
+                      className="mt-0.5"
+                    />
+                    <span>I accept that my community messages, groups and shared content will be removed and this action cannot be reversed.</span>
+                  </label>
+                </div>
                 <SwipeConfirm
                   label="→ Swipe to request code"
                   confirmedLabel="Code sent"
                   loading={deleteOtpSending}
+                  disabled={!accept1 || !accept2}
                   onConfirm={async () => { await sendDeleteCode().catch(() => {}); }}
                 />
                 <Button
