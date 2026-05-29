@@ -9,6 +9,7 @@ export type Conversation = {
   image_url: string | null;
   description: string | null;
   visibility: "public" | "private" | "invite_only";
+  write_policy: "all_members" | "admins_only";
   owner_id: string | null;
   created_at: string;
 };

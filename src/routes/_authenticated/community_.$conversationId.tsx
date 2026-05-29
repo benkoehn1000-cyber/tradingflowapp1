@@ -349,7 +349,16 @@ function ConversationView() {
         </div>
       )}
 
-      {/* Input */}
+      {/* Read-only banner */}
+      {conv?.write_policy === "admins_only" &&
+        !["owner", "admin", "mod"].includes(
+          members.find((m) => m.user_id === userId)?.role ?? "",
+        ) ? (
+        <div className="glass-strong border-t border-border/40 px-4 py-3 text-center text-xs text-muted-foreground">
+          🔒 This group is read-only — only admins can send messages.
+        </div>
+      ) : (
+      /* Input */
       <div className="glass-strong border-t border-border/40 px-3 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
         {showEmoji && (
           <div className="mb-2 flex flex-wrap gap-2 rounded-2xl border border-border/40 bg-card p-2">
@@ -426,6 +435,7 @@ function ConversationView() {
           </button>
         </div>
       </div>
+      )}
 
       {/* Action sheet */}
       {actionMsg && (
