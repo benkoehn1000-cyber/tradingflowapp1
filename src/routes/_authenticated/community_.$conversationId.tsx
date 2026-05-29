@@ -435,6 +435,7 @@ function ConversationView() {
           </button>
         </div>
       </div>
+      )}
 
       {/* Action sheet */}
       {actionMsg && (
