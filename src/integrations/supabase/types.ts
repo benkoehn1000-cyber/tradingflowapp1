@@ -120,6 +120,7 @@ export type Database = {
           type: string
           updated_at: string
           visibility: string
+          write_policy: string
         }
         Insert: {
           created_at?: string
@@ -131,6 +132,7 @@ export type Database = {
           type: string
           updated_at?: string
           visibility?: string
+          write_policy?: string
         }
         Update: {
           created_at?: string
@@ -142,6 +144,7 @@ export type Database = {
           type?: string
           updated_at?: string
           visibility?: string
+          write_policy?: string
         }
         Relationships: []
       }
@@ -537,6 +540,7 @@ export type Database = {
     Functions: {
       contains_banned_word: { Args: { _text: string }; Returns: boolean }
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
+      conv_write_policy: { Args: { _conv: string }; Returns: string }
       delete_my_account: { Args: never; Returns: undefined }
       is_conv_admin: {
         Args: { _conv: string; _user: string }
@@ -550,6 +554,10 @@ export type Database = {
       is_conv_muted: {
         Args: { _conv: string; _user: string }
         Returns: boolean
+      }
+      transfer_group_ownership: {
+        Args: { _conv: string; _new_owner: string }
+        Returns: undefined
       }
       username_available: { Args: { _username: string }; Returns: boolean }
     }
