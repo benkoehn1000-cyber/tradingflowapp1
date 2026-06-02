@@ -310,7 +310,7 @@ function DashboardPage() {
         </div>
         <Dialog open>
           <DialogContent
-            className="mx-4 w-auto max-w-md overflow-hidden rounded-3xl border-white/10 bg-card p-0 [&>button]:hidden"
+            className="mx-2 w-auto max-w-md overflow-hidden rounded-3xl border-white/10 bg-card p-0 [&>button]:hidden"
             onPointerDownOutside={(e) => e.preventDefault()}
             onEscapeKeyDown={(e) => e.preventDefault()}
           >
