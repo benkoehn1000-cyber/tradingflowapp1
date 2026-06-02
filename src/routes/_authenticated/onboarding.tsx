@@ -419,7 +419,7 @@ function OnboardingPage() {
       </div>
 
       <div className="mt-auto pt-8">
-        {(isAccountStep || isGoalStep || current?.multi) && (
+        {(isGoalStep || current?.multi) && (
           <button
             onClick={next}
             disabled={!canNext}
