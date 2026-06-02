@@ -65,6 +65,9 @@ type Profile = {
   display_name: string | null;
   active_account_id: string | null;
   account_limit: number | null;
+  username: string | null;
+  birthdate: string | null;
+  country: string | null;
 };
 
 type Account = {
