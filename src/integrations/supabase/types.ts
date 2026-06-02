@@ -286,6 +286,8 @@ export type Database = {
           account_reset_at: string | null
           active_account_id: string | null
           avatar_url: string | null
+          birthdate: string | null
+          country: string | null
           created_at: string
           currency: string | null
           display_name: string | null
@@ -308,6 +310,8 @@ export type Database = {
           account_reset_at?: string | null
           active_account_id?: string | null
           avatar_url?: string | null
+          birthdate?: string | null
+          country?: string | null
           created_at?: string
           currency?: string | null
           display_name?: string | null
@@ -330,6 +334,8 @@ export type Database = {
           account_reset_at?: string | null
           active_account_id?: string | null
           avatar_url?: string | null
+          birthdate?: string | null
+          country?: string | null
           created_at?: string
           currency?: string | null
           display_name?: string | null
