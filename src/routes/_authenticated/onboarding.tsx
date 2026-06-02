@@ -325,62 +325,7 @@ function OnboardingPage() {
         key={step}
         className={direction === 1 ? "animate-fade-in" : "animate-fade-in"}
       >
-        {isAccountStep ? (
-          <>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Create your account</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Set up your trading account. You can change this later.
-            </p>
-
-            <div className="mt-8 space-y-5">
-              <Field label="Account name">
-                <div className="relative">
-                  <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    value={accountName}
-                    onChange={(e) => setAccountName(e.target.value)}
-                    placeholder="e.g. Main Account"
-                    className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </Field>
-
-              <Field label="Starting balance">
-                <div className="relative">
-                  <Wallet className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    inputMode="decimal"
-                    value={balance}
-                    onChange={(e) => setBalance(e.target.value.replace(",", "."))}
-                    placeholder="10000"
-                    className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-20 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                  />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
-                    {currency}
-                  </span>
-                </div>
-              </Field>
-
-              <Field label="Currency">
-                <div className="grid grid-cols-5 gap-2">
-                  {CURRENCIES.map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => setCurrency(c)}
-                      className={`rounded-2xl border py-3 text-sm font-medium transition-all active:scale-[0.98] ${
-                        currency === c
-                          ? "border-primary bg-primary/10 text-foreground"
-                          : "border-border bg-secondary/40 text-muted-foreground"
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              </Field>
-            </div>
-          </>
-        ) : isGoalStep ? (
+        {isGoalStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">Set your first goal</h1>
             <p className="mt-2 text-sm text-muted-foreground">
