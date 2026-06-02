@@ -69,22 +69,23 @@ export function HardPaywall({ onSubscribed, showSignOut = true }: Props) {
         </p>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-5 grid flex-1 grid-cols-3 gap-2 content-center">
         {features.map((f) => {
           const Icon = f.icon;
           return (
             <div
               key={f.text}
-              className="flex items-center gap-2 rounded-xl border border-border/60 bg-secondary/30 px-2.5 py-2"
+              className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/60 bg-secondary/30 p-2 text-center"
             >
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-                <Icon className="h-3 w-3" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                <Icon className="h-4 w-4" />
               </div>
-              <span className="text-[11px] leading-tight text-foreground">{f.text}</span>
+              <span className="text-[10px] font-medium leading-tight text-foreground">{f.text}</span>
             </div>
           );
         })}
       </div>
+
 
       <div className="mt-4 space-y-2">
         <button
