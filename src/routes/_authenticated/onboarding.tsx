@@ -239,7 +239,6 @@ function OnboardingPage() {
 
   if (finalizing) {
     const reveal = [
-      { key: "account", value: `${accountName} · ${balanceNum.toLocaleString()} ${currency}` },
       ...allPicked,
       { key: "goal", value: `${goalText} · ${goalDays}d` },
     ];
