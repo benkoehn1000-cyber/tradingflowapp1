@@ -2,9 +2,9 @@ import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@ta
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
-import { UpgradeBanner } from "@/components/UpgradeBanner";
 import { PaywallModal } from "@/components/PaywallModal";
-import { ProTeaserModal, openProTeaser } from "@/components/ProTeaserModal";
+import { ProTeaserModal } from "@/components/ProTeaserModal";
+import { HardPaywall } from "@/components/HardPaywall";
 import { useSubscription } from "@/hooks/use-subscription";
 import { Loader2 } from "lucide-react";
 
@@ -45,15 +45,7 @@ function AuthLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { isPro, loading: subLoading } = useSubscription();
-  useEffect(() => {
-    if (!ready || subLoading || isPro || isOnboarding || needsOnboarding) return;
-    const KEY = "zt_paywall_shown";
-    if (sessionStorage.getItem(KEY)) return;
-    sessionStorage.setItem(KEY, "1");
-    const t = setTimeout(() => openProTeaser(), 800);
-    return () => clearTimeout(t);
-  }, [ready, subLoading, isPro, isOnboarding, needsOnboarding]);
+  const { isPro, loading: subLoading, refresh } = useSubscription();
 
   // Persist last visited route so refresh / re-open returns to the same page
   useEffect(() => {
@@ -63,16 +55,22 @@ function AuthLayout() {
     localStorage.setItem("tj_last_route", `${window.location.pathname}${window.location.search}`);
   }, [location.pathname, isOnboarding]);
 
-  if (!ready) {
+  if (!ready || subLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
     );
   }
+
+  // Hard paywall: must subscribe to use the app. Onboarding still runs first
+  // (it ends with its own paywall step that flips the user to Pro).
+  if (!isOnboarding && !needsOnboarding && !isPro) {
+    return <HardPaywall onSubscribed={() => refresh()} />;
+  }
+
   return (
     <div className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
-      {!isOnboarding && !needsOnboarding && !isConversation && <UpgradeBanner />}
       <Outlet />
       {!isOnboarding && !needsOnboarding && !isConversation && <BottomNav />}
       <PaywallModal />
