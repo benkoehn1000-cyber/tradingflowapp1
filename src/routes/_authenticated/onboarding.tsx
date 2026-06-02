@@ -139,8 +139,7 @@ function OnboardingPage() {
   const [buildIndex, setBuildIndex] = useState(0);
   const [buildDone, setBuildDone] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
-  const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
-  const [subscribing, setSubscribing] = useState(false);
+
 
   // Goal
   const [goalText, setGoalText] = useState("");
