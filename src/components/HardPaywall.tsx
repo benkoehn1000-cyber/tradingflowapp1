@@ -10,6 +10,7 @@ import {
   Sparkles,
   Crown,
   LogOut,
+  Bell,
 } from "lucide-react";
 
 type Props = {
@@ -27,6 +28,7 @@ export function HardPaywall({ onSubscribed, showSignOut = true }: Props) {
     { icon: TrendingUp, text: "Personalized coaching insights" },
     { icon: ShieldCheck, text: "Discipline & risk tracking" },
     { icon: Sparkles, text: "All future Pro features" },
+    { icon: Bell, text: "Smart trade alerts" },
   ];
 
   const subscribe = async () => {
