@@ -30,7 +30,7 @@ const QUESTIONS: Question[] = [
     section: "1",
     sectionLabel: "Basic Setup",
     title: "How long have you been trading?",
-    multi: false,
+    multi: true,
     options: ["I'm completely new", "Less than 6 months", "6–24 months", "2+ years"],
   },
   {
@@ -48,7 +48,7 @@ const QUESTIONS: Question[] = [
     section: "2",
     sectionLabel: "Pain Points",
     title: "What is your biggest challenge in trading right now?",
-    multi: false,
+    multi: true,
     options: [
       "I lose money consistently",
       "I don't have a clear strategy",
@@ -62,7 +62,7 @@ const QUESTIONS: Question[] = [
     section: "2",
     sectionLabel: "Pain Points",
     title: "Which mistake happens most often to you?",
-    multi: false,
+    multi: true,
     options: [
       "Entering too early",
       "Exiting too early",
@@ -76,7 +76,7 @@ const QUESTIONS: Question[] = [
     section: "2",
     sectionLabel: "Pain Points",
     title: "How disciplined are you with your trading rules?",
-    multi: false,
+    multi: true,
     options: ["I rarely follow them", "I break them often", "Sometimes", "Mostly yes", "Always"],
   },
   {
@@ -84,7 +84,7 @@ const QUESTIONS: Question[] = [
     section: "2",
     sectionLabel: "Pain Points",
     title: "What usually happens after a losing trade?",
-    multi: false,
+    multi: true,
     options: [
       "I get emotional and trade again",
       "I try to recover losses immediately",
@@ -100,7 +100,7 @@ const QUESTIONS: Question[] = [
     sectionLabel: "Who You Are",
     title: "Which trader do you want to become?",
     subtitle: "Choose the identity that fits you most.",
-    multi: false,
+    multi: true,
     options: [
       "The disciplined professional",
       "The patient strategist",
