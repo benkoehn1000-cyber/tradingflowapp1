@@ -411,24 +411,17 @@ function OnboardingPage() {
       </div>
 
       <div className="mt-auto pt-8">
-        {(isGoalStep || current?.multi) && (
-          <button
-            onClick={next}
-            disabled={!canNext}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-40"
-          >
-            {isLast ? "Finish" : "Continue"}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        )}
-        {current?.multi && (
+        <button
+          onClick={next}
+          disabled={!canNext}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-40"
+        >
+          {isLast ? "Finish" : "Continue"}
+          <ArrowRight className="h-4 w-4" />
+        </button>
+        {current && (
           <p className="mt-3 text-center text-[11px] text-muted-foreground">
             Multiple selection allowed
-          </p>
-        )}
-        {current && !current.multi && (
-          <p className="text-center text-[11px] text-muted-foreground">
-            Tap an answer to continue
           </p>
         )}
       </div>
