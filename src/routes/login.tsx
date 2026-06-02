@@ -135,7 +135,7 @@ function LoginPage() {
           <Sparkles className="h-8 w-8 text-primary" />
         </div>
         <h1 className="text-4xl font-bold tracking-tight">
-          Trade<span className="text-gradient">Journey</span>
+          Trading <span className="text-gradient">Flow</span>
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">AI Powered Trading Journey</p>
       </div>
