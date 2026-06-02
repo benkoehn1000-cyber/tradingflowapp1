@@ -1,0 +1,158 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import {
+  ArrowRight,
+  Brain,
+  BarChart3,
+  TrendingUp,
+  ShieldCheck,
+  Sparkles,
+  Crown,
+  LogOut,
+} from "lucide-react";
+
+type Props = {
+  onSubscribed?: () => void;
+  showSignOut?: boolean;
+};
+
+export function HardPaywall({ onSubscribed, showSignOut = true }: Props) {
+  const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
+  const [loading, setLoading] = useState(false);
+
+  const features = [
+    { icon: Brain, text: "Unlimited AI trade analysis" },
+    { icon: BarChart3, text: "Advanced journal & analytics" },
+    { icon: TrendingUp, text: "Personalized coaching insights" },
+    { icon: ShieldCheck, text: "Discipline & risk tracking" },
+    { icon: Sparkles, text: "All future Pro features" },
+  ];
+
+  const subscribe = async () => {
+    setLoading(true);
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) throw new Error("Not authenticated");
+      const { error } = await supabase
+        .from("profiles")
+        .update({ subscription_tier: "pro" })
+        .eq("id", u.user.id);
+      if (error) throw error;
+      toast.success("Welcome to Trading Flow Pro");
+      onSubscribed?.();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Subscription failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = "/login";
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col px-6 pt-12 pb-8">
+      <div className="flex flex-col items-center text-center">
+        <div className="relative mb-6">
+          <div className="absolute inset-0 rounded-full bg-primary/25 blur-2xl" />
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10">
+            <Crown className="h-7 w-7 text-primary" />
+          </div>
+        </div>
+        <p className="text-xs uppercase tracking-[0.2em] text-primary">Trading Flow Pro</p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight">Unlock your full edge</h1>
+        <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+          A subscription is required to use Trading Flow. Choose a plan to continue.
+        </p>
+      </div>
+
+      <div className="mt-8 space-y-2.5">
+        {features.map((f) => {
+          const Icon = f.icon;
+          return (
+            <div
+              key={f.text}
+              className="flex items-center gap-3 rounded-2xl border border-border/60 bg-secondary/30 px-4 py-3"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary">
+                <Icon className="h-4 w-4" />
+              </div>
+              <span className="text-sm text-foreground">{f.text}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-8 space-y-3">
+        <button
+          onClick={() => setPlan("yearly")}
+          className={`relative w-full rounded-2xl border p-4 text-left transition-all active:scale-[0.99] ${
+            plan === "yearly" ? "border-primary bg-primary/10" : "border-border bg-secondary/30"
+          }`}
+        >
+          <div className="absolute -top-2 right-4 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+            Save 17%
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-semibold text-foreground">Yearly</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">$49.99 / year · $4.17 / mo</p>
+            </div>
+            <div className="text-right">
+              <p className="text-lg font-bold text-foreground">$49.99</p>
+              <p className="text-[11px] text-muted-foreground">per year</p>
+            </div>
+          </div>
+        </button>
+
+        <button
+          onClick={() => setPlan("monthly")}
+          className={`w-full rounded-2xl border p-4 text-left transition-all active:scale-[0.99] ${
+            plan === "monthly" ? "border-primary bg-primary/10" : "border-border bg-secondary/30"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-semibold text-foreground">Monthly</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Flexible, cancel anytime</p>
+            </div>
+            <div className="text-right">
+              <p className="text-lg font-bold text-foreground">$4.99</p>
+              <p className="text-[11px] text-muted-foreground">per month</p>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <div className="mt-auto pt-8">
+        <button
+          onClick={subscribe}
+          disabled={loading}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-60"
+        >
+          {loading
+            ? "Processing…"
+            : plan === "yearly"
+              ? "Continue · $49.99 / year"
+              : "Continue · $4.99 / month"}
+          <ArrowRight className="h-4 w-4" />
+        </button>
+        <p className="mt-3 text-center text-[11px] text-muted-foreground">
+          Billed in USD. Cancel anytime from settings.
+        </p>
+        {showSignOut && (
+          <button
+            onClick={signOut}
+            className="mx-auto mt-5 flex items-center gap-2 text-[11px] text-muted-foreground transition-all hover:text-foreground"
+          >
+            <LogOut className="h-3 w-3" />
+            Sign out
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
