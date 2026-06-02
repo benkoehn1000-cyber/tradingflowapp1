@@ -10,6 +10,7 @@ import {
   Sparkles,
   Crown,
   LogOut,
+  Bell,
 } from "lucide-react";
 
 type Props = {
