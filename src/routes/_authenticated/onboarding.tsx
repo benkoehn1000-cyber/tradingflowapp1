@@ -121,14 +121,28 @@ const QUESTIONS: Question[] = [
 const GOAL_STEP = QUESTIONS.length;
 const TOTAL_STEPS = QUESTIONS.length + 1;
 
+type BuildStep = { label: string; icon: React.ComponentType<{ className?: string }>; ms: number };
+
+const BUILD_STEPS: BuildStep[] = [
+  { label: "Analyzing your answers", icon: Brain, ms: 1800 },
+  { label: "Identifying your trader profile", icon: Target, ms: 1700 },
+  { label: "Calibrating risk preferences", icon: ShieldCheck, ms: 1600 },
+  { label: "Configuring your AI coach", icon: Sparkles, ms: 1900 },
+  { label: "Preparing your journal", icon: LineChart, ms: 1500 },
+  { label: "Finalizing Trading Flow", icon: Zap, ms: 1500 },
+];
+
 function OnboardingPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [finalizing, setFinalizing] = useState(false);
-  const [revealCount, setRevealCount] = useState(0);
-  const [phase, setPhase] = useState<"reveal" | "loading" | "done">("reveal");
+  const [buildIndex, setBuildIndex] = useState(0);
+  const [buildDone, setBuildDone] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
+  const [subscribing, setSubscribing] = useState(false);
 
   // Goal
   const [goalText, setGoalText] = useState("");
@@ -143,14 +157,9 @@ function OnboardingPage() {
     : selected.length > 0;
   const isLast = isGoalStep;
 
-  // Section metadata for the current step
   const sectionInfo = isGoalStep
     ? { num: "3", label: "Your Goal" }
     : { num: current!.section, label: current!.sectionLabel };
-
-  const allPicked = QUESTIONS.flatMap((q) =>
-    (answers[q.key] ?? []).map((v) => ({ key: q.key, value: v })),
-  );
 
   const toggle = (opt: string) => {
     if (!current) return;
@@ -166,28 +175,12 @@ function OnboardingPage() {
     });
   };
 
-
-  const next = async () => {
-    if (!canNext) return;
-    if (!isLast) {
-      setDirection(1);
-      setStep(step + 1);
-      return;
+  const runBuild = async () => {
+    for (let i = 0; i < BUILD_STEPS.length; i++) {
+      setBuildIndex(i);
+      await new Promise((r) => setTimeout(r, BUILD_STEPS[i].ms));
     }
-    setFinalizing(true);
-    setPhase("reveal");
-    setRevealCount(0);
-
-    const reveal = [
-      ...allPicked,
-      { key: "goal", value: `${goalText} · ${goalDays}d` },
-    ];
-    for (let i = 1; i <= reveal.length; i++) {
-      await new Promise((r) => setTimeout(r, 130));
-      setRevealCount(i);
-    }
-    await new Promise((r) => setTimeout(r, 500));
-    setPhase("loading");
+    setBuildDone(true);
 
     try {
       const { data: userData } = await supabase.auth.getUser();
@@ -196,10 +189,7 @@ function OnboardingPage() {
 
       const { error: pErr } = await supabase
         .from("profiles")
-        .update({
-          onboarding_completed: true,
-          onboarding_data: answers,
-        })
+        .update({ onboarding_completed: true, onboarding_data: answers })
         .eq("id", uid);
       if (pErr) throw pErr;
 
@@ -212,15 +202,23 @@ function OnboardingPage() {
         })
         .eq("user_id", uid);
       if (gErr) throw gErr;
-
-      await new Promise((r) => setTimeout(r, 1100));
-      setPhase("done");
-      await new Promise((r) => setTimeout(r, 900));
-      navigate({ to: "/dashboard" });
     } catch (err) {
-      setFinalizing(false);
       toast.error(err instanceof Error ? err.message : "Save failed");
     }
+
+    await new Promise((r) => setTimeout(r, 800));
+    setShowPaywall(true);
+  };
+
+  const next = async () => {
+    if (!canNext) return;
+    if (!isLast) {
+      setDirection(1);
+      setStep(step + 1);
+      return;
+    }
+    setFinalizing(true);
+    runBuild();
   };
 
   const back = () => {
@@ -229,56 +227,118 @@ function OnboardingPage() {
     setStep(step - 1);
   };
 
-
+  const subscribe = async () => {
+    setSubscribing(true);
+    await new Promise((r) => setTimeout(r, 700));
+    navigate({ to: "/dashboard" });
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
 
+  if (showPaywall) {
+    return <Paywall plan={plan} setPlan={setPlan} onSubscribe={subscribe} loading={subscribing} />;
+  }
+
   if (finalizing) {
-    const reveal = [
-      ...allPicked,
-      { key: "goal", value: `${goalText} · ${goalDays}d` },
-    ];
+    const total = BUILD_STEPS.length;
+    const progress = buildDone ? 100 : Math.round(((buildIndex + 0.5) / total) * 100);
+    const ActiveIcon = BUILD_STEPS[buildIndex].icon;
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10 text-center">
-        <div className="mb-10 flex max-w-sm flex-wrap justify-center gap-2">
-          {reveal.slice(0, revealCount).map((p, i) => (
-            <span
-              key={`${p.key}-${i}`}
-              className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-foreground animate-scale-in"
-            >
-              {p.value}
-            </span>
-          ))}
-        </div>
-        <div className="relative mb-6">
-          <div
-            className={`absolute inset-0 rounded-full blur-2xl transition-all duration-500 ${
-              phase === "done" ? "bg-emerald-500/40" : "bg-primary/30 animate-pulse"
-            }`}
-          />
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-full glass-strong">
-            {phase === "reveal" && <Sparkles className="h-9 w-9 text-primary animate-pulse" />}
-            {phase === "loading" && <Loader2 className="h-9 w-9 text-primary animate-spin" />}
-            {phase === "done" && (
-              <Check className="h-10 w-10 text-emerald-400 animate-scale-in" strokeWidth={3} />
-            )}
+      <div className="flex min-h-screen flex-col items-center justify-center px-8 py-12">
+        <div className="w-full max-w-sm">
+          {/* Hero icon */}
+          <div className="mb-12 flex justify-center">
+            <div className="relative">
+              <div className="absolute inset-0 rounded-full bg-primary/20 blur-3xl" />
+              <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-border/60 bg-secondary/40 backdrop-blur">
+                <ActiveIcon className="h-10 w-10 text-primary transition-all duration-700" />
+              </div>
+            </div>
+          </div>
+
+          {/* Title */}
+          <div className="text-center">
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              Building Trading Flow
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight">
+              Crafting your experience
+            </h2>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Take a breath. We're setting everything up for you.
+            </p>
+          </div>
+
+          {/* Progress bar */}
+          <div className="mt-10">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60 transition-all duration-700 ease-out"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
+              <span>{progress}%</span>
+              <span>
+                Step {Math.min(buildIndex + 1, total)} of {total}
+              </span>
+            </div>
+          </div>
+
+          {/* Step list */}
+          <div className="mt-10 space-y-3">
+            {BUILD_STEPS.map((s, i) => {
+              const Icon = s.icon;
+              const state =
+                i < buildIndex || buildDone ? "done" : i === buildIndex ? "active" : "pending";
+              return (
+                <div
+                  key={s.label}
+                  className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition-all duration-500 ${
+                    state === "active"
+                      ? "border-primary/40 bg-primary/5"
+                      : state === "done"
+                        ? "border-border/60 bg-secondary/30"
+                        : "border-border/40 bg-transparent opacity-50"
+                  }`}
+                >
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                      state === "done"
+                        ? "bg-emerald-500/15 text-emerald-400"
+                        : state === "active"
+                          ? "bg-primary/15 text-primary"
+                          : "bg-secondary text-muted-foreground"
+                    }`}
+                  >
+                    {state === "done" ? (
+                      <Check className="h-4 w-4" strokeWidth={3} />
+                    ) : (
+                      <Icon className={`h-4 w-4 ${state === "active" ? "animate-pulse" : ""}`} />
+                    )}
+                  </div>
+                  <span
+                    className={`text-sm ${
+                      state === "active"
+                        ? "font-semibold text-foreground"
+                        : state === "done"
+                          ? "text-foreground/80"
+                          : "text-muted-foreground"
+                    }`}
+                  >
+                    {s.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
-        <h2 className="text-2xl font-bold tracking-tight animate-fade-in">
-          {phase === "reveal" && "Your profile"}
-          {phase === "loading" && "Building Trading Flow for you"}
-          {phase === "done" && "Ready."}
-        </h2>
-        <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-          {phase === "reveal" && "Analyzing everything you told us…"}
-          {phase === "loading" && "Configuring the AI for you…"}
-          {phase === "done" && "Let's start with your first trade."}
-        </p>
       </div>
     );
   }
+
 
   return (
     <div className="flex min-h-screen flex-col px-5 pt-12 pb-8">
