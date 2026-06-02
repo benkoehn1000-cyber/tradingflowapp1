@@ -12,10 +12,8 @@ import {
   ShieldCheck,
   Sparkles,
   Zap,
-  TrendingUp,
-  BarChart3,
-  Crown,
 } from "lucide-react";
+import { HardPaywall } from "@/components/HardPaywall";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
