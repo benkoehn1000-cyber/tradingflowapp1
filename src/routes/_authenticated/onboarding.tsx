@@ -6,9 +6,15 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
-  Sparkles,
-  Loader2,
   Target,
+  Brain,
+  LineChart,
+  ShieldCheck,
+  Sparkles,
+  Zap,
+  TrendingUp,
+  BarChart3,
+  Crown,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
