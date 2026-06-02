@@ -99,7 +99,7 @@ function DashboardPage() {
       if (!u.user) return null;
       const { data } = await supabase
         .from("profiles")
-        .select("display_name, active_account_id, account_limit")
+        .select("display_name, active_account_id, account_limit, username, birthdate, country")
         .eq("id", u.user.id)
         .maybeSingle();
       return (data as Profile) ?? null;
