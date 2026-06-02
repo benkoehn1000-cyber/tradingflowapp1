@@ -22,7 +22,7 @@ export function BottomNav() {
   const { canAddTrade } = useSubscription();
 
   const handleAdd = () => {
-    haptic("impact");
+    haptic("selection");
     if (canAddTrade) navigate({ to: "/journal/new" });
     else openPaywall("trades");
   };
