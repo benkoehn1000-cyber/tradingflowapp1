@@ -113,13 +113,9 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY"];
-
-// Layout: [0]=Account, [1..Q]=Questions, [Q+1]=Goal (Section 3)
-const ACCOUNT_STEP = 0;
-const Q_OFFSET = 1;
-const GOAL_STEP = QUESTIONS.length + 1;
-const TOTAL_STEPS = QUESTIONS.length + 2;
+// Layout: [0..Q-1]=Questions, [Q]=Goal (Section 3). Account creation now happens on first dashboard visit.
+const GOAL_STEP = QUESTIONS.length;
+const TOTAL_STEPS = QUESTIONS.length + 1;
 
 function OnboardingPage() {
   const navigate = useNavigate();
@@ -130,41 +126,23 @@ function OnboardingPage() {
   const [revealCount, setRevealCount] = useState(0);
   const [phase, setPhase] = useState<"reveal" | "loading" | "done">("reveal");
 
-  // Account
-  const [accountName, setAccountName] = useState("");
-  const [balance, setBalance] = useState("");
-  const [currency, setCurrency] = useState("EUR");
-
   // Goal
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
 
-  const isAccountStep = step === ACCOUNT_STEP;
   const isGoalStep = step === GOAL_STEP;
-  const qIndex = step - Q_OFFSET;
-  const current = !isAccountStep && !isGoalStep ? QUESTIONS[qIndex] : null;
+  const current = !isGoalStep ? QUESTIONS[step] : null;
   const selected = current ? answers[current.key] ?? [] : [];
 
-  const balanceNum = Number(balance);
-  const accountValid =
-    accountName.trim().length >= 2 &&
-    balance.trim().length > 0 &&
-    !Number.isNaN(balanceNum) &&
-    balanceNum >= 0;
-
-  const canNext = isAccountStep
-    ? accountValid
-    : isGoalStep
-      ? goalText.trim().length > 2 && goalDays > 0
-      : selected.length > 0;
+  const canNext = isGoalStep
+    ? goalText.trim().length > 2 && goalDays > 0
+    : selected.length > 0;
   const isLast = isGoalStep;
 
   // Section metadata for the current step
-  const sectionInfo = isAccountStep
-    ? { num: "0", label: "Your Account" }
-    : isGoalStep
-      ? { num: "3", label: "Your Goal" }
-      : { num: current!.section, label: current!.sectionLabel };
+  const sectionInfo = isGoalStep
+    ? { num: "3", label: "Your Goal" }
+    : { num: current!.section, label: current!.sectionLabel };
 
   const allPicked = QUESTIONS.flatMap((q) =>
     (answers[q.key] ?? []).map((v) => ({ key: q.key, value: v })),
@@ -203,7 +181,6 @@ function OnboardingPage() {
     setRevealCount(0);
 
     const reveal = [
-      { key: "account", value: `${accountName} · ${balanceNum.toLocaleString()} ${currency}` },
       ...allPicked,
       { key: "goal", value: `${goalText} · ${goalDays}d` },
     ];
@@ -224,10 +201,6 @@ function OnboardingPage() {
         .update({
           onboarding_completed: true,
           onboarding_data: answers,
-          account_name: accountName.trim(),
-          starting_balance: balanceNum,
-          currency,
-          display_name: accountName.trim(),
         })
         .eq("id", uid);
       if (pErr) throw pErr;
@@ -245,7 +218,7 @@ function OnboardingPage() {
       await new Promise((r) => setTimeout(r, 1100));
       setPhase("done");
       await new Promise((r) => setTimeout(r, 900));
-      navigate({ to: "/journal" });
+      navigate({ to: "/dashboard" });
     } catch (err) {
       setFinalizing(false);
       toast.error(err instanceof Error ? err.message : "Save failed");
@@ -257,6 +230,8 @@ function OnboardingPage() {
     setDirection(-1);
     setStep(step - 1);
   };
+
+
 
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
