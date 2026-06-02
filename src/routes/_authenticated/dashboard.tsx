@@ -300,15 +300,30 @@ function DashboardPage() {
   const loaded = !profileLoading && !accountsLoading;
   const atLimit = accounts.length >= accountLimit;
 
-  // No-account state → inline account setup
+  // No-account state → popup over a blurred backdrop
   if (loaded && !hasAccount) {
     return (
-      <AccountSetup
-        onDone={() => {
-          queryClient.invalidateQueries({ queryKey: ["profile"] });
-          queryClient.invalidateQueries({ queryKey: ["accounts"] });
-        }}
-      />
+      <div className="relative min-h-screen">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
+          <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-success/10 blur-3xl" />
+        </div>
+        <Dialog open>
+          <DialogContent
+            className="max-w-md overflow-hidden border-white/10 bg-card p-0 sm:rounded-3xl [&>button]:hidden"
+            onPointerDownOutside={(e) => e.preventDefault()}
+            onEscapeKeyDown={(e) => e.preventDefault()}
+          >
+            <AccountSetup
+              embedded
+              onDone={() => {
+                queryClient.invalidateQueries({ queryKey: ["profile"] });
+                queryClient.invalidateQueries({ queryKey: ["accounts"] });
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
     );
   }
 
