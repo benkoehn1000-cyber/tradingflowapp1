@@ -337,21 +337,8 @@ function OnboardingPage() {
                 </div>
               </Field>
 
-              <Field label="Timeframe">
-                <div className="grid grid-cols-4 gap-2">
-                  {[7, 14, 30, 60, 90].map((d) => (
-                    <button
-                      key={d}
-                      onClick={() => setGoalDays(d)}
-                      className={`rounded-2xl border px-3 py-3 text-sm font-medium transition-all active:scale-[0.98] ${
-                        goalDays === d
-                          ? "border-primary bg-primary/10 text-foreground"
-                          : "border-border bg-secondary/40 text-muted-foreground"
-                      }`}
-                    >
-                      {d}d
-                    </button>
-                  ))}
+              <Field label="Timeframe (days)">
+                <div className="relative">
                   <input
                     type="number"
                     min={1}
@@ -360,12 +347,33 @@ function OnboardingPage() {
                     onChange={(e) =>
                       setGoalDays(Math.max(1, Math.min(365, Number(e.target.value) || 1)))
                     }
-                    className="col-span-4 rounded-2xl border border-border bg-secondary/40 px-4 py-3 text-center text-sm focus:border-primary focus:outline-none"
+                    placeholder="30"
+                    className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-4 pr-16 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                   />
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
+                    days
+                  </span>
                 </div>
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  Pick a preset or enter custom days (1–365).
-                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[
+                    { label: "1 week", days: 7 },
+                    { label: "2 weeks", days: 14 },
+                    { label: "1 month", days: 30 },
+                    { label: "3 months", days: 90 },
+                  ].map((preset) => (
+                    <button
+                      key={preset.days}
+                      onClick={() => setGoalDays(preset.days)}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all active:scale-[0.96] ${
+                        goalDays === preset.days
+                          ? "border-primary bg-primary/10 text-foreground"
+                          : "border-border bg-secondary/40 text-muted-foreground"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
               </Field>
             </div>
           </>
