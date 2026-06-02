@@ -88,6 +88,7 @@ export function HardPaywall({ onSubscribed, showSignOut = true }: Props) {
 
 
       <div className="mt-4 space-y-2">
+
         <button
           onClick={() => setPlan("yearly")}
           className={`relative w-full rounded-xl border p-3 text-left transition-all active:scale-[0.99] ${
