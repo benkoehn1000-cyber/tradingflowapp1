@@ -9,8 +9,6 @@ import {
   Sparkles,
   Loader2,
   Target,
-  User,
-  Wallet,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
