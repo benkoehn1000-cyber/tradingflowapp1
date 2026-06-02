@@ -7,20 +7,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { SwipeConfirm } from "@/components/SwipeConfirm";
 import { toast } from "sonner";
 import {
   User as UserIcon,
   Mail,
   Lock,
   LogOut,
-  Settings as SettingsIcon,
   ShieldCheck,
   AtSign,
   AlertTriangle,
   Trash2,
   Loader2,
   CheckCircle2,
+  ChevronRight,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
@@ -41,17 +40,17 @@ function SettingsPage() {
     },
   });
 
-  const [displayName, setDisplayName] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [savingName, setSavingName] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  // Delete account state
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [accept1, setAccept1] = useState(false);
   const [accept2, setAccept2] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [deleteStep, setDeleteStep] = useState<"accept" | "code" | "final">("accept");
+  const [deleteStep, setDeleteStep] = useState<"confirm" | "code">("confirm");
   const [deleteOtp, setDeleteOtp] = useState("");
-  const [deleteCodeVerified, setDeleteCodeVerified] = useState(false);
   const [deleteOtpSending, setDeleteOtpSending] = useState(false);
   const [deleteOtpVerifying, setDeleteOtpVerifying] = useState(false);
 
@@ -61,26 +60,8 @@ function SettingsPage() {
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
 
-  const nameChanges = profile?.display_name_change_count ?? 0;
-  const canChangeName = nameChanges < 1;
   const twoFa = profile?.two_factor_email_enabled ?? false;
   const emailVerified = !!profile?.email_confirmed_at;
-
-  const saveName = async () => {
-    const next = displayName.trim();
-    if (next.length < 2) return toast.error("At least 2 characters");
-    if (!canChangeName) return toast.error("Username can only be changed once");
-    setSavingName(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ display_name: next, display_name_change_count: nameChanges + 1 })
-      .eq("id", profile!.id);
-    setSavingName(false);
-    if (error) return toast.error(error.message);
-    toast.success("Username updated");
-    setDisplayName("");
-    qc.invalidateQueries({ queryKey: ["profile", "me"] });
-  };
 
   const startOtp = async (purpose: OtpPurpose) => {
     if (!profile?.email) return;
@@ -150,9 +131,6 @@ function SettingsPage() {
     qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
 
-
-
-
   const signOut = async () => {
     await supabase.auth.signOut();
     navigate({ to: "/login" });
@@ -160,11 +138,10 @@ function SettingsPage() {
 
   const openDelete = () => {
     setDeleteOpen(true);
-    setDeleteStep("accept");
+    setDeleteStep("confirm");
     setAccept1(false);
     setAccept2(false);
     setDeleteOtp("");
-    setDeleteCodeVerified(false);
   };
 
   const sendDeleteCode = async () => {
@@ -175,37 +152,29 @@ function SettingsPage() {
       options: { shouldCreateUser: false },
     });
     setDeleteOtpSending(false);
-    if (error) {
-      toast.error(error.message);
-      throw error;
-    }
+    if (error) return toast.error(error.message);
     toast.success("Code sent to " + profile.email);
     setDeleteStep("code");
   };
 
-  const verifyDeleteCode = async () => {
+  const confirmDelete = async () => {
     if (deleteOtp.length !== 6 || !profile?.email) return;
     setDeleteOtpVerifying(true);
-    const { error } = await supabase.auth.verifyOtp({
+    const { error: otpError } = await supabase.auth.verifyOtp({
       email: profile.email,
       token: deleteOtp,
       type: "email",
     });
+    if (otpError) {
+      setDeleteOtpVerifying(false);
+      return toast.error("Invalid code");
+    }
     setDeleteOtpVerifying(false);
-    if (error) return toast.error("Invalid code");
-    setDeleteCodeVerified(true);
-    setDeleteStep("final");
-    toast.success("Code confirmed");
-  };
-
-  const deleteAccount = async () => {
-    if (!deleteCodeVerified) return toast.error("Please confirm the code first");
     setDeleting(true);
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setDeleting(false);
-      toast.error(error.message);
-      throw error;
+      return toast.error(error.message);
     }
     await supabase.auth.signOut();
     toast.success("Account deleted");
@@ -219,324 +188,403 @@ function SettingsPage() {
         ? "Enable two-factor"
         : "Change password";
 
-
   return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 pb-32 pt-8 md:pl-72">
-      <div className="flex items-center gap-3">
-        <div className="rounded-2xl bg-primary/15 p-3">
-          <SettingsIcon className="h-6 w-6 text-primary" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-sm text-muted-foreground">Manage your account</p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-8 px-4 pb-32 pt-10 md:pl-72">
+      {/* Header */}
+      <header className="space-y-1">
+        <h1 className="text-4xl font-bold tracking-tight">Settings</h1>
+        <p className="text-sm text-muted-foreground">Manage your account and security</p>
+      </header>
 
-      {/* Profile */}
-      <section className="glass-strong space-y-4 rounded-3xl p-6">
-        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <UserIcon className="h-4 w-4" /> Profile
-        </div>
-
-        <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">Username</p>
-          <p className="flex items-center gap-2 text-lg font-semibold">
-            <AtSign className="h-4 w-4 text-muted-foreground" />
-            {profile?.username || "—"}
-            <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-          </p>
-        </div>
-
-      </section>
-
-      {/* Email */}
-      <section className="glass-strong space-y-4 rounded-3xl p-6">
-        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <Mail className="h-4 w-4" /> Email
-        </div>
-        <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">Your email (cannot be changed)</p>
-          <p className="flex items-center gap-2 text-lg font-semibold">
-            {profile?.email || "—"}
-            <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-          </p>
-          {emailVerified ? (
-            <p className="flex items-center gap-1 text-xs text-emerald-400">
-              <CheckCircle2 className="h-3 w-3" /> Verified
-            </p>
-          ) : (
-            <p className="text-xs text-amber-400">Not verified</p>
-          )}
+      {/* Account */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Account
+        </h2>
+        <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+          <Row
+            icon={<AtSign className="h-4 w-4" />}
+            label="Username"
+            value={profile?.username || "—"}
+            locked
+          />
+          <Row
+            icon={<UserIcon className="h-4 w-4" />}
+            label="Display name"
+            value={profile?.display_name || "—"}
+            locked
+          />
+          <Row
+            icon={<Mail className="h-4 w-4" />}
+            label="Email"
+            value={profile?.email || "—"}
+            locked
+            trailing={
+              emailVerified ? (
+                <span className="flex items-center gap-1 text-xs text-emerald-400">
+                  <CheckCircle2 className="h-3 w-3" /> Verified
+                </span>
+              ) : (
+                <span className="text-xs text-amber-400">Not verified</span>
+              )
+            }
+          />
         </div>
         {!emailVerified && (
-          <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">Swipe to confirm — you'll receive a 6-digit code by email.</p>
-            <SwipeConfirm
-              label="→ Swipe to request code"
-              confirmedLabel="Code sent"
-              loading={otpSending && otpPurpose === null}
-              onConfirm={async () => { await startOtp("verify_email"); }}
-            />
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => startOtp("verify_email")}
+            disabled={otpSending}
+          >
+            {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify email"}
+          </Button>
+        )}
+      </section>
+
+      {/* Security */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Security
+        </h2>
+
+        <div className="glass-strong space-y-3 rounded-2xl p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-primary/15 p-2">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">Two-factor authentication</p>
+                <p className="text-xs text-muted-foreground">
+                  {twoFa
+                    ? "A 6-digit code is required on every login."
+                    : "Add an extra step at login using a code sent to your email."}
+                </p>
+              </div>
+            </div>
+            {twoFa ? (
+              <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-400">
+                <CheckCircle2 className="h-3 w-3" /> On
+              </span>
+            ) : (
+              <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                Off
+              </span>
+            )}
           </div>
-        )}
-      </section>
-
-      {/* 2FA */}
-      <section className="glass-strong space-y-4 rounded-3xl p-6">
-        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <ShieldCheck className="h-4 w-4" /> Two-factor (email)
-        </div>
-        {twoFa ? (
-          <>
-            <p className="flex items-center gap-1 text-sm text-emerald-400">
-              <CheckCircle2 className="h-4 w-4" /> Enabled — you'll receive a code by email on every login.
-            </p>
+          {twoFa ? (
             <Button variant="outline" onClick={disable2fa} className="w-full">
-              Disable
+              Disable two-factor
             </Button>
-          </>
-        ) : (
-          <>
-            <p className="text-xs text-muted-foreground">
-              Protect your account: a 6-digit code will be required by email on every login.
-            </p>
-            <SwipeConfirm
-              label="→ Swipe to enable"
-              confirmedLabel="Code sent"
-              loading={otpSending}
-              onConfirm={async () => { await startOtp("enable_2fa"); }}
-            />
-          </>
-        )}
+          ) : (
+            <Button
+              onClick={() => startOtp("enable_2fa")}
+              disabled={otpSending}
+              className="w-full"
+            >
+              {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enable two-factor"}
+            </Button>
+          )}
+        </div>
+
+        <div className="glass-strong space-y-4 rounded-2xl p-5">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl bg-primary/15 p-2">
+              <Lock className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold">Change password</p>
+              <p className="text-xs text-muted-foreground">
+                We'll email a code to confirm the change.
+              </p>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="pw" className="text-xs text-muted-foreground">New password</Label>
+              <Input
+                id="pw"
+                type={showPassword ? "text" : "password"}
+                placeholder="At least 6 characters"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pw2" className="text-xs text-muted-foreground">Confirm password</Label>
+              <Input
+                id="pw2"
+                type={showPassword ? "text" : "password"}
+                placeholder="Repeat password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Checkbox
+                checked={showPassword}
+                onCheckedChange={(v) => setShowPassword(v === true)}
+              />
+              Show password
+            </label>
+            <Button
+              onClick={() => startOtp("change_password")}
+              disabled={
+                otpSending ||
+                !newPassword ||
+                newPassword.length < 6 ||
+                newPassword !== confirmPassword
+              }
+              className="w-full"
+            >
+              {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update password"}
+            </Button>
+          </div>
+        </div>
       </section>
 
-      {/* Password */}
-      <section className="glass-strong space-y-4 rounded-3xl p-6">
-        <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-          <Lock className="h-4 w-4" /> Change password
+      {/* Session */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Session
+        </h2>
+        <div className="glass-strong overflow-hidden rounded-2xl">
+          <button
+            onClick={signOut}
+            className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-destructive transition hover:bg-destructive/10"
+          >
+            <span className="flex items-center gap-3">
+              <LogOut className="h-4 w-4" /> Sign out
+            </span>
+            <ChevronRight className="h-4 w-4 opacity-60" />
+          </button>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="pw">New password</Label>
-          <Input id="pw" type="password" placeholder="At least 6 characters" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="pw2">Confirm password</Label>
-          <Input id="pw2" type="password" placeholder="Repeat" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-        </div>
-        <SwipeConfirm
-          label="→ Swipe to request code"
-          confirmedLabel="Code sent"
-          loading={otpSending}
-          disabled={!newPassword || newPassword !== confirmPassword}
-          onConfirm={async () => { await startOtp("change_password"); }}
-        />
-      </section>
-
-      {/* Sign out */}
-      <section className="glass-strong rounded-3xl p-6">
-        <Button onClick={signOut} variant="destructive" className="w-full">
-          <LogOut className="mr-2 h-4 w-4" /> Sign out
-        </Button>
       </section>
 
       {/* Delete account */}
-      <section className="glass-strong space-y-3 rounded-3xl p-6 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15">
-          <AlertTriangle className="h-6 w-6 text-destructive" />
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-destructive/80">
+          Danger zone
+        </h2>
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-center">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-destructive/15">
+            <AlertTriangle className="h-5 w-5 text-destructive" />
+          </div>
+          <p className="mb-4 text-sm text-muted-foreground">
+            If this account is deleted, all of your data will be deleted.
+          </p>
+          <Button variant="destructive" onClick={openDelete} className="w-full">
+            <Trash2 className="mr-2 h-4 w-4" /> Delete account
+          </Button>
         </div>
-        <p className="text-sm text-muted-foreground">
-          If this account is deleted, all of your data will be deleted.
-        </p>
-        <Button variant="destructive" onClick={openDelete} className="w-full">
-          <Trash2 className="mr-2 h-4 w-4" /> Delete account
-        </Button>
       </section>
-
 
       {/* OTP modal */}
       {otpPurpose && (
-        <div
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => !otpLoading && setOtpPurpose(null)}
-        >
-          <div
-            className="glass-strong w-full max-w-md space-y-4 rounded-3xl p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2">
-              <Mail className="h-5 w-5 text-primary" />
-              <h2 className="text-lg font-bold">{otpTitle}</h2>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it below.
-            </p>
-            <div className="flex justify-center py-2">
-              <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
-                <InputOTPGroup>
-                  {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <InputOTPSlot key={i} index={i} />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setOtpPurpose(null)}
-                disabled={otpLoading}
-              >
-                Cancel
-              </Button>
-              <Button
-                className="flex-1"
-                onClick={verifyOtp}
-                disabled={otpLoading || otpCode.length !== 6}
-              >
-                {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm"}
-              </Button>
-            </div>
-            <button
-              className="w-full text-center text-xs text-muted-foreground underline"
-              onClick={() => startOtp(otpPurpose)}
-              disabled={otpSending}
-            >
-              Resend code
-            </button>
+        <Modal onClose={() => !otpLoading && setOtpPurpose(null)}>
+          <div className="flex items-center gap-2">
+            <Mail className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-bold">{otpTitle}</h2>
           </div>
-        </div>
+          <p className="text-sm text-muted-foreground">
+            We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it below.
+          </p>
+          <div className="flex justify-center py-2">
+            <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
+              <InputOTPGroup>
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <InputOTPSlot key={i} index={i} />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => setOtpPurpose(null)}
+              disabled={otpLoading}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="flex-1"
+              onClick={verifyOtp}
+              disabled={otpLoading || otpCode.length !== 6}
+            >
+              {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm"}
+            </Button>
+          </div>
+          <button
+            className="w-full text-center text-xs text-muted-foreground underline"
+            onClick={() => startOtp(otpPurpose)}
+            disabled={otpSending}
+          >
+            Resend code
+          </button>
+        </Modal>
       )}
 
-      {/* Delete confirm — 3 steps: swipe → code → final swipe */}
+      {/* Delete account modal */}
       {deleteOpen && (
-        <div
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => !deleting && !deleteOtpVerifying && setDeleteOpen(false)}
-        >
-          <div
-            className="glass-strong w-full max-w-md space-y-4 rounded-3xl p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="h-5 w-5" />
-              <h2 className="text-lg font-bold">Delete account?</h2>
-            </div>
+        <Modal onClose={() => !deleting && !deleteOtpVerifying && setDeleteOpen(false)}>
+          <div className="flex items-center gap-2 text-destructive">
+            <AlertTriangle className="h-5 w-5" />
+            <h2 className="text-lg font-bold">Delete account</h2>
+          </div>
 
-            {/* Step indicator */}
-            <div className="flex gap-1">
-              {(["accept", "code", "final"] as const).map((s) => (
-                <div
-                  key={s}
-                  className={`h-1 flex-1 rounded-full ${
-                    deleteStep === s
-                      ? "bg-destructive"
-                      : (deleteStep === "code" && s === "accept") ||
-                          (deleteStep === "final" && s !== "final")
-                        ? "bg-destructive/60"
-                        : "bg-secondary"
-                  }`}
-                />
-              ))}
-            </div>
+          <div className="flex gap-1">
+            {(["confirm", "code"] as const).map((s) => (
+              <div
+                key={s}
+                className={`h-1 flex-1 rounded-full ${
+                  deleteStep === s
+                    ? "bg-destructive"
+                    : deleteStep === "code" && s === "confirm"
+                      ? "bg-destructive/60"
+                      : "bg-secondary"
+                }`}
+              />
+            ))}
+          </div>
 
-            {deleteStep === "accept" && (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  This action is <strong>permanent</strong> and cannot be undone. All your data will be deleted.
-                </p>
-                <div className="space-y-3 rounded-2xl bg-secondary/40 p-4">
-                  <label className="flex cursor-pointer items-start gap-3 text-sm">
-                    <Checkbox
-                      checked={accept1}
-                      onCheckedChange={(v) => setAccept1(v === true)}
-                      className="mt-0.5"
-                    />
-                    <span>I accept that all of my data, including trades, journal entries and statistics, will be permanently deleted.</span>
-                  </label>
-                  <label className="flex cursor-pointer items-start gap-3 text-sm">
-                    <Checkbox
-                      checked={accept2}
-                      onCheckedChange={(v) => setAccept2(v === true)}
-                      className="mt-0.5"
-                    />
-                    <span>I accept that my community messages, groups and shared content will be removed and this action cannot be reversed.</span>
-                  </label>
-                </div>
-                <SwipeConfirm
-                  label="→ Swipe to request code"
-                  confirmedLabel="Code sent"
-                  loading={deleteOtpSending}
-                  disabled={!accept1 || !accept2}
-                  onConfirm={async () => { await sendDeleteCode().catch(() => {}); }}
-                />
+          {deleteStep === "confirm" && (
+            <>
+              <p className="text-sm text-muted-foreground">
+                This action is <strong>permanent</strong> and cannot be undone.
+              </p>
+              <div className="space-y-3 rounded-2xl bg-secondary/40 p-4">
+                <label className="flex cursor-pointer items-start gap-3 text-sm">
+                  <Checkbox
+                    checked={accept1}
+                    onCheckedChange={(v) => setAccept1(v === true)}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    I accept that all of my data, including trades, journal entries and statistics,
+                    will be permanently deleted.
+                  </span>
+                </label>
+                <label className="flex cursor-pointer items-start gap-3 text-sm">
+                  <Checkbox
+                    checked={accept2}
+                    onCheckedChange={(v) => setAccept2(v === true)}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    I accept that my community messages, groups and shared content will be removed
+                    and this action cannot be reversed.
+                  </span>
+                </label>
+              </div>
+              <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  className="w-full"
+                  className="flex-1"
                   onClick={() => setDeleteOpen(false)}
                   disabled={deleteOtpSending}
                 >
                   Cancel
                 </Button>
-              </>
-            )}
-
-            {deleteStep === "code" && (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it to continue.
-                </p>
-                <div className="flex justify-center py-2">
-                  <InputOTP maxLength={6} value={deleteOtp} onChange={setDeleteOtp}>
-                    <InputOTPGroup>
-                      {[0, 1, 2, 3, 4, 5].map((i) => (
-                        <InputOTPSlot key={i} index={i} />
-                      ))}
-                    </InputOTPGroup>
-                  </InputOTP>
-                </div>
                 <Button
                   variant="destructive"
-                  className="w-full"
-                  onClick={verifyDeleteCode}
-                  disabled={deleteOtpVerifying || deleteOtp.length !== 6}
+                  className="flex-1"
+                  onClick={sendDeleteCode}
+                  disabled={!accept1 || !accept2 || deleteOtpSending}
                 >
-                  {deleteOtpVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm code"}
+                  {deleteOtpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue"}
                 </Button>
-                <button
-                  className="w-full text-center text-xs text-muted-foreground underline"
-                  onClick={() => { sendDeleteCode().catch(() => {}); }}
-                  disabled={deleteOtpSending}
-                >
-                  Resend code
-                </button>
-              </>
-            )}
+              </div>
+            </>
+          )}
 
-            {deleteStep === "final" && (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  Final step: swipe below to <strong>permanently</strong> delete your account.
-                </p>
-                <SwipeConfirm
-                  label="→ Swipe to delete permanently"
-                  confirmedLabel="Deleting…"
-                  loading={deleting}
-                  onConfirm={async () => { await deleteAccount().catch(() => {}); }}
-                />
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => setDeleteOpen(false)}
-                  disabled={deleting}
-                >
-                  Cancel
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
+          {deleteStep === "code" && (
+            <>
+              <p className="text-sm text-muted-foreground">
+                We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it to confirm
+                deletion.
+              </p>
+              <div className="flex justify-center py-2">
+                <InputOTP maxLength={6} value={deleteOtp} onChange={setDeleteOtp}>
+                  <InputOTPGroup>
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <InputOTPSlot key={i} index={i} />
+                    ))}
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
+              <Button
+                variant="destructive"
+                className="w-full"
+                onClick={confirmDelete}
+                disabled={deleteOtpVerifying || deleting || deleteOtp.length !== 6}
+              >
+                {deleting || deleteOtpVerifying ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    <Trash2 className="mr-2 h-4 w-4" /> Delete account permanently
+                  </>
+                )}
+              </Button>
+              <button
+                className="w-full text-center text-xs text-muted-foreground underline"
+                onClick={sendDeleteCode}
+                disabled={deleteOtpSending}
+              >
+                Resend code
+              </button>
+            </>
+          )}
+        </Modal>
       )}
     </div>
   );
 }
 
+function Row({
+  icon,
+  label,
+  value,
+  locked,
+  trailing,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  locked?: boolean;
+  trailing?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-5 py-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="text-muted-foreground">{icon}</div>
+        <div className="min-w-0">
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="truncate text-sm font-semibold">{value}</p>
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        {trailing}
+        {locked && <Lock className="h-3.5 w-3.5 text-muted-foreground" />}
+      </div>
+    </div>
+  );
+}
+
+function Modal({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+  return (
+    <div
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="glass-strong w-full max-w-md space-y-4 rounded-3xl p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
