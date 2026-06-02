@@ -137,7 +137,7 @@ function LoginPage() {
         <h1 className="text-4xl font-bold tracking-tight">
           Trade<span className="text-gradient">Journey</span>
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">AI-powered Trading Flow</p>
+        <p className="mt-2 text-sm text-muted-foreground">AI Powered Trading Journey</p>
       </div>
 
       <div className="glass w-full max-w-sm rounded-3xl p-6">
