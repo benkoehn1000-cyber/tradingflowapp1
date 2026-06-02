@@ -873,3 +873,136 @@ function AccountSetup({ onDone, embedded = false }: { onDone: () => void; embedd
     </div>
   );
 }
+
+const COUNTRIES = [
+  "Deutschland","Österreich","Schweiz","Liechtenstein","Luxemburg",
+  "Niederlande","Belgien","Frankreich","Spanien","Portugal",
+  "Italien","Vereinigtes Königreich","Irland","Polen","Tschechien",
+  "Slowakei","Ungarn","Slowenien","Kroatien","Rumänien",
+  "Bulgarien","Griechenland","Türkei","Dänemark","Schweden",
+  "Norwegen","Finnland","Island","Estland","Lettland",
+  "Litauen","Ukraine","USA","Kanada","Mexiko",
+  "Brasilien","Argentinien","Australien","Neuseeland","Japan",
+  "Südkorea","China","Indien","Singapur","Vereinigte Arabische Emirate",
+  "Saudi-Arabien","Südafrika","Andere",
+];
+
+function ProfileSetup({ onDone }: { onDone: () => void }) {
+  const [username, setUsername] = useState("");
+  const [birthdate, setBirthdate] = useState("");
+  const [country, setCountry] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const usernameOk = /^[a-zA-Z0-9_]{3,20}$/.test(username.trim());
+  const ageOk = (() => {
+    if (!birthdate) return false;
+    const d = new Date(birthdate);
+    if (isNaN(d.getTime())) return false;
+    const now = new Date();
+    let age = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+    return age >= 13 && age <= 120;
+  })();
+  const canSave = usernameOk && ageOk && country.trim().length > 0;
+
+  const save = async () => {
+    if (!canSave) return;
+    setSaving(true);
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) throw new Error("Not authenticated");
+
+      const uname = username.trim();
+      const { data: avail } = await supabase.rpc("username_available", { _username: uname });
+      if (avail === false) {
+        toast.error("Username ist schon vergeben");
+        setSaving(false);
+        return;
+      }
+
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          username: uname,
+          display_name: uname,
+          birthdate,
+          country: country.trim(),
+        })
+        .eq("id", u.user.id);
+      if (error) throw error;
+
+      toast.success("Profil gespeichert");
+      onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Speichern fehlgeschlagen");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="px-5 py-6">
+      <div className="mb-7 flex flex-col items-center text-center">
+        <div className="relative mb-5">
+          <div className="absolute inset-0 rounded-full bg-primary/30 blur-2xl" />
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-card/80 backdrop-blur-xl">
+            <Sparkles className="h-7 w-7 text-primary" />
+          </div>
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight">Willkommen!</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Erzähl uns kurz, wer du bist.</p>
+      </div>
+
+      <div className="space-y-5">
+        <div>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Username</label>
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="z. B. trader_max"
+            maxLength={20}
+            className="w-full rounded-2xl border border-white/10 bg-card/60 px-4 py-3.5 text-sm outline-none transition focus:border-primary/60"
+          />
+          {username && !usernameOk && (
+            <p className="mt-1.5 text-[11px] text-destructive">3–20 Zeichen, nur Buchstaben, Zahlen, _</p>
+          )}
+        </div>
+
+        <div>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Geburtsdatum</label>
+          <input
+            type="date"
+            value={birthdate}
+            onChange={(e) => setBirthdate(e.target.value)}
+            max={new Date().toISOString().slice(0, 10)}
+            className="w-full rounded-2xl border border-white/10 bg-card/60 px-4 py-3.5 text-sm outline-none transition focus:border-primary/60"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Land</label>
+          <select
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            className="w-full rounded-2xl border border-white/10 bg-card/60 px-4 py-3.5 text-sm outline-none transition focus:border-primary/60"
+          >
+            <option value="">Land wählen…</option>
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          onClick={save}
+          disabled={!canSave || saving}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground glow transition active:scale-[0.98] disabled:opacity-40"
+        >
+          <Sparkles className="h-4 w-4" />
+          {saving ? "Speichern…" : "Weiter"}
+        </button>
+      </div>
+    </div>
+  );
+}
