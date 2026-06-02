@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { BookOpen, Newspaper, Target, LayoutDashboard, Settings, Users } from "lucide-react";
+import { BookOpen, Newspaper, Target, LayoutDashboard, Settings } from "lucide-react";
 import { haptic } from "@/hooks/use-haptics";
 
 const tabs = [
@@ -7,7 +7,6 @@ const tabs = [
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/news", label: "News", icon: Newspaper },
   { to: "/goals", label: "Goals", icon: Target },
-  { to: "/community", label: "Chat", icon: Users },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
