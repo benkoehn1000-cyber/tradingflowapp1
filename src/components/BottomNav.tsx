@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Newspaper, Target, LayoutDashboard, Settings, Plus } from "lucide-react";
+import { BookOpen, Newspaper, Target, LayoutDashboard, Plus } from "lucide-react";
 import { haptic } from "@/hooks/use-haptics";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 
@@ -11,7 +11,6 @@ const leftTabs = [
 const rightTabs = [
   { to: "/news", label: "News", icon: Newspaper },
   { to: "/goals", label: "Goals", icon: Target },
-  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 const allTabs = [...leftTabs, ...rightTabs];
