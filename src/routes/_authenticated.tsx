@@ -74,6 +74,7 @@ function AuthLayout() {
     <div className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
       <Outlet />
       {!isOnboarding && !needsOnboarding && !isConversation && <BottomNav />}
+      {!isOnboarding && !needsOnboarding && !isConversation && <ProfileButton />}
       <PaywallModal />
       <ProTeaserModal />
     </div>
