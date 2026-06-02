@@ -227,19 +227,14 @@ function OnboardingPage() {
     setStep(step - 1);
   };
 
-  const subscribe = async () => {
-    setSubscribing(true);
-    await new Promise((r) => setTimeout(r, 700));
-    navigate({ to: "/dashboard" });
-  };
-
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
 
   if (showPaywall) {
-    return <Paywall plan={plan} setPlan={setPlan} onSubscribe={subscribe} loading={subscribing} />;
+    return <HardPaywall onSubscribed={() => navigate({ to: "/dashboard" })} />;
   }
+
 
   if (finalizing) {
     const total = BUILD_STEPS.length;
