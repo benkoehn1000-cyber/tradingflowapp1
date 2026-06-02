@@ -2,92 +2,148 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowRight, Check, Sparkles, Loader2, ChevronDown, Target, User, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  Sparkles,
+  Loader2,
+  Target,
+  User,
+  Wallet,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
-type Step = {
+type Question = {
   key: string;
+  section: string;
+  sectionLabel: string;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   multi: boolean;
   options: string[];
-  initialVisible?: number;
 };
 
-const STEPS: Step[] = [
+const QUESTIONS: Question[] = [
+  // Section 1 — Basic Setup
+  {
+    key: "experience",
+    section: "1",
+    sectionLabel: "Basic Setup",
+    title: "How long have you been trading?",
+    multi: false,
+    options: ["I'm completely new", "Less than 6 months", "6–24 months", "2+ years"],
+  },
   {
     key: "markets",
-    title: "What do you trade?",
-    subtitle: "Multiple selection allowed.",
+    section: "1",
+    sectionLabel: "Basic Setup",
+    title: "What markets are you interested in?",
+    subtitle: "Pick one or several.",
     multi: true,
-    options: ["Stocks", "Forex", "Crypto", "Options", "Indices", "Futures", "Commodities"],
-    initialVisible: 5,
+    options: ["Stocks", "Crypto", "Forex", "Indices", "Commodities", "Multiple markets"],
   },
+  // Section 2 — Pain Point Discovery
   {
-    key: "problem",
-    title: "What's your biggest problem in trading?",
-    subtitle: "Be honest — only you can see this.",
+    key: "biggest_challenge",
+    section: "2",
+    sectionLabel: "Pain Points",
+    title: "What is your biggest challenge in trading right now?",
     multi: false,
     options: [
-      "Discipline",
-      "Risk Management",
-      "FOMO",
-      "Revenge Trading",
-      "Overtrading",
-      "Patience",
-      "Exiting too early",
-      "No clear plan",
-      "Controlling emotions",
+      "I lose money consistently",
+      "I don't have a clear strategy",
+      "I struggle with emotions",
+      "I overtrade",
+      "I can't stay consistent",
     ],
-    initialVisible: 6,
   },
   {
-    key: "goal3m",
-    title: "What do you want to achieve in the next 3 months?",
-    subtitle: "Pick your main focus.",
+    key: "frequent_mistake",
+    section: "2",
+    sectionLabel: "Pain Points",
+    title: "Which mistake happens most often to you?",
     multi: false,
     options: [
-      "Build consistency",
-      "Reduce losses",
-      "Improve discipline",
-      "Grow my account",
-      "Become a full-time trader",
+      "Entering too early",
+      "Exiting too early",
+      "Holding losers too long",
+      "Revenge trading",
+      "Trading without plan",
+    ],
+  },
+  {
+    key: "discipline",
+    section: "2",
+    sectionLabel: "Pain Points",
+    title: "How disciplined are you with your trading rules?",
+    multi: false,
+    options: ["I rarely follow them", "I break them often", "Sometimes", "Mostly yes", "Always"],
+  },
+  {
+    key: "after_loss",
+    section: "2",
+    sectionLabel: "Pain Points",
+    title: "What usually happens after a losing trade?",
+    multi: false,
+    options: [
+      "I get emotional and trade again",
+      "I try to recover losses immediately",
+      "I stop trading for the day",
+      "I analyze my mistake",
+      "I stay calm",
+    ],
+  },
+  // Section 4 — Self identification (Section 3 = goal step rendered separately)
+  {
+    key: "identity",
+    section: "4",
+    sectionLabel: "Who You Are",
+    title: "Which trader do you want to become?",
+    subtitle: "Choose the identity that fits you most.",
+    multi: false,
+    options: [
+      "The disciplined professional",
+      "The patient strategist",
+      "The calm risk-manager",
+      "The consistent grinder",
+      "The full-time trader",
     ],
   },
 ];
 
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY"];
 
-// Step layout: 0 = account, 1..STEPS.length = questions, STEPS.length+1 = goal
+// Layout: [0]=Account, [1..Q]=Questions, [Q+1]=Goal (Section 3)
 const ACCOUNT_STEP = 0;
-const QUESTION_OFFSET = 1;
-const TOTAL_STEPS = STEPS.length + 2;
-const GOAL_STEP = STEPS.length + 1;
+const Q_OFFSET = 1;
+const GOAL_STEP = QUESTIONS.length + 1;
+const TOTAL_STEPS = QUESTIONS.length + 2;
 
 function OnboardingPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [finalizing, setFinalizing] = useState(false);
   const [revealCount, setRevealCount] = useState(0);
   const [phase, setPhase] = useState<"reveal" | "loading" | "done">("reveal");
 
-  // Account-Step state
+  // Account
   const [accountName, setAccountName] = useState("");
-  const [balance, setBalance] = useState<string>("");
-  const [currency, setCurrency] = useState<string>("EUR");
+  const [balance, setBalance] = useState("");
+  const [currency, setCurrency] = useState("EUR");
 
-  // Goal-Step state
+  // Goal
   const [goalText, setGoalText] = useState("");
-  const [goalDays, setGoalDays] = useState<number>(30);
+  const [goalDays, setGoalDays] = useState(30);
 
   const isAccountStep = step === ACCOUNT_STEP;
   const isGoalStep = step === GOAL_STEP;
-  const questionIndex = step - QUESTION_OFFSET;
-  const current = !isAccountStep && !isGoalStep ? STEPS[questionIndex] : null;
-  const selected = current ? (answers[current.key] ?? []) : [];
+  const qIndex = step - Q_OFFSET;
+  const current = !isAccountStep && !isGoalStep ? QUESTIONS[qIndex] : null;
+  const selected = current ? answers[current.key] ?? [] : [];
 
   const balanceNum = Number(balance);
   const accountValid =
@@ -103,28 +159,42 @@ function OnboardingPage() {
       : selected.length > 0;
   const isLast = isGoalStep;
 
-  const visibleLimit = current
-    ? (expanded[current.key] ? current.options.length : current.initialVisible ?? current.options.length)
-    : 0;
-  const visibleOptions = current ? current.options.slice(0, visibleLimit) : [];
-  const hiddenCount = current ? current.options.length - visibleLimit : 0;
+  // Section metadata for the current step
+  const sectionInfo = isAccountStep
+    ? { num: "0", label: "Your Account" }
+    : isGoalStep
+      ? { num: "3", label: "Your Goal" }
+      : { num: current!.section, label: current!.sectionLabel };
 
-  const allPicked = STEPS.flatMap((s) => (answers[s.key] ?? []).map((v) => ({ key: s.key, value: v })));
+  const allPicked = QUESTIONS.flatMap((q) =>
+    (answers[q.key] ?? []).map((v) => ({ key: q.key, value: v })),
+  );
 
   const toggle = (opt: string) => {
     if (!current) return;
     setAnswers((prev) => {
       const arr = prev[current.key] ?? [];
       if (current.multi) {
-        return { ...prev, [current.key]: arr.includes(opt) ? arr.filter((x) => x !== opt) : [...arr, opt] };
+        return {
+          ...prev,
+          [current.key]: arr.includes(opt) ? arr.filter((x) => x !== opt) : [...arr, opt],
+        };
       }
       return { ...prev, [current.key]: [opt] };
     });
+    // auto-advance for single-choice (small delay for feedback)
+    if (!current.multi) {
+      window.setTimeout(() => {
+        setDirection(1);
+        setStep((s) => Math.min(s + 1, GOAL_STEP));
+      }, 220);
+    }
   };
 
   const next = async () => {
     if (!canNext) return;
     if (!isLast) {
+      setDirection(1);
       setStep(step + 1);
       return;
     }
@@ -138,7 +208,7 @@ function OnboardingPage() {
       { key: "goal", value: `${goalText} · ${goalDays}d` },
     ];
     for (let i = 1; i <= reveal.length; i++) {
-      await new Promise((r) => setTimeout(r, 140));
+      await new Promise((r) => setTimeout(r, 130));
       setRevealCount(i);
     }
     await new Promise((r) => setTimeout(r, 500));
@@ -172,7 +242,7 @@ function OnboardingPage() {
         .eq("user_id", uid);
       if (gErr) throw gErr;
 
-      await new Promise((r) => setTimeout(r, 1200));
+      await new Promise((r) => setTimeout(r, 1100));
       setPhase("done");
       await new Promise((r) => setTimeout(r, 900));
       navigate({ to: "/journal" });
@@ -180,6 +250,12 @@ function OnboardingPage() {
       setFinalizing(false);
       toast.error(err instanceof Error ? err.message : "Save failed");
     }
+  };
+
+  const back = () => {
+    if (step === 0) return;
+    setDirection(-1);
+    setStep(step - 1);
   };
 
   useEffect(() => {
@@ -213,12 +289,14 @@ function OnboardingPage() {
           <div className="relative flex h-20 w-20 items-center justify-center rounded-full glass-strong">
             {phase === "reveal" && <Sparkles className="h-9 w-9 text-primary animate-pulse" />}
             {phase === "loading" && <Loader2 className="h-9 w-9 text-primary animate-spin" />}
-            {phase === "done" && <Check className="h-10 w-10 text-emerald-400 animate-scale-in" strokeWidth={3} />}
+            {phase === "done" && (
+              <Check className="h-10 w-10 text-emerald-400 animate-scale-in" strokeWidth={3} />
+            )}
           </div>
         </div>
         <h2 className="text-2xl font-bold tracking-tight animate-fade-in">
-          {phase === "reveal" && "Your setup"}
-          {phase === "loading" && "We're building TradeJourney for you"}
+          {phase === "reveal" && "Your profile"}
+          {phase === "loading" && "Building Trading Flow for you"}
           {phase === "done" && "Ready."}
         </h2>
         <p className="mt-3 max-w-xs text-sm text-muted-foreground">
@@ -231,197 +309,229 @@ function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col px-5 pt-14 pb-8">
-      <div className="mb-8 flex items-center gap-1.5">
-        {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
-          <div
-            key={i}
-            className={`h-1 flex-1 rounded-full transition-all ${
-              i < step ? "bg-primary" : i === step ? "bg-primary/60" : "bg-secondary"
-            }`}
-          />
-        ))}
+    <div className="flex min-h-screen flex-col px-5 pt-12 pb-8">
+      {/* Top bar: back + progress */}
+      <div className="flex items-center gap-3">
+        <button
+          onClick={back}
+          disabled={step === 0}
+          aria-label="Back"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-secondary/40 text-muted-foreground transition-all active:scale-95 disabled:opacity-30"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+        <div className="flex flex-1 items-center gap-1">
+          {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
+            <div
+              key={i}
+              className={`h-1 flex-1 rounded-full transition-all duration-500 ${
+                i < step
+                  ? "bg-primary"
+                  : i === step
+                    ? "bg-primary/70"
+                    : "bg-secondary"
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
-      <p className="text-xs uppercase tracking-widest text-muted-foreground">
-        Step {step + 1} of {TOTAL_STEPS}
-      </p>
+      {/* Section badge */}
+      <div className="mt-7 flex items-center gap-2">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
+          {sectionInfo.num}
+        </span>
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">
+          {sectionInfo.label}
+        </p>
+      </div>
 
-      {isAccountStep ? (
-        <>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">Create your account</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Set up your trading account. You can change this later.
-          </p>
+      {/* Animated step content */}
+      <div
+        key={step}
+        className={direction === 1 ? "animate-fade-in" : "animate-fade-in"}
+      >
+        {isAccountStep ? (
+          <>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">Create your account</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Set up your trading account. You can change this later.
+            </p>
 
-          <div className="mt-8 space-y-5">
-            <div>
-              <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
-                Account name
-              </label>
-              <div className="relative">
-                <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  value={accountName}
-                  onChange={(e) => setAccountName(e.target.value)}
-                  placeholder="e.g. Main Account"
-                  className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                />
-              </div>
-            </div>
+            <div className="mt-8 space-y-5">
+              <Field label="Account name">
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    value={accountName}
+                    onChange={(e) => setAccountName(e.target.value)}
+                    placeholder="e.g. Main Account"
+                    className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </Field>
 
-            <div>
-              <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
-                Starting balance
-              </label>
-              <div className="relative">
-                <Wallet className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  inputMode="decimal"
-                  value={balance}
-                  onChange={(e) => setBalance(e.target.value.replace(",", "."))}
-                  placeholder="10000"
-                  className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-20 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
-                  {currency}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
-                Currency
-              </label>
-              <div className="grid grid-cols-5 gap-2">
-                {CURRENCIES.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => setCurrency(c)}
-                    className={`rounded-2xl border py-3 text-sm font-medium transition-all active:scale-[0.98] ${
-                      currency === c
-                        ? "border-primary bg-primary/10 text-foreground"
-                        : "border-border bg-secondary/40 text-muted-foreground"
-                    }`}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </>
-      ) : isGoalStep ? (
-        <>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">Set your first goal</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Define one concrete goal and a timeframe. You'll see it on your Goals page.
-          </p>
-
-          <div className="mt-8 space-y-5">
-            <div>
-              <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
-                Your goal
-              </label>
-              <div className="relative">
-                <Target className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  value={goalText}
-                  onChange={(e) => setGoalText(e.target.value)}
-                  placeholder="e.g. Stay disciplined and follow my plan"
-                  className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
-                Timeframe
-              </label>
-              <div className="grid grid-cols-4 gap-2">
-                {[7, 14, 30, 60, 90].map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => setGoalDays(d)}
-                    className={`rounded-2xl border px-3 py-3 text-sm font-medium transition-all active:scale-[0.98] ${
-                      goalDays === d
-                        ? "border-primary bg-primary/10 text-foreground"
-                        : "border-border bg-secondary/40 text-muted-foreground"
-                    }`}
-                  >
-                    {d}d
-                  </button>
-                ))}
-                <input
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={goalDays}
-                  onChange={(e) => setGoalDays(Math.max(1, Math.min(365, Number(e.target.value) || 1)))}
-                  className="col-span-4 rounded-2xl border border-border bg-secondary/40 px-4 py-3 text-center text-sm focus:border-primary focus:outline-none"
-                />
-              </div>
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                Pick a preset or enter custom days (1–365).
-              </p>
-            </div>
-          </div>
-        </>
-      ) : current ? (
-        <>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">{current.title}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{current.subtitle}</p>
-
-          <div className="mt-8 space-y-2.5">
-            {visibleOptions.map((opt) => {
-              const active = selected.includes(opt);
-              return (
-                <button
-                  key={opt}
-                  onClick={() => toggle(opt)}
-                  className={`flex w-full items-center justify-between rounded-2xl border px-4 py-4 text-left text-sm font-medium transition-all active:scale-[0.98] ${
-                    active
-                      ? "border-primary bg-primary/10 text-foreground"
-                      : "border-border bg-secondary/40 text-muted-foreground"
-                  }`}
-                >
-                  <span>{opt}</span>
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
-                      active ? "border-primary bg-primary text-primary-foreground" : "border-border"
-                    }`}
-                  >
-                    {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+              <Field label="Starting balance">
+                <div className="relative">
+                  <Wallet className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    inputMode="decimal"
+                    value={balance}
+                    onChange={(e) => setBalance(e.target.value.replace(",", "."))}
+                    placeholder="10000"
+                    className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-20 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
+                    {currency}
                   </span>
-                </button>
-              );
-            })}
+                </div>
+              </Field>
 
-            {hiddenCount > 0 && (
-              <button
-                onClick={() => setExpanded((p) => ({ ...p, [current.key]: true }))}
-                className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border bg-transparent py-3 text-xs font-medium text-muted-foreground transition-all active:scale-[0.98]"
-              >
-                Show more ({hiddenCount}) <ChevronDown className="h-3.5 w-3.5" />
-              </button>
+              <Field label="Currency">
+                <div className="grid grid-cols-5 gap-2">
+                  {CURRENCIES.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setCurrency(c)}
+                      className={`rounded-2xl border py-3 text-sm font-medium transition-all active:scale-[0.98] ${
+                        currency === c
+                          ? "border-primary bg-primary/10 text-foreground"
+                          : "border-border bg-secondary/40 text-muted-foreground"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+            </div>
+          </>
+        ) : isGoalStep ? (
+          <>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">Set your first goal</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              One concrete goal and a timeframe. You'll see it on your Goals page.
+            </p>
+
+            <div className="mt-8 space-y-5">
+              <Field label="Your goal">
+                <div className="relative">
+                  <Target className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    value={goalText}
+                    onChange={(e) => setGoalText(e.target.value)}
+                    placeholder="e.g. Stay disciplined and follow my plan"
+                    className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </Field>
+
+              <Field label="Timeframe">
+                <div className="grid grid-cols-4 gap-2">
+                  {[7, 14, 30, 60, 90].map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => setGoalDays(d)}
+                      className={`rounded-2xl border px-3 py-3 text-sm font-medium transition-all active:scale-[0.98] ${
+                        goalDays === d
+                          ? "border-primary bg-primary/10 text-foreground"
+                          : "border-border bg-secondary/40 text-muted-foreground"
+                      }`}
+                    >
+                      {d}d
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={goalDays}
+                    onChange={(e) =>
+                      setGoalDays(Math.max(1, Math.min(365, Number(e.target.value) || 1)))
+                    }
+                    className="col-span-4 rounded-2xl border border-border bg-secondary/40 px-4 py-3 text-center text-sm focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  Pick a preset or enter custom days (1–365).
+                </p>
+              </Field>
+            </div>
+          </>
+        ) : current ? (
+          <>
+            <h1 className="mt-2 text-[26px] font-bold leading-tight tracking-tight">
+              {current.title}
+            </h1>
+            {current.subtitle && (
+              <p className="mt-2 text-sm text-muted-foreground">{current.subtitle}</p>
             )}
-          </div>
-        </>
-      ) : null}
+
+            <div className="mt-7 space-y-2.5">
+              {current.options.map((opt, i) => {
+                const active = selected.includes(opt);
+                return (
+                  <button
+                    key={opt}
+                    onClick={() => toggle(opt)}
+                    style={{ animationDelay: `${i * 40}ms` }}
+                    className={`flex w-full animate-fade-in items-center justify-between rounded-2xl border px-4 py-4 text-left text-sm font-medium transition-all active:scale-[0.98] ${
+                      active
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border bg-secondary/40 text-muted-foreground"
+                    }`}
+                  >
+                    <span>{opt}</span>
+                    <span
+                      className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
+                        active
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border"
+                      }`}
+                    >
+                      {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : null}
+      </div>
 
       <div className="mt-auto pt-8">
-        <button
-          onClick={next}
-          disabled={!canNext}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98] disabled:opacity-40"
-        >
-          {isLast ? "Done" : "Next"}
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        {(isAccountStep || isGoalStep || current?.multi) && (
+          <button
+            onClick={next}
+            disabled={!canNext}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-40"
+          >
+            {isLast ? "Finish" : "Continue"}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        )}
         {current?.multi && (
-          <p className="mt-3 text-center text-[11px] text-muted-foreground">Multiple selection allowed</p>
+          <p className="mt-3 text-center text-[11px] text-muted-foreground">
+            Multiple selection allowed
+          </p>
+        )}
+        {current && !current.multi && (
+          <p className="text-center text-[11px] text-muted-foreground">
+            Tap an answer to continue
+          </p>
         )}
       </div>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
+        {label}
+      </label>
+      {children}
     </div>
   );
 }
