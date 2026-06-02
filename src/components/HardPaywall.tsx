@@ -54,84 +54,84 @@ export function HardPaywall({ onSubscribed, showSignOut = true }: Props) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col px-6 pt-12 pb-8">
+    <div className="flex min-h-screen flex-col px-5 pt-6 pb-6">
       <div className="flex flex-col items-center text-center">
-        <div className="relative mb-6">
+        <div className="relative mb-3">
           <div className="absolute inset-0 rounded-full bg-primary/25 blur-2xl" />
-          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10">
-            <Crown className="h-7 w-7 text-primary" />
+          <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/10">
+            <Crown className="h-5 w-5 text-primary" />
           </div>
         </div>
-        <p className="text-xs uppercase tracking-[0.2em] text-primary">Trading Flow Pro</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight">Unlock your full edge</h1>
-        <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-          A subscription is required to use Trading Flow. Choose a plan to continue.
+        <p className="text-[10px] uppercase tracking-[0.2em] text-primary">Trading Flow Pro</p>
+        <h1 className="mt-1.5 text-xl font-bold tracking-tight">Unlock your full edge</h1>
+        <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+          A subscription is required. Choose a plan to continue.
         </p>
       </div>
 
-      <div className="mt-8 space-y-2.5">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         {features.map((f) => {
           const Icon = f.icon;
           return (
             <div
               key={f.text}
-              className="flex items-center gap-3 rounded-2xl border border-border/60 bg-secondary/30 px-4 py-3"
+              className="flex items-center gap-2 rounded-xl border border-border/60 bg-secondary/30 px-2.5 py-2"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary">
-                <Icon className="h-4 w-4" />
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                <Icon className="h-3 w-3" />
               </div>
-              <span className="text-sm text-foreground">{f.text}</span>
+              <span className="text-[11px] leading-tight text-foreground">{f.text}</span>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-8 space-y-3">
+      <div className="mt-4 space-y-2">
         <button
           onClick={() => setPlan("yearly")}
-          className={`relative w-full rounded-2xl border p-4 text-left transition-all active:scale-[0.99] ${
+          className={`relative w-full rounded-xl border p-3 text-left transition-all active:scale-[0.99] ${
             plan === "yearly" ? "border-primary bg-primary/10" : "border-border bg-secondary/30"
           }`}
         >
-          <div className="absolute -top-2 right-4 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+          <div className="absolute -top-2 right-3 rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-primary-foreground">
             Save 17%
           </div>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-foreground">Yearly</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">$49.99 / year · $4.17 / mo</p>
+              <p className="text-[11px] text-muted-foreground">$49.99 / year · $4.17 / mo</p>
             </div>
             <div className="text-right">
-              <p className="text-lg font-bold text-foreground">$49.99</p>
-              <p className="text-[11px] text-muted-foreground">per year</p>
+              <p className="text-base font-bold text-foreground">$49.99</p>
+              <p className="text-[10px] text-muted-foreground">per year</p>
             </div>
           </div>
         </button>
 
         <button
           onClick={() => setPlan("monthly")}
-          className={`w-full rounded-2xl border p-4 text-left transition-all active:scale-[0.99] ${
+          className={`w-full rounded-xl border p-3 text-left transition-all active:scale-[0.99] ${
             plan === "monthly" ? "border-primary bg-primary/10" : "border-border bg-secondary/30"
           }`}
         >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-foreground">Monthly</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Flexible, cancel anytime</p>
+              <p className="text-[11px] text-muted-foreground">Flexible, cancel anytime</p>
             </div>
             <div className="text-right">
-              <p className="text-lg font-bold text-foreground">$4.99</p>
-              <p className="text-[11px] text-muted-foreground">per month</p>
+              <p className="text-base font-bold text-foreground">$4.99</p>
+              <p className="text-[10px] text-muted-foreground">per month</p>
             </div>
           </div>
         </button>
       </div>
 
-      <div className="mt-auto pt-8">
+      <div className="mt-auto pt-4">
         <button
           onClick={subscribe}
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-60"
         >
           {loading
             ? "Processing…"
@@ -140,13 +140,13 @@ export function HardPaywall({ onSubscribed, showSignOut = true }: Props) {
               : "Continue · $4.99 / month"}
           <ArrowRight className="h-4 w-4" />
         </button>
-        <p className="mt-3 text-center text-[11px] text-muted-foreground">
+        <p className="mt-2 text-center text-[10px] text-muted-foreground">
           Billed in USD. Cancel anytime from settings.
         </p>
         {showSignOut && (
           <button
             onClick={signOut}
-            className="mx-auto mt-5 flex items-center gap-2 text-[11px] text-muted-foreground transition-all hover:text-foreground"
+            className="mx-auto mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground transition-all hover:text-foreground"
           >
             <LogOut className="h-3 w-3" />
             Sign out
