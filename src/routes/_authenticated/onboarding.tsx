@@ -9,8 +9,6 @@ import {
   Sparkles,
   Loader2,
   Target,
-  User,
-  Wallet,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
@@ -113,13 +111,9 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY"];
-
-// Layout: [0]=Account, [1..Q]=Questions, [Q+1]=Goal (Section 3)
-const ACCOUNT_STEP = 0;
-const Q_OFFSET = 1;
-const GOAL_STEP = QUESTIONS.length + 1;
-const TOTAL_STEPS = QUESTIONS.length + 2;
+// Layout: [0..Q-1]=Questions, [Q]=Goal (Section 3). Account creation now happens on first dashboard visit.
+const GOAL_STEP = QUESTIONS.length;
+const TOTAL_STEPS = QUESTIONS.length + 1;
 
 function OnboardingPage() {
   const navigate = useNavigate();
@@ -130,41 +124,23 @@ function OnboardingPage() {
   const [revealCount, setRevealCount] = useState(0);
   const [phase, setPhase] = useState<"reveal" | "loading" | "done">("reveal");
 
-  // Account
-  const [accountName, setAccountName] = useState("");
-  const [balance, setBalance] = useState("");
-  const [currency, setCurrency] = useState("EUR");
-
   // Goal
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
 
-  const isAccountStep = step === ACCOUNT_STEP;
   const isGoalStep = step === GOAL_STEP;
-  const qIndex = step - Q_OFFSET;
-  const current = !isAccountStep && !isGoalStep ? QUESTIONS[qIndex] : null;
+  const current = !isGoalStep ? QUESTIONS[step] : null;
   const selected = current ? answers[current.key] ?? [] : [];
 
-  const balanceNum = Number(balance);
-  const accountValid =
-    accountName.trim().length >= 2 &&
-    balance.trim().length > 0 &&
-    !Number.isNaN(balanceNum) &&
-    balanceNum >= 0;
-
-  const canNext = isAccountStep
-    ? accountValid
-    : isGoalStep
-      ? goalText.trim().length > 2 && goalDays > 0
-      : selected.length > 0;
+  const canNext = isGoalStep
+    ? goalText.trim().length > 2 && goalDays > 0
+    : selected.length > 0;
   const isLast = isGoalStep;
 
   // Section metadata for the current step
-  const sectionInfo = isAccountStep
-    ? { num: "0", label: "Your Account" }
-    : isGoalStep
-      ? { num: "3", label: "Your Goal" }
-      : { num: current!.section, label: current!.sectionLabel };
+  const sectionInfo = isGoalStep
+    ? { num: "3", label: "Your Goal" }
+    : { num: current!.section, label: current!.sectionLabel };
 
   const allPicked = QUESTIONS.flatMap((q) =>
     (answers[q.key] ?? []).map((v) => ({ key: q.key, value: v })),
@@ -203,7 +179,6 @@ function OnboardingPage() {
     setRevealCount(0);
 
     const reveal = [
-      { key: "account", value: `${accountName} · ${balanceNum.toLocaleString()} ${currency}` },
       ...allPicked,
       { key: "goal", value: `${goalText} · ${goalDays}d` },
     ];
@@ -224,10 +199,6 @@ function OnboardingPage() {
         .update({
           onboarding_completed: true,
           onboarding_data: answers,
-          account_name: accountName.trim(),
-          starting_balance: balanceNum,
-          currency,
-          display_name: accountName.trim(),
         })
         .eq("id", uid);
       if (pErr) throw pErr;
@@ -245,7 +216,7 @@ function OnboardingPage() {
       await new Promise((r) => setTimeout(r, 1100));
       setPhase("done");
       await new Promise((r) => setTimeout(r, 900));
-      navigate({ to: "/journal" });
+      navigate({ to: "/dashboard" });
     } catch (err) {
       setFinalizing(false);
       toast.error(err instanceof Error ? err.message : "Save failed");
@@ -258,13 +229,14 @@ function OnboardingPage() {
     setStep(step - 1);
   };
 
+
+
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
 
   if (finalizing) {
     const reveal = [
-      { key: "account", value: `${accountName} · ${balanceNum.toLocaleString()} ${currency}` },
       ...allPicked,
       { key: "goal", value: `${goalText} · ${goalDays}d` },
     ];
@@ -351,62 +323,7 @@ function OnboardingPage() {
         key={step}
         className={direction === 1 ? "animate-fade-in" : "animate-fade-in"}
       >
-        {isAccountStep ? (
-          <>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Create your account</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Set up your trading account. You can change this later.
-            </p>
-
-            <div className="mt-8 space-y-5">
-              <Field label="Account name">
-                <div className="relative">
-                  <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    value={accountName}
-                    onChange={(e) => setAccountName(e.target.value)}
-                    placeholder="e.g. Main Account"
-                    className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </Field>
-
-              <Field label="Starting balance">
-                <div className="relative">
-                  <Wallet className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    inputMode="decimal"
-                    value={balance}
-                    onChange={(e) => setBalance(e.target.value.replace(",", "."))}
-                    placeholder="10000"
-                    className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-20 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                  />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">
-                    {currency}
-                  </span>
-                </div>
-              </Field>
-
-              <Field label="Currency">
-                <div className="grid grid-cols-5 gap-2">
-                  {CURRENCIES.map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => setCurrency(c)}
-                      className={`rounded-2xl border py-3 text-sm font-medium transition-all active:scale-[0.98] ${
-                        currency === c
-                          ? "border-primary bg-primary/10 text-foreground"
-                          : "border-border bg-secondary/40 text-muted-foreground"
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              </Field>
-            </div>
-          </>
-        ) : isGoalStep ? (
+        {isGoalStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">Set your first goal</h1>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -500,7 +417,7 @@ function OnboardingPage() {
       </div>
 
       <div className="mt-auto pt-8">
-        {(isAccountStep || isGoalStep || current?.multi) && (
+        {(isGoalStep || current?.multi) && (
           <button
             onClick={next}
             disabled={!canNext}
