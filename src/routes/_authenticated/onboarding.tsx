@@ -158,14 +158,8 @@ function OnboardingPage() {
       }
       return { ...prev, [current.key]: [opt] };
     });
-    // auto-advance for single-choice (small delay for feedback)
-    if (!current.multi) {
-      window.setTimeout(() => {
-        setDirection(1);
-        setStep((s) => Math.min(s + 1, GOAL_STEP));
-      }, 220);
-    }
   };
+
 
   const next = async () => {
     if (!canNext) return;
