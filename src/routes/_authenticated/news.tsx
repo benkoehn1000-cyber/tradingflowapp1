@@ -112,6 +112,34 @@ function NewsPage() {
   const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [feedSettingsOpen, setFeedSettingsOpen] = useState(false);
+  const FEED_SOURCES = ["ForexLive", "ForexLive · CB", "ForexLive · Crypto"] as const;
+  const [feedSources, setFeedSources] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set(FEED_SOURCES);
+    try {
+      const raw = localStorage.getItem("feedSources");
+      if (raw) return new Set(JSON.parse(raw));
+    } catch {}
+    return new Set(FEED_SOURCES);
+  });
+  const [feedKeyword, setFeedKeyword] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    return localStorage.getItem("feedKeyword") ?? "";
+  });
+  useEffect(() => {
+    try { localStorage.setItem("feedSources", JSON.stringify(Array.from(feedSources))); } catch {}
+  }, [feedSources]);
+  useEffect(() => {
+    try { localStorage.setItem("feedKeyword", feedKeyword); } catch {}
+  }, [feedKeyword]);
+  function toggleFeedSource(s: string) {
+    setFeedSources((prev) => {
+      const n = new Set(prev);
+      if (n.has(s)) n.delete(s); else n.add(s);
+      return n;
+    });
+  }
+
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
