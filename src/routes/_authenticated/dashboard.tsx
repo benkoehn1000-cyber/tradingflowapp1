@@ -94,6 +94,8 @@ function DashboardPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [unlockLoading, setUnlockLoading] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
+  const [deleteAccountId, setDeleteAccountId] = useState<string | null>(null);
   const { isPro } = useSubscription();
 
 
