@@ -239,6 +239,55 @@ function SettingsPage() {
         )}
       </section>
 
+      {/* Language */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("settings.language")}
+        </h2>
+        <div className="glass-strong overflow-hidden rounded-2xl">
+          <button
+            onClick={() => setLangOpen((v) => !v)}
+            className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-secondary/30"
+          >
+            <div className="rounded-xl bg-primary/15 p-2">
+              <Globe className="h-4 w-4 text-primary" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{t("settings.language")}</p>
+              <p className="text-xs text-muted-foreground">{t("settings.languageDesc")}</p>
+            </div>
+            <span className="flex shrink-0 items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm">
+              <span className="text-base leading-none">
+                {SUPPORTED_LANGUAGES.find((l) => l.code === currentLang)?.flag}
+              </span>
+              <span className="font-medium">
+                {SUPPORTED_LANGUAGES.find((l) => l.code === currentLang)?.label}
+              </span>
+            </span>
+            <ChevronRight className={`h-4 w-4 shrink-0 opacity-60 transition-transform ${langOpen ? "rotate-90" : ""}`} />
+          </button>
+          {langOpen && (
+            <div className="grid grid-cols-2 gap-2 border-t border-border/40 p-4 sm:grid-cols-3">
+              {SUPPORTED_LANGUAGES.filter((l) => l.code !== currentLang).map((l) => (
+                <button
+                  key={l.code}
+                  onClick={() => {
+                    handleLanguageChange(l.code);
+                    setLangOpen(false);
+                  }}
+                  className="flex items-center gap-2 rounded-xl border border-border bg-secondary/40 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all active:scale-[0.98] hover:border-primary/60 hover:text-foreground"
+                >
+                  <span className="text-lg leading-none">{l.flag}</span>
+                  <span>{l.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+
+
       {/* Security */}
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
