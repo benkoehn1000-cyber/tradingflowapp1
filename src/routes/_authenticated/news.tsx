@@ -702,6 +702,19 @@ function TweetCard({ t }: { t: NewsTweet }) {
           {t.summary && t.summary !== t.title && (
             <p className="mt-1 line-clamp-3 text-[12px] leading-snug text-muted-foreground">{t.summary}</p>
           )}
+          {t.image && (
+            <div className="mt-2 overflow-hidden rounded-xl border border-border/40">
+              <img
+                src={t.image}
+                alt=""
+                loading="lazy"
+                className="aspect-[16/9] w-full object-cover"
+                onError={(e) => {
+                  (e.currentTarget.parentElement as HTMLElement | null)?.remove();
+                }}
+              />
+            </div>
+          )}
           <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
             Read <ExternalLink className="h-2.5 w-2.5" />
           </div>
