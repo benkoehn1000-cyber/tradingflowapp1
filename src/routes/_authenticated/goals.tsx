@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Check, Trash2, ChevronDown, ChevronUp, Target, Sparkles,
 } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -197,97 +197,70 @@ function GoalsPage() {
       )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="overflow-hidden rounded-[28px] border-border/40 bg-gradient-to-b from-card/95 via-card/80 to-card/60 p-0 backdrop-blur-2xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]">
-          {/* Decorative glow */}
-          <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-primary/25 blur-3xl" />
-          <div className="pointer-events-none absolute -left-16 -bottom-16 h-44 w-44 rounded-full bg-accent/20 blur-3xl" />
-
-          <div className="relative p-6">
-            {/* Header */}
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 ring-1 ring-primary/30 shadow-[0_0_24px_rgba(0,212,165,0.25)]">
-                <Target className="h-6 w-6 text-primary" strokeWidth={2.5} />
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Create</p>
-                <h2 className="text-xl font-bold tracking-tight">New Goal</h2>
-              </div>
-            </div>
-
-            {/* Title field */}
-            <div className="mb-4">
-              <Label htmlFor="title" className="mb-2 block text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                What do you want to achieve?
-              </Label>
+        <DialogContent className="rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>New Goal</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="title">What's your goal?</Label>
               <Input
                 id="title"
                 autoFocus
-                placeholder="e.g. Stay disciplined for 30 days"
+                placeholder="z.B. Disziplin halten"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                className="h-12 rounded-2xl border-border/50 bg-background/60 px-4 text-base font-medium placeholder:text-muted-foreground/60 focus-visible:ring-primary/40"
               />
-            </div>
-
-            {/* Duration with quick presets */}
-            <div className="mb-6">
-              <Label htmlFor="days" className="mb-2 block text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                Duration
-              </Label>
-              <div className="rounded-2xl border border-border/50 bg-background/60 p-3">
-                <div className="flex items-baseline justify-between px-1">
-                  <Input
-                    id="days"
-                    type="number"
-                    min={1}
-                    max={365}
-                    value={newDays}
-                    onChange={(e) => setNewDays(e.target.value)}
-                    className="h-auto w-20 border-0 bg-transparent p-0 text-3xl font-bold tabular-nums focus-visible:ring-0"
-                  />
-                  <span className="text-sm font-medium text-muted-foreground">days</span>
-                </div>
-                <div className="mt-3 grid grid-cols-4 gap-2">
-                  {["7", "30", "60", "90"].map((d) => {
-                    const active = newDays === d;
-                    return (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => { haptic("selection"); setNewDays(d); }}
-                        className={`rounded-xl py-2 text-xs font-semibold tabular-nums transition-all active:scale-95 ${
-                          active
-                            ? "bg-primary text-primary-foreground shadow-[0_4px_14px_rgba(0,212,165,0.35)]"
-                            : "bg-secondary/60 text-muted-foreground hover:bg-secondary"
-                        }`}
-                      >
-                        {d}d
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {[
+                  "Stay disciplined",
+                  "Follow my plan",
+                  "No revenge trades",
+                  "Journal every trade",
+                ].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => { haptic("selection"); setNewTitle(s); }}
+                    className="rounded-full border border-border/50 bg-secondary/50 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  >
+                    {s}
+                  </button>
+                ))}
               </div>
             </div>
-
-            {/* Actions */}
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => setAddOpen(false)}
-                className="h-12 flex-1 rounded-2xl text-sm font-semibold"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={addGoal}
-                disabled={saving || !newTitle.trim()}
-                className="h-12 flex-[1.6] rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-sm font-bold shadow-[0_8px_24px_rgba(0,212,165,0.35)] transition-all hover:shadow-[0_12px_32px_rgba(0,212,165,0.45)] active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
-              >
-                <Sparkles className="mr-1.5 h-4 w-4" />
-                {saving ? "Creating…" : "Create Goal"}
-              </Button>
+            <div>
+              <Label htmlFor="days">Target days</Label>
+              <Input
+                id="days"
+                type="number"
+                min={1}
+                max={365}
+                value={newDays}
+                onChange={(e) => setNewDays(e.target.value)}
+              />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {["7", "30", "60", "90"].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => { haptic("selection"); setNewDays(d); }}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      newDays === d
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {d} days
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setAddOpen(false)}>Cancel</Button>
+            <Button onClick={addGoal} disabled={saving || !newTitle.trim()}>Add</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
