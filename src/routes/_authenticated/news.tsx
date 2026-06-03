@@ -338,6 +338,7 @@ function NewsPage() {
                         <button onClick={() => toggleCurrency(c)}>{c}</button>
                         {isCustom && (
                           <button
+
                             onClick={() => removeCurrency(c)}
                             aria-label={`Remove ${c}`}
                             className="opacity-70 hover:opacity-100"
