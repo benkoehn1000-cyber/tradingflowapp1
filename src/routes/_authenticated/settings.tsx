@@ -26,6 +26,7 @@ import {
   ChevronRight,
   Pencil,
   Bell,
+  Camera,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useEffect } from "react";
