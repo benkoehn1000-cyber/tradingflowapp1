@@ -81,13 +81,29 @@ function AuthLayout() {
     return <HardPaywall onSubscribed={() => refresh()} />;
   }
 
-  return (
-    <div className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const handleRefresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries(),
+      router.invalidate(),
+    ]);
+  };
+
+  const showChrome = !isOnboarding && !needsOnboarding && !isConversation;
+  const content = (
+    <>
       <Outlet />
-      {!isOnboarding && !needsOnboarding && !isConversation && <BottomNav />}
-      {!isOnboarding && !needsOnboarding && !isConversation && <ProfileButton />}
+      {showChrome && <BottomNav />}
+      {showChrome && <ProfileButton />}
       <PaywallModal />
       <ProTeaserModal />
+    </>
+  );
+
+  return (
+    <div className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
+      {showChrome ? <PullToRefresh onRefresh={handleRefresh}>{content}</PullToRefresh> : content}
     </div>
   );
 }
