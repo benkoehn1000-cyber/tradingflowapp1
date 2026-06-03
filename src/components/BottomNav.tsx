@@ -128,35 +128,55 @@ export function BottomNav() {
 
       {/* Chooser dialog */}
       <Dialog open={chooserOpen} onOpenChange={setChooserOpen}>
-        <DialogContent className="rounded-3xl max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Create new</DialogTitle>
-          </DialogHeader>
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <button
-              onClick={chooseTrade}
-              className="group flex flex-col items-center gap-3 rounded-2xl border border-border/40 bg-gradient-to-br from-primary/15 to-primary/5 p-5 text-center transition-all active:scale-95 hover:border-primary/40"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/20 text-primary ring-1 ring-primary/30">
-                <TrendingUp className="h-6 w-6" strokeWidth={2.5} />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">New Trade</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">Add to Journey</p>
-              </div>
-            </button>
-            <button
-              onClick={chooseGoal}
-              className="group flex flex-col items-center gap-3 rounded-2xl border border-border/40 bg-gradient-to-br from-success/15 to-success/5 p-5 text-center transition-all active:scale-95 hover:border-success/40"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success/20 text-success ring-1 ring-success/30">
-                <Target className="h-6 w-6" strokeWidth={2.5} />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">New Goal</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">Add to Goals</p>
-              </div>
-            </button>
+        <DialogContent className="rounded-3xl border-0 bg-transparent p-0 shadow-none max-w-sm">
+          <div className="glass-strong overflow-hidden rounded-3xl border border-border/40 shadow-2xl">
+            {/* Header */}
+            <div className="px-6 pt-6 pb-4">
+              <p className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">What do you want to create?</p>
+            </div>
+
+            {/* Cards */}
+            <div className="flex flex-col gap-3 px-6 pb-6">
+              {/* New Trade */}
+              <button
+                onClick={chooseTrade}
+                className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-primary/10 to-transparent p-5 text-left transition-all duration-300 hover:border-primary/30 active:scale-[0.98]"
+              >
+                <div className="absolute inset-0 bg-primary/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary shadow-[0_0_20px_rgba(0,212,165,0.15)] ring-1 ring-primary/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/25 group-hover:shadow-[0_0_30px_rgba(0,212,165,0.25)]">
+                  <TrendingUp className="h-7 w-7" strokeWidth={2.5} />
+                </div>
+                <div className="relative">
+                  <p className="text-[15px] font-semibold tracking-tight">New Trade</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">Log a trade into your Journey</p>
+                </div>
+                <div className="relative ml-auto text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </div>
+              </button>
+
+              {/* New Goal */}
+              <button
+                onClick={chooseGoal}
+                className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-accent/10 to-transparent p-5 text-left transition-all duration-300 hover:border-accent/30 active:scale-[0.98]"
+              >
+                <div className="absolute inset-0 bg-accent/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent shadow-[0_0_20px_rgba(96,165,250,0.15)] ring-1 ring-accent/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-accent/25 group-hover:shadow-[0_0_30px_rgba(96,165,250,0.25)]">
+                  <Target className="h-7 w-7" strokeWidth={2.5} />
+                </div>
+                <div className="relative">
+                  <p className="text-[15px] font-semibold tracking-tight">New Goal</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">Set a new trading goal</p>
+                </div>
+                <div className="relative ml-auto text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </div>
+              </button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
