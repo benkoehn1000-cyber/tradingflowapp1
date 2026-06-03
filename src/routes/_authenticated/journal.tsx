@@ -61,7 +61,7 @@ function JournalPage() {
         </div>
         <button
           onClick={handleNew}
-          className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground glow transition-transform active:scale-95"
+          className="mr-12 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground glow transition-transform active:scale-95 md:mr-0"
         >
           <Plus className="h-5 w-5" strokeWidth={2.5} />
         </button>

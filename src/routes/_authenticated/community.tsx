@@ -61,7 +61,7 @@ function CommunityHome() {
           </button>
           <button
             onClick={goCreateGroup}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95"
+            className="mr-12 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95 md:mr-0"
             aria-label="Create group"
           >
             <Plus className="h-4 w-4" />
