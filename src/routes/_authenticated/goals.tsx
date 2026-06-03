@@ -211,23 +211,7 @@ function GoalsPage() {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {[
-                  "Stay disciplined",
-                  "Follow my plan",
-                  "No revenge trades",
-                  "Journal every trade",
-                ].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => { haptic("selection"); setNewTitle(s); }}
-                    className="rounded-full border border-border/50 bg-secondary/50 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Gib dein Ziel selbst ein.</p>
             </div>
             <div>
               <Label htmlFor="days">Target days</Label>
