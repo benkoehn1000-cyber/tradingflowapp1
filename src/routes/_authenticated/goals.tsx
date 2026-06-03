@@ -260,7 +260,7 @@ function GoalsPage() {
 }
 
 function GoalCard({
-  goal, expanded, completing, onToggle, onComplete, onDelete,
+  goal, expanded, completing, onToggle, onComplete, onDelete, onAddDays,
 }: {
   goal: UserGoal;
   expanded: boolean;
@@ -268,26 +268,47 @@ function GoalCard({
   onToggle: () => void;
   onComplete: () => void;
   onDelete: () => void;
+  onAddDays: (extra: number) => void;
 }) {
   const created = new Date(goal.created_at).getTime();
   const elapsedDays = (Date.now() - created) / 86400000;
   const pct = Math.max(0, Math.min(100, (elapsedDays / goal.target_days) * 100));
   const daysLeft = Math.max(0, Math.ceil(goal.target_days - elapsedDays));
-  const urgent = pct >= 80;
+  const expired = elapsedDays >= goal.target_days;
+  const warning = !expired && pct >= 90;
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const stateBg = completing
+    ? "scale-[0.96] translate-y-6 border-success/60 bg-gradient-to-br from-success/30 via-success/15 to-success/5 shadow-[0_20px_60px_-15px_rgb(34_197_94/0.6)] opacity-90"
+    : expired
+      ? "border-destructive/60 bg-gradient-to-br from-destructive/25 via-destructive/10 to-destructive/5 backdrop-blur-xl"
+      : warning
+        ? "border-warning/60 bg-gradient-to-br from-warning/25 via-warning/10 to-warning/5 backdrop-blur-xl"
+        : "border-border/40 bg-gradient-to-br from-card/80 via-card/60 to-card/40 backdrop-blur-xl hover:border-border/70";
+
+  const glow = completing
+    ? "bg-success/40 opacity-100"
+    : expired
+      ? "bg-destructive/30 opacity-100"
+      : warning
+        ? "bg-warning/30 opacity-100"
+        : "bg-primary/20 opacity-70";
+
+  const iconStyle = expired
+    ? "bg-destructive/15 text-destructive ring-destructive/30"
+    : warning
+      ? "bg-warning/15 text-warning ring-warning/30"
+      : "bg-primary/15 text-primary ring-primary/25";
+
+  const barFill = expired
+    ? "bg-destructive"
+    : warning
+      ? "bg-gradient-to-r from-warning to-warning/80"
+      : "bg-gradient-to-r from-primary via-primary to-success";
+
   return (
-    <div
-      className={`group relative overflow-hidden rounded-3xl border transition-all duration-700 ${
-        completing
-          ? "scale-[0.96] translate-y-6 border-success/60 bg-gradient-to-br from-success/30 via-success/15 to-success/5 shadow-[0_20px_60px_-15px_rgb(34_197_94/0.6)] opacity-90"
-          : "border-border/40 bg-gradient-to-br from-card/80 via-card/60 to-card/40 backdrop-blur-xl hover:border-border/70"
-      }`}
-    >
-      {/* decorative glow */}
-      <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl transition-opacity duration-500 ${
-        completing ? "bg-success/40 opacity-100" : urgent ? "bg-destructive/20 opacity-100" : "bg-primary/20 opacity-70"
-      }`} />
+    <div className={`group relative overflow-hidden rounded-3xl border transition-all duration-700 ${stateBg}`}>
+      <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl transition-opacity duration-500 ${glow}`} />
 
       {completing && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
@@ -302,26 +323,30 @@ function GoalCard({
 
       <button onClick={onToggle} className="relative w-full p-5 text-left" disabled={completing}>
         <div className="flex items-center gap-3">
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${
-            urgent ? "bg-destructive/15 text-destructive ring-destructive/30" : "bg-primary/15 text-primary ring-primary/25"
-          }`}>
+          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${iconStyle}`}>
             <Target className="h-5 w-5" strokeWidth={2.5} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold tracking-tight">{goal.title}</p>
             <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="font-medium tabular-nums text-foreground/80">{daysLeft}</span>
-              <span>of {goal.target_days} days left</span>
-              <span className="ml-auto rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold tabular-nums">{Math.round(pct)}%</span>
+              {expired ? (
+                <span className="font-semibold text-destructive">Time's up</span>
+              ) : (
+                <>
+                  <span className="font-medium tabular-nums text-foreground/80">{daysLeft}</span>
+                  <span>of {goal.target_days} days left</span>
+                </>
+              )}
+              <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
+                expired ? "bg-destructive/20 text-destructive" : warning ? "bg-warning/20 text-warning" : "bg-secondary"
+              }`}>{Math.round(pct)}%</span>
             </div>
           </div>
           {expanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary/60">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
-              urgent ? "bg-gradient-to-r from-primary via-warning to-destructive" : "bg-gradient-to-r from-primary via-primary to-success"
-            }`}
+            className={`h-full rounded-full transition-all duration-500 ${barFill}`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -329,6 +354,20 @@ function GoalCard({
 
       {expanded && !completing && (
         <div className="animate-fade-in border-t border-border/40 p-4">
+          <div className="mb-3">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Add more days</p>
+            <div className="flex flex-wrap gap-1.5">
+              {[7, 14, 30, 60].map((d) => (
+                <button
+                  key={d}
+                  onClick={() => onAddDays(d)}
+                  className="flex-1 min-w-[60px] rounded-2xl border border-border/50 bg-secondary/50 px-3 py-2 text-xs font-semibold text-foreground transition-all hover:bg-secondary hover:border-primary/40 active:scale-95"
+                >
+                  +{d}
+                </button>
+              ))}
+            </div>
+          </div>
           <SwipeCompleteBar onConfirm={onComplete} />
           <div className="mt-3 flex justify-end">
             <button
