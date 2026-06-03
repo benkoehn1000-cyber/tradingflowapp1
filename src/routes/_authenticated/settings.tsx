@@ -360,35 +360,38 @@ function SettingsPage() {
           className="hidden"
           onChange={handleAvatarChange}
         />
-        <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
-          <Row
-            icon={<UserIcon className="h-4 w-4" />}
-            label={t("settings.displayName")}
-            value={profile?.display_name || "—"}
-            trailing={
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => avatarInputRef.current?.click()}
-                  className="group relative shrink-0 outline-none"
-                  aria-label="Change profile picture"
-                >
-                  {profile?.avatar_url ? (
-                    <img
-                      src={profile.avatar_url}
-                      alt="Profile"
-                      className="h-9 w-9 rounded-full object-cover ring-1 ring-border transition group-hover:ring-primary/50"
-                    />
-                  ) : (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 ring-1 ring-border transition group-hover:ring-primary/50">
-                      <Camera className="h-4 w-4 text-primary" />
-                    </div>
-                  )}
-                  {uploadingAvatar && (
-                    <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
-                    </div>
-                  )}
-                </button>
+        <div className="flex items-stretch gap-3">
+          <button
+            onClick={() => avatarInputRef.current?.click()}
+            className="group relative shrink-0 self-center outline-none"
+            aria-label="Change profile picture"
+          >
+            {profile?.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt="Profile"
+                className="h-16 w-16 rounded-full object-cover ring-2 ring-border transition group-hover:ring-primary/50"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 ring-2 ring-border transition group-hover:ring-primary/50">
+                <UserIcon className="h-7 w-7 text-primary" />
+              </div>
+            )}
+            {uploadingAvatar && (
+              <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40">
+                <Loader2 className="h-5 w-5 animate-spin text-white" />
+              </div>
+            )}
+            <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
+              <Camera className="h-3 w-3" />
+            </div>
+          </button>
+          <div className="glass-strong flex-1 min-w-0 divide-y divide-border/40 overflow-hidden rounded-2xl">
+            <Row
+              icon={<UserIcon className="h-4 w-4" />}
+              label={t("settings.displayName")}
+              value={profile?.display_name || "—"}
+              trailing={
                 <button
                   onClick={openEditName}
                   className="flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-muted-foreground transition hover:text-foreground"
@@ -396,10 +399,12 @@ function SettingsPage() {
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
-              </div>
-            }
-          />
-          <Row icon={<AtSign className="h-4 w-4" />} label={t("settings.username")} value={profile?.username || "—"} locked />
+              }
+            />
+            <Row icon={<AtSign className="h-4 w-4" />} label={t("settings.username")} value={profile?.username || "—"} locked />
+          </div>
+        </div>
+        <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
           <Row
             icon={<Mail className="h-4 w-4" />}
             label={t("settings.email")}
