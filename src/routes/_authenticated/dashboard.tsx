@@ -1092,3 +1092,95 @@ function ProfileSetup({ onDone }: { onDone: () => void }) {
     </div>
   );
 }
+
+function ManageAccountRow({
+  account,
+  isActive,
+  canDelete,
+  onRenamed,
+  onAskDelete,
+}: {
+  account: Account;
+  isActive: boolean;
+  canDelete: boolean;
+  onRenamed: () => void;
+  onAskDelete: () => void;
+}) {
+  const [name, setName] = useState(account.name);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    const value = name.trim();
+    if (value.length < 1 || value.length > 40) {
+      return toast.error("Name must be 1–40 characters");
+    }
+    if (value === account.name) {
+      setEditing(false);
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("accounts")
+      .update({ name: value })
+      .eq("id", account.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Account renamed");
+    setEditing(false);
+    onRenamed();
+  };
+
+  return (
+    <div className="flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[0.02] p-3">
+      <div className="min-w-0 flex-1">
+        {editing ? (
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={40}
+            autoFocus
+            className="h-9"
+          />
+        ) : (
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-semibold">{account.name}</span>
+            {isActive && (
+              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                Active
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+      {editing ? (
+        <>
+          <Button size="sm" variant="ghost" onClick={() => { setEditing(false); setName(account.name); }} disabled={saving}>
+            Cancel
+          </Button>
+          <Button size="sm" onClick={save} disabled={saving}>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+          </Button>
+        </>
+      ) : (
+        <>
+          <button
+            onClick={() => setEditing(true)}
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-muted-foreground transition hover:text-foreground"
+            aria-label="Rename"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={onAskDelete}
+            disabled={!canDelete}
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-destructive/15 text-destructive transition hover:bg-destructive/25 disabled:opacity-30"
+            aria-label="Delete"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
