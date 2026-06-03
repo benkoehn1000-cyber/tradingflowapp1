@@ -189,61 +189,88 @@ function SettingsPage() {
 
   const otpTitle =
     otpPurpose === "verify_email"
-      ? "Verify email"
+      ? t("settings.otpTitleVerify")
       : otpPurpose === "enable_2fa"
-        ? "Enable two-factor"
-        : "Change password";
+        ? t("settings.otpTitle2fa")
+        : t("settings.otpTitlePassword");
+
+  const handleLanguageChange = (lang: Lang) => {
+    setAppLanguage(lang);
+    setCurrentLang(lang);
+  };
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 px-4 pb-32 pt-10 md:pl-72">
       {/* Header */}
       <header className="space-y-1">
-        <h1 className="text-4xl font-bold tracking-tight">Settings</h1>
-        <p className="text-sm text-muted-foreground">Manage your account and security</p>
+        <h1 className="text-4xl font-bold tracking-tight">{t("settings.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p>
       </header>
+
+      {/* Language */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("settings.language")}
+        </h2>
+        <div className="glass-strong space-y-4 rounded-2xl p-5">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl bg-primary/15 p-2">
+              <Globe className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold">{t("settings.language")}</p>
+              <p className="text-xs text-muted-foreground">{t("settings.languageDesc")}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {SUPPORTED_LANGUAGES.map((l) => {
+              const active = currentLang === l.code;
+              return (
+                <button
+                  key={l.code}
+                  onClick={() => handleLanguageChange(l.code)}
+                  className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all active:scale-[0.98] ${
+                    active
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border bg-secondary/40 text-muted-foreground"
+                  }`}
+                >
+                  <span className="text-lg leading-none">{l.flag}</span>
+                  <span>{l.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Account */}
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Account
+          {t("settings.account")}
         </h2>
         <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
-          <Row
-            icon={<AtSign className="h-4 w-4" />}
-            label="Username"
-            value={profile?.username || "—"}
-            locked
-          />
-          <Row
-            icon={<UserIcon className="h-4 w-4" />}
-            label="Display name"
-            value={profile?.display_name || "—"}
-            locked
-          />
+          <Row icon={<AtSign className="h-4 w-4" />} label={t("settings.username")} value={profile?.username || "—"} locked />
+          <Row icon={<UserIcon className="h-4 w-4" />} label={t("settings.displayName")} value={profile?.display_name || "—"} locked />
           <Row
             icon={<Mail className="h-4 w-4" />}
-            label="Email"
+            label={t("settings.email")}
             value={profile?.email || "—"}
             locked
             trailing={
               emailVerified ? (
                 <span className="flex items-center gap-1 text-xs text-emerald-400">
-                  <CheckCircle2 className="h-3 w-3" /> Verified
+                  <CheckCircle2 className="h-3 w-3" /> {t("settings.verified")}
                 </span>
               ) : (
-                <span className="text-xs text-amber-400">Not verified</span>
+                <span className="text-xs text-amber-400">{t("settings.notVerified")}</span>
               )
             }
           />
         </div>
         {!emailVerified && (
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => startOtp("verify_email")}
-            disabled={otpSending}
-          >
-            {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify email"}
+          <Button variant="outline" className="w-full" onClick={() => startOtp("verify_email")} disabled={otpSending}>
+            {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : t("settings.verifyEmail")}
           </Button>
         )}
       </section>
@@ -251,7 +278,7 @@ function SettingsPage() {
       {/* Security */}
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Security
+          {t("settings.security")}
         </h2>
 
         <div className="glass-strong space-y-3 rounded-2xl p-5">
@@ -261,35 +288,29 @@ function SettingsPage() {
                 <ShieldCheck className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-sm font-semibold">Two-factor authentication</p>
+                <p className="text-sm font-semibold">{t("settings.twoFa")}</p>
                 <p className="text-xs text-muted-foreground">
-                  {twoFa
-                    ? "A 6-digit code is required on every login."
-                    : "Add an extra step at login using a code sent to your email."}
+                  {twoFa ? t("settings.twoFaOn") : t("settings.twoFaOff")}
                 </p>
               </div>
             </div>
             {twoFa ? (
               <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-400">
-                <CheckCircle2 className="h-3 w-3" /> On
+                <CheckCircle2 className="h-3 w-3" /> {t("common.on")}
               </span>
             ) : (
               <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                Off
+                {t("common.off")}
               </span>
             )}
           </div>
           {twoFa ? (
             <Button variant="outline" onClick={disable2fa} className="w-full">
-              Disable two-factor
+              {t("settings.disable2fa")}
             </Button>
           ) : (
-            <Button
-              onClick={() => startOtp("enable_2fa")}
-              disabled={otpSending}
-              className="w-full"
-            >
-              {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enable two-factor"}
+            <Button onClick={() => startOtp("enable_2fa")} disabled={otpSending} className="w-full">
+              {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : t("settings.enable2fa")}
             </Button>
           )}
         </div>
@@ -300,51 +321,41 @@ function SettingsPage() {
               <Lock className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <p className="text-sm font-semibold">Change password</p>
-              <p className="text-xs text-muted-foreground">
-                We'll email a code to confirm the change.
-              </p>
+              <p className="text-sm font-semibold">{t("settings.changePassword")}</p>
+              <p className="text-xs text-muted-foreground">{t("settings.changePasswordDesc")}</p>
             </div>
           </div>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="pw" className="text-xs text-muted-foreground">New password</Label>
+              <Label htmlFor="pw" className="text-xs text-muted-foreground">{t("settings.newPassword")}</Label>
               <Input
                 id="pw"
                 type={showPassword ? "text" : "password"}
-                placeholder="At least 6 characters"
+                placeholder={t("settings.newPasswordPh")}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="pw2" className="text-xs text-muted-foreground">Confirm password</Label>
+              <Label htmlFor="pw2" className="text-xs text-muted-foreground">{t("settings.confirmPassword")}</Label>
               <Input
                 id="pw2"
                 type={showPassword ? "text" : "password"}
-                placeholder="Repeat password"
+                placeholder={t("settings.confirmPasswordPh")}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Checkbox
-                checked={showPassword}
-                onCheckedChange={(v) => setShowPassword(v === true)}
-              />
-              Show password
+              <Checkbox checked={showPassword} onCheckedChange={(v) => setShowPassword(v === true)} />
+              {t("settings.showPassword")}
             </label>
             <Button
               onClick={() => startOtp("change_password")}
-              disabled={
-                otpSending ||
-                !newPassword ||
-                newPassword.length < 6 ||
-                newPassword !== confirmPassword
-              }
+              disabled={otpSending || !newPassword || newPassword.length < 6 || newPassword !== confirmPassword}
               className="w-full"
             >
-              {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update password"}
+              {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : t("settings.updatePassword")}
             </Button>
           </div>
         </div>
@@ -353,7 +364,7 @@ function SettingsPage() {
       {/* Session */}
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Session
+          {t("settings.session")}
         </h2>
         <div className="glass-strong overflow-hidden rounded-2xl">
           <button
@@ -361,7 +372,7 @@ function SettingsPage() {
             className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-destructive transition hover:bg-destructive/10"
           >
             <span className="flex items-center gap-3">
-              <LogOut className="h-4 w-4" /> Sign out
+              <LogOut className="h-4 w-4" /> {t("settings.signOut")}
             </span>
             <ChevronRight className="h-4 w-4 opacity-60" />
           </button>
@@ -371,17 +382,15 @@ function SettingsPage() {
       {/* Delete account */}
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-destructive/80">
-          Danger zone
+          {t("settings.dangerZone")}
         </h2>
         <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-center">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-destructive/15">
             <AlertTriangle className="h-5 w-5 text-destructive" />
           </div>
-          <p className="mb-4 text-sm text-muted-foreground">
-            If this account is deleted, all of your data will be deleted.
-          </p>
+          <p className="mb-4 text-sm text-muted-foreground">{t("settings.deleteWarning")}</p>
           <Button variant="destructive" onClick={openDelete} className="w-full">
-            <Trash2 className="mr-2 h-4 w-4" /> Delete account
+            <Trash2 className="mr-2 h-4 w-4" /> {t("settings.deleteAccount")}
           </Button>
         </div>
       </section>
@@ -394,7 +403,7 @@ function SettingsPage() {
             <h2 className="text-lg font-bold">{otpTitle}</h2>
           </div>
           <p className="text-sm text-muted-foreground">
-            We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it below.
+            {t("settings.otpSent", { email: profile?.email })}
           </p>
           <div className="flex justify-center py-2">
             <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
@@ -406,20 +415,11 @@ function SettingsPage() {
             </InputOTP>
           </div>
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => setOtpPurpose(null)}
-              disabled={otpLoading}
-            >
-              Cancel
+            <Button variant="outline" className="flex-1" onClick={() => setOtpPurpose(null)} disabled={otpLoading}>
+              {t("common.cancel")}
             </Button>
-            <Button
-              className="flex-1"
-              onClick={verifyOtp}
-              disabled={otpLoading || otpCode.length !== 6}
-            >
-              {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm"}
+            <Button className="flex-1" onClick={verifyOtp} disabled={otpLoading || otpCode.length !== 6}>
+              {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.confirm")}
             </Button>
           </div>
           <button
@@ -427,7 +427,7 @@ function SettingsPage() {
             onClick={() => startOtp(otpPurpose)}
             disabled={otpSending}
           >
-            Resend code
+            {t("settings.resendCode")}
           </button>
         </Modal>
       )}
@@ -437,7 +437,7 @@ function SettingsPage() {
         <Modal onClose={() => !deleting && !deleteOtpVerifying && setDeleteOpen(false)}>
           <div className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="h-5 w-5" />
-            <h2 className="text-lg font-bold">Delete account</h2>
+            <h2 className="text-lg font-bold">{t("settings.deleteAccount")}</h2>
           </div>
 
           <div className="flex gap-1">
@@ -457,49 +457,23 @@ function SettingsPage() {
 
           {deleteStep === "confirm" && (
             <>
-              <p className="text-sm text-muted-foreground">
-                This action is <strong>permanent</strong> and cannot be undone.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("settings.deletePermanent")}</p>
               <div className="space-y-3 rounded-2xl bg-secondary/40 p-4">
                 <label className="flex cursor-pointer items-start gap-3 text-sm">
-                  <Checkbox
-                    checked={accept1}
-                    onCheckedChange={(v) => setAccept1(v === true)}
-                    className="mt-0.5"
-                  />
-                  <span>
-                    I accept that all of my data, including trades, journal entries and statistics,
-                    will be permanently deleted.
-                  </span>
+                  <Checkbox checked={accept1} onCheckedChange={(v) => setAccept1(v === true)} className="mt-0.5" />
+                  <span>{t("settings.deleteAccept1")}</span>
                 </label>
                 <label className="flex cursor-pointer items-start gap-3 text-sm">
-                  <Checkbox
-                    checked={accept2}
-                    onCheckedChange={(v) => setAccept2(v === true)}
-                    className="mt-0.5"
-                  />
-                  <span>
-                    I accept that my community messages, groups and shared content will be removed
-                    and this action cannot be reversed.
-                  </span>
+                  <Checkbox checked={accept2} onCheckedChange={(v) => setAccept2(v === true)} className="mt-0.5" />
+                  <span>{t("settings.deleteAccept2")}</span>
                 </label>
               </div>
               <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => setDeleteOpen(false)}
-                  disabled={deleteOtpSending}
-                >
-                  Cancel
+                <Button variant="outline" className="flex-1" onClick={() => setDeleteOpen(false)} disabled={deleteOtpSending}>
+                  {t("common.cancel")}
                 </Button>
-                <Button
-                  variant="destructive"
-                  className="flex-1"
-                  onClick={sendDeleteCode}
-                  disabled={!accept1 || !accept2 || deleteOtpSending}
-                >
-                  {deleteOtpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue"}
+                <Button variant="destructive" className="flex-1" onClick={sendDeleteCode} disabled={!accept1 || !accept2 || deleteOtpSending}>
+                  {deleteOtpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.continue")}
                 </Button>
               </div>
             </>
@@ -508,8 +482,7 @@ function SettingsPage() {
           {deleteStep === "code" && (
             <>
               <p className="text-sm text-muted-foreground">
-                We sent a 6-digit code to <strong>{profile?.email}</strong>. Enter it to confirm
-                deletion.
+                {t("settings.codeSentTo", { email: profile?.email })}
               </p>
               <div className="flex justify-center py-2">
                 <InputOTP maxLength={6} value={deleteOtp} onChange={setDeleteOtp}>
@@ -530,7 +503,7 @@ function SettingsPage() {
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete account permanently
+                    <Trash2 className="mr-2 h-4 w-4" /> {t("settings.deletePermanently")}
                   </>
                 )}
               </Button>
@@ -539,7 +512,7 @@ function SettingsPage() {
                 onClick={sendDeleteCode}
                 disabled={deleteOtpSending}
               >
-                Resend code
+                {t("settings.resendCode")}
               </button>
             </>
           )}
