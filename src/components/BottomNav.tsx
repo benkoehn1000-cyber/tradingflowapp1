@@ -1,7 +1,9 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Newspaper, Target, LayoutDashboard, Plus } from "lucide-react";
+import { BookOpen, Newspaper, Target, LayoutDashboard, Plus, TrendingUp } from "lucide-react";
+import { useState } from "react";
 import { haptic } from "@/hooks/use-haptics";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const leftTabs = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard },
@@ -19,11 +21,28 @@ export function BottomNav() {
   const loc = useLocation();
   const navigate = useNavigate();
   const { canAddTrade } = useSubscription();
+  const [chooserOpen, setChooserOpen] = useState(false);
 
   const handleAdd = () => {
     haptic("selection");
+    setChooserOpen(true);
+  };
+
+  const chooseTrade = () => {
+    setChooserOpen(false);
+    haptic("selection");
     if (canAddTrade) navigate({ to: "/journal/new" });
     else openPaywall("trades");
+  };
+
+  const chooseGoal = async () => {
+    setChooserOpen(false);
+    haptic("selection");
+    await navigate({ to: "/goals" });
+    // Defer so the goals page mounts and its listener is attached.
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("open-new-goal"));
+    }, 50);
   };
 
   const renderTab = (t: (typeof allTabs)[number]) => {
@@ -62,7 +81,7 @@ export function BottomNav() {
           <div className="flex flex-1 items-start justify-center">
             <button
               onClick={handleAdd}
-              aria-label="Add trade"
+              aria-label="Add"
               className="-mt-8 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg glow ring-4 ring-background transition-transform active:scale-95"
             >
               <Plus className="h-6 w-6" strokeWidth={2.75} />
@@ -84,7 +103,7 @@ export function BottomNav() {
           className="mb-2 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground glow transition-transform active:scale-95"
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} />
-          New trade
+          New
         </button>
         {allTabs.map((t) => {
           const active = loc.pathname.startsWith(t.to);
@@ -106,6 +125,41 @@ export function BottomNav() {
           );
         })}
       </aside>
+
+      {/* Chooser dialog */}
+      <Dialog open={chooserOpen} onOpenChange={setChooserOpen}>
+        <DialogContent className="rounded-3xl max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Create new</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <button
+              onClick={chooseTrade}
+              className="group flex flex-col items-center gap-3 rounded-2xl border border-border/40 bg-gradient-to-br from-primary/15 to-primary/5 p-5 text-center transition-all active:scale-95 hover:border-primary/40"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/20 text-primary ring-1 ring-primary/30">
+                <TrendingUp className="h-6 w-6" strokeWidth={2.5} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">New Trade</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">Add to Journey</p>
+              </div>
+            </button>
+            <button
+              onClick={chooseGoal}
+              className="group flex flex-col items-center gap-3 rounded-2xl border border-border/40 bg-gradient-to-br from-success/15 to-success/5 p-5 text-center transition-all active:scale-95 hover:border-success/40"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success/20 text-success ring-1 ring-success/30">
+                <Target className="h-6 w-6" strokeWidth={2.5} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">New Goal</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">Add to Goals</p>
+              </div>
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
