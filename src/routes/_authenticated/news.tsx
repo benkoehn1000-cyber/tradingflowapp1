@@ -636,7 +636,7 @@ function NewsPage() {
       })()}
       </>)}
 
-      {activeTab === "feed" && <FeedView q={feedQ} />}
+      {activeTab === "feed" && <FeedView q={feedQ} sources={feedSources} keyword={feedKeyword} />}
 
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
         {activeTab === "calendar"
