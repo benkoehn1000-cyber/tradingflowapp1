@@ -130,6 +130,10 @@ function SettingsPage() {
   const [newDisplayName, setNewDisplayName] = useState("");
   const [savingName, setSavingName] = useState(false);
 
+  // Avatar upload
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = { current: null as HTMLInputElement | null };
+
   const openEditName = () => {
     setNewDisplayName(profile?.display_name ?? "");
     setEditNameOpen(true);
