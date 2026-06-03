@@ -112,6 +112,34 @@ function NewsPage() {
   const [currencyInput, setCurrencyInput] = useState("");
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [feedSettingsOpen, setFeedSettingsOpen] = useState(false);
+  const FEED_SOURCES = ["ForexLive", "ForexLive · CB", "ForexLive · Crypto"] as const;
+  const [feedSources, setFeedSources] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set(FEED_SOURCES);
+    try {
+      const raw = localStorage.getItem("feedSources");
+      if (raw) return new Set(JSON.parse(raw));
+    } catch {}
+    return new Set(FEED_SOURCES);
+  });
+  const [feedKeyword, setFeedKeyword] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    return localStorage.getItem("feedKeyword") ?? "";
+  });
+  useEffect(() => {
+    try { localStorage.setItem("feedSources", JSON.stringify(Array.from(feedSources))); } catch {}
+  }, [feedSources]);
+  useEffect(() => {
+    try { localStorage.setItem("feedKeyword", feedKeyword); } catch {}
+  }, [feedKeyword]);
+  function toggleFeedSource(s: string) {
+    setFeedSources((prev) => {
+      const n = new Set(prev);
+      if (n.has(s)) n.delete(s); else n.add(s);
+      return n;
+    });
+  }
+
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -338,6 +366,7 @@ function NewsPage() {
                         <button onClick={() => toggleCurrency(c)}>{c}</button>
                         {isCustom && (
                           <button
+
                             onClick={() => removeCurrency(c)}
                             aria-label={`Remove ${c}`}
                             className="opacity-70 hover:opacity-100"
@@ -383,7 +412,85 @@ function NewsPage() {
           </SheetContent>
         </Sheet>
         )}
+        {activeTab === "feed" && (
+        <Sheet open={feedSettingsOpen} onOpenChange={setFeedSettingsOpen}>
+          <SheetTrigger asChild>
+            <button
+              className="glass mr-12 mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full md:mr-0"
+              aria-label="Feed settings"
+            >
+              <Settings2 className="h-4 w-4" />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="rounded-t-3xl border-t bg-background">
+            <SheetHeader>
+              <SheetTitle>Feed settings</SheetTitle>
+            </SheetHeader>
+            <div className="mt-5 space-y-5">
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sources</p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setFeedSources(new Set(FEED_SOURCES))}
+                      className="text-[10px] font-semibold uppercase tracking-wider text-primary"
+                    >
+                      All
+                    </button>
+                    <button
+                      onClick={() => setFeedSources(new Set())}
+                      className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+                    >
+                      None
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {FEED_SOURCES.map((s) => {
+                    const active = feedSources.has(s);
+                    return (
+                      <button
+                        key={s}
+                        onClick={() => toggleFeedSource(s)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
+                          active ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Keyword</p>
+                <input
+                  value={feedKeyword}
+                  onChange={(e) => setFeedKeyword(e.target.value)}
+                  placeholder="Filter by keyword (e.g. Fed, BTC)"
+                  className="glass w-full rounded-full px-4 py-2 text-xs font-semibold text-foreground outline-none placeholder:text-muted-foreground/60"
+                />
+                {feedKeyword && (
+                  <button
+                    onClick={() => setFeedKeyword("")}
+                    className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+                  >
+                    Clear keyword
+                  </button>
+                )}
+              </div>
+              <button
+                onClick={() => setFeedSettingsOpen(false)}
+                className="w-full rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
+              >
+                Apply
+              </button>
+            </div>
+          </SheetContent>
+        </Sheet>
+        )}
       </div>
+
 
       {/* Tabs */}
       <div className="mb-5 glass flex rounded-full p-1">
@@ -529,7 +636,7 @@ function NewsPage() {
       })()}
       </>)}
 
-      {activeTab === "feed" && <FeedView q={feedQ} />}
+      {activeTab === "feed" && <FeedView q={feedQ} sources={feedSources} keyword={feedKeyword} />}
 
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
         {activeTab === "calendar"
@@ -640,7 +747,15 @@ function EventItem({ e }: { e: CalendarEvent }) {
   );
 }
 
-function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolean; error: unknown } }) {
+function FeedView({
+  q,
+  sources,
+  keyword,
+}: {
+  q: { data?: { items: NewsTweet[] }; isLoading: boolean; error: unknown };
+  sources: Set<string>;
+  keyword: string;
+}) {
   if (q.isLoading) {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">
@@ -651,11 +766,20 @@ function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolea
   if (q.error) {
     return <p className="py-10 text-center text-sm text-destructive">Could not load feed.</p>;
   }
-  const items = q.data?.items ?? [];
+  const all = q.data?.items ?? [];
+  const kw = keyword.trim().toLowerCase();
+  const items = all.filter((t) => {
+    if (sources.size > 0 && !sources.has(t.source)) return false;
+    if (kw) {
+      const hay = `${t.title} ${t.summary ?? ""}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
   if (items.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-        No news yet.
+        No news matching your filters.
       </div>
     );
   }
@@ -667,6 +791,7 @@ function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolea
     </div>
   );
 }
+
 
 
 
