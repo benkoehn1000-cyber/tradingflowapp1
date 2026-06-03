@@ -792,7 +792,8 @@ function NotifRow({
   checked,
   onChange,
 }: {
-  icon: React.ReactNode;
+  icon: import("react").ReactNode;
+
   title: string;
   description: string;
   checked: boolean;
