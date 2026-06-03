@@ -118,6 +118,8 @@ function NewsPage() {
     return d;
   });
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
+  const feedQ = useQuery({ ...feedQueryOptions, enabled: activeTab === "feed" });
 
   // Load per-user prefs + markets from Supabase
   useEffect(() => {
