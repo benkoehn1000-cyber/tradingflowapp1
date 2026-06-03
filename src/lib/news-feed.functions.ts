@@ -9,6 +9,7 @@ export type NewsTweet = {
   author: string;
   pubDate: string; // ISO
   summary: string;
+  image: string | null;
 };
 
 const FEEDS: { url: string; source: string }[] = [
@@ -32,6 +33,22 @@ function pick(xml: string, tag: string): string {
     .trim();
 }
 
+function extractImage(raw: string): string | null {
+  const enc = raw.match(/<enclosure[^>]+url=["']([^"']+\.(?:jpe?g|png|webp|gif))[^"']*["']/i);
+  if (enc) return enc[1];
+  const media = raw.match(/<media:(?:content|thumbnail)[^>]+url=["']([^"']+)["']/i);
+  if (media) return media[1];
+  const desc = raw.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] ?? "";
+  const cdata = desc.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  const img = cdata.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (img) return img[1];
+  const content = raw.match(/<content:encoded[^>]*>([\s\S]*?)<\/content:encoded>/i)?.[1] ?? "";
+  const ccdata = content.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  const img2 = ccdata.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (img2) return img2[1];
+  return null;
+}
+
 function parseRss(xml: string, source: string): NewsTweet[] {
   const items = xml.match(/<item[\s\S]*?<\/item>/gi) ?? [];
   return items.map((raw, i) => {
@@ -49,6 +66,7 @@ function parseRss(xml: string, source: string): NewsTweet[] {
       author,
       pubDate: date,
       summary: desc.slice(0, 280),
+      image: extractImage(raw),
     };
   });
 }
