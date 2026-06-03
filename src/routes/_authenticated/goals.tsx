@@ -120,6 +120,13 @@ function GoalsPage() {
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
+  const addDaysToGoal = async (id: string, currentTarget: number, extra: number) => {
+    haptic("selection");
+    const newTarget = Math.max(1, Math.min(365, currentTarget + extra));
+    await supabase.from("user_goals").update({ target_days: newTarget }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["user_goals"] });
+  };
+
   const activeGoals = userGoals.filter((g) => !g.completed_at);
   const completedGoals = userGoals
     .filter((g) => g.completed_at)
