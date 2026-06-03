@@ -272,6 +272,7 @@ function NewsPage() {
             <p className="mt-2 text-xs text-muted-foreground">Tailored to {userMarkets.join(" · ")}</p>
           )}
         </div>
+        {activeTab === "calendar" && (
         <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
           <SheetTrigger asChild>
             <button
@@ -381,8 +382,26 @@ function NewsPage() {
             </div>
           </SheetContent>
         </Sheet>
+        )}
       </div>
 
+      {/* Tabs */}
+      <div className="mb-5 glass flex rounded-full p-1">
+        <button
+          onClick={() => setActiveTab("calendar")}
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${activeTab === "calendar" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+        >
+          Calendar
+        </button>
+        <button
+          onClick={() => setActiveTab("feed")}
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${activeTab === "feed" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+        >
+          Feed
+        </button>
+      </div>
+
+      {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
         {selectedKey === todayKey && (
@@ -508,9 +527,14 @@ function NewsPage() {
           </section>
         );
       })()}
+      </>)}
+
+      {activeTab === "feed" && <FeedView q={feedQ} />}
 
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
-        Calendar data via faireconomy.media · Quotes via Yahoo Finance · Informational use only
+        {activeTab === "calendar"
+          ? "Calendar data via faireconomy.media · Quotes via Yahoo Finance · Informational use only"
+          : "Feed via ForexLive · Informational use only"}
       </p>
     </div>
   );
