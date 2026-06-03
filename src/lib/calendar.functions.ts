@@ -144,7 +144,7 @@ export const getEconomicCalendar = createServerFn({ method: "GET" }).handler(asy
     setResponseHeaders(
       new Headers({
         // Short edge cache; client will also refetch on its own interval
-        "Cache-Control": "public, max-age=30, stale-while-revalidate=300",
+        "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
       }),
     );
     return { events, error: null as string | null, fetchedAt: new Date().toISOString() };
