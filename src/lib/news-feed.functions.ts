@@ -9,6 +9,7 @@ export type NewsTweet = {
   author: string;
   pubDate: string; // ISO
   summary: string;
+  image: string | null;
 };
 
 const FEEDS: { url: string; source: string }[] = [
