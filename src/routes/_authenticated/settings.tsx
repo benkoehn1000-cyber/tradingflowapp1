@@ -489,7 +489,65 @@ function SettingsPage() {
         </div>
       </section>
 
+      {/* Notifications */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Notifications
+        </h2>
+        <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="New day & today's news"
+            description="Get notified when a new trading day starts with fresh news."
+            checked={notifs.newDay}
+            onChange={(v) => setNotif("newDay", v)}
+          />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="New feed articles"
+            description="Notify me when new articles arrive in the news feed."
+            checked={notifs.feedNews}
+            onChange={(v) => setNotif("feedNews", v)}
+          />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="High-impact events"
+            description="Alert me before high-impact economic events go live."
+            checked={notifs.highImpact}
+            onChange={(v) => setNotif("highImpact", v)}
+          />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="Chat messages"
+            description="Notify me about new messages in chats I'm part of."
+            checked={notifs.chatMessages}
+            onChange={(v) => setNotif("chatMessages", v)}
+          />
+        </div>
+        <div className="rounded-2xl border border-border/40 bg-card/40 p-4">
+          {notifPermission === "granted" ? (
+            <p className="flex items-center gap-2 text-xs text-success">
+              <CheckCircle2 className="h-4 w-4" /> Device notifications are enabled.
+            </p>
+          ) : notifPermission === "unsupported" ? (
+            <p className="text-xs text-muted-foreground">
+              Device notifications aren't supported in this browser. On iOS, add the app to your Home Screen first, then enable notifications from there.
+            </p>
+          ) : (
+            <>
+              <p className="mb-3 text-xs text-muted-foreground">
+                Allow this device to show notifications. On iOS, add the app to your Home Screen first so notifications work like a native app.
+              </p>
+              <Button onClick={enableDeviceNotifications} className="w-full">
+                <Bell className="mr-2 h-4 w-4" /> Enable device notifications
+              </Button>
+            </>
+          )}
+        </div>
+      </section>
+
       {/* Session */}
+
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.session")}
