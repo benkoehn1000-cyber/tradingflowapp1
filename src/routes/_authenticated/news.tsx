@@ -412,7 +412,85 @@ function NewsPage() {
           </SheetContent>
         </Sheet>
         )}
+        {activeTab === "feed" && (
+        <Sheet open={feedSettingsOpen} onOpenChange={setFeedSettingsOpen}>
+          <SheetTrigger asChild>
+            <button
+              className="glass mr-12 mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full md:mr-0"
+              aria-label="Feed settings"
+            >
+              <Settings2 className="h-4 w-4" />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="rounded-t-3xl border-t bg-background">
+            <SheetHeader>
+              <SheetTitle>Feed settings</SheetTitle>
+            </SheetHeader>
+            <div className="mt-5 space-y-5">
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sources</p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setFeedSources(new Set(FEED_SOURCES))}
+                      className="text-[10px] font-semibold uppercase tracking-wider text-primary"
+                    >
+                      All
+                    </button>
+                    <button
+                      onClick={() => setFeedSources(new Set())}
+                      className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+                    >
+                      None
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {FEED_SOURCES.map((s) => {
+                    const active = feedSources.has(s);
+                    return (
+                      <button
+                        key={s}
+                        onClick={() => toggleFeedSource(s)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
+                          active ? "bg-primary text-primary-foreground" : "glass text-muted-foreground"
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Keyword</p>
+                <input
+                  value={feedKeyword}
+                  onChange={(e) => setFeedKeyword(e.target.value)}
+                  placeholder="Filter by keyword (e.g. Fed, BTC)"
+                  className="glass w-full rounded-full px-4 py-2 text-xs font-semibold text-foreground outline-none placeholder:text-muted-foreground/60"
+                />
+                {feedKeyword && (
+                  <button
+                    onClick={() => setFeedKeyword("")}
+                    className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+                  >
+                    Clear keyword
+                  </button>
+                )}
+              </div>
+              <button
+                onClick={() => setFeedSettingsOpen(false)}
+                className="w-full rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
+              >
+                Apply
+              </button>
+            </div>
+          </SheetContent>
+        </Sheet>
+        )}
       </div>
+
 
       {/* Tabs */}
       <div className="mb-5 glass flex rounded-full p-1">
