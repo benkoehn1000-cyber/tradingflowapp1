@@ -57,9 +57,8 @@ function normalize(raw: RawEvent): CalendarEvent | null {
   };
 }
 
-async function fetchWithRetry(url: string, attempts = 3): Promise<RawEvent[] | null> {
+async function tryDirect(url: string, attempts = 2): Promise<RawEvent[] | null> {
   let lastStatus = 0;
-  let lastErr: string | null = null;
   for (let i = 0; i < attempts; i++) {
     try {
       const res = await fetch(url, {
@@ -71,28 +70,66 @@ async function fetchWithRetry(url: string, attempts = 3): Promise<RawEvent[] | n
       });
       lastStatus = res.status;
       if (res.status === 429 || res.status >= 500) {
-        await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+        await new Promise((r) => setTimeout(r, 300 * (i + 1)));
         continue;
       }
-      if (!res.ok) {
-        console.error(`[calendar] ${url} -> HTTP ${res.status}`);
-        return null;
-      }
+      if (!res.ok) return null;
       const text = await res.text();
       try {
         const json = JSON.parse(text) as RawEvent[];
-        return Array.isArray(json) ? json : [];
-      } catch (e) {
-        console.error(`[calendar] parse fail ${url}: ${(e as Error).message}; head=${text.slice(0, 160)}`);
+        return Array.isArray(json) ? json : null;
+      } catch {
         return null;
       }
-    } catch (e) {
-      lastErr = e instanceof Error ? e.message : String(e);
-      await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+    } catch {
+      await new Promise((r) => setTimeout(r, 300 * (i + 1)));
     }
   }
-  console.error(`[calendar] gave up ${url} status=${lastStatus} err=${lastErr}`);
+  console.error(`[calendar] direct gave up ${url} status=${lastStatus}`);
   return null;
+}
+
+// Jina Reader bypasses the CDN's rate-limiting against worker IPs by
+// fetching server-side and returning the body wrapped in markdown.
+async function tryJina(url: string): Promise<RawEvent[] | null> {
+  try {
+    const res = await fetch(`https://r.jina.ai/${url}`, {
+      headers: {
+        "User-Agent": UA,
+        Accept: "text/plain,*/*",
+        "X-Return-Format": "text",
+      },
+    });
+    if (!res.ok) {
+      console.error(`[calendar] jina ${url} -> HTTP ${res.status}`);
+      return null;
+    }
+    const text = await res.text();
+    // Jina prefixes with metadata + "Markdown Content:" — find the JSON array
+    const start = text.indexOf("[");
+    const end = text.lastIndexOf("]");
+    if (start < 0 || end < 0 || end <= start) {
+      console.error(`[calendar] jina ${url} no JSON array found`);
+      return null;
+    }
+    try {
+      const json = JSON.parse(text.slice(start, end + 1)) as RawEvent[];
+      return Array.isArray(json) ? json : null;
+    } catch (e) {
+      console.error(`[calendar] jina parse fail: ${(e as Error).message}`);
+      return null;
+    }
+  } catch (e) {
+    console.error(`[calendar] jina threw: ${(e as Error).message}`);
+    return null;
+  }
+}
+
+async function fetchWithRetry(url: string): Promise<RawEvent[] | null> {
+  const direct = await tryDirect(url);
+  if (direct && direct.length > 0) return direct;
+  // Fallback when worker IP is rate-limited by the CDN.
+  return await tryJina(url);
 }
 
 async function fetchFeed(url: string): Promise<CalendarEvent[]> {
