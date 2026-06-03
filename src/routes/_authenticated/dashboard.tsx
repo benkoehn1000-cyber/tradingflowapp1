@@ -420,7 +420,12 @@ function DashboardPage() {
                   ? "Unlock more for €0.49"
                   : "Create new account"}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setManageOpen(true)}>
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setManageOpen(true);
+                }}
+              >
                 <Settings2 className="mr-2 h-4 w-4" />
                 Manage accounts
               </DropdownMenuItem>
