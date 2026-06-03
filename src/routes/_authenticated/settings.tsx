@@ -260,8 +260,21 @@ function SettingsPage() {
           {t("settings.account")}
         </h2>
         <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+          <Row
+            icon={<UserIcon className="h-4 w-4" />}
+            label={t("settings.displayName")}
+            value={profile?.display_name || "—"}
+            trailing={
+              <button
+                onClick={openEditName}
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-muted-foreground transition hover:text-foreground"
+                aria-label="Edit display name"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </button>
+            }
+          />
           <Row icon={<AtSign className="h-4 w-4" />} label={t("settings.username")} value={profile?.username || "—"} locked />
-          <Row icon={<UserIcon className="h-4 w-4" />} label={t("settings.displayName")} value={profile?.display_name || "—"} locked />
           <Row
             icon={<Mail className="h-4 w-4" />}
             label={t("settings.email")}
