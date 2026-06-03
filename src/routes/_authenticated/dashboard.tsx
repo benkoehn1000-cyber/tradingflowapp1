@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 
 import {
   DropdownMenu,
@@ -96,6 +97,7 @@ function DashboardPage() {
   const [unlockLoading, setUnlockLoading] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const [deleteAccountId, setDeleteAccountId] = useState<string | null>(null);
+  const [confirmDeleteJournal, setConfirmDeleteJournal] = useState(false);
   const { isPro } = useSubscription();
 
 
@@ -420,7 +422,12 @@ function DashboardPage() {
                   ? "Unlock more for €0.49"
                   : "Create new account"}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setManageOpen(true)}>
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setManageOpen(true);
+                }}
+              >
                 <Settings2 className="mr-2 h-4 w-4" />
                 Manage accounts
               </DropdownMenuItem>
@@ -705,7 +712,15 @@ function DashboardPage() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={!!deleteAccountId} onOpenChange={(o) => !o && setDeleteAccountId(null)}>
+      <AlertDialog
+        open={!!deleteAccountId}
+        onOpenChange={(o) => {
+          if (!o) {
+            setDeleteAccountId(null);
+            setConfirmDeleteJournal(false);
+          }
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this account?</AlertDialogTitle>
@@ -715,13 +730,28 @@ function DashboardPage() {
               <span className="font-semibold text-foreground">
                 "{accounts.find((a) => a.id === deleteAccountId)?.name}"
               </span>
-              {" "}and all trades stored under it. This cannot be undone.
+              {" "}together with every trade saved in its journal. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <label className="mt-2 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-left text-sm">
+            <Checkbox
+              checked={confirmDeleteJournal}
+              onCheckedChange={(v) => setConfirmDeleteJournal(v === true)}
+              className="mt-0.5"
+            />
+            <span className="text-muted-foreground">
+              I understand that all journal entries for this account will be permanently deleted.
+            </span>
+          </label>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={async () => {
+              disabled={!confirmDeleteJournal}
+              onClick={async (e) => {
+                if (!confirmDeleteJournal) {
+                  e.preventDefault();
+                  return;
+                }
                 const id = deleteAccountId;
                 if (!id) return;
                 const { data: u } = await supabase.auth.getUser();
@@ -742,19 +772,21 @@ function DashboardPage() {
                 }
                 const { error } = await supabase.from("accounts").delete().eq("id", id);
                 if (error) return toast.error(error.message);
-                toast.success("Account deleted");
+                toast.success("Account and journal deleted");
                 setDeleteAccountId(null);
+                setConfirmDeleteJournal(false);
                 queryClient.invalidateQueries({ queryKey: ["accounts"] });
                 queryClient.invalidateQueries({ queryKey: ["profile"] });
                 queryClient.invalidateQueries({ queryKey: ["trades"] });
               }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
             >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
 
 
       <Dialog open={unlockOpen} onOpenChange={setUnlockOpen}>
