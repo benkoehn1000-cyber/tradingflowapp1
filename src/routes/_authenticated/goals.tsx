@@ -83,6 +83,12 @@ function GoalsPage() {
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showAllCompleted, setShowAllCompleted] = useState(false);
 
+  useEffect(() => {
+    const open = () => setAddOpen(true);
+    window.addEventListener("open-new-goal", open);
+    return () => window.removeEventListener("open-new-goal", open);
+  }, []);
+
   const addGoal = async () => {
     if (!newTitle.trim()) return;
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
