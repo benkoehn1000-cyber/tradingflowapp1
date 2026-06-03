@@ -207,42 +207,6 @@ function SettingsPage() {
         <p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p>
       </header>
 
-      {/* Language */}
-      <section className="space-y-3">
-        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {t("settings.language")}
-        </h2>
-        <div className="glass-strong space-y-4 rounded-2xl p-5">
-          <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-primary/15 p-2">
-              <Globe className="h-4 w-4 text-primary" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold">{t("settings.language")}</p>
-              <p className="text-xs text-muted-foreground">{t("settings.languageDesc")}</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {SUPPORTED_LANGUAGES.map((l) => {
-              const active = currentLang === l.code;
-              return (
-                <button
-                  key={l.code}
-                  onClick={() => handleLanguageChange(l.code)}
-                  className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all active:scale-[0.98] ${
-                    active
-                      ? "border-primary bg-primary/10 text-foreground"
-                      : "border-border bg-secondary/40 text-muted-foreground"
-                  }`}
-                >
-                  <span className="text-lg leading-none">{l.flag}</span>
-                  <span>{l.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
       {/* Account */}
       <section className="space-y-3">
