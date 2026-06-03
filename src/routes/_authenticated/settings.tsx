@@ -42,6 +42,58 @@ function SettingsPage() {
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
 
+  // Notification preferences (stored locally per device)
+  type NotifPrefs = {
+    newDay: boolean;
+    feedNews: boolean;
+    highImpact: boolean;
+    chatMessages: boolean;
+  };
+  const DEFAULT_NOTIFS: NotifPrefs = {
+    newDay: true,
+    feedNews: true,
+    highImpact: true,
+    chatMessages: true,
+  };
+  const [notifs, setNotifs] = useState<NotifPrefs>(() => {
+    if (typeof window === "undefined") return DEFAULT_NOTIFS;
+    try {
+      const raw = localStorage.getItem("notifPrefs");
+      if (raw) return { ...DEFAULT_NOTIFS, ...JSON.parse(raw) };
+    } catch {}
+    return DEFAULT_NOTIFS;
+  });
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission | "unsupported">(
+    typeof window === "undefined" || !("Notification" in window)
+      ? "unsupported"
+      : Notification.permission,
+  );
+  useEffect(() => {
+    try { localStorage.setItem("notifPrefs", JSON.stringify(notifs)); } catch {}
+  }, [notifs]);
+  function setNotif<K extends keyof NotifPrefs>(k: K, v: boolean) {
+    setNotifs((p) => ({ ...p, [k]: v }));
+  }
+  async function enableDeviceNotifications() {
+    if (!("Notification" in window)) {
+      toast.error("Notifications are not supported on this device.");
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      setNotifPermission(perm);
+      if (perm === "granted") {
+        new Notification("Notifications enabled", { body: "You'll get updates from TradingFlow." });
+        toast.success("Notifications enabled");
+      } else if (perm === "denied") {
+        toast.error("Notifications blocked. Enable them in your device settings.");
+      }
+    } catch {
+      toast.error("Could not enable notifications.");
+    }
+  }
+
+
   const { data: profile } = useQuery({
     queryKey: ["profile", "me"],
     queryFn: async () => {
