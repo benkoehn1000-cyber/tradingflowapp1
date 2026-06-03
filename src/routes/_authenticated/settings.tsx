@@ -24,6 +24,7 @@ import {
   Loader2,
   CheckCircle2,
   ChevronRight,
+  Pencil,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
