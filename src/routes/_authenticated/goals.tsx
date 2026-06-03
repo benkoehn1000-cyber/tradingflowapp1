@@ -122,18 +122,9 @@ function GoalsPage() {
 
   return (
     <div className="px-5 pt-14 pb-32">
-      <div className="mb-6 flex items-end justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Goals</h1>
-        </div>
-        <button
-          onClick={() => { haptic("selection"); setAddOpen(true); }}
-          className="mr-12 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-90 md:mr-0"
-          aria-label="Add goal"
-        >
-          <Plus className="h-5 w-5" strokeWidth={2.5} />
-        </button>
+      <div className="mb-6">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">Goals</h1>
       </div>
 
       {missionText && (
