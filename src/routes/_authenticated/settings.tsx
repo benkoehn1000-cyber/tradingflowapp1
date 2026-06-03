@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { toast } from "sonner";
+import { setAppLanguage, getAppLanguage } from "@/i18n";
+import { SUPPORTED_LANGUAGES, type Lang } from "@/i18n/countries";
+import { Globe } from "lucide-react";
 import {
   User as UserIcon,
   Mail,
@@ -27,8 +31,10 @@ export const Route = createFileRoute("/_authenticated/settings")({ component: Se
 type OtpPurpose = "verify_email" | "enable_2fa" | "change_password";
 
 function SettingsPage() {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
 
   const { data: profile } = useQuery({
     queryKey: ["profile", "me"],
