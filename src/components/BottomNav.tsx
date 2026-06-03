@@ -3,7 +3,7 @@ import { BookOpen, Newspaper, Target, LayoutDashboard, Plus, TrendingUp } from "
 import { useState } from "react";
 import { haptic } from "@/hooks/use-haptics";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const leftTabs = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard },
