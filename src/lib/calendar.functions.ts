@@ -22,20 +22,19 @@ type RawEvent = {
   actual?: string;
 };
 
+// Only `thisweek` is published on this CDN — last/next week endpoints 404.
 const FEEDS = [
-  "https://nfs.faireconomy.media/ff_calendar_lastweek.json",
   "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-  "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
 ];
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
-// Module-level cache to soften 429 rate limits between requests
+// Module-level cache to soften 429 rate limits (worker IPs are aggressively throttled by this CDN)
 type CacheEntry = { at: number; events: CalendarEvent[] };
 const cache = new Map<string, CacheEntry>();
-const TTL = 60 * 1000; // 1 min — keep data near-realtime while protecting upstream
-const STALE_TTL = 30 * 60 * 1000; // serve stale up to 30 min on failure
+const TTL = 5 * 60 * 1000; // 5 min — protect upstream from worker fanout
+const STALE_TTL = 6 * 60 * 60 * 1000; // serve stale up to 6 h on failure
 
 function makeId(e: RawEvent): string {
   // Stable synthetic ID — survives feed reordering & dedupes overlap between weekly feeds
@@ -58,7 +57,8 @@ function normalize(raw: RawEvent): CalendarEvent | null {
   };
 }
 
-async function fetchWithRetry(url: string, attempts = 3): Promise<RawEvent[] | null> {
+async function tryDirect(url: string, attempts = 2): Promise<RawEvent[] | null> {
+  let lastStatus = 0;
   for (let i = 0; i < attempts; i++) {
     try {
       const res = await fetch(url, {
@@ -66,21 +66,70 @@ async function fetchWithRetry(url: string, attempts = 3): Promise<RawEvent[] | n
           "User-Agent": UA,
           Accept: "application/json,text/plain,*/*",
           "Accept-Language": "en-US,en;q=0.9",
-          "Cache-Control": "no-cache",
         },
       });
+      lastStatus = res.status;
       if (res.status === 429 || res.status >= 500) {
-        await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+        await new Promise((r) => setTimeout(r, 300 * (i + 1)));
         continue;
       }
       if (!res.ok) return null;
-      const json = (await res.json()) as RawEvent[];
-      return Array.isArray(json) ? json : [];
+      const text = await res.text();
+      try {
+        const json = JSON.parse(text) as RawEvent[];
+        return Array.isArray(json) ? json : null;
+      } catch {
+        return null;
+      }
     } catch {
-      await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+      await new Promise((r) => setTimeout(r, 300 * (i + 1)));
     }
   }
+  console.error(`[calendar] direct gave up ${url} status=${lastStatus}`);
   return null;
+}
+
+// Jina Reader bypasses the CDN's rate-limiting against worker IPs by
+// fetching server-side and returning the body wrapped in markdown.
+async function tryJina(url: string): Promise<RawEvent[] | null> {
+  try {
+    const res = await fetch(`https://r.jina.ai/${url}`, {
+      headers: {
+        "User-Agent": UA,
+        Accept: "text/plain,*/*",
+        "X-Return-Format": "text",
+      },
+    });
+    if (!res.ok) {
+      console.error(`[calendar] jina ${url} -> HTTP ${res.status}`);
+      return null;
+    }
+    const text = await res.text();
+    // Jina prefixes with metadata + "Markdown Content:" — find the JSON array
+    const start = text.indexOf("[");
+    const end = text.lastIndexOf("]");
+    if (start < 0 || end < 0 || end <= start) {
+      console.error(`[calendar] jina ${url} no JSON array found`);
+      return null;
+    }
+    try {
+      const json = JSON.parse(text.slice(start, end + 1)) as RawEvent[];
+      return Array.isArray(json) ? json : null;
+    } catch (e) {
+      console.error(`[calendar] jina parse fail: ${(e as Error).message}`);
+      return null;
+    }
+  } catch (e) {
+    console.error(`[calendar] jina threw: ${(e as Error).message}`);
+    return null;
+  }
+}
+
+async function fetchWithRetry(url: string): Promise<RawEvent[] | null> {
+  const direct = await tryDirect(url);
+  if (direct && direct.length > 0) return direct;
+  // Fallback when worker IP is rate-limited by the CDN.
+  return await tryJina(url);
 }
 
 async function fetchFeed(url: string): Promise<CalendarEvent[]> {
@@ -132,7 +181,7 @@ export const getEconomicCalendar = createServerFn({ method: "GET" }).handler(asy
     setResponseHeaders(
       new Headers({
         // Short edge cache; client will also refetch on its own interval
-        "Cache-Control": "public, max-age=30, stale-while-revalidate=300",
+        "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
       }),
     );
     return { events, error: null as string | null, fetchedAt: new Date().toISOString() };

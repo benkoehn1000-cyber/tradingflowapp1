@@ -25,9 +25,9 @@ const feedQueryOptions = {
 const calendarQueryOptions = {
   queryKey: ["economic-calendar"] as const,
   queryFn: () => getEconomicCalendar(),
-  staleTime: 30 * 1000, // 30s — keep snappy for live "Actual" releases
+  staleTime: 5 * 60 * 1000, // 5 min — upstream CDN rate-limits worker IPs
   gcTime: 60 * 60 * 1000, // 1 h
-  refetchInterval: 60 * 1000, // refresh every minute in background
+  refetchInterval: 5 * 60 * 1000, // refresh every 5 min in background
   refetchOnWindowFocus: true,
   refetchOnReconnect: true,
 };
