@@ -1,79 +1,47 @@
-Das ist ein sehr großes Feature. Ich baue es in einem ersten, soliden MVP-Schritt – kein Halbfertig-Mix, sondern ein in sich geschlossenes System, auf dem wir später Voice, Moderation Tools, Invite-Links etc. aufsetzen können.
+## Ziel
 
-## Scope für diesen ersten Schritt
+Die ganze App auf 5 Sprachen bringen: **EN (default), DE, FR, ES, IT**. Sprache wird im Onboarding über die Country-Auswahl gesetzt (DE→Deutsch, AT/CH→Deutsch, FR→Französisch, ES→Spanisch, IT→Italienisch, alles andere→Englisch) und kann später in Settings geändert werden.
 
-**Drin (V1):**
-- Neue Tab-Kategorie „Chat" in der Bottom-Nav
-- Chat-Startseite mit Suche + Tabs: Global / Private / Groups
-- Global Chat (alle eingeloggten User)
-- Private Chats (1:1, via User-Suche starten)
-- Group Chats: erstellen (Name, Bild, Beschreibung, Public/Private/Invite-Only), beitreten, schreiben
-- Rollen: Owner / Admin / Moderator / Member
-- Owner/Admin können Nachrichten löschen, Member kicken/bannen, Rollen vergeben
-- Invite-Codes für Gruppen (einmalig / unbegrenzt / mit Ablaufdatum)
-- Realtime über Supabase Realtime (Nachrichten + Online-Presence + Typing-Indicator)
-- Bilder senden (Supabase Storage Bucket)
-- Antworten auf Nachrichten, Emoji-Picker, Nachricht kopieren/löschen
-- Read-Status (gelesen/ungelesen, Badge für ungelesen)
-- Dark, glassy, iMessage-artiges Design – smooth slide-in Animationen
-- Push-/In-App-Toast bei neuer Nachricht wenn Chat nicht offen
+## Umfang (sehr groß – ca. 7000 Zeilen Code)
 
-**Bewusst auf später verschoben (V2), sonst wird's instabil:**
-- Voice Messages (Aufnahme, Waveform, Slide-to-cancel)
-- Spam-Detection / Auto-Moderation
-- Report-Button + Block-User Backend
-- Slowmode
-- Angepinnte Nachrichten, Media-Bereich, Trending
-- Echte native iOS Push (Browser-Notifications nur)
-- Voice-Aufnahme-Indicator
+Damit das sauber wird, mache ich es in **zwei Schritten** innerhalb derselben Auslieferung:
 
-So bleibt V1 in einem Schritt baubar und stabil. Sag mir nach V1 einfach, was als nächstes dran soll.
+### Schritt 1 – Infrastruktur + Kern-UI (in dieser Runde)
+1. `i18next` + `react-i18next` installieren
+2. `src/i18n/index.ts` mit Setup + LanguageDetector (liest aus `profiles.country` / localStorage)
+3. `src/i18n/locales/{en,de,fr,es,it}.json` mit allen Keys
+4. Spalte `language` in `profiles` (Migration), wird beim Country-Speichern automatisch gesetzt
+5. `LanguageSwitcher` in Settings (oben)
+6. Übersetzt: **Onboarding, BottomNav, Settings, Login, Dashboard-Header, Goals, Journal-Liste, Chat-Header, Community-Liste, News-Header, Add-Menü**
 
-## Datenbank (neue Tabellen)
+### Schritt 2 – Restliche Detail-Seiten (direkt im Anschluss, gleiche Runde)
+- `journal_.new.tsx`, `journal_.$tradeId.tsx`, `dashboard.tsx` (Charts/Cards), `news.tsx` (Filter), `community_.*` (Group settings, create, conversation), `goals.tsx` Detail-Modals, alle Toast-Messages, alle AlertDialogs
+
+## Country → Language Mapping
 
 ```text
-profiles               (bereits da, ergänzen: username, is_online, last_seen)
-conversations          (id, type: 'dm'|'global'|'group', name, image_url, description,
-                        visibility: 'public'|'private'|'invite_only', owner_id, created_at)
-conversation_members   (conversation_id, user_id, role: 'owner'|'admin'|'mod'|'member',
-                        joined_at, last_read_at, muted_until)
-messages               (id, conversation_id, sender_id, content, image_url,
-                        reply_to_id, deleted_at, created_at)
-group_invites          (id, conversation_id, code, max_uses, uses, expires_at, created_by)
-user_blocks            (blocker_id, blocked_id)
+DE, AT, CH (de-Speaker) → de
+FR, BE, LU              → fr
+ES, MX, AR              → es
+IT                      → it
+alle anderen            → en
 ```
 
-Plus:
-- 1 globale Conversation row (`type='global'`) wird per Seed angelegt
-- RLS pro Tabelle: User sieht/schreibt nur in Conversations, in denen er Member ist
-- SECURITY DEFINER Helpers `is_member(conv, user)` und `is_admin(conv, user)` gegen RLS-Rekursion
-- Storage Bucket `chat-media` (öffentlich, signed paths pro User)
-- Realtime publication für `messages`, `conversation_members`, `profiles`
+In Settings: manueller Override per Dropdown (5 Sprachen).
 
-## Routes (TanStack)
+## Technische Details
 
-- `src/routes/_authenticated/chat.tsx` – Startseite mit Tabs + Suche
-- `src/routes/_authenticated/chat.$conversationId.tsx` – Chatfenster
-- `src/routes/_authenticated/chat.new.tsx` – User-Suche für neuen DM
-- `src/routes/_authenticated/chat.groups.new.tsx` – Create-Group Flow (4 Schritte)
-- `src/routes/_authenticated/chat.groups.$id.settings.tsx` – Gruppen-Settings (Member-Liste, Rollen, Invite-Codes)
-- `src/routes/_authenticated/chat.invite.$code.tsx` – Invite-Code öffnen → Join
+- **Stack**: `i18next` + `react-i18next` + `i18next-browser-languagedetector`
+- **Pattern**: `const { t } = useTranslation(); <h1>{t("dashboard.title")}</h1>`
+- **Keys flach + namespaced**: `common.cancel`, `onboarding.welcome.title`, `goals.newGoal.title` etc.
+- **Reihenfolge**: Migration → install → i18n setup → JSON-Dateien → Routen umstellen
+- **Dynamische Inhalte** (User-Eingaben, AI-Antworten, News-Artikel von externer API): bleiben in Originalsprache – nur UI-Chrome wird übersetzt
+- **Toasts/Errors**: ja, werden übersetzt
+- **Date/Number Formatting**: `Intl.DateTimeFormat(i18n.language)` für lokales Datumsformat
 
-Bottom-Nav bekommt neuen Eintrag „Chat" mit Unread-Badge.
+## Risiken / Hinweise
 
-## Technik
+- Das ist viel Code – ich werde pro Datei das gesamte sichtbare Englisch/Deutsch durch `t(...)` ersetzen. Bei so vielen Strings können einzelne übersehen werden; wenn dir etwas auffällt, sag bescheid und ich fixe es nach.
+- Übersetzungen mache ich selbst (kein Übersetzungs-Service); FR/ES/IT werden grammatikalisch korrekt, aber nicht von Muttersprachlern geprüft.
 
-- Realtime: ein `useConversationMessages(convId)` Hook subscribed `postgres_changes` auf `messages WHERE conversation_id=eq.X` + lädt initial via TanStack Query
-- Presence: pro User ein Channel `presence:global` (Online-Status), pro Chat ein `presence:conv:<id>` (Typing)
-- Bilder: Upload in `chat-media/<user_id>/<uuid>.jpg`, URL in `messages.image_url`
-- Free-User Limit: ich lasse Chat für alle Tiers offen (Pro-Gate können wir später draufsetzen wenn gewünscht)
-
-## Was ich konkret als nächstes mache
-
-1. Migration: neue Tabellen + RLS + Helper-Functions + globale Conversation + Storage Bucket
-2. Hooks/Server-Functions für Nachrichten, Conversations, Invites
-3. UI: Bottom-Nav-Eintrag, Chat-Startseite, Conversation-View, Create-Group, Settings
-4. Realtime + Presence + Typing
-5. QA durchklicken (zwei Accounts simulieren)
-
-Sag kurz „go", dann lege ich los. Wenn du in V1 etwas Bestimmtes zusätzlich brauchst (z.B. unbedingt Voice Messages sofort), sag's jetzt – sonst landet es in V2.
+Soll ich starten?
