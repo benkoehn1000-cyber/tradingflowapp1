@@ -639,3 +639,74 @@ function EventItem({ e }: { e: CalendarEvent }) {
     </div>
   );
 }
+
+function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolean; error: unknown } }) {
+  if (q.isLoading) {
+    return (
+      <div className="flex items-center justify-center py-16 text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+  }
+  if (q.error) {
+    return <p className="py-10 text-center text-sm text-destructive">Could not load feed.</p>;
+  }
+  const items = q.data?.items ?? [];
+  if (items.length === 0) {
+    return (
+      <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
+        No news yet.
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2.5">
+      {items.map((t) => (
+        <TweetCard key={t.id} t={t} />
+      ))}
+    </div>
+  );
+}
+
+function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "now";
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h`;
+  const d = Math.floor(h / 24);
+  return `${d}d`;
+}
+
+function TweetCard({ t }: { t: NewsTweet }) {
+  const initial = (t.author || t.source).charAt(0).toUpperCase();
+  return (
+    <a
+      href={t.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 transition-colors hover:bg-card/60"
+    >
+      <div className="flex gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[12px] font-bold text-primary">
+          {initial}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-[11px]">
+            <span className="font-semibold text-foreground truncate">{t.author}</span>
+            <span className="text-muted-foreground">· {t.source}</span>
+            <span className="text-muted-foreground">· {timeAgo(t.pubDate)}</span>
+          </div>
+          <p className="mt-1 text-[13px] font-medium leading-snug text-foreground">{t.title}</p>
+          {t.summary && t.summary !== t.title && (
+            <p className="mt-1 line-clamp-3 text-[12px] leading-snug text-muted-foreground">{t.summary}</p>
+          )}
+          <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
+            Read <ExternalLink className="h-2.5 w-2.5" />
+          </div>
+        </div>
+      </div>
+    </a>
+  );
+}
