@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
-import { Sparkles, Mail, Lock, Loader2, AtSign } from "lucide-react";
+import { Mail, Lock, Loader2, AtSign } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Button } from "@/components/ui/button";
+import logoAsset from "@/assets/logo.png.asset.json";
 
 export const Route = createFileRoute("/login")({ component: LoginPage });
 
@@ -133,8 +134,8 @@ function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10">
       <div className="mb-10 text-center animate-float">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl glass glow">
-          <Sparkles className="h-8 w-8 text-primary" />
+        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl glass glow overflow-hidden">
+          <img src={logoAsset.url} alt="Trading Flow" className="h-full w-full object-contain" />
         </div>
         <h1 className="text-4xl font-bold tracking-tight">
           Trading <span className="text-gradient">Flow</span>
