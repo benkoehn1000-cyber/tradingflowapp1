@@ -59,6 +59,8 @@ function normalize(raw: RawEvent): CalendarEvent | null {
 }
 
 async function fetchWithRetry(url: string, attempts = 3): Promise<RawEvent[] | null> {
+  let lastStatus = 0;
+  let lastErr: string | null = null;
   for (let i = 0; i < attempts; i++) {
     try {
       const res = await fetch(url, {
@@ -66,20 +68,31 @@ async function fetchWithRetry(url: string, attempts = 3): Promise<RawEvent[] | n
           "User-Agent": UA,
           Accept: "application/json,text/plain,*/*",
           "Accept-Language": "en-US,en;q=0.9",
-          "Cache-Control": "no-cache",
         },
       });
+      lastStatus = res.status;
       if (res.status === 429 || res.status >= 500) {
         await new Promise((r) => setTimeout(r, 400 * (i + 1)));
         continue;
       }
-      if (!res.ok) return null;
-      const json = (await res.json()) as RawEvent[];
-      return Array.isArray(json) ? json : [];
-    } catch {
+      if (!res.ok) {
+        console.error(`[calendar] ${url} -> HTTP ${res.status}`);
+        return null;
+      }
+      const text = await res.text();
+      try {
+        const json = JSON.parse(text) as RawEvent[];
+        return Array.isArray(json) ? json : [];
+      } catch (e) {
+        console.error(`[calendar] parse fail ${url}: ${(e as Error).message}; head=${text.slice(0, 160)}`);
+        return null;
+      }
+    } catch (e) {
+      lastErr = e instanceof Error ? e.message : String(e);
       await new Promise((r) => setTimeout(r, 400 * (i + 1)));
     }
   }
+  console.error(`[calendar] gave up ${url} status=${lastStatus} err=${lastErr}`);
   return null;
 }
 
