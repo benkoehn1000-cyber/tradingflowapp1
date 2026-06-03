@@ -682,6 +682,81 @@ function DashboardPage() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={manageOpen} onOpenChange={setManageOpen}>
+        <DialogContent className="max-w-md">
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold tracking-tight">Manage accounts</h2>
+            <p className="text-xs text-muted-foreground">
+              Rename or delete your trading accounts. You can't delete your last account.
+            </p>
+          </div>
+          <div className="mt-4 max-h-[60vh] space-y-2 overflow-y-auto pr-1">
+            {accounts.map((a) => (
+              <ManageAccountRow
+                key={a.id}
+                account={a}
+                isActive={a.id === activeAccount?.id}
+                canDelete={accounts.length > 1}
+                onRenamed={() => queryClient.invalidateQueries({ queryKey: ["accounts"] })}
+                onAskDelete={() => setDeleteAccountId(a.id)}
+              />
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!deleteAccountId} onOpenChange={(o) => !o && setDeleteAccountId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently deletes the account
+              {" "}
+              <span className="font-semibold text-foreground">
+                "{accounts.find((a) => a.id === deleteAccountId)?.name}"
+              </span>
+              {" "}and all trades stored under it. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                const id = deleteAccountId;
+                if (!id) return;
+                const { data: u } = await supabase.auth.getUser();
+                if (!u.user) return;
+                const { error: tErr } = await supabase
+                  .from("trades")
+                  .delete()
+                  .eq("account_id", id);
+                if (tErr) return toast.error(tErr.message);
+                if (profile?.active_account_id === id) {
+                  const next = accounts.find((a) => a.id !== id);
+                  if (next) {
+                    await supabase
+                      .from("profiles")
+                      .update({ active_account_id: next.id })
+                      .eq("id", u.user.id);
+                  }
+                }
+                const { error } = await supabase.from("accounts").delete().eq("id", id);
+                if (error) return toast.error(error.message);
+                toast.success("Account deleted");
+                setDeleteAccountId(null);
+                queryClient.invalidateQueries({ queryKey: ["accounts"] });
+                queryClient.invalidateQueries({ queryKey: ["profile"] });
+                queryClient.invalidateQueries({ queryKey: ["trades"] });
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+
       <Dialog open={unlockOpen} onOpenChange={setUnlockOpen}>
         <DialogContent className="overflow-hidden border-white/10 bg-card p-0 sm:max-w-sm">
           <div className="relative overflow-hidden bg-gradient-to-br from-primary/30 via-primary/10 to-transparent px-6 pt-7 pb-5">
