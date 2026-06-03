@@ -260,7 +260,7 @@ function NewsPage() {
         <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
           <SheetTrigger asChild>
             <button
-              className="glass mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+              className="glass mr-12 mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full md:mr-0"
               aria-label="Filters"
             >
               <Settings2 className="h-4 w-4" />
