@@ -467,6 +467,37 @@ function SettingsPage() {
         </div>
       </section>
 
+      {/* Edit display name modal */}
+      {editNameOpen && (
+        <Modal onClose={() => !savingName && setEditNameOpen(false)}>
+          <div className="flex items-center gap-2">
+            <UserIcon className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-bold">{t("settings.displayName")}</h2>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Pick any name you like. Names don't have to be unique, but offensive language isn't allowed.
+          </p>
+          <div className="space-y-1.5">
+            <Label htmlFor="dn" className="text-xs text-muted-foreground">{t("settings.displayName")}</Label>
+            <Input
+              id="dn"
+              value={newDisplayName}
+              onChange={(e) => setNewDisplayName(e.target.value)}
+              maxLength={40}
+              autoFocus
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => setEditNameOpen(false)} disabled={savingName}>
+              Cancel
+            </Button>
+            <Button className="flex-1" onClick={saveDisplayName} disabled={savingName || newDisplayName.trim().length < 2}>
+              {savingName ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+            </Button>
+          </div>
+        </Modal>
+      )}
+
       {/* OTP modal */}
       {otpPurpose && (
         <Modal onClose={() => !otpLoading && setOtpPurpose(null)}>
