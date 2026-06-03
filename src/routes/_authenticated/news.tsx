@@ -686,30 +686,30 @@ function TweetCard({ t }: { t: NewsTweet }) {
       href={t.link}
       target="_blank"
       rel="noopener noreferrer"
-      className="block rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 transition-colors hover:bg-card/60"
+      className="block overflow-hidden rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl transition-colors hover:bg-card/60"
     >
-      <div className="flex gap-3">
+      <div className="flex items-stretch gap-3">
         {t.image ? (
           <img
             src={t.image}
             alt=""
             loading="lazy"
-            className="h-12 w-12 shrink-0 rounded-full object-cover"
+            className="w-24 shrink-0 self-stretch object-cover"
             onError={(e) => {
               const el = e.currentTarget;
               const fallback = document.createElement("div");
               fallback.className =
-                "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[14px] font-bold text-primary";
+                "flex w-24 shrink-0 self-stretch items-center justify-center bg-primary/15 text-[18px] font-bold text-primary";
               fallback.textContent = initial;
               el.replaceWith(fallback);
             }}
           />
         ) : (
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[14px] font-bold text-primary">
+          <div className="flex w-24 shrink-0 self-stretch items-center justify-center bg-primary/15 text-[18px] font-bold text-primary">
             {initial}
           </div>
         )}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 py-3 pr-4">
           <div className="flex items-center gap-1.5 text-[11px]">
             <span className="font-semibold text-foreground truncate">{t.author}</span>
             <span className="text-muted-foreground">· {t.source}</span>
@@ -727,3 +727,4 @@ function TweetCard({ t }: { t: NewsTweet }) {
     </a>
   );
 }
+
