@@ -30,6 +30,25 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
   console.error(error);
+
+  // Stale chunk after a new deploy: dynamic import fails on navigation.
+  // Force a hard reload once to fetch the latest bundle.
+  useEffect(() => {
+    const msg = (error?.message || "").toLowerCase();
+    const isChunkError =
+      msg.includes("importing a module script failed") ||
+      msg.includes("failed to fetch dynamically imported module") ||
+      msg.includes("error loading dynamically imported module") ||
+      msg.includes("import error") ||
+      (error?.name === "ChunkLoadError");
+    if (!isChunkError || typeof window === "undefined") return;
+    const KEY = "tj_chunk_reload_at";
+    const last = Number(sessionStorage.getItem(KEY) || 0);
+    if (Date.now() - last < 10_000) return; // avoid reload loops
+    sessionStorage.setItem(KEY, String(Date.now()));
+    window.location.reload();
+  }, [error]);
+
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
