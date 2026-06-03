@@ -173,6 +173,7 @@ function GoalsPage() {
               onToggle={() => { haptic("selection"); setExpandedId(expandedId === g.id ? null : g.id); }}
               onComplete={() => completeGoal(g.id)}
               onDelete={() => deleteGoal(g.id)}
+              onAddDays={(extra) => addDaysToGoal(g.id, g.target_days, extra)}
             />
           ))}
         </div>
