@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Check, Trash2, ChevronDown, ChevronUp, Target, Sparkles,
@@ -29,6 +30,7 @@ type UserGoal = {
 
 
 function GoalsPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
 
   const { data: userGoals = [] } = useQuery({
@@ -137,7 +139,7 @@ function GoalsPage() {
     <div className="px-5 pt-14 pb-32">
       <div className="mb-6">
         <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">Goals</h1>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("goals.title")}</h1>
       </div>
 
       {missionText && (
@@ -159,8 +161,8 @@ function GoalsPage() {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
             <Target className="h-7 w-7 text-primary" />
           </div>
-          <p className="text-base font-semibold">No goals yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">Tap the + button to add your first goal.</p>
+          <p className="text-base font-semibold">{t("goals.empty")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">&nbsp;</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -207,22 +209,22 @@ function GoalsPage() {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="rounded-3xl">
           <DialogHeader>
-            <DialogTitle>New Goal</DialogTitle>
+            <DialogTitle>{t("goals.newGoal")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="title">What's your goal?</Label>
+              <Label htmlFor="title">{t("goals.whatsYourGoal")}</Label>
               <Input
                 id="title"
                 autoFocus
-                placeholder="z.B. Disziplin halten"
+                placeholder=""
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
-              <p className="mt-1 text-xs text-muted-foreground">Gib dein Ziel selbst ein.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
             </div>
             <div>
-              <Label htmlFor="days">Target days</Label>
+              <Label htmlFor="days">{t("goals.targetDays")}</Label>
               <Input
                 id="days"
                 type="number"
@@ -243,15 +245,15 @@ function GoalsPage() {
                         : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
                     }`}
                   >
-                    {d} days
+                    {d} {t("common.days")}
                   </button>
                 ))}
               </div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setAddOpen(false)}>Cancel</Button>
-            <Button onClick={addGoal} disabled={saving || !newTitle.trim()}>Add</Button>
+            <Button variant="ghost" onClick={() => setAddOpen(false)}>{t("common.cancel")}</Button>
+            <Button onClick={addGoal} disabled={saving || !newTitle.trim()}>{t("common.add")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

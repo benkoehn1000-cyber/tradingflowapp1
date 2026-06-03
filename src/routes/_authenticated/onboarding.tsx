@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { setAppLanguage } from "@/i18n";
+import { COUNTRIES, langForCountry } from "@/i18n/countries";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -12,6 +15,7 @@ import {
   ShieldCheck,
   Sparkles,
   Zap,
+  Search,
 } from "lucide-react";
 import { HardPaywall } from "@/components/HardPaywall";
 
@@ -20,143 +24,75 @@ export const Route = createFileRoute("/_authenticated/onboarding")({ component: 
 type Question = {
   key: string;
   section: string;
-  sectionLabel: string;
-  title: string;
-  subtitle?: string;
   multi: boolean;
   options: string[];
 };
 
+// Questions defined as keys; options are translation keys under onboarding.q.<key>.optN
 const QUESTIONS: Question[] = [
-  // Section 1 — Basic Setup
-  {
-    key: "experience",
-    section: "1",
-    sectionLabel: "Basic Setup",
-    title: "How long have you been trading?",
-    multi: true,
-    options: ["I'm completely new", "Less than 6 months", "6–24 months", "2+ years"],
-  },
-  {
-    key: "markets",
-    section: "1",
-    sectionLabel: "Basic Setup",
-    title: "What markets are you interested in?",
-    subtitle: "Pick one or several.",
-    multi: true,
-    options: ["Stocks", "Crypto", "Forex", "Indices", "Commodities", "Multiple markets"],
-  },
-  // Section 2 — Pain Point Discovery
-  {
-    key: "biggest_challenge",
-    section: "2",
-    sectionLabel: "Pain Points",
-    title: "What is your biggest challenge in trading right now?",
-    multi: true,
-    options: [
-      "I lose money consistently",
-      "I don't have a clear strategy",
-      "I struggle with emotions",
-      "I overtrade",
-      "I can't stay consistent",
-    ],
-  },
-  {
-    key: "frequent_mistake",
-    section: "2",
-    sectionLabel: "Pain Points",
-    title: "Which mistake happens most often to you?",
-    multi: true,
-    options: [
-      "Entering too early",
-      "Exiting too early",
-      "Holding losers too long",
-      "Revenge trading",
-      "Trading without plan",
-    ],
-  },
-  {
-    key: "discipline",
-    section: "2",
-    sectionLabel: "Pain Points",
-    title: "How disciplined are you with your trading rules?",
-    multi: true,
-    options: ["I rarely follow them", "I break them often", "Sometimes", "Mostly yes", "Always"],
-  },
-  {
-    key: "after_loss",
-    section: "2",
-    sectionLabel: "Pain Points",
-    title: "What usually happens after a losing trade?",
-    multi: true,
-    options: [
-      "I get emotional and trade again",
-      "I try to recover losses immediately",
-      "I stop trading for the day",
-      "I analyze my mistake",
-      "I stay calm",
-    ],
-  },
-  // Section 4 — Self identification (Section 3 = goal step rendered separately)
-  {
-    key: "identity",
-    section: "4",
-    sectionLabel: "Who You Are",
-    title: "Which trader do you want to become?",
-    subtitle: "Choose the identity that fits you most.",
-    multi: true,
-    options: [
-      "The disciplined professional",
-      "The patient strategist",
-      "The calm risk-manager",
-      "The consistent grinder",
-      "The full-time trader",
-    ],
-  },
+  { key: "experience", section: "1", multi: true, options: ["opt1", "opt2", "opt3", "opt4"] },
+  { key: "markets", section: "1", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5", "opt6"] },
+  { key: "biggest_challenge", section: "2", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
+  { key: "frequent_mistake", section: "2", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
+  { key: "discipline", section: "2", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
+  { key: "after_loss", section: "2", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
+  { key: "identity", section: "4", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
 ];
 
-// Layout: [0..Q-1]=Questions, [Q]=Goal (Section 3). Account creation now happens on first dashboard visit.
-const GOAL_STEP = QUESTIONS.length;
-const TOTAL_STEPS = QUESTIONS.length + 1;
+// Step layout: [0]=Country, [1..Q]=Questions, [Q+1]=Goal
+const COUNTRY_STEP = 0;
+const FIRST_QUESTION_STEP = 1;
+const GOAL_STEP = FIRST_QUESTION_STEP + QUESTIONS.length;
+const TOTAL_STEPS = GOAL_STEP + 1;
 
-type BuildStep = { label: string; icon: React.ComponentType<{ className?: string }>; ms: number };
-
-const BUILD_STEPS: BuildStep[] = [
-  { label: "Analyzing your answers", icon: Brain, ms: 1800 },
-  { label: "Identifying your trader profile", icon: Target, ms: 1700 },
-  { label: "Calibrating risk preferences", icon: ShieldCheck, ms: 1600 },
-  { label: "Configuring your AI coach", icon: Sparkles, ms: 1900 },
-  { label: "Preparing your journal", icon: LineChart, ms: 1500 },
-  { label: "Finalizing Trading Flow", icon: Zap, ms: 1500 },
-];
+const BUILD_STEPS = [
+  { key: "s1", icon: Brain, ms: 1800 },
+  { key: "s2", icon: Target, ms: 1700 },
+  { key: "s3", icon: ShieldCheck, ms: 1600 },
+  { key: "s4", icon: Sparkles, ms: 1900 },
+  { key: "s5", icon: LineChart, ms: 1500 },
+  { key: "s6", icon: Zap, ms: 1500 },
+] as const;
 
 function OnboardingPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const [country, setCountry] = useState<string | null>(null);
+  const [countrySearch, setCountrySearch] = useState("");
   const [finalizing, setFinalizing] = useState(false);
   const [buildIndex, setBuildIndex] = useState(0);
   const [buildDone, setBuildDone] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
 
-
-  // Goal
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
 
+  const isCountryStep = step === COUNTRY_STEP;
   const isGoalStep = step === GOAL_STEP;
-  const current = !isGoalStep ? QUESTIONS[step] : null;
+  const currentQuestionIndex = step - FIRST_QUESTION_STEP;
+  const current = !isCountryStep && !isGoalStep ? QUESTIONS[currentQuestionIndex] : null;
   const selected = current ? answers[current.key] ?? [] : [];
 
-  const canNext = isGoalStep
-    ? goalText.trim().length > 2 && goalDays > 0
-    : selected.length > 0;
+  const canNext = isCountryStep
+    ? !!country
+    : isGoalStep
+      ? goalText.trim().length > 2 && goalDays > 0
+      : selected.length > 0;
   const isLast = isGoalStep;
 
-  const sectionInfo = isGoalStep
-    ? { num: "3", label: "Your Goal" }
-    : { num: current!.section, label: current!.sectionLabel };
+  const sectionInfo = isCountryStep
+    ? { num: "0", label: t("onboarding.country.section") }
+    : isGoalStep
+      ? { num: "3", label: t("onboarding.goal.section") }
+      : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
+
+  const filteredCountries = useMemo(() => {
+    const q = countrySearch.trim().toLowerCase();
+    if (!q) return COUNTRIES;
+    return COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+  }, [countrySearch]);
 
   const toggle = (opt: string) => {
     if (!current) return;
@@ -170,6 +106,12 @@ function OnboardingPage() {
       }
       return { ...prev, [current.key]: [opt] };
     });
+  };
+
+  const pickCountry = (code: string) => {
+    setCountry(code);
+    const lang = langForCountry(code);
+    setAppLanguage(lang);
   };
 
   const runBuild = async () => {
@@ -186,7 +128,11 @@ function OnboardingPage() {
 
       const { error: pErr } = await supabase
         .from("profiles")
-        .update({ onboarding_completed: true, onboarding_data: answers })
+        .update({
+          onboarding_completed: true,
+          onboarding_data: answers,
+          country: country ?? undefined,
+        })
         .eq("id", uid);
       if (pErr) throw pErr;
 
@@ -210,7 +156,6 @@ function OnboardingPage() {
   const next = async () => {
     if (!canNext) return;
     if (!isLast) {
-      setDirection(1);
       setStep(step + 1);
       return;
     }
@@ -220,7 +165,6 @@ function OnboardingPage() {
 
   const back = () => {
     if (step === 0) return;
-    setDirection(-1);
     setStep(step - 1);
   };
 
@@ -232,7 +176,6 @@ function OnboardingPage() {
     return <HardPaywall onSubscribed={() => navigate({ to: "/dashboard" })} />;
   }
 
-
   if (finalizing) {
     const total = BUILD_STEPS.length;
     const progress = buildDone ? 100 : Math.round(((buildIndex + 0.5) / total) * 100);
@@ -240,7 +183,6 @@ function OnboardingPage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center px-8 py-12">
         <div className="w-full max-w-sm">
-          {/* Hero icon */}
           <div className="mb-12 flex justify-center">
             <div className="relative">
               <div className="absolute inset-0 rounded-full bg-primary/20 blur-3xl" />
@@ -250,20 +192,18 @@ function OnboardingPage() {
             </div>
           </div>
 
-          {/* Title */}
           <div className="text-center">
             <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              Building Trading Flow
+              {t("onboarding.finalizing.kicker")}
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight">
-              Crafting your experience
+              {t("onboarding.finalizing.title")}
             </h2>
             <p className="mt-3 text-sm text-muted-foreground">
-              Take a breath. We're setting everything up for you.
+              {t("onboarding.finalizing.subtitle")}
             </p>
           </div>
 
-          {/* Progress bar */}
           <div className="mt-10">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
               <div
@@ -273,21 +213,17 @@ function OnboardingPage() {
             </div>
             <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
               <span>{progress}%</span>
-              <span>
-                Step {Math.min(buildIndex + 1, total)} of {total}
-              </span>
+              <span>{t("onboarding.finalizing.step", { current: Math.min(buildIndex + 1, total), total })}</span>
             </div>
           </div>
 
-          {/* Step list */}
           <div className="mt-10 space-y-3">
             {BUILD_STEPS.map((s, i) => {
               const Icon = s.icon;
-              const state =
-                i < buildIndex || buildDone ? "done" : i === buildIndex ? "active" : "pending";
+              const state = i < buildIndex || buildDone ? "done" : i === buildIndex ? "active" : "pending";
               return (
                 <div
-                  key={s.label}
+                  key={s.key}
                   className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition-all duration-500 ${
                     state === "active"
                       ? "border-primary/40 bg-primary/5"
@@ -320,7 +256,7 @@ function OnboardingPage() {
                           : "text-muted-foreground"
                     }`}
                   >
-                    {s.label}
+                    {t(`onboarding.finalizing.${s.key}` as any)}
                   </span>
                 </div>
               );
@@ -331,15 +267,13 @@ function OnboardingPage() {
     );
   }
 
-
   return (
     <div className="flex min-h-screen flex-col px-5 pt-12 pb-8">
-      {/* Top bar: back + progress */}
       <div className="flex items-center gap-3">
         <button
           onClick={back}
           disabled={step === 0}
-          aria-label="Back"
+          aria-label={t("common.back")}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-secondary/40 text-muted-foreground transition-all active:scale-95 disabled:opacity-30"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -349,75 +283,104 @@ function OnboardingPage() {
             <div
               key={i}
               className={`h-1 flex-1 rounded-full transition-all duration-500 ${
-                i < step
-                  ? "bg-primary"
-                  : i === step
-                    ? "bg-primary/70"
-                    : "bg-secondary"
+                i < step ? "bg-primary" : i === step ? "bg-primary/70" : "bg-secondary"
               }`}
             />
           ))}
         </div>
       </div>
 
-      {/* Section badge */}
       <div className="mt-7 flex items-center gap-2">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
           {sectionInfo.num}
         </span>
-        <p className="text-xs uppercase tracking-widest text-muted-foreground">
-          {sectionInfo.label}
-        </p>
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">{sectionInfo.label}</p>
       </div>
 
-      {/* Animated step content */}
-      <div
-        key={step}
-        className={direction === 1 ? "animate-fade-in" : "animate-fade-in"}
-      >
-        {isGoalStep ? (
+      <div key={step} className="animate-fade-in">
+        {isCountryStep ? (
           <>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Set your first goal</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              One concrete goal and a timeframe. You'll see it on your Goals page.
-            </p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">{t("onboarding.country.title")}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{t("onboarding.country.subtitle")}</p>
+
+            <div className="relative mt-6">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={countrySearch}
+                onChange={(e) => setCountrySearch(e.target.value)}
+                placeholder={t("onboarding.country.searchPlaceholder")}
+                className="w-full rounded-2xl border border-border bg-secondary/40 py-3.5 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div className="mt-4 max-h-[55vh] space-y-2 overflow-y-auto pr-1">
+              {filteredCountries.map((c) => {
+                const active = country === c.code;
+                return (
+                  <button
+                    key={c.code}
+                    onClick={() => pickCountry(c.code)}
+                    className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition-all active:scale-[0.98] ${
+                      active
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border bg-secondary/40 text-muted-foreground"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="text-xl leading-none">{c.flag}</span>
+                      <span>{c.name}</span>
+                    </span>
+                    <span
+                      className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
+                        active ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                      }`}
+                    >
+                      {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : isGoalStep ? (
+          <>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">{t("onboarding.goal.title")}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{t("onboarding.goal.subtitle")}</p>
 
             <div className="mt-8 space-y-5">
-              <Field label="Your goal">
+              <Field label={t("onboarding.goal.label")}>
                 <div className="relative">
                   <Target className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     value={goalText}
                     onChange={(e) => setGoalText(e.target.value)}
-                    placeholder="e.g. Stay disciplined and follow my plan"
+                    placeholder={t("onboarding.goal.placeholder")}
                     className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
               </Field>
 
-              <Field label="Timeframe (days)">
+              <Field label={t("onboarding.goal.timeframe")}>
                 <div className="relative">
                   <input
                     type="number"
                     min={1}
                     max={365}
                     value={goalDays}
-                    onChange={(e) =>
-                      setGoalDays(Math.max(1, Math.min(365, Number(e.target.value) || 1)))
-                    }
+                    onChange={(e) => setGoalDays(Math.max(1, Math.min(365, Number(e.target.value) || 1)))}
                     placeholder="30"
                     className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-4 pr-16 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                   />
                   <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
-                    days
+                    {t("common.days")}
                   </span>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {[
-                    { label: "1 week", days: 7 },
-                    { label: "2 weeks", days: 14 },
-                    { label: "1 month", days: 30 },
-                    { label: "3 months", days: 90 },
+                    { label: t("onboarding.goal.preset1week"), days: 7 },
+                    { label: t("onboarding.goal.preset2weeks"), days: 14 },
+                    { label: t("onboarding.goal.preset1month"), days: 30 },
+                    { label: t("onboarding.goal.preset3months"), days: 90 },
                   ].map((preset) => (
                     <button
                       key={preset.days}
@@ -438,14 +401,17 @@ function OnboardingPage() {
         ) : current ? (
           <>
             <h1 className="mt-2 text-[26px] font-bold leading-tight tracking-tight">
-              {current.title}
+              {t(`onboarding.q.${current.key}` as any)}
             </h1>
-            {current.subtitle && (
-              <p className="mt-2 text-sm text-muted-foreground">{current.subtitle}</p>
+            {(current.key === "markets" || current.key === "identity") && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t(`onboarding.q.${current.key}.sub` as any)}
+              </p>
             )}
 
             <div className="mt-7 space-y-2.5">
               {current.options.map((opt, i) => {
+                const label = t(`onboarding.q.${current.key}.${opt}` as any);
                 const active = selected.includes(opt);
                 return (
                   <button
@@ -458,12 +424,10 @@ function OnboardingPage() {
                         : "border-border bg-secondary/40 text-muted-foreground"
                     }`}
                   >
-                    <span>{opt}</span>
+                    <span>{label}</span>
                     <span
                       className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
-                        active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border"
+                        active ? "border-primary bg-primary text-primary-foreground" : "border-border"
                       }`}
                     >
                       {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -482,12 +446,12 @@ function OnboardingPage() {
           disabled={!canNext}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-40"
         >
-          {isLast ? "Finish" : "Continue"}
+          {isLast ? t("common.finish") : t("common.continue")}
           <ArrowRight className="h-4 w-4" />
         </button>
         {current && (
           <p className="mt-3 text-center text-[11px] text-muted-foreground">
-            Multiple selection allowed
+            {t("onboarding.multiSelectHint")}
           </p>
         )}
       </div>
@@ -498,11 +462,8 @@ function OnboardingPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
-        {label}
-      </label>
+      <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">{label}</label>
       {children}
     </div>
   );
 }
-

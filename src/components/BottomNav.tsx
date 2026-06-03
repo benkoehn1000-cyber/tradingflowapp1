@@ -1,18 +1,19 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BookOpen, Newspaper, Target, LayoutDashboard, Plus, TrendingUp } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { haptic } from "@/hooks/use-haptics";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const leftTabs = [
-  { to: "/dashboard", label: "Home", icon: LayoutDashboard },
-  { to: "/journal", label: "Journal", icon: BookOpen },
+  { to: "/dashboard", labelKey: "nav.home", icon: LayoutDashboard },
+  { to: "/journal", labelKey: "nav.journal", icon: BookOpen },
 ] as const;
 
 const rightTabs = [
-  { to: "/news", label: "News", icon: Newspaper },
-  { to: "/goals", label: "Goals", icon: Target },
+  { to: "/news", labelKey: "nav.news", icon: Newspaper },
+  { to: "/goals", labelKey: "nav.goals", icon: Target },
 ] as const;
 
 const allTabs = [...leftTabs, ...rightTabs];
@@ -20,6 +21,7 @@ const allTabs = [...leftTabs, ...rightTabs];
 export function BottomNav() {
   const loc = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { canAddTrade } = useSubscription();
   const [chooserOpen, setChooserOpen] = useState(false);
 
@@ -45,13 +47,13 @@ export function BottomNav() {
     }, 50);
   };
 
-  const renderTab = (t: (typeof allTabs)[number]) => {
-    const active = loc.pathname.startsWith(t.to);
-    const Icon = t.icon;
+  const renderTab = (tab: (typeof allTabs)[number]) => {
+    const active = loc.pathname.startsWith(tab.to);
+    const Icon = tab.icon;
     return (
       <Link
-        key={t.to}
-        to={t.to}
+        key={tab.to}
+        to={tab.to}
         onClick={() => haptic("selection")}
         className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-2 py-2 transition-all ${
           active ? "text-primary" : "text-muted-foreground"
@@ -64,7 +66,7 @@ export function BottomNav() {
           )}
         </div>
         <span className={`text-[10px] ${active ? "font-semibold" : "font-medium"}`}>
-          {t.label}
+          {t(tab.labelKey)}
         </span>
       </Link>
     );
@@ -81,7 +83,7 @@ export function BottomNav() {
           <div className="flex flex-1 items-start justify-center">
             <button
               onClick={handleAdd}
-              aria-label="Add"
+              aria-label={t("nav.add")}
               className="-mt-8 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg glow ring-4 ring-background transition-transform active:scale-95"
             >
               <Plus className="h-6 w-6" strokeWidth={2.75} />
@@ -103,15 +105,15 @@ export function BottomNav() {
           className="mb-2 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground glow transition-transform active:scale-95"
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} />
-          New
+          {t("nav.new")}
         </button>
-        {allTabs.map((t) => {
-          const active = loc.pathname.startsWith(t.to);
-          const Icon = t.icon;
+        {allTabs.map((tab) => {
+          const active = loc.pathname.startsWith(tab.to);
+          const Icon = tab.icon;
           return (
             <Link
-              key={t.to}
-              to={t.to}
+              key={tab.to}
+              to={tab.to}
               onClick={() => haptic("selection")}
               className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
                 active
@@ -120,7 +122,7 @@ export function BottomNav() {
               }`}
             >
               <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
-              {t.label}
+              {t(tab.labelKey)}
             </Link>
           );
         })}
@@ -132,7 +134,7 @@ export function BottomNav() {
           <div className="glass-strong overflow-hidden rounded-3xl border border-border/40 shadow-2xl">
             {/* Header */}
             <div className="px-6 pt-6 pb-4">
-              <p className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">What do you want to create?</p>
+              <p className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">{t("addMenu.title")}</p>
             </div>
 
             {/* Cards */}
@@ -147,8 +149,8 @@ export function BottomNav() {
                   <TrendingUp className="h-7 w-7" strokeWidth={2.5} />
                 </div>
                 <div className="relative">
-                  <p className="text-[15px] font-semibold tracking-tight">New Trade</p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">Log a trade into your Journey</p>
+                  <p className="text-[15px] font-semibold tracking-tight">{t("addMenu.newTrade")}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{t("addMenu.newTradeDesc")}</p>
                 </div>
                 <div className="relative ml-auto text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -167,8 +169,8 @@ export function BottomNav() {
                   <Target className="h-7 w-7" strokeWidth={2.5} />
                 </div>
                 <div className="relative">
-                  <p className="text-[15px] font-semibold tracking-tight">New Goal</p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">Set a new trading goal</p>
+                  <p className="text-[15px] font-semibold tracking-tight">{t("addMenu.newGoal")}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{t("addMenu.newGoalDesc")}</p>
                 </div>
                 <div className="relative ml-auto text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

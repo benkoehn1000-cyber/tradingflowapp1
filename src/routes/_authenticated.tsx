@@ -7,6 +7,8 @@ import { ProTeaserModal } from "@/components/ProTeaserModal";
 import { HardPaywall } from "@/components/HardPaywall";
 import { ProfileButton } from "@/components/ProfileButton";
 import { useSubscription } from "@/hooks/use-subscription";
+import { setAppLanguage } from "@/i18n";
+import { langForCountry } from "@/i18n/countries";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -32,10 +34,17 @@ function AuthLayout() {
       if (sess.session) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("onboarding_completed")
+          .select("onboarding_completed, country")
           .eq("id", sess.session.user.id)
           .maybeSingle();
         const done = profile?.onboarding_completed ?? false;
+        // Sync language from country if no manual override saved yet
+        try {
+          const override = typeof window !== "undefined" ? window.localStorage.getItem("app.language") : null;
+          if (!override && profile?.country) {
+            setAppLanguage(langForCountry(profile.country));
+          }
+        } catch {}
         setNeedsOnboarding(!done);
         if (!done && !isOnboarding) {
           navigate({ to: "/onboarding" });

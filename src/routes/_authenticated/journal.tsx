@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
@@ -20,6 +21,7 @@ type Trade = {
 };
 
 function JournalPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { canAddTrade } = useSubscription();
   const handleNew = () => (canAddTrade ? navigate({ to: "/journal/new" }) : openPaywall("trades"));
@@ -56,7 +58,7 @@ function JournalPage() {
     <div className="px-5 pt-14 pb-32">
       <div className="mb-6">
         <p className="text-xs uppercase tracking-widest text-muted-foreground">Trading</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">Journey</h1>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("journal.title")}</h1>
       </div>
 
       {isLoading ? (

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+
 
 import { useQuery } from "@tanstack/react-query";
 import { Settings2, Youtube, ExternalLink, Loader2, PartyPopper, CalendarDays, X, Plus, ChevronLeft, ChevronRight } from "lucide-react";
@@ -89,6 +91,7 @@ function liveUrlFor(title: string): string | null {
 }
 
 function NewsPage() {
+  const { t } = useTranslation();
   const { data, isLoading, error } = useQuery(calendarQueryOptions);
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
@@ -252,7 +255,7 @@ function NewsPage() {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Market</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Market News</h1>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("news.title")}</h1>
           {userMarkets.length > 0 && (
             <p className="mt-2 text-xs text-muted-foreground">Tailored to {userMarkets.join(" · ")}</p>
           )}

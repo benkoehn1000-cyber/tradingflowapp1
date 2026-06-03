@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import ReactMarkdown from "react-markdown";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/chat")({ component: ChatPa
 type Msg = { id: string; role: "user" | "assistant"; content: string; created_at: string };
 
 function ChatPage() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const send = useServerFn(chatAssistant);
   const [input, setInput] = useState("");
@@ -59,8 +61,8 @@ function ChatPage() {
           <Sparkles className="h-5 w-5 text-primary" />
         </div>
         <div>
-          <h1 className="text-lg font-bold">AI Coach</h1>
-          <p className="text-xs text-muted-foreground">Your trading assistant</p>
+          <h1 className="text-lg font-bold">{t("chat.title")}</h1>
+          <p className="text-xs text-muted-foreground">{t("addMenu.newTradeDesc")}</p>
         </div>
       </div>
 
@@ -105,7 +107,7 @@ function ChatPage() {
         {sending && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            denkt nach…
+            {t("common.loading")}
           </div>
         )}
         <div ref={bottomRef} />
@@ -123,7 +125,7 @@ function ChatPage() {
               handleSend();
             }
           }}
-          placeholder="Frag den AI Coach…"
+          placeholder={t("chat.placeholder")}
           className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-sm outline-none"
         />
         <button

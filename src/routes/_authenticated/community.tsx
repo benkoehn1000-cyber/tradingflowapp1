@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Search, Plus, Users, MessageCircle, Globe2, ChevronRight, Hash, Crown } from "lucide-react";
 import { useMyConversations, useCurrentUser, usePresence, type Conversation, type Message, type Profile } from "@/hooks/use-community";
 import { useSubscription, openPaywall } from "@/hooks/use-subscription";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/community")({
 type Tab = "global" | "private" | "groups";
 
 function CommunityHome() {
+  const { t } = useTranslation();
   usePresence();
   const userId = useCurrentUser();
   const { data: convs = [], isLoading } = useMyConversations();
@@ -45,10 +47,10 @@ function CommunityHome() {
       {/* Header */}
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Community</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Chat</h1>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">{t("community.title")}</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("nav.chat")}</h1>
           {totalUnread > 0 && (
-            <p className="mt-1 text-xs text-primary">{totalUnread} unread message{totalUnread > 1 ? "s" : ""}</p>
+            <p className="mt-1 text-xs text-primary">{totalUnread}</p>
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -75,7 +77,7 @@ function CommunityHome() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search chats, people, groups"
+          placeholder={t("common.search")}
           className="ml-3 h-11 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
       </div>
@@ -83,9 +85,9 @@ function CommunityHome() {
       {/* Tabs */}
       <div className="glass mb-5 flex rounded-2xl p-1">
         {([
-          { key: "global", label: "Global", icon: Globe2 },
-          { key: "private", label: "Private", icon: MessageCircle },
-          { key: "groups", label: "Groups", icon: Users },
+          { key: "global", label: t("community.global"), icon: Globe2 },
+          { key: "private", label: t("community.directMessages"), icon: MessageCircle },
+          { key: "groups", label: t("community.groups"), icon: Users },
         ] as const).map(({ key, label, icon: Icon }) => {
           const active = tab === key;
           return (
