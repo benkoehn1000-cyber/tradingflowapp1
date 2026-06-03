@@ -529,7 +529,7 @@ function NewsPage() {
       })()}
       </>)}
 
-      {activeTab === "feed" && <FeedView q={feedQ} selectedCurrencies={selectedCurrencies} />}
+      {activeTab === "feed" && <FeedView q={feedQ} />}
 
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
         {activeTab === "calendar"
@@ -640,25 +640,7 @@ function EventItem({ e }: { e: CalendarEvent }) {
   );
 }
 
-const CURRENCY_KEYWORDS: Record<string, string[]> = {
-  USD: ["usd", "dollar", "greenback", "fed", "fomc", "powell", "treasury", "u.s.", "united states", "america"],
-  EUR: ["eur", "euro", "ecb", "lagarde", "eurozone", "germany", "france", "italy", "spain"],
-  GBP: ["gbp", "pound", "sterling", "boe", "bank of england", "uk", "britain", "british"],
-  JPY: ["jpy", "yen", "boj", "bank of japan", "japan", "ueda"],
-  AUD: ["aud", "aussie", "rba", "australia"],
-  CAD: ["cad", "loonie", "boc", "bank of canada", "canada"],
-  CHF: ["chf", "franc", "snb", "swiss", "switzerland"],
-  NZD: ["nzd", "kiwi", "rbnz", "new zealand"],
-  CNY: ["cny", "yuan", "renminbi", "pboc", "china", "chinese"],
-};
-
-function FeedView({
-  q,
-  selectedCurrencies,
-}: {
-  q: { data?: { items: NewsTweet[] }; isLoading: boolean; error: unknown };
-  selectedCurrencies: Set<string>;
-}) {
+function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolean; error: unknown } }) {
   if (q.isLoading) {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">
@@ -669,25 +651,11 @@ function FeedView({
   if (q.error) {
     return <p className="py-10 text-center text-sm text-destructive">Could not load feed.</p>;
   }
-  const all = q.data?.items ?? [];
-  const items = (() => {
-    if (selectedCurrencies.size === 0) return all;
-    const kws: string[] = [];
-    selectedCurrencies.forEach((c) => {
-      const list = CURRENCY_KEYWORDS[c.toUpperCase()];
-      if (list) kws.push(...list);
-      else kws.push(c.toLowerCase());
-    });
-    if (kws.length === 0) return all;
-    return all.filter((t) => {
-      const hay = `${t.title} ${t.summary ?? ""}`.toLowerCase();
-      return kws.some((k) => hay.includes(k));
-    });
-  })();
+  const items = q.data?.items ?? [];
   if (items.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-        No news matching your filters.
+        No news yet.
       </div>
     );
   }
@@ -699,6 +667,7 @@ function FeedView({
     </div>
   );
 }
+
 
 
 function timeAgo(iso: string): string {
