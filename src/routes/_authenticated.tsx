@@ -1,9 +1,7 @@
-import { createFileRoute, Outlet, redirect, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
-import { PullToRefresh } from "@/components/PullToRefresh";
 import { PaywallModal } from "@/components/PaywallModal";
 import { ProTeaserModal } from "@/components/ProTeaserModal";
 import { HardPaywall } from "@/components/HardPaywall";
@@ -81,29 +79,13 @@ function AuthLayout() {
     return <HardPaywall onSubscribed={() => refresh()} />;
   }
 
-  const queryClient = useQueryClient();
-  const router = useRouter();
-  const handleRefresh = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries(),
-      router.invalidate(),
-    ]);
-  };
-
-  const showChrome = !isOnboarding && !needsOnboarding && !isConversation;
-  const content = (
-    <>
-      <Outlet />
-      {showChrome && <BottomNav />}
-      {showChrome && <ProfileButton />}
-      <PaywallModal />
-      <ProTeaserModal />
-    </>
-  );
-
   return (
     <div className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
-      {showChrome ? <PullToRefresh onRefresh={handleRefresh}>{content}</PullToRefresh> : content}
+      <Outlet />
+      {!isOnboarding && !needsOnboarding && !isConversation && <BottomNav />}
+      {!isOnboarding && !needsOnboarding && !isConversation && <ProfileButton />}
+      <PaywallModal />
+      <ProTeaserModal />
     </div>
   );
 }
