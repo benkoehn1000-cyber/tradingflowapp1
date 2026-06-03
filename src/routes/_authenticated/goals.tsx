@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Plus, Check, Trash2, ChevronDown, ChevronUp, Target, Sparkles,
+  Check, Trash2, ChevronDown, ChevronUp, Target, Sparkles,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
@@ -83,6 +83,12 @@ function GoalsPage() {
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showAllCompleted, setShowAllCompleted] = useState(false);
 
+  useEffect(() => {
+    const open = () => setAddOpen(true);
+    window.addEventListener("open-new-goal", open);
+    return () => window.removeEventListener("open-new-goal", open);
+  }, []);
+
   const addGoal = async () => {
     if (!newTitle.trim()) return;
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
@@ -122,18 +128,9 @@ function GoalsPage() {
 
   return (
     <div className="px-5 pt-14 pb-32">
-      <div className="mb-6 flex items-end justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Goals</h1>
-        </div>
-        <button
-          onClick={() => { haptic("selection"); setAddOpen(true); }}
-          className="mr-12 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-90 md:mr-0"
-          aria-label="Add goal"
-        >
-          <Plus className="h-5 w-5" strokeWidth={2.5} />
-        </button>
+      <div className="mb-6">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">Goals</h1>
       </div>
 
       {missionText && (

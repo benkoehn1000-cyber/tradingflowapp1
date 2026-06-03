@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 
 export const Route = createFileRoute("/_authenticated/journal")({ component: JournalPage });
@@ -54,17 +54,9 @@ function JournalPage() {
 
   return (
     <div className="px-5 pt-14 pb-32">
-      <div className="mb-6 flex items-end justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Trading</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Journey</h1>
-        </div>
-        <button
-          onClick={handleNew}
-          className="mr-12 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground glow transition-transform active:scale-95 md:mr-0"
-        >
-          <Plus className="h-5 w-5" strokeWidth={2.5} />
-        </button>
+      <div className="mb-6">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">Trading</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">Journey</h1>
       </div>
 
       {isLoading ? (
