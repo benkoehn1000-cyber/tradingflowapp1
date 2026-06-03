@@ -22,20 +22,19 @@ type RawEvent = {
   actual?: string;
 };
 
+// Only `thisweek` is published on this CDN — last/next week endpoints 404.
 const FEEDS = [
-  "https://nfs.faireconomy.media/ff_calendar_lastweek.json",
   "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-  "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
 ];
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
-// Module-level cache to soften 429 rate limits between requests
+// Module-level cache to soften 429 rate limits (worker IPs are aggressively throttled by this CDN)
 type CacheEntry = { at: number; events: CalendarEvent[] };
 const cache = new Map<string, CacheEntry>();
-const TTL = 60 * 1000; // 1 min — keep data near-realtime while protecting upstream
-const STALE_TTL = 30 * 60 * 1000; // serve stale up to 30 min on failure
+const TTL = 5 * 60 * 1000; // 5 min — protect upstream from worker fanout
+const STALE_TTL = 6 * 60 * 60 * 1000; // serve stale up to 6 h on failure
 
 function makeId(e: RawEvent): string {
   // Stable synthetic ID — survives feed reordering & dedupes overlap between weekly feeds
