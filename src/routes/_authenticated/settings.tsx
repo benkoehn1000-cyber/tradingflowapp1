@@ -68,6 +68,50 @@ function SettingsPage() {
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
 
+  // Display name edit
+  const [editNameOpen, setEditNameOpen] = useState(false);
+  const [newDisplayName, setNewDisplayName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+
+  const openEditName = () => {
+    setNewDisplayName(profile?.display_name ?? "");
+    setEditNameOpen(true);
+  };
+
+  const saveDisplayName = async () => {
+    const value = newDisplayName.trim();
+    if (value.length < 2 || value.length > 40) {
+      return toast.error("Display name must be 2–40 characters");
+    }
+    if (value === (profile?.display_name ?? "")) {
+      setEditNameOpen(false);
+      return;
+    }
+    setSavingName(true);
+    try {
+      const { data: bad, error: rpcErr } = await supabase.rpc("contains_banned_word", { _text: value });
+      if (rpcErr) throw rpcErr;
+      if (bad === true) {
+        setSavingName(false);
+        return toast.error("This name contains words that aren't allowed");
+      }
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase
+        .from("profiles")
+        .update({ display_name: value })
+        .eq("id", user.id);
+      if (error) throw error;
+      toast.success("Display name updated");
+      setEditNameOpen(false);
+      qc.invalidateQueries({ queryKey: ["profile", "me"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not update name");
+    } finally {
+      setSavingName(false);
+    }
+  };
+
   const twoFa = profile?.two_factor_email_enabled ?? false;
   const emailVerified = !!profile?.email_confirmed_at;
 
