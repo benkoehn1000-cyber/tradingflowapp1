@@ -24,6 +24,7 @@ import {
   Loader2,
   CheckCircle2,
   ChevronRight,
+  Pencil,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
@@ -66,6 +67,50 @@ function SettingsPage() {
   const [otpCode, setOtpCode] = useState("");
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
+
+  // Display name edit
+  const [editNameOpen, setEditNameOpen] = useState(false);
+  const [newDisplayName, setNewDisplayName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+
+  const openEditName = () => {
+    setNewDisplayName(profile?.display_name ?? "");
+    setEditNameOpen(true);
+  };
+
+  const saveDisplayName = async () => {
+    const value = newDisplayName.trim();
+    if (value.length < 2 || value.length > 40) {
+      return toast.error("Display name must be 2–40 characters");
+    }
+    if (value === (profile?.display_name ?? "")) {
+      setEditNameOpen(false);
+      return;
+    }
+    setSavingName(true);
+    try {
+      const { data: bad, error: rpcErr } = await supabase.rpc("contains_banned_word", { _text: value });
+      if (rpcErr) throw rpcErr;
+      if (bad === true) {
+        setSavingName(false);
+        return toast.error("This name contains words that aren't allowed");
+      }
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase
+        .from("profiles")
+        .update({ display_name: value })
+        .eq("id", user.id);
+      if (error) throw error;
+      toast.success("Display name updated");
+      setEditNameOpen(false);
+      qc.invalidateQueries({ queryKey: ["profile", "me"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not update name");
+    } finally {
+      setSavingName(false);
+    }
+  };
 
   const twoFa = profile?.two_factor_email_enabled ?? false;
   const emailVerified = !!profile?.email_confirmed_at;
@@ -215,8 +260,21 @@ function SettingsPage() {
           {t("settings.account")}
         </h2>
         <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+          <Row
+            icon={<UserIcon className="h-4 w-4" />}
+            label={t("settings.displayName")}
+            value={profile?.display_name || "—"}
+            trailing={
+              <button
+                onClick={openEditName}
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-muted-foreground transition hover:text-foreground"
+                aria-label="Edit display name"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </button>
+            }
+          />
           <Row icon={<AtSign className="h-4 w-4" />} label={t("settings.username")} value={profile?.username || "—"} locked />
-          <Row icon={<UserIcon className="h-4 w-4" />} label={t("settings.displayName")} value={profile?.display_name || "—"} locked />
           <Row
             icon={<Mail className="h-4 w-4" />}
             label={t("settings.email")}
@@ -408,6 +466,37 @@ function SettingsPage() {
           </Button>
         </div>
       </section>
+
+      {/* Edit display name modal */}
+      {editNameOpen && (
+        <Modal onClose={() => !savingName && setEditNameOpen(false)}>
+          <div className="flex items-center gap-2">
+            <UserIcon className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-bold">{t("settings.displayName")}</h2>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Pick any name you like. Names don't have to be unique, but offensive language isn't allowed.
+          </p>
+          <div className="space-y-1.5">
+            <Label htmlFor="dn" className="text-xs text-muted-foreground">{t("settings.displayName")}</Label>
+            <Input
+              id="dn"
+              value={newDisplayName}
+              onChange={(e) => setNewDisplayName(e.target.value)}
+              maxLength={40}
+              autoFocus
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => setEditNameOpen(false)} disabled={savingName}>
+              Cancel
+            </Button>
+            <Button className="flex-1" onClick={saveDisplayName} disabled={savingName || newDisplayName.trim().length < 2}>
+              {savingName ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+            </Button>
+          </div>
+        </Modal>
+      )}
 
       {/* OTP modal */}
       {otpPurpose && (
