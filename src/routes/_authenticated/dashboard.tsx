@@ -20,7 +20,12 @@ import {
   Crown,
   Loader2,
   Apple,
+  Settings2,
+  Pencil,
+  Trash2,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 import {
   DropdownMenu,
@@ -89,6 +94,8 @@ function DashboardPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [unlockLoading, setUnlockLoading] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
+  const [deleteAccountId, setDeleteAccountId] = useState<string | null>(null);
   const { isPro } = useSubscription();
 
 
@@ -413,6 +420,10 @@ function DashboardPage() {
                   ? "Unlock more for €0.49"
                   : "Create new account"}
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setManageOpen(true)}>
+                <Settings2 className="mr-2 h-4 w-4" />
+                Manage accounts
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <DropdownMenu>
@@ -670,6 +681,81 @@ function DashboardPage() {
           />
         </DialogContent>
       </Dialog>
+
+      <Dialog open={manageOpen} onOpenChange={setManageOpen}>
+        <DialogContent className="max-w-md">
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold tracking-tight">Manage accounts</h2>
+            <p className="text-xs text-muted-foreground">
+              Rename or delete your trading accounts. You can't delete your last account.
+            </p>
+          </div>
+          <div className="mt-4 max-h-[60vh] space-y-2 overflow-y-auto pr-1">
+            {accounts.map((a) => (
+              <ManageAccountRow
+                key={a.id}
+                account={a}
+                isActive={a.id === activeAccount?.id}
+                canDelete={accounts.length > 1}
+                onRenamed={() => queryClient.invalidateQueries({ queryKey: ["accounts"] })}
+                onAskDelete={() => setDeleteAccountId(a.id)}
+              />
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!deleteAccountId} onOpenChange={(o) => !o && setDeleteAccountId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently deletes the account
+              {" "}
+              <span className="font-semibold text-foreground">
+                "{accounts.find((a) => a.id === deleteAccountId)?.name}"
+              </span>
+              {" "}and all trades stored under it. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                const id = deleteAccountId;
+                if (!id) return;
+                const { data: u } = await supabase.auth.getUser();
+                if (!u.user) return;
+                const { error: tErr } = await supabase
+                  .from("trades")
+                  .delete()
+                  .eq("account_id", id);
+                if (tErr) return toast.error(tErr.message);
+                if (profile?.active_account_id === id) {
+                  const next = accounts.find((a) => a.id !== id);
+                  if (next) {
+                    await supabase
+                      .from("profiles")
+                      .update({ active_account_id: next.id })
+                      .eq("id", u.user.id);
+                  }
+                }
+                const { error } = await supabase.from("accounts").delete().eq("id", id);
+                if (error) return toast.error(error.message);
+                toast.success("Account deleted");
+                setDeleteAccountId(null);
+                queryClient.invalidateQueries({ queryKey: ["accounts"] });
+                queryClient.invalidateQueries({ queryKey: ["profile"] });
+                queryClient.invalidateQueries({ queryKey: ["trades"] });
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
 
       <Dialog open={unlockOpen} onOpenChange={setUnlockOpen}>
         <DialogContent className="overflow-hidden border-white/10 bg-card p-0 sm:max-w-sm">
@@ -1003,6 +1089,98 @@ function ProfileSetup({ onDone }: { onDone: () => void }) {
           {saving ? "Speichern…" : "Weiter"}
         </button>
       </div>
+    </div>
+  );
+}
+
+function ManageAccountRow({
+  account,
+  isActive,
+  canDelete,
+  onRenamed,
+  onAskDelete,
+}: {
+  account: Account;
+  isActive: boolean;
+  canDelete: boolean;
+  onRenamed: () => void;
+  onAskDelete: () => void;
+}) {
+  const [name, setName] = useState(account.name);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    const value = name.trim();
+    if (value.length < 1 || value.length > 40) {
+      return toast.error("Name must be 1–40 characters");
+    }
+    if (value === account.name) {
+      setEditing(false);
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("accounts")
+      .update({ name: value })
+      .eq("id", account.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Account renamed");
+    setEditing(false);
+    onRenamed();
+  };
+
+  return (
+    <div className="flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[0.02] p-3">
+      <div className="min-w-0 flex-1">
+        {editing ? (
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={40}
+            autoFocus
+            className="h-9"
+          />
+        ) : (
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-semibold">{account.name}</span>
+            {isActive && (
+              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                Active
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+      {editing ? (
+        <>
+          <Button size="sm" variant="ghost" onClick={() => { setEditing(false); setName(account.name); }} disabled={saving}>
+            Cancel
+          </Button>
+          <Button size="sm" onClick={save} disabled={saving}>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+          </Button>
+        </>
+      ) : (
+        <>
+          <button
+            onClick={() => setEditing(true)}
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-muted-foreground transition hover:text-foreground"
+            aria-label="Rename"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={onAskDelete}
+            disabled={!canDelete}
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-destructive/15 text-destructive transition hover:bg-destructive/25 disabled:opacity-30"
+            aria-label="Delete"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </>
+      )}
     </div>
   );
 }
