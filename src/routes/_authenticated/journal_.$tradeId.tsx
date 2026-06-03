@@ -1,7 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share } from "lucide-react";
+import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, AlertTriangle } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 
@@ -231,13 +241,11 @@ function TradeDetailPage() {
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </button>
               <button
-                onClick={() => (confirmDelete ? del.mutate() : setConfirmDelete(true))}
-                className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold transition-all active:scale-95 ${
-                  confirmDelete ? "bg-destructive text-destructive-foreground" : "glass text-muted-foreground"
-                }`}
+                onClick={() => setConfirmDelete(true)}
+                className="flex items-center gap-2 rounded-2xl bg-destructive px-3 py-2 text-xs font-semibold text-destructive-foreground active:scale-95"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                {confirmDelete ? "Tap again" : "Delete"}
+                Delete
               </button>
             </>
           )}
@@ -513,6 +521,41 @@ function TradeDetailPage() {
           </div>
         </div>
       )}
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent className="border-destructive/20 max-w-sm">
+          <AlertDialogHeader>
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15 text-destructive">
+              <AlertTriangle className="h-6 w-6" />
+            </div>
+            <AlertDialogTitle className="text-center">Delete this trade?</AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              <span className="block font-semibold text-foreground">
+                {trade.asset} · {trade.direction ? trade.direction.charAt(0).toUpperCase() + trade.direction.slice(1) : "—"}
+              </span>
+              <span className="block text-xs text-muted-foreground mt-1">
+                {new Date(trade.traded_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}
+                {" · "}
+                {new Date(trade.traded_at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
+              </span>
+              <span className="block text-xs text-muted-foreground mt-1">
+                P&L: {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
+              </span>
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col">
+            <AlertDialogAction
+              onClick={() => del.mutate()}
+              disabled={del.isPending}
+              className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {del.isPending ? "Deleting…" : "Delete Trade"}
+            </AlertDialogAction>
+            <AlertDialogCancel className="w-full">Cancel</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
