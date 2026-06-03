@@ -10,7 +10,17 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
+import { getNewsFeed, type NewsTweet } from "@/lib/news-feed.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
+const feedQueryOptions = {
+  queryKey: ["news-feed"] as const,
+  queryFn: () => getNewsFeed(),
+  staleTime: 60 * 1000,
+  gcTime: 10 * 60 * 1000,
+  refetchInterval: 2 * 60 * 1000,
+  refetchOnWindowFocus: true,
+};
 
 const calendarQueryOptions = {
   queryKey: ["economic-calendar"] as const,
@@ -108,6 +118,8 @@ function NewsPage() {
     return d;
   });
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
+  const feedQ = useQuery({ ...feedQueryOptions, enabled: activeTab === "feed" });
 
   // Load per-user prefs + markets from Supabase
   useEffect(() => {
@@ -260,6 +272,7 @@ function NewsPage() {
             <p className="mt-2 text-xs text-muted-foreground">Tailored to {userMarkets.join(" · ")}</p>
           )}
         </div>
+        {activeTab === "calendar" && (
         <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
           <SheetTrigger asChild>
             <button
@@ -369,8 +382,26 @@ function NewsPage() {
             </div>
           </SheetContent>
         </Sheet>
+        )}
       </div>
 
+      {/* Tabs */}
+      <div className="mb-5 glass flex rounded-full p-1">
+        <button
+          onClick={() => setActiveTab("calendar")}
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${activeTab === "calendar" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+        >
+          Calendar
+        </button>
+        <button
+          onClick={() => setActiveTab("feed")}
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${activeTab === "feed" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+        >
+          Feed
+        </button>
+      </div>
+
+      {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
         {selectedKey === todayKey && (
@@ -496,9 +527,14 @@ function NewsPage() {
           </section>
         );
       })()}
+      </>)}
+
+      {activeTab === "feed" && <FeedView q={feedQ} />}
 
       <p className="mt-8 text-center text-[10px] text-muted-foreground">
-        Calendar data via faireconomy.media · Quotes via Yahoo Finance · Informational use only
+        {activeTab === "calendar"
+          ? "Calendar data via faireconomy.media · Quotes via Yahoo Finance · Informational use only"
+          : "Feed via ForexLive · Informational use only"}
       </p>
     </div>
   );
@@ -601,5 +637,76 @@ function EventItem({ e }: { e: CalendarEvent }) {
         </div>
       </div>
     </div>
+  );
+}
+
+function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolean; error: unknown } }) {
+  if (q.isLoading) {
+    return (
+      <div className="flex items-center justify-center py-16 text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+  }
+  if (q.error) {
+    return <p className="py-10 text-center text-sm text-destructive">Could not load feed.</p>;
+  }
+  const items = q.data?.items ?? [];
+  if (items.length === 0) {
+    return (
+      <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
+        No news yet.
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2.5">
+      {items.map((t) => (
+        <TweetCard key={t.id} t={t} />
+      ))}
+    </div>
+  );
+}
+
+function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "now";
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h`;
+  const d = Math.floor(h / 24);
+  return `${d}d`;
+}
+
+function TweetCard({ t }: { t: NewsTweet }) {
+  const initial = (t.author || t.source).charAt(0).toUpperCase();
+  return (
+    <a
+      href={t.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 transition-colors hover:bg-card/60"
+    >
+      <div className="flex gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[12px] font-bold text-primary">
+          {initial}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-[11px]">
+            <span className="font-semibold text-foreground truncate">{t.author}</span>
+            <span className="text-muted-foreground">· {t.source}</span>
+            <span className="text-muted-foreground">· {timeAgo(t.pubDate)}</span>
+          </div>
+          <p className="mt-1 text-[13px] font-medium leading-snug text-foreground">{t.title}</p>
+          {t.summary && t.summary !== t.title && (
+            <p className="mt-1 line-clamp-3 text-[12px] leading-snug text-muted-foreground">{t.summary}</p>
+          )}
+          <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
+            Read <ExternalLink className="h-2.5 w-2.5" />
+          </div>
+        </div>
+      </div>
+    </a>
   );
 }
