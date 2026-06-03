@@ -25,7 +25,11 @@ import {
   CheckCircle2,
   ChevronRight,
   Pencil,
+  Bell,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { useEffect } from "react";
+
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
 
@@ -37,6 +41,58 @@ function SettingsPage() {
   const qc = useQueryClient();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
+
+  // Notification preferences (stored locally per device)
+  type NotifPrefs = {
+    newDay: boolean;
+    feedNews: boolean;
+    highImpact: boolean;
+    chatMessages: boolean;
+  };
+  const DEFAULT_NOTIFS: NotifPrefs = {
+    newDay: true,
+    feedNews: true,
+    highImpact: true,
+    chatMessages: true,
+  };
+  const [notifs, setNotifs] = useState<NotifPrefs>(() => {
+    if (typeof window === "undefined") return DEFAULT_NOTIFS;
+    try {
+      const raw = localStorage.getItem("notifPrefs");
+      if (raw) return { ...DEFAULT_NOTIFS, ...JSON.parse(raw) };
+    } catch {}
+    return DEFAULT_NOTIFS;
+  });
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission | "unsupported">(
+    typeof window === "undefined" || !("Notification" in window)
+      ? "unsupported"
+      : Notification.permission,
+  );
+  useEffect(() => {
+    try { localStorage.setItem("notifPrefs", JSON.stringify(notifs)); } catch {}
+  }, [notifs]);
+  function setNotif<K extends keyof NotifPrefs>(k: K, v: boolean) {
+    setNotifs((p) => ({ ...p, [k]: v }));
+  }
+  async function enableDeviceNotifications() {
+    if (!("Notification" in window)) {
+      toast.error("Notifications are not supported on this device.");
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      setNotifPermission(perm);
+      if (perm === "granted") {
+        new Notification("Notifications enabled", { body: "You'll get updates from TradingFlow." });
+        toast.success("Notifications enabled");
+      } else if (perm === "denied") {
+        toast.error("Notifications blocked. Enable them in your device settings.");
+      }
+    } catch {
+      toast.error("Could not enable notifications.");
+    }
+  }
+
 
   const { data: profile } = useQuery({
     queryKey: ["profile", "me"],
@@ -433,7 +489,65 @@ function SettingsPage() {
         </div>
       </section>
 
+      {/* Notifications */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Notifications
+        </h2>
+        <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="New day & today's news"
+            description="Get notified when a new trading day starts with fresh news."
+            checked={notifs.newDay}
+            onChange={(v) => setNotif("newDay", v)}
+          />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="New feed articles"
+            description="Notify me when new articles arrive in the news feed."
+            checked={notifs.feedNews}
+            onChange={(v) => setNotif("feedNews", v)}
+          />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="High-impact events"
+            description="Alert me before high-impact economic events go live."
+            checked={notifs.highImpact}
+            onChange={(v) => setNotif("highImpact", v)}
+          />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="Chat messages"
+            description="Notify me about new messages in chats I'm part of."
+            checked={notifs.chatMessages}
+            onChange={(v) => setNotif("chatMessages", v)}
+          />
+        </div>
+        <div className="rounded-2xl border border-border/40 bg-card/40 p-4">
+          {notifPermission === "granted" ? (
+            <p className="flex items-center gap-2 text-xs text-success">
+              <CheckCircle2 className="h-4 w-4" /> Device notifications are enabled.
+            </p>
+          ) : notifPermission === "unsupported" ? (
+            <p className="text-xs text-muted-foreground">
+              Device notifications aren't supported in this browser. On iOS, add the app to your Home Screen first, then enable notifications from there.
+            </p>
+          ) : (
+            <>
+              <p className="mb-3 text-xs text-muted-foreground">
+                Allow this device to show notifications. On iOS, add the app to your Home Screen first so notifications work like a native app.
+              </p>
+              <Button onClick={enableDeviceNotifications} className="w-full">
+                <Bell className="mr-2 h-4 w-4" /> Enable device notifications
+              </Button>
+            </>
+          )}
+        </div>
+      </section>
+
       {/* Session */}
+
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.session")}
@@ -667,6 +781,33 @@ function Modal({ onClose, children }: { onClose: () => void; children: React.Rea
       >
         {children}
       </div>
+    </div>
+  );
+}
+
+function NotifRow({
+  icon,
+  title,
+  description,
+  checked,
+  onChange,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex items-start gap-3 px-5 py-4">
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15">
+        {icon}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{description}</p>
+      </div>
+      <Switch checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }
