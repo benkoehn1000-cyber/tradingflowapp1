@@ -25,7 +25,11 @@ import {
   CheckCircle2,
   ChevronRight,
   Pencil,
+  Bell,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { useEffect } from "react";
+
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
 
