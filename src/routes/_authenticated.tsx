@@ -27,6 +27,7 @@ function AuthLayout() {
   const navigate = useNavigate();
   const isOnboarding = location.pathname.startsWith("/onboarding");
   const isConversation = /^\/community\/[^/]+/.test(location.pathname);
+  const isTradeDetail = /^\/journal\/[^/]+/.test(location.pathname);
 
   useEffect(() => {
     (async () => {
