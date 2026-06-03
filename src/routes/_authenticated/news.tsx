@@ -10,7 +10,17 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
+import { getNewsFeed, type NewsTweet } from "@/lib/news-feed.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
+const feedQueryOptions = {
+  queryKey: ["news-feed"] as const,
+  queryFn: () => getNewsFeed(),
+  staleTime: 60 * 1000,
+  gcTime: 10 * 60 * 1000,
+  refetchInterval: 2 * 60 * 1000,
+  refetchOnWindowFocus: true,
+};
 
 const calendarQueryOptions = {
   queryKey: ["economic-calendar"] as const,
