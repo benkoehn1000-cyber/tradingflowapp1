@@ -35,6 +35,7 @@ function SettingsPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
+  const [langOpen, setLangOpen] = useState(false);
 
   const { data: profile } = useQuery({
     queryKey: ["profile", "me"],
