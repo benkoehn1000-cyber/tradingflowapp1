@@ -747,7 +747,15 @@ function EventItem({ e }: { e: CalendarEvent }) {
   );
 }
 
-function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolean; error: unknown } }) {
+function FeedView({
+  q,
+  sources,
+  keyword,
+}: {
+  q: { data?: { items: NewsTweet[] }; isLoading: boolean; error: unknown };
+  sources: Set<string>;
+  keyword: string;
+}) {
   if (q.isLoading) {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">
@@ -758,11 +766,20 @@ function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolea
   if (q.error) {
     return <p className="py-10 text-center text-sm text-destructive">Could not load feed.</p>;
   }
-  const items = q.data?.items ?? [];
+  const all = q.data?.items ?? [];
+  const kw = keyword.trim().toLowerCase();
+  const items = all.filter((t) => {
+    if (sources.size > 0 && !sources.has(t.source)) return false;
+    if (kw) {
+      const hay = `${t.title} ${t.summary ?? ""}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
   if (items.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-        No news yet.
+        No news matching your filters.
       </div>
     );
   }
@@ -774,6 +791,7 @@ function FeedView({ q }: { q: { data?: { items: NewsTweet[] }; isLoading: boolea
     </div>
   );
 }
+
 
 
 
