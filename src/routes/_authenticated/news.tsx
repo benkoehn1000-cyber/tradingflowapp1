@@ -689,9 +689,26 @@ function TweetCard({ t }: { t: NewsTweet }) {
       className="block rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl px-4 py-3 transition-colors hover:bg-card/60"
     >
       <div className="flex gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[12px] font-bold text-primary">
-          {initial}
-        </div>
+        {t.image ? (
+          <img
+            src={t.image}
+            alt=""
+            loading="lazy"
+            className="h-12 w-12 shrink-0 rounded-full object-cover"
+            onError={(e) => {
+              const el = e.currentTarget;
+              const fallback = document.createElement("div");
+              fallback.className =
+                "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[14px] font-bold text-primary";
+              fallback.textContent = initial;
+              el.replaceWith(fallback);
+            }}
+          />
+        ) : (
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[14px] font-bold text-primary">
+            {initial}
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[11px]">
             <span className="font-semibold text-foreground truncate">{t.author}</span>
@@ -701,19 +718,6 @@ function TweetCard({ t }: { t: NewsTweet }) {
           <p className="mt-1 text-[13px] font-medium leading-snug text-foreground">{t.title}</p>
           {t.summary && t.summary !== t.title && (
             <p className="mt-1 line-clamp-3 text-[12px] leading-snug text-muted-foreground">{t.summary}</p>
-          )}
-          {t.image && (
-            <div className="mt-2 overflow-hidden rounded-xl border border-border/40">
-              <img
-                src={t.image}
-                alt=""
-                loading="lazy"
-                className="aspect-[16/9] w-full object-cover"
-                onError={(e) => {
-                  (e.currentTarget.parentElement as HTMLElement | null)?.remove();
-                }}
-              />
-            </div>
           )}
           <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
             Read <ExternalLink className="h-2.5 w-2.5" />
