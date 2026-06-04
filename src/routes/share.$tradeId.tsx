@@ -79,7 +79,7 @@ function SharePage() {
             imageUrl={trade.image_url}
             rr={trade.rr}
             strategy={trade.strategy}
-            stopLoss={trade.stop_loss}
+            takeProfit={trade.take_profit}
             width="100%"
           />
 
