@@ -503,46 +503,44 @@ function TradeDetailPage() {
             className="w-full max-w-sm p-3 pb-6 animate-slide-in-bottom"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="overflow-hidden rounded-3xl bg-card/95 backdrop-blur-xl p-4">
-              <div className="flex items-center justify-between mb-3 px-1">
-                <h3 className="text-base font-bold">Share this trade</h3>
+            <div className="overflow-hidden rounded-3xl border border-border/40 bg-card/95 backdrop-blur-xl p-5">
+              <div className="mb-4 flex items-center justify-between px-0.5">
+                <div>
+                  <h3 className="text-base font-bold leading-none">Share trade</h3>
+                  <p className="mt-1 text-[11px] text-muted-foreground">Save as image or share anywhere</p>
+                </div>
                 <button
                   onClick={() => !exporting && setShareOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl glass active:scale-95"
+                  className="flex h-8 w-8 items-center justify-center rounded-full glass active:scale-95"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* The exportable card */}
-              <div className="rounded-2xl overflow-hidden">
+              <div className="rounded-3xl overflow-hidden ring-1 ring-white/5">
                 <div
                   ref={shareCardRef}
                   style={{
                     width: "100%",
                     background: "#121212",
-                    padding: "22px 18px 22px",
+                    padding: "26px 22px 24px",
                     fontFamily: "system-ui, -apple-system, sans-serif",
                     color: "#fafafa",
                     boxSizing: "border-box",
                   }}
                 >
-                  {/* Header */}
-                  <div style={{ position: "relative", marginBottom: 22, minHeight: 44 }}>
+                  {/* Header — logo left, wordmark centered */}
+                  <div style={{ position: "relative", marginBottom: 24, height: 36, display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <img
                       src={logoAsset.url}
                       crossOrigin="anonymous"
                       alt="Logo"
-                      style={{ position: "absolute", left: 0, top: 0, width: 40, height: 40, borderRadius: 11, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
+                      style={{ position: "absolute", left: 0, top: 0, width: 36, height: 36, borderRadius: 10, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
                     />
-                    <div style={{ position: "absolute", top: 4, right: 0, fontSize: 11, opacity: 0.55, fontWeight: 500 }}>
-                      @{profile?.username || profile?.display_name || "trader"}
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 40 }}>
-                      <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5, lineHeight: 1 }}>
-                        <span style={{ color: "#fafafa" }}>Trading </span>
-                        <span style={{ color: "#5eead4" }}>Flow</span>
-                      </div>
+                    <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.4, lineHeight: 1 }}>
+                      <span style={{ color: "#fafafa" }}>Trading </span>
+                      <span style={{ color: "#5eead4" }}>Flow</span>
                     </div>
                   </div>
 
@@ -557,22 +555,26 @@ function TradeDetailPage() {
                     imageCrossOrigin="anonymous"
                   />
 
-                  {/* Footer */}
-                  <div style={{ marginTop: 20, display: "flex", justifyContent: "center" }}>
+                  {/* Footer — single clean line */}
+                  <div style={{ marginTop: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                     <div
                       style={{
-                        fontSize: 13,
+                        fontSize: 11,
                         fontWeight: 600,
-                        letterSpacing: 2,
+                        letterSpacing: 3,
                         textTransform: "uppercase",
                         color: "#5eead4",
                       }}
                     >
                       Download now
                     </div>
+                    <div style={{ fontSize: 10.5, opacity: 0.45, letterSpacing: 0.3 }}>
+                      shared by @{profile?.username || profile?.display_name || "trader"}
+                    </div>
                   </div>
                 </div>
               </div>
+
 
 
               <button
