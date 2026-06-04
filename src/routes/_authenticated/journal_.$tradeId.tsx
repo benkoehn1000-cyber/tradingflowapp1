@@ -613,7 +613,7 @@ function TradeDetailPage() {
                     width="100%"
                     rr={trade.rr}
                     strategy={trade.strategy}
-                    stopLoss={trade.stop_loss}
+                    takeProfit={trade.take_profits?.[0] ?? trade.take_profit}
                   />
                 </div>
               </div>
