@@ -530,7 +530,7 @@ function TradeDetailPage() {
                     boxSizing: "border-box",
                   }}
                 >
-                  {/* Header — logo left, wordmark centered, tagline below, icon top-right */}
+                  {/* Header — logo left, wordmark centered, tagline below */}
                   <div style={{ position: "relative", marginBottom: 20 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 36 }}>
                       <img
@@ -543,30 +543,10 @@ function TradeDetailPage() {
                         <span style={{ color: "#fafafa" }}>Trading </span>
                         <span style={{ color: "#5eead4" }}>Flow</span>
                       </div>
-                      <div
-                        style={{
-                          position: "absolute",
-                          right: 0,
-                          top: 4,
-                          width: 28,
-                          height: 28,
-                          borderRadius: "50%",
-                          background: "rgba(94,234,212,0.08)",
-                          border: "1px solid rgba(94,234,212,0.18)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5eead4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-                          <polyline points="16 7 22 7 22 13" />
-                        </svg>
-                      </div>
                     </div>
-                    <div style={{ textAlign: "center", marginTop: 6 }}>
-                      <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: 1.2, textTransform: "uppercase", color: "rgba(250,250,250,0.35)" }}>
-                        Check your trades
+                    <div style={{ textAlign: "center", marginTop: 2 }}>
+                      <span style={{ fontSize: 9, fontWeight: 500, letterSpacing: 1.4, textTransform: "uppercase", color: "rgba(250,250,250,0.35)" }}>
+                        Track your trades
                       </span>
                     </div>
                   </div>
