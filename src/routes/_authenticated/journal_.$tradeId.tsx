@@ -519,29 +519,27 @@ function TradeDetailPage() {
                 <div
                   ref={shareCardRef}
                   style={{
-                    width: 380,
+                    width: "100%",
                     background: "#121212",
-                    padding: "24px 20px 22px",
+                    padding: "22px 18px 22px",
                     fontFamily: "system-ui, -apple-system, sans-serif",
                     color: "#fafafa",
-                    transform: "scale(0.92)",
-                    transformOrigin: "top left",
-                    marginBottom: -30,
+                    boxSizing: "border-box",
                   }}
                 >
                   {/* Header */}
-                  <div style={{ position: "relative", marginBottom: 20 }}>
-                    <div style={{ position: "absolute", top: 2, right: 0, fontSize: 11, opacity: 0.55, fontWeight: 500 }}>
+                  <div style={{ position: "relative", marginBottom: 22, minHeight: 44 }}>
+                    <img
+                      src={logoAsset.url}
+                      crossOrigin="anonymous"
+                      alt="Logo"
+                      style={{ position: "absolute", left: 0, top: 0, width: 40, height: 40, borderRadius: 11, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
+                    />
+                    <div style={{ position: "absolute", top: 4, right: 0, fontSize: 11, opacity: 0.55, fontWeight: 500 }}>
                       @{profile?.username || profile?.display_name || "trader"}
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                      <img
-                        src={logoAsset.url}
-                        crossOrigin="anonymous"
-                        alt="Logo"
-                        style={{ width: 44, height: 44, borderRadius: 12, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
-                      />
-                      <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.4, lineHeight: 1 }}>
+                    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 40 }}>
+                      <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: -0.5, lineHeight: 1 }}>
                         <span style={{ color: "#fafafa" }}>Trading </span>
                         <span style={{ color: "#5eead4" }}>Flow</span>
                       </div>
@@ -560,19 +558,12 @@ function TradeDetailPage() {
                   />
 
                   {/* Footer */}
-                  <div style={{ marginTop: 22, display: "flex", justifyContent: "center" }}>
+                  <div style={{ marginTop: 20, display: "flex", justifyContent: "center" }}>
                     <div
                       style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 8,
-                        padding: "9px 18px",
-                        borderRadius: 999,
-                        border: "1px solid rgba(94, 234, 212, 0.35)",
-                        background: "rgba(94, 234, 212, 0.06)",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 600,
-                        letterSpacing: 0.4,
+                        letterSpacing: 2,
                         textTransform: "uppercase",
                         color: "#5eead4",
                       }}
@@ -582,6 +573,7 @@ function TradeDetailPage() {
                   </div>
                 </div>
               </div>
+
 
               <button
                 onClick={async () => {
