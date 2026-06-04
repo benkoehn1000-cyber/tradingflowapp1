@@ -58,6 +58,9 @@ export function SharedTradeCard({
   width = 360,
   imageCrossOrigin,
   onImageClick,
+  rr,
+  strategy,
+  entry,
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
