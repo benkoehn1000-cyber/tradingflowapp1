@@ -161,25 +161,88 @@ export function SharedTradeCard({
           </div>
         )}
 
-        {numericPnl != null && (
-          <div style={{ marginTop: 16, display: "flex", justifyContent: "center" }}>
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "7px 14px",
-                borderRadius: 999,
-                background: "rgba(255,255,255,0.02)",
-                border: `1px solid ${tone.border}`,
-                boxShadow: `0 0 16px ${tone.glow}`,
-              }}
-            >
-              {positive ? <TrendingUp size={16} color={tone.text} /> : <TrendingDown size={16} color={tone.text} />}
-              <span style={{ fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: tone.text }}>
-                {positive ? "+" : ""}{numericPnl.toFixed(2)}
-              </span>
-            </div>
+        {(numericPnl != null || rr != null || strategy || entry != null) && (
+          <div style={{ marginTop: 16, display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 8 }}>
+            {numericPnl != null && (
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "7px 14px",
+                  borderRadius: 999,
+                  background: "rgba(255,255,255,0.02)",
+                  border: `1px solid ${tone.border}`,
+                  boxShadow: `0 0 16px ${tone.glow}`,
+                }}
+              >
+                {positive ? <TrendingUp size={16} color={tone.text} /> : <TrendingDown size={16} color={tone.text} />}
+                <span style={{ fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: tone.text }}>
+                  {positive ? "+" : ""}{numericPnl.toFixed(2)}
+                </span>
+              </div>
+            )}
+            {rr != null && Number.isFinite(Number(rr)) && (
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "6px 12px",
+                  borderRadius: 999,
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.10)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "#e5e7eb",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                <span style={{ opacity: 0.55, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" }}>RR</span>
+                {Number(rr).toFixed(2)}
+              </div>
+            )}
+            {entry != null && Number.isFinite(Number(entry)) && (
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "6px 12px",
+                  borderRadius: 999,
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.10)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "#e5e7eb",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                <span style={{ opacity: 0.55, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" }}>Entry</span>
+                {Number(entry)}
+              </div>
+            )}
+            {strategy && (
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "6px 12px",
+                  borderRadius: 999,
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.10)",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "#e5e7eb",
+                  maxWidth: 180,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {strategy}
+              </div>
+            )}
           </div>
         )}
       </div>
