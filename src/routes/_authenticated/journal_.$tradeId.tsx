@@ -16,7 +16,6 @@ import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
-import logoAsset from "@/assets/logo.png.asset.json";
 import { useAuth } from "@/hooks/use-auth";
 
 
@@ -530,17 +529,26 @@ function TradeDetailPage() {
                     boxSizing: "border-box",
                   }}
                 >
-                  {/* Header — logo + wordmark centered as one unit */}
-                  <div style={{ marginBottom: 22, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-                    <img
-                      src={logoAsset.url}
-                      crossOrigin="anonymous"
-                      alt="Logo"
-                      style={{ width: 32, height: 32, borderRadius: 8, objectFit: "contain", display: "block" }}
-                    />
-                    <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.6, lineHeight: 1 }}>
+                  {/* Header — text-only for cleaner export */}
+                  <div style={{ marginBottom: 22, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                    <div
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        border: "1px solid rgba(255,255,255,0.08)",
+                        background: "rgba(255,255,255,0.03)",
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: 1.4,
+                        textTransform: "uppercase",
+                        color: "rgba(255,255,255,0.68)",
+                      }}
+                    >
+                      Share Trade
+                    </div>
+                    <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.5, lineHeight: 1 }}>
                       <span style={{ color: "#fafafa" }}>Trading</span>
-                      <span style={{ color: "#5eead4", marginLeft: 6 }}>Flow</span>
+                      <span style={{ color: "#99f6e4", marginLeft: 6 }}>Flow</span>
                     </div>
                   </div>
 
@@ -571,7 +579,7 @@ function TradeDetailPage() {
                         borderRadius: 999,
                         border: "1px solid rgba(94,234,212,0.22)",
                         background: "rgba(94,234,212,0.06)",
-                        boxShadow: "0 0 18px rgba(94,234,212,0.12), 0 0 6px rgba(94,234,212,0.06) inset",
+                         boxShadow: "0 8px 20px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(255,255,255,0.03)",
                       }}
                     >
                       Download now
