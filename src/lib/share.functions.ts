@@ -51,7 +51,7 @@ export const getSharedTrade = createServerFn({ method: "GET" })
       strategy: (trade as { strategy: string | null }).strategy,
       stop_loss: (trade as { stop_loss: number | null }).stop_loss,
       take_profit:
-        ((trade as { take_profits?: number[] | null }).take_profits?.[0] ?? null) ??
+        (trade as { take_profits?: number[] | null }).take_profits?.[0] ??
         (trade as { take_profit: number | null }).take_profit,
       traded_at: (trade as { traded_at: string }).traded_at,
       image_url: (trade as { image_url: string | null }).image_url,
