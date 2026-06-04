@@ -168,7 +168,6 @@ function TradeDetailPage() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
   const [shareOpen, setShareOpen] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [shareLogoSrc, setShareLogoSrc] = useState(logoAsset.url);
   const [shareImageSrc, setShareImageSrc] = useState<string | null>(null);
   const shareCardRef = useRef<HTMLDivElement>(null);
