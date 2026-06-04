@@ -13,7 +13,7 @@ type SharedTradeCardProps = {
   onImageClick?: (event: MouseEvent<HTMLDivElement>) => void;
   rr?: number | null;
   strategy?: string | null;
-  entry?: number | null;
+  stopLoss?: number | null;
 };
 
 const getTone = (pnl?: number | null) => {
@@ -60,7 +60,7 @@ export function SharedTradeCard({
   onImageClick,
   rr,
   strategy,
-  entry,
+  stopLoss,
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
@@ -72,6 +72,11 @@ export function SharedTradeCard({
     event.stopPropagation();
     onImageClick(event);
   };
+  const secondaryFact = strategy?.trim()
+    ? { label: "Setup", value: strategy.trim(), numeric: false }
+    : stopLoss != null && Number.isFinite(Number(stopLoss))
+      ? { label: "SL", value: String(Number(stopLoss)), numeric: true }
+      : null;
 
   return (
     <div
@@ -161,27 +166,10 @@ export function SharedTradeCard({
           </div>
         )}
 
-        {(numericPnl != null || rr != null || strategy || entry != null) && (
-          <div style={{ marginTop: 16, display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 8 }}>
-            {numericPnl != null && (
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "7px 14px",
-                  borderRadius: 999,
-                  background: "rgba(255,255,255,0.02)",
-                  border: `1px solid ${tone.border}`,
-                  boxShadow: `0 0 16px ${tone.glow}`,
-                }}
-              >
-                {positive ? <TrendingUp size={16} color={tone.text} /> : <TrendingDown size={16} color={tone.text} />}
-                <span style={{ fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: tone.text }}>
-                  {positive ? "+" : ""}{numericPnl.toFixed(2)}
-                </span>
-              </div>
-            )}
+        {(rr != null || secondaryFact || numericPnl != null) && (
+          <div style={{ marginTop: 16 }}>
+            {(rr != null || secondaryFact) && (
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 8 }}>
             {rr != null && Number.isFinite(Number(rr)) && (
               <div
                 style={{
@@ -202,12 +190,12 @@ export function SharedTradeCard({
                 {Number(rr).toFixed(2)}
               </div>
             )}
-            {entry != null && Number.isFinite(Number(entry)) && (
+                {secondaryFact && (
               <div
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 4,
+                  gap: 6,
                   padding: "6px 12px",
                   borderRadius: 999,
                   background: "rgba(255,255,255,0.03)",
@@ -215,32 +203,48 @@ export function SharedTradeCard({
                   fontSize: 12,
                   fontWeight: 600,
                   color: "#e5e7eb",
-                  fontVariantNumeric: "tabular-nums",
+                  fontVariantNumeric: secondaryFact.numeric ? "tabular-nums" : undefined,
+                  maxWidth: secondaryFact.numeric ? undefined : 180,
+                  whiteSpace: secondaryFact.numeric ? undefined : "nowrap",
+                  overflow: secondaryFact.numeric ? undefined : "hidden",
+                  textOverflow: secondaryFact.numeric ? undefined : "ellipsis",
                 }}
               >
-                <span style={{ opacity: 0.55, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" }}>Entry</span>
-                {Number(entry)}
+                <span style={{ opacity: 0.55, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" }}>{secondaryFact.label}</span>
+                {secondaryFact.value}
               </div>
             )}
-            {strategy && (
+              </div>
+            )}
+            {numericPnl != null && (
               <div
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  padding: "6px 12px",
-                  borderRadius: 999,
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(255,255,255,0.10)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: "#e5e7eb",
-                  maxWidth: 180,
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
+                  marginTop: rr != null || secondaryFact ? 14 : 0,
+                  display: "flex",
+                  justifyContent: "center",
                 }}
               >
-                {strategy}
+                <div
+                  style={{
+                    minWidth: 172,
+                    padding: "14px 20px 16px",
+                    borderRadius: 18,
+                    background: "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.015) 100%)",
+                    border: `1px solid ${tone.border}`,
+                    boxShadow: `0 0 0 1px ${tone.soft}, 0 12px 28px rgba(0,0,0,0.24)`,
+                    textAlign: "center",
+                  }}
+                >
+                  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.1, textTransform: "uppercase", opacity: 0.58 }}>
+                    P&amp;L
+                  </div>
+                  <div style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    {positive ? <TrendingUp size={19} color={tone.text} /> : <TrendingDown size={19} color={tone.text} />}
+                    <span style={{ fontSize: 27, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", color: tone.text }}>
+                      {positive ? "+" : ""}{numericPnl.toFixed(2)}
+                    </span>
+                  </div>
+                </div>
               </div>
             )}
           </div>
