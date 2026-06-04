@@ -530,17 +530,17 @@ function TradeDetailPage() {
                     boxSizing: "border-box",
                   }}
                 >
-                  {/* Header — logo left, wordmark centered */}
-                  <div style={{ position: "relative", marginBottom: 22, display: "flex", alignItems: "center", justifyContent: "center", height: 44 }}>
+                  {/* Header — logo + wordmark centered as one unit */}
+                  <div style={{ marginBottom: 22, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
                     <img
                       src={logoAsset.url}
                       crossOrigin="anonymous"
                       alt="Logo"
-                      style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", width: 40, height: 40, borderRadius: 12, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
+                      style={{ width: 32, height: 32, borderRadius: 8, objectFit: "contain", display: "block" }}
                     />
-                    <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.6, lineHeight: 1 }}>
-                      <span style={{ color: "#fafafa" }}>Trading </span>
-                      <span style={{ color: "#5eead4" }}>Flow</span>
+                    <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.6, lineHeight: 1 }}>
+                      <span style={{ color: "#fafafa" }}>Trading</span>
+                      <span style={{ color: "#5eead4", marginLeft: 6 }}>Flow</span>
                     </div>
                   </div>
 
