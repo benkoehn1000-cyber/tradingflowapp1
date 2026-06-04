@@ -555,7 +555,7 @@ function TradeDetailPage() {
                     imageCrossOrigin="anonymous"
                     rr={trade.rr}
                     strategy={trade.strategy}
-                    entry={trade.entry}
+                    stopLoss={trade.stop_loss}
                   />
 
                   {/* Footer — glow box + username */}
@@ -591,9 +591,12 @@ function TradeDetailPage() {
                   setExporting(true);
                   try {
                     const dataUrl = await toPng(shareCardRef.current, {
-                      pixelRatio: 3,
+                      pixelRatio: 2,
                       cacheBust: true,
                       backgroundColor: "#0a0a0f",
+                      skipFonts: true,
+                      imagePlaceholder:
+                        "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
                     });
                     const fileName = `trade-${trade.asset || "share"}-${Date.now()}.png`;
 
