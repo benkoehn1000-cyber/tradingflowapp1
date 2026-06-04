@@ -9,6 +9,7 @@ export type PublicSharedTrade = {
   rr: number | null;
   strategy: string | null;
   stop_loss: number | null;
+  take_profit: number | null;
   traded_at: string;
   image_url: string | null;
   shared_by: string | null;
