@@ -530,17 +530,44 @@ function TradeDetailPage() {
                     boxSizing: "border-box",
                   }}
                 >
-                  {/* Header — logo left, wordmark centered */}
-                  <div style={{ position: "relative", marginBottom: 24, height: 36, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <img
-                      src={logoAsset.url}
-                      crossOrigin="anonymous"
-                      alt="Logo"
-                      style={{ position: "absolute", left: 0, top: 0, width: 36, height: 36, borderRadius: 10, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
-                    />
-                    <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.4, lineHeight: 1 }}>
-                      <span style={{ color: "#fafafa" }}>Trading </span>
-                      <span style={{ color: "#5eead4" }}>Flow</span>
+                  {/* Header — logo left, wordmark centered, tagline below, icon top-right */}
+                  <div style={{ position: "relative", marginBottom: 20 }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 36 }}>
+                      <img
+                        src={logoAsset.url}
+                        crossOrigin="anonymous"
+                        alt="Logo"
+                        style={{ position: "absolute", left: 0, top: 0, width: 36, height: 36, borderRadius: 10, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
+                      />
+                      <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.4, lineHeight: 1 }}>
+                        <span style={{ color: "#fafafa" }}>Trading </span>
+                        <span style={{ color: "#5eead4" }}>Flow</span>
+                      </div>
+                      <div
+                        style={{
+                          position: "absolute",
+                          right: 0,
+                          top: 4,
+                          width: 28,
+                          height: 28,
+                          borderRadius: "50%",
+                          background: "rgba(94,234,212,0.08)",
+                          border: "1px solid rgba(94,234,212,0.18)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5eead4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                          <polyline points="16 7 22 7 22 13" />
+                        </svg>
+                      </div>
+                    </div>
+                    <div style={{ textAlign: "center", marginTop: 6 }}>
+                      <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: 1.2, textTransform: "uppercase", color: "rgba(250,250,250,0.35)" }}>
+                        Check your trades
+                      </span>
                     </div>
                   </div>
 
@@ -555,8 +582,8 @@ function TradeDetailPage() {
                     imageCrossOrigin="anonymous"
                   />
 
-                  {/* Footer — single clean line */}
-                  <div style={{ marginTop: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+                  {/* Footer — glow box + username */}
+                  <div style={{ marginTop: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                     <div
                       style={{
                         fontSize: 11,
@@ -564,6 +591,11 @@ function TradeDetailPage() {
                         letterSpacing: 3,
                         textTransform: "uppercase",
                         color: "#5eead4",
+                        padding: "6px 18px",
+                        borderRadius: 999,
+                        border: "1px solid rgba(94,234,212,0.22)",
+                        background: "rgba(94,234,212,0.06)",
+                        boxShadow: "0 0 18px rgba(94,234,212,0.12), 0 0 6px rgba(94,234,212,0.06) inset",
                       }}
                     >
                       Download now
