@@ -530,18 +530,21 @@ function TradeDetailPage() {
                   }}
                 >
                   {/* Header */}
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 18 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ position: "relative", marginBottom: 20 }}>
+                    <div style={{ position: "absolute", top: 2, right: 0, fontSize: 11, opacity: 0.55, fontWeight: 500 }}>
+                      @{profile?.username || profile?.display_name || "trader"}
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
                       <img
                         src={logoAsset.url}
                         crossOrigin="anonymous"
                         alt="Logo"
-                        style={{ width: 36, height: 36, borderRadius: 10, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
+                        style={{ width: 44, height: 44, borderRadius: 12, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
                       />
-                      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: 0.2 }}>Trading Flow</div>
-                    </div>
-                    <div style={{ fontSize: 11, opacity: 0.6, fontWeight: 500 }}>
-                      @{profile?.username || profile?.display_name || "trader"}
+                      <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: -0.4, lineHeight: 1 }}>
+                        <span style={{ color: "#fafafa" }}>Trading </span>
+                        <span style={{ color: "#5eead4" }}>Flow</span>
+                      </div>
                     </div>
                   </div>
 
@@ -557,8 +560,25 @@ function TradeDetailPage() {
                   />
 
                   {/* Footer */}
-                  <div style={{ marginTop: 20, textAlign: "center" }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.3 }}>Download now</div>
+                  <div style={{ marginTop: 22, display: "flex", justifyContent: "center" }}>
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
+                        padding: "9px 18px",
+                        borderRadius: 999,
+                        border: "1px solid rgba(94, 234, 212, 0.35)",
+                        background: "rgba(94, 234, 212, 0.06)",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        letterSpacing: 0.4,
+                        textTransform: "uppercase",
+                        color: "#5eead4",
+                      }}
+                    >
+                      Download now
+                    </div>
                   </div>
                 </div>
               </div>
