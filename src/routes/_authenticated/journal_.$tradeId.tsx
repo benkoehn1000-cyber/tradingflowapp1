@@ -530,24 +530,17 @@ function TradeDetailPage() {
                     boxSizing: "border-box",
                   }}
                 >
-                  {/* Header — logo left, wordmark centered, tagline below */}
-                  <div style={{ position: "relative", marginBottom: 20 }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 36 }}>
-                      <img
-                        src={logoAsset.url}
-                        crossOrigin="anonymous"
-                        alt="Logo"
-                        style={{ position: "absolute", left: 0, top: 0, width: 36, height: 36, borderRadius: 10, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
-                      />
-                      <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.4, lineHeight: 1 }}>
-                        <span style={{ color: "#fafafa" }}>Trading </span>
-                        <span style={{ color: "#5eead4" }}>Flow</span>
-                      </div>
-                    </div>
-                    <div style={{ textAlign: "center", marginTop: 2 }}>
-                      <span style={{ fontSize: 9, fontWeight: 500, letterSpacing: 1.4, textTransform: "uppercase", color: "rgba(250,250,250,0.35)" }}>
-                        Track your trades
-                      </span>
+                  {/* Header — logo left, wordmark centered */}
+                  <div style={{ position: "relative", marginBottom: 22, display: "flex", alignItems: "center", justifyContent: "center", height: 44 }}>
+                    <img
+                      src={logoAsset.url}
+                      crossOrigin="anonymous"
+                      alt="Logo"
+                      style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", width: 40, height: 40, borderRadius: 12, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
+                    />
+                    <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.6, lineHeight: 1 }}>
+                      <span style={{ color: "#fafafa" }}>Trading </span>
+                      <span style={{ color: "#5eead4" }}>Flow</span>
                     </div>
                   </div>
 
