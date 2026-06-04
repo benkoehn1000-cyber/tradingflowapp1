@@ -167,51 +167,72 @@ export function SharedTradeCard({
         {(rr != null || secondaryFact || numericPnl != null) && (
           <div style={{ marginTop: 16 }}>
             {(rr != null || secondaryFact) && (
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 8 }}>
-            {rr != null && Number.isFinite(Number(rr)) && (
               <div
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  padding: "6px 12px",
-                  borderRadius: 999,
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(255,255,255,0.10)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: "#e5e7eb",
-                  fontVariantNumeric: "tabular-nums",
+                  display: "grid",
+                  gridTemplateColumns: rr != null && secondaryFact ? "1fr 1px 1fr" : "1fr",
+                  alignItems: "stretch",
+                  gap: 0,
+                  padding: "10px 6px",
+                  borderRadius: 16,
+                  background: "linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 100%)",
+                  border: "1px solid rgba(255,255,255,0.08)",
                 }}
               >
-                <span style={{ opacity: 0.55, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" }}>RR</span>
-                {Number(rr).toFixed(2)}
-              </div>
-            )}
+                {rr != null && Number.isFinite(Number(rr)) && (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 3,
+                      padding: "2px 8px",
+                    }}
+                  >
+                    <span style={{ opacity: 0.5, fontSize: 9.5, letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 700 }}>
+                      Risk · Reward
+                    </span>
+                    <span style={{ fontSize: 15, fontWeight: 700, color: "#fafafa", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>
+                      {Number(rr).toFixed(2)}
+                    </span>
+                  </div>
+                )}
+                {rr != null && secondaryFact && (
+                  <div style={{ width: 1, background: "rgba(255,255,255,0.08)" }} />
+                )}
                 {secondaryFact && (
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "6px 12px",
-                  borderRadius: 999,
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(255,255,255,0.10)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: "#e5e7eb",
-                  fontVariantNumeric: secondaryFact.numeric ? "tabular-nums" : undefined,
-                  maxWidth: secondaryFact.numeric ? undefined : 180,
-                  whiteSpace: secondaryFact.numeric ? undefined : "nowrap",
-                  overflow: secondaryFact.numeric ? undefined : "hidden",
-                  textOverflow: secondaryFact.numeric ? undefined : "ellipsis",
-                }}
-              >
-                <span style={{ opacity: 0.55, fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase" }}>{secondaryFact.label}</span>
-                {secondaryFact.value}
-              </div>
-            )}
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 3,
+                      padding: "2px 8px",
+                      minWidth: 0,
+                    }}
+                  >
+                    <span style={{ opacity: 0.5, fontSize: 9.5, letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 700 }}>
+                      {secondaryFact.label === "TP" ? "Take Profit" : secondaryFact.label}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 15,
+                        fontWeight: 700,
+                        color: "#fafafa",
+                        fontVariantNumeric: secondaryFact.numeric ? "tabular-nums" : undefined,
+                        lineHeight: 1,
+                        maxWidth: "100%",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {secondaryFact.value}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
             {numericPnl != null && (
