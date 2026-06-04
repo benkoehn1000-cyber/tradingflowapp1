@@ -31,8 +31,8 @@ const getTone = (pnl?: number | null) => {
   if (pnl >= 0) {
     return {
       border: "rgba(34, 197, 94, 0.60)",
-      glow: "rgba(34, 197, 94, 0.20)",
-      cornerGlow: "rgba(34, 197, 94, 0.14)",
+      glow: "rgba(34, 197, 94, 0.10)",
+      cornerGlow: "rgba(34, 197, 94, 0.08)",
       soft: "rgba(34, 197, 94, 0.12)",
       text: "#4ade80",
       badgeBg: "rgba(34, 197, 94, 0.10)",
@@ -41,8 +41,8 @@ const getTone = (pnl?: number | null) => {
 
   return {
     border: "rgba(251, 113, 133, 0.56)",
-    glow: "rgba(244, 63, 94, 0.16)",
-    cornerGlow: "rgba(251, 113, 133, 0.10)",
+    glow: "rgba(244, 63, 94, 0.08)",
+    cornerGlow: "rgba(251, 113, 133, 0.06)",
     soft: "rgba(251, 113, 133, 0.12)",
     text: "#fda4af",
     badgeBg: "rgba(244, 63, 94, 0.10)",
@@ -90,7 +90,7 @@ export function SharedTradeCard({
         color: "#fafafa",
         fontFamily: "system-ui, -apple-system, sans-serif",
         border: `1px solid ${tone.border}`,
-        boxShadow: `0 0 0 1px ${tone.soft}, 0 16px 40px rgba(0,0,0,0.40), 0 0 26px ${tone.glow}, inset 0 1px 0 rgba(255,255,255,0.05)`,
+        boxShadow: `0 0 0 1px ${tone.soft}, 0 16px 40px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.05)`,
       }}
     >
       <div
@@ -99,7 +99,7 @@ export function SharedTradeCard({
           position: "absolute",
           inset: 0,
           pointerEvents: "none",
-          background: `radial-gradient(circle at top right, ${tone.cornerGlow} 0%, transparent 38%), radial-gradient(circle at bottom left, ${tone.glow} 0%, transparent 34%)`,
+          background: `radial-gradient(circle at top right, ${tone.cornerGlow} 0%, transparent 30%), radial-gradient(circle at bottom left, ${tone.glow} 0%, transparent 28%)`,
         }}
       />
 
@@ -133,7 +133,6 @@ export function SharedTradeCard({
                   border: `1px solid ${dirBorder}`,
                   background: dirBg,
                   color: dirText,
-                  boxShadow: `0 0 12px ${dirGlow}`,
                 }}
               >
                 {isLong ? "Long" : "Short"}
