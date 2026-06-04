@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
 import { useAuth } from "@/hooks/use-auth";
+import logoAsset from "@/assets/logo.png.asset.json";
 
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
@@ -97,6 +98,50 @@ const numOrNull = (v: string) => {
   return isNaN(n) ? null : n;
 };
 
+const TRANSPARENT_PIXEL =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+
+const fetchAsDataUrl = async (url: string) => {
+  const response = await fetch(url, {
+    mode: "cors",
+    credentials: "omit",
+    cache: "force-cache",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Could not load export asset: ${response.status}`);
+  }
+
+  const blob = await response.blob();
+
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Could not convert export asset"));
+    reader.readAsDataURL(blob);
+  });
+};
+
+const waitForImages = async (node: HTMLElement) => {
+  const images = Array.from(node.querySelectorAll("img"));
+
+  await Promise.all(
+    images.map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          if (img.complete && img.naturalWidth > 0) {
+            resolve();
+            return;
+          }
+
+          const done = () => resolve();
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+        }),
+    ),
+  );
+};
+
 const formToPatch = (f: EditForm) => {
   const tp = numOrNull(f.take_profit);
   return {
@@ -124,6 +169,8 @@ function TradeDetailPage() {
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
   const [shareOpen, setShareOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [shareLogoSrc, setShareLogoSrc] = useState(logoAsset.url);
+  const [shareImageSrc, setShareImageSrc] = useState<string | null>(null);
   const shareCardRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { data: profile } = useQuery({
@@ -152,6 +199,35 @@ function TradeDetailPage() {
   useEffect(() => {
     if (trade) setForm(tradeToForm(trade));
   }, [trade]);
+
+  useEffect(() => {
+    if (!shareOpen) return;
+
+    let active = true;
+    setShareLogoSrc(logoAsset.url);
+    setShareImageSrc(trade?.image_url ?? null);
+
+    void (async () => {
+      const [logoResult, imageResult] = await Promise.allSettled([
+        fetchAsDataUrl(logoAsset.url),
+        trade?.image_url ? fetchAsDataUrl(trade.image_url) : Promise.resolve<string | null>(null),
+      ]);
+
+      if (!active) return;
+
+      if (logoResult.status === "fulfilled") {
+        setShareLogoSrc(logoResult.value);
+      }
+
+      if (imageResult.status === "fulfilled") {
+        setShareImageSrc(imageResult.value);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [shareOpen, trade?.image_url]);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -529,7 +605,6 @@ function TradeDetailPage() {
                     boxSizing: "border-box",
                   }}
                 >
-                  {/* Header — text-only for cleaner export */}
                   <div style={{ marginBottom: 22, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
                     <div
                       style={{
@@ -546,9 +621,21 @@ function TradeDetailPage() {
                     >
                       Share Trade
                     </div>
-                    <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.5, lineHeight: 1 }}>
-                      <span style={{ color: "#fafafa" }}>Trading</span>
-                      <span style={{ color: "#99f6e4", marginLeft: 6 }}>Flow</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <img
+                        src={shareLogoSrc}
+                        alt="Trading Flow logo"
+                        style={{
+                          width: 30,
+                          height: 30,
+                          objectFit: "contain",
+                          display: "block",
+                        }}
+                      />
+                      <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.5, lineHeight: 1 }}>
+                        <span style={{ color: "#fafafa" }}>Trading</span>
+                        <span style={{ color: "#99f6e4", marginLeft: 6 }}>Flow</span>
+                      </div>
                     </div>
                   </div>
 
@@ -558,9 +645,8 @@ function TradeDetailPage() {
                     direction={trade.direction}
                     pnl={trade.pnl}
                     tradedAt={trade.traded_at}
-                    imageUrl={trade.image_url}
+                    imageUrl={shareImageSrc}
                     width="100%"
-                    imageCrossOrigin="anonymous"
                     rr={trade.rr}
                     strategy={trade.strategy}
                     stopLoss={trade.stop_loss}
@@ -598,13 +684,14 @@ function TradeDetailPage() {
                   if (!shareCardRef.current) return;
                   setExporting(true);
                   try {
+                    await waitForImages(shareCardRef.current);
+
                     const dataUrl = await toPng(shareCardRef.current, {
                       pixelRatio: 2,
                       cacheBust: true,
                       backgroundColor: "#0a0a0f",
                       skipFonts: true,
-                      imagePlaceholder:
-                        "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+                      imagePlaceholder: TRANSPARENT_PIXEL,
                     });
                     const fileName = `trade-${trade.asset || "share"}-${Date.now()}.png`;
 
