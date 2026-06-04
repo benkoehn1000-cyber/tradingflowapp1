@@ -520,7 +520,7 @@ function TradeDetailPage() {
                   ref={shareCardRef}
                   style={{
                     width: 380,
-                    background: "linear-gradient(160deg, #0a0a0f 0%, #0f1420 50%, #0a0f1c 100%)",
+                    background: "#121212",
                     padding: "24px 20px 22px",
                     fontFamily: "system-ui, -apple-system, sans-serif",
                     color: "#fafafa",
@@ -530,14 +530,19 @@ function TradeDetailPage() {
                   }}
                 >
                   {/* Header */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
-                    <img
-                      src={logoAsset.url}
-                      crossOrigin="anonymous"
-                      alt="Logo"
-                      style={{ width: 36, height: 36, borderRadius: 10, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
-                    />
-                    <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: 0.2 }}>TradeJourney AI</div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 18 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <img
+                        src={logoAsset.url}
+                        crossOrigin="anonymous"
+                        alt="Logo"
+                        style={{ width: 36, height: 36, borderRadius: 10, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
+                      />
+                      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: 0.2 }}>Trading Flow</div>
+                    </div>
+                    <div style={{ fontSize: 11, opacity: 0.6, fontWeight: 500 }}>
+                      @{profile?.username || profile?.display_name || "trader"}
+                    </div>
                   </div>
 
                   {/* Inner trade card */}
@@ -553,10 +558,7 @@ function TradeDetailPage() {
 
                   {/* Footer */}
                   <div style={{ marginTop: 20, textAlign: "center" }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.3 }}>Track your own trades</div>
-                    <div style={{ marginTop: 4, fontSize: 12, opacity: 0.65 }}>
-                      @{profile?.username || profile?.display_name || "trader"}
-                    </div>
+                    <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.3 }}>Download now</div>
                   </div>
                 </div>
               </div>
