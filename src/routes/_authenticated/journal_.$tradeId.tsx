@@ -553,6 +553,9 @@ function TradeDetailPage() {
                     imageUrl={trade.image_url}
                     width="100%"
                     imageCrossOrigin="anonymous"
+                    rr={trade.rr}
+                    strategy={trade.strategy}
+                    entry={trade.entry}
                   />
 
                   {/* Footer — glow box + username */}
