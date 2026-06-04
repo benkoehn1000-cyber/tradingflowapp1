@@ -124,6 +124,17 @@ function TradeDetailPage() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
   const [shareOpen, setShareOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const shareCardRef = useRef<HTMLDivElement>(null);
+  const { user } = useAuth();
+  const { data: profile } = useQuery({
+    queryKey: ["profile", user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("display_name, username").eq("id", user!.id).maybeSingle();
+      return data as { display_name: string | null; username: string | null } | null;
+    },
+  });
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
