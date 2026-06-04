@@ -197,6 +197,7 @@ function SettingsPage() {
       if (dbErr) throw dbErr;
       toast.success("Profile picture updated");
       qc.invalidateQueries({ queryKey: ["profile", "me"] });
+      qc.invalidateQueries({ queryKey: ["profile", "avatar"] });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
