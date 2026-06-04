@@ -13,7 +13,7 @@ type SharedTradeCardProps = {
   onImageClick?: (event: MouseEvent<HTMLDivElement>) => void;
   rr?: number | null;
   strategy?: string | null;
-  stopLoss?: number | null;
+  takeProfit?: number | null;
 };
 
 const getTone = (pnl?: number | null) => {
@@ -60,7 +60,7 @@ export function SharedTradeCard({
   onImageClick,
   rr,
   strategy,
-  stopLoss,
+  takeProfit,
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
@@ -72,10 +72,10 @@ export function SharedTradeCard({
     event.stopPropagation();
     onImageClick(event);
   };
-  const secondaryFact = strategy?.trim()
-    ? { label: "Setup", value: strategy.trim(), numeric: false }
-    : stopLoss != null && Number.isFinite(Number(stopLoss))
-      ? { label: "SL", value: String(Number(stopLoss)), numeric: true }
+  const secondaryFact = takeProfit != null && Number.isFinite(Number(takeProfit))
+    ? { label: "TP", value: String(Number(takeProfit)), numeric: true }
+    : strategy?.trim()
+      ? { label: "Setup", value: strategy.trim(), numeric: false }
       : null;
 
   return (
