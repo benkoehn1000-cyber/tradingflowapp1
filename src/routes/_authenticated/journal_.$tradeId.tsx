@@ -768,3 +768,48 @@ function EditField({
     </div>
   );
 }
+
+function ShareLinkBox({ tradeId }: { tradeId: string }) {
+  const [copied, setCopied] = useState(false);
+  const shareUrl = typeof window !== "undefined"
+    ? `${window.location.origin}/share/${tradeId}`
+    : `/share/${tradeId}`;
+
+  const copy = async () => {
+    try {
+      const navAny = navigator as Navigator & {
+        share?: (d: { url: string; title?: string; text?: string }) => Promise<void>;
+      };
+      if (navAny.share) {
+        try {
+          await navAny.share({ url: shareUrl, title: "My Trade", text: "Check out my trade on Trading Flow" });
+          return;
+        } catch {
+          // fall through to clipboard
+        }
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      toast.success("Link copied");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy link");
+    }
+  };
+
+  return (
+    <div className="mt-4 space-y-2">
+      <div className="flex items-center gap-2 rounded-2xl border border-border/50 bg-secondary/40 px-3 py-2.5">
+        <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{shareUrl}</span>
+      </div>
+      <button
+        onClick={copy}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground active:scale-95"
+      >
+        {copied ? <CheckCheck className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        {copied ? "Copied!" : "Copy share link"}
+      </button>
+    </div>
+  );
+}
