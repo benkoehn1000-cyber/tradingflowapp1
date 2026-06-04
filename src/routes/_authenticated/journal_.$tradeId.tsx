@@ -572,7 +572,7 @@ function TradeDetailPage() {
       {shareOpen && (
         <div
           className="fixed inset-0 z-[110] flex items-end justify-center bg-background/80 backdrop-blur-sm animate-fade-in sm:items-center overflow-y-auto"
-          onClick={() => !exporting && setShareOpen(false)}
+          onClick={() => setShareOpen(false)}
         >
           <div
             className="w-full max-w-sm p-3 pb-6 animate-slide-in-bottom"
@@ -582,64 +582,29 @@ function TradeDetailPage() {
               <div className="mb-4 flex items-center justify-between px-0.5">
                 <div>
                   <h3 className="text-base font-bold leading-none">Share trade</h3>
-                  <p className="mt-1 text-[11px] text-muted-foreground">Save as image or share anywhere</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">Send a link — opens anywhere</p>
                 </div>
                 <button
-                  onClick={() => !exporting && setShareOpen(false)}
+                  onClick={() => setShareOpen(false)}
                   className="flex h-8 w-8 items-center justify-center rounded-full glass active:scale-95"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* The exportable card */}
+              {/* Preview card */}
               <div className="rounded-3xl overflow-hidden ring-1 ring-white/5">
                 <div
                   ref={shareCardRef}
                   style={{
                     width: "100%",
                     background: "#121212",
-                    padding: "26px 22px 24px",
+                    padding: "22px 18px 20px",
                     fontFamily: "system-ui, -apple-system, sans-serif",
                     color: "#fafafa",
                     boxSizing: "border-box",
                   }}
                 >
-                  <div style={{ marginBottom: 22, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                    <div
-                      style={{
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        border: "1px solid rgba(255,255,255,0.08)",
-                        background: "rgba(255,255,255,0.03)",
-                        fontSize: 10,
-                        fontWeight: 700,
-                        letterSpacing: 1.4,
-                        textTransform: "uppercase",
-                        color: "rgba(255,255,255,0.68)",
-                      }}
-                    >
-                      Share Trade
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <img
-                        src={shareLogoSrc}
-                        alt="Trading Flow logo"
-                        style={{
-                          width: 30,
-                          height: 30,
-                          objectFit: "contain",
-                          display: "block",
-                        }}
-                      />
-                      <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.5, lineHeight: 1 }}>
-                        <span style={{ color: "#fafafa" }}>Trading</span>
-                        <span style={{ color: "#99f6e4", marginLeft: 6 }}>Flow</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Inner trade card */}
                   <SharedTradeCard
                     asset={trade.asset}
                     direction={trade.direction}
@@ -651,87 +616,16 @@ function TradeDetailPage() {
                     strategy={trade.strategy}
                     stopLoss={trade.stop_loss}
                   />
-
-                  {/* Footer — glow box + username */}
-                  <div style={{ marginTop: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                    <div
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 600,
-                        letterSpacing: 3,
-                        textTransform: "uppercase",
-                        color: "#5eead4",
-                        padding: "6px 18px",
-                        borderRadius: 999,
-                        border: "1px solid rgba(94,234,212,0.22)",
-                        background: "rgba(94,234,212,0.06)",
-                         boxShadow: "0 8px 20px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(255,255,255,0.03)",
-                      }}
-                    >
-                      Download now
-                    </div>
-                    <div style={{ fontSize: 10.5, opacity: 0.45, letterSpacing: 0.3 }}>
-                      shared by @{profile?.username || profile?.display_name || "trader"}
-                    </div>
-                  </div>
                 </div>
               </div>
 
-
-
-              <button
-                onClick={async () => {
-                  if (!shareCardRef.current) return;
-                  setExporting(true);
-                  try {
-                    await waitForImages(shareCardRef.current);
-
-                    const dataUrl = await toPng(shareCardRef.current, {
-                      pixelRatio: 2,
-                      cacheBust: true,
-                      backgroundColor: "#0a0a0f",
-                      skipFonts: true,
-                      imagePlaceholder: TRANSPARENT_PIXEL,
-                    });
-                    const fileName = `trade-${trade.asset || "share"}-${Date.now()}.png`;
-
-                    // Try native share with file (iOS / Android)
-                    try {
-                      const blob = await (await fetch(dataUrl)).blob();
-                      const file = new File([blob], fileName, { type: "image/png" });
-                      const navAny = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean; share?: (d: { files: File[]; title?: string }) => Promise<void> };
-                      if (navAny.canShare?.({ files: [file] }) && navAny.share) {
-                        await navAny.share({ files: [file], title: "My Trade" });
-                        setExporting(false);
-                        setShareOpen(false);
-                        return;
-                      }
-                    } catch {
-                      // fallback to download
-                    }
-
-                    const link = document.createElement("a");
-                    link.download = fileName;
-                    link.href = dataUrl;
-                    link.click();
-                    toast.success("Image downloaded");
-                    setShareOpen(false);
-                  } catch (e) {
-                    toast.error(e instanceof Error ? e.message : "Could not generate image");
-                  } finally {
-                    setExporting(false);
-                  }
-                }}
-                disabled={exporting}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground active:scale-95 disabled:opacity-60"
-              >
-                {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                {exporting ? "Preparing…" : "Download image"}
-              </button>
+              {/* Link box */}
+              <ShareLinkBox tradeId={trade.id} />
             </div>
           </div>
         </div>
       )}
+
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent className="border-destructive/20 max-w-sm">
