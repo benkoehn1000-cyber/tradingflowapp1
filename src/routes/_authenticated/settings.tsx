@@ -189,8 +189,8 @@ function SettingsPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
       const ext = file.name.split(".").pop() || "jpg";
-      const path = `avatars/${user.id}/${Date.now()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("chat-media").upload(path, file, { upsert: true });
+      const path = `${user.id}/avatars/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("chat-media").upload(path, file, { upsert: true, contentType: file.type });
       if (upErr) throw upErr;
       const { data: { publicUrl } } = supabase.storage.from("chat-media").getPublicUrl(path);
       const { error: dbErr } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);
