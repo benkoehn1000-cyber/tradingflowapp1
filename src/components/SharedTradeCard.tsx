@@ -11,6 +11,9 @@ type SharedTradeCardProps = {
   width?: number | string;
   imageCrossOrigin?: "anonymous" | "use-credentials";
   onImageClick?: (event: MouseEvent<HTMLDivElement>) => void;
+  rr?: number | null;
+  strategy?: string | null;
+  entry?: number | null;
 };
 
 const getTone = (pnl?: number | null) => {
