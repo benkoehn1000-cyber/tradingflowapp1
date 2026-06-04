@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, AlertTriangle, Download, Loader2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -14,6 +14,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
+import { toPng } from "html-to-image";
+import { SharedTradeCard } from "@/components/SharedTradeCard";
+import logoAsset from "@/assets/logo.png.asset.json";
+import { useAuth } from "@/hooks/use-auth";
 
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
@@ -120,6 +124,17 @@ function TradeDetailPage() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<EditForm>(EMPTY_FORM);
   const [shareOpen, setShareOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const shareCardRef = useRef<HTMLDivElement>(null);
+  const { user } = useAuth();
+  const { data: profile } = useQuery({
+    queryKey: ["profile", user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("display_name, username").eq("id", user!.id).maybeSingle();
+      return data as { display_name: string | null; username: string | null } | null;
+    },
+  });
 
   const { data: trade, isLoading } = useQuery({
     queryKey: ["trade", tradeId],
@@ -481,41 +496,115 @@ function TradeDetailPage() {
 
       {shareOpen && (
         <div
-          className="fixed inset-0 z-[110] flex items-end justify-center bg-background/70 backdrop-blur-sm animate-fade-in sm:items-center"
-          onClick={() => setShareOpen(false)}
+          className="fixed inset-0 z-[110] flex items-end justify-center bg-background/80 backdrop-blur-sm animate-fade-in sm:items-center overflow-y-auto"
+          onClick={() => !exporting && setShareOpen(false)}
         >
           <div
             className="w-full max-w-sm p-3 pb-6 animate-slide-in-bottom"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="overflow-hidden rounded-3xl bg-card/95 backdrop-blur-xl p-5 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-                <Share className="h-5 w-5" />
+            <div className="overflow-hidden rounded-3xl bg-card/95 backdrop-blur-xl p-4">
+              <div className="flex items-center justify-between mb-3 px-1">
+                <h3 className="text-base font-bold">Share this trade</h3>
+                <button
+                  onClick={() => !exporting && setShareOpen(false)}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl glass active:scale-95"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <h3 className="text-base font-bold">Share this trade</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Generate a public link to share your trade.
-              </p>
+
+              {/* The exportable card */}
+              <div className="rounded-2xl overflow-hidden">
+                <div
+                  ref={shareCardRef}
+                  style={{
+                    width: 380,
+                    background: "linear-gradient(160deg, #0a0a0f 0%, #0f1420 50%, #0a0f1c 100%)",
+                    padding: "24px 20px 22px",
+                    fontFamily: "system-ui, -apple-system, sans-serif",
+                    color: "#fafafa",
+                    transform: "scale(0.92)",
+                    transformOrigin: "top left",
+                    marginBottom: -30,
+                  }}
+                >
+                  {/* Header */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
+                    <img
+                      src={logoAsset.url}
+                      crossOrigin="anonymous"
+                      alt="Logo"
+                      style={{ width: 36, height: 36, borderRadius: 10, objectFit: "contain", background: "rgba(255,255,255,0.04)" }}
+                    />
+                    <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: 0.2 }}>TradeJourney AI</div>
+                  </div>
+
+                  {/* Inner trade card */}
+                  <SharedTradeCard
+                    asset={trade.asset}
+                    direction={trade.direction}
+                    pnl={trade.pnl}
+                    tradedAt={trade.traded_at}
+                    imageUrl={trade.image_url}
+                    width="100%"
+                    imageCrossOrigin="anonymous"
+                  />
+
+                  {/* Footer */}
+                  <div style={{ marginTop: 20, textAlign: "center" }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 0.3 }}>Track your own trades</div>
+                    <div style={{ marginTop: 4, fontSize: 12, opacity: 0.65 }}>
+                      @{profile?.username || profile?.display_name || "trader"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <button
                 onClick={async () => {
-                  const url = `${window.location.origin}/share/${tradeId}`;
+                  if (!shareCardRef.current) return;
+                  setExporting(true);
                   try {
-                    await navigator.clipboard.writeText(url);
-                    toast.success("Link copied", { description: url });
-                  } catch {
-                    toast.message("Share link", { description: url });
+                    const dataUrl = await toPng(shareCardRef.current, {
+                      pixelRatio: 3,
+                      cacheBust: true,
+                      backgroundColor: "#0a0a0f",
+                    });
+                    const fileName = `trade-${trade.asset || "share"}-${Date.now()}.png`;
+
+                    // Try native share with file (iOS / Android)
+                    try {
+                      const blob = await (await fetch(dataUrl)).blob();
+                      const file = new File([blob], fileName, { type: "image/png" });
+                      const navAny = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean; share?: (d: { files: File[]; title?: string }) => Promise<void> };
+                      if (navAny.canShare?.({ files: [file] }) && navAny.share) {
+                        await navAny.share({ files: [file], title: "My Trade" });
+                        setExporting(false);
+                        setShareOpen(false);
+                        return;
+                      }
+                    } catch {
+                      // fallback to download
+                    }
+
+                    const link = document.createElement("a");
+                    link.download = fileName;
+                    link.href = dataUrl;
+                    link.click();
+                    toast.success("Image downloaded");
+                    setShareOpen(false);
+                  } catch (e) {
+                    toast.error(e instanceof Error ? e.message : "Could not generate image");
+                  } finally {
+                    setExporting(false);
                   }
-                  setShareOpen(false);
                 }}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground active:scale-95"
+                disabled={exporting}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground active:scale-95 disabled:opacity-60"
               >
-                <Share className="h-4 w-4" /> Share
-              </button>
-              <button
-                onClick={() => setShareOpen(false)}
-                className="mt-2 w-full rounded-2xl px-4 py-3 text-sm font-semibold text-muted-foreground active:bg-secondary/50"
-              >
-                Cancel
+                {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                {exporting ? "Preparing…" : "Download image"}
               </button>
             </div>
           </div>
