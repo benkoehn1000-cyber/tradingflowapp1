@@ -118,7 +118,6 @@ export function SharedTradeCard({
             const dirBorder = isLong ? "rgba(34, 197, 94, 0.60)" : "rgba(251, 113, 133, 0.56)";
             const dirBg = isLong ? "rgba(34, 197, 94, 0.10)" : "rgba(244, 63, 94, 0.10)";
             const dirText = isLong ? "#4ade80" : "#fda4af";
-            const dirGlow = isLong ? "rgba(34, 197, 94, 0.20)" : "rgba(244, 63, 94, 0.16)";
             return (
               <span
                 style={{
