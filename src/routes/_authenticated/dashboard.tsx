@@ -312,10 +312,6 @@ function DashboardPage() {
   const loaded = !profileLoading && !accountsLoading;
   const atLimit = accounts.length >= accountLimit;
   // Welcome popup removed — username & country are collected during onboarding.
-  void loaded;
-  if (false) {
-    return null;
-  }
 
   // No-account state → popup over a blurred backdrop
   if (loaded && !hasAccount) {
