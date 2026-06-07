@@ -35,28 +35,15 @@ function LoginPage() {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const uname = username.trim().toLowerCase();
-        if (!/^[a-z0-9_]{3,20}$/.test(uname)) {
-          throw new Error("Username: 3-20 Zeichen (a-z, 0-9, _)");
-        }
-        const { data: avail } = await supabase.rpc("username_available", { _username: uname });
-        if (!avail) throw new Error("Username ist bereits vergeben");
-
-        const { data: signUpData, error } = await supabase.auth.signUp({
+        const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { display_name: uname, username: uname },
           },
         });
         if (error) throw error;
-        const uid = signUpData.user?.id;
-        if (uid) {
-          await supabase.from("profiles").update({ display_name: uname, username: uname }).eq("id", uid);
-        }
         toast.success("Account erstellt!");
-
       } else {
         const { data: signInData, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -68,7 +55,6 @@ function LoginPage() {
             .eq("id", uid)
             .maybeSingle();
           if (prof?.two_factor_email_enabled) {
-            // Gate access: sign out, then send OTP for verification before letting them in
             await supabase.auth.signOut();
             const { error: otpErr } = await supabase.auth.signInWithOtp({
               email,
