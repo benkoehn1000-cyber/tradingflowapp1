@@ -335,7 +335,38 @@ function OnboardingPage() {
       </div>
 
       <div key={step} className="animate-fade-in">
-        {isCountryStep ? (
+        {isUsernameStep ? (
+          <>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">
+              {t("onboarding.username.title", { defaultValue: "Wähle deinen Username" })}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("onboarding.username.subtitle", {
+                defaultValue: "3–20 Zeichen, nur a–z, 0–9 und _. Andere Trader sehen dich darunter.",
+              })}
+            </p>
+
+            <div className="relative mt-6">
+              <AtSign className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                autoFocus
+                value={username}
+                onChange={(e) =>
+                  setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))
+                }
+                placeholder="trader_123"
+                className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+            {username.length > 0 && !usernameValid && (
+              <p className="mt-2 text-xs text-destructive">
+                {t("onboarding.username.invalid", {
+                  defaultValue: "3–20 Zeichen, nur a–z, 0–9, _",
+                })}
+              </p>
+            )}
+          </>
+        ) : isCountryStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">{t("onboarding.country.title")}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{t("onboarding.country.subtitle")}</p>
