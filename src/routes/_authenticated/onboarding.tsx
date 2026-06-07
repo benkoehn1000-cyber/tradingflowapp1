@@ -209,6 +209,23 @@ function OnboardingPage() {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
 
+  // Skip username step if user already has one (e.g. social login or existing account)
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", u.user.id)
+        .maybeSingle();
+      if (p?.username && /^[a-z0-9_]{3,20}$/.test(p.username)) {
+        setUsername(p.username);
+        setStep((s) => (s === USERNAME_STEP ? COUNTRY_STEP : s));
+      }
+    })();
+  }, []);
+
   if (showPaywall) {
     return <HardPaywall onSubscribed={() => navigate({ to: "/dashboard" })} />;
   }
