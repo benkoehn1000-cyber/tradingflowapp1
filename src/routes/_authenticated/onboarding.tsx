@@ -68,27 +68,37 @@ function OnboardingPage() {
   const [buildDone, setBuildDone] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
 
+  const [username, setUsername] = useState("");
+  const [usernameChecking, setUsernameChecking] = useState(false);
+
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
 
+  const isUsernameStep = step === USERNAME_STEP;
   const isCountryStep = step === COUNTRY_STEP;
   const isGoalStep = step === GOAL_STEP;
   const currentQuestionIndex = step - FIRST_QUESTION_STEP;
-  const current = !isCountryStep && !isGoalStep ? QUESTIONS[currentQuestionIndex] : null;
+  const current = !isUsernameStep && !isCountryStep && !isGoalStep ? QUESTIONS[currentQuestionIndex] : null;
   const selected = current ? answers[current.key] ?? [] : [];
 
-  const canNext = isCountryStep
-    ? !!country
-    : isGoalStep
-      ? goalText.trim().length > 2 && goalDays > 0
-      : selected.length > 0;
+  const usernameValid = /^[a-z0-9_]{3,20}$/.test(username);
+
+  const canNext = isUsernameStep
+    ? usernameValid && !usernameChecking
+    : isCountryStep
+      ? !!country
+      : isGoalStep
+        ? goalText.trim().length > 2 && goalDays > 0
+        : selected.length > 0;
   const isLast = isGoalStep;
 
-  const sectionInfo = isCountryStep
-    ? { num: "0", label: t("onboarding.country.section") }
-    : isGoalStep
-      ? { num: "3", label: t("onboarding.goal.section") }
-      : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
+  const sectionInfo = isUsernameStep
+    ? { num: "0", label: t("onboarding.username.section", { defaultValue: "Dein Profil" }) }
+    : isCountryStep
+      ? { num: "0", label: t("onboarding.country.section") }
+      : isGoalStep
+        ? { num: "3", label: t("onboarding.goal.section") }
+        : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
 
   const filteredCountries = useMemo(() => {
     const q = countrySearch.trim().toLowerCase();
