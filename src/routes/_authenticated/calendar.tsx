@@ -37,6 +37,13 @@ function ymd(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
+function compactMoney(n: number, sym: string) {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? "−" : n > 0 ? "+" : "";
+  if (abs >= 1000) return `${sign}${sym}${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}K`;
+  return `${sign}${sym}${abs.toFixed(0)}`;
+}
+
 function CalendarPage() {
   const navigate = useNavigate();
   const [cursor, setCursor] = useState(() => {
@@ -72,31 +79,43 @@ function CalendarPage() {
     },
   });
 
-  const currencySymbol = CURRENCY_SYMBOL(account?.currency ?? "EUR");
+  const sym = CURRENCY_SYMBOL(account?.currency ?? "EUR");
 
-  // fetch trades for the visible month
   const monthStart = useMemo(() => new Date(cursor.getFullYear(), cursor.getMonth(), 1), [cursor]);
   const monthEnd = useMemo(
     () => new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1),
     [cursor],
   );
 
+  // Fetch from grid start so weekly summaries cover full weeks
+  const gridStart = useMemo(() => {
+    const first = new Date(monthStart);
+    const offset = first.getDay(); // Sun=0
+    const s = new Date(first);
+    s.setDate(first.getDate() - offset);
+    return s;
+  }, [monthStart]);
+  const gridEnd = useMemo(() => {
+    const e = new Date(gridStart);
+    e.setDate(gridStart.getDate() + 42);
+    return e;
+  }, [gridStart]);
+
   const { data: trades = [] } = useQuery({
-    queryKey: ["trades", "calendar", account?.id ?? "none", ymd(monthStart)],
+    queryKey: ["trades", "calendar", account?.id ?? "none", ymd(gridStart)],
     enabled: !!account?.id,
     queryFn: async (): Promise<Trade[]> => {
       const { data } = await supabase
         .from("trades")
         .select("id,title,asset,direction,pnl,outcome,traded_at")
         .eq("account_id", account!.id)
-        .gte("traded_at", monthStart.toISOString())
-        .lt("traded_at", monthEnd.toISOString())
+        .gte("traded_at", gridStart.toISOString())
+        .lt("traded_at", gridEnd.toISOString())
         .order("traded_at", { ascending: true });
       return (data as Trade[]) ?? [];
     },
   });
 
-  // group by local day key
   const byDay = useMemo(() => {
     const map = new Map<string, Trade[]>();
     for (const t of trades) {
@@ -108,19 +127,8 @@ function CalendarPage() {
     return map;
   }, [trades]);
 
-  // month totals
-  const monthPnl = useMemo(
-    () => trades.reduce((s, t) => s + (Number(t.pnl) || 0), 0),
-    [trades],
-  );
-
-  // build grid: weeks starting Monday
+  // weeks rows (Sun..Sat)
   const weeks = useMemo(() => {
-    const first = new Date(monthStart);
-    // jsDay: 0=Sun..6=Sat; we want Monday first
-    const offset = (first.getDay() + 6) % 7;
-    const gridStart = new Date(first);
-    gridStart.setDate(first.getDate() - offset);
     const rows: Date[][] = [];
     for (let w = 0; w < 6; w++) {
       const row: Date[] = [];
@@ -132,10 +140,32 @@ function CalendarPage() {
       rows.push(row);
     }
     return rows;
-  }, [monthStart]);
+  }, [gridStart]);
 
-  const monthLabel = cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  // Month totals (only days inside the actual month)
+  const monthStats = useMemo(() => {
+    let pnl = 0;
+    let count = 0;
+    const activeDays = new Set<string>();
+    for (const [k, arr] of byDay.entries()) {
+      const d = new Date(k + "T00:00:00");
+      if (d.getMonth() !== cursor.getMonth() || d.getFullYear() !== cursor.getFullYear()) continue;
+      activeDays.add(k);
+      for (const t of arr) {
+        pnl += Number(t.pnl) || 0;
+        count++;
+      }
+    }
+    return { pnl, count, days: activeDays.size };
+  }, [byDay, cursor]);
+
   const todayKey = ymd(new Date());
+  const monthLabel = cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+  const goToThisMonth = () => {
+    const n = new Date();
+    setCursor(new Date(n.getFullYear(), n.getMonth(), 1));
+  };
 
   const selectedTrades = selectedDay ? byDay.get(selectedDay) ?? [] : [];
   const selectedPnl = selectedTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
@@ -149,10 +179,10 @@ function CalendarPage() {
     : "";
 
   const fmt = (n: number) =>
-    `${n >= 0 ? "+" : "−"}${currencySymbol}${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+    `${n >= 0 ? "+" : "−"}${sym}${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 
   return (
-    <div className="min-h-screen px-5 pt-12 pb-32">
+    <div className="min-h-screen px-4 pt-12 pb-32">
       {/* Header */}
       <div className="mb-5 flex items-center gap-3">
         <button
@@ -162,107 +192,186 @@ function CalendarPage() {
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <div>
-          <p className="text-[11px] uppercase tracking-widest text-muted-foreground">Trading Kalender</p>
-          <h1 className="text-2xl font-bold tracking-tight">Performance</h1>
+        <div className="flex-1">
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Trading Kalender</p>
+          <h1 className="text-xl font-bold tracking-tight">Performance</h1>
         </div>
       </div>
 
-      {/* Month nav */}
-      <div className="mb-4 flex items-center justify-between rounded-2xl border border-white/10 bg-card/60 px-3 py-2.5">
+      {/* Month nav row */}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-card/60 px-2 py-1.5">
+          <button
+            onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
+            className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-white/5"
+            aria-label="Previous month"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="min-w-[110px] text-center text-[13px] font-semibold capitalize">{monthLabel}</span>
+          <button
+            onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
+            className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-white/5"
+            aria-label="Next month"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
         <button
-          onClick={() =>
-            setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))
-          }
-          className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/5"
-          aria-label="Previous month"
+          onClick={goToThisMonth}
+          className="rounded-full border border-white/10 bg-secondary/40 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition active:scale-95 hover:text-foreground"
         >
-          <ChevronLeft className="h-4 w-4" />
+          Heute
         </button>
-        <div className="text-center">
-          <p className="text-sm font-semibold capitalize">{monthLabel}</p>
+      </div>
+
+      {/* Monthly stats card */}
+      <div className="mb-4 flex items-center justify-between rounded-2xl border border-white/10 bg-card/60 px-4 py-3">
+        <div>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Monthly stats</p>
           <p
-            className={`text-[11px] font-medium tabular-nums ${
-              monthPnl > 0 ? "text-success" : monthPnl < 0 ? "text-destructive" : "text-muted-foreground"
+            className={`text-lg font-bold tabular-nums ${
+              monthStats.pnl > 0
+                ? "text-success"
+                : monthStats.pnl < 0
+                  ? "text-destructive"
+                  : "text-foreground"
             }`}
           >
-            {trades.length} Trades · {fmt(monthPnl)}
+            {fmt(monthStats.pnl)}
           </p>
         </div>
-        <button
-          onClick={() =>
-            setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))
-          }
-          className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/5"
-          aria-label="Next month"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
+        <div className="text-right">
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Aktive Tage</p>
+          <p className="text-lg font-bold tabular-nums">
+            {monthStats.days}
+            <span className="ml-1 text-xs font-medium text-muted-foreground">/ {monthStats.count}T</span>
+          </p>
+        </div>
       </div>
 
-      {/* Weekday header */}
-      <div className="mb-1.5 grid grid-cols-7 gap-1.5 px-0.5">
-        {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d) => (
-          <div key={d} className="text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      {/* Weekday header — 7 days + week column */}
+      <div className="mb-1 grid grid-cols-[repeat(7,minmax(0,1fr))_42px] gap-1 px-0.5">
+        {["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"].map((d) => (
+          <div
+            key={d}
+            className="text-center text-[9px] font-semibold uppercase tracking-wider text-muted-foreground"
+          >
             {d}
           </div>
         ))}
+        <div className="text-center text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Wk
+        </div>
       </div>
 
       {/* Calendar grid */}
-      <div className="grid grid-cols-7 gap-1.5">
-        {weeks.flat().map((day) => {
-          const key = ymd(day);
-          const inMonth = day.getMonth() === cursor.getMonth();
-          const dayTrades = byDay.get(key) ?? [];
-          const pnl = dayTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
-          const isToday = key === todayKey;
-          const hasTrades = dayTrades.length > 0;
-
-          const tone =
-            !hasTrades
-              ? "border-white/5 bg-card/30"
-              : pnl > 0
-                ? "border-success/40 bg-success/15"
-                : pnl < 0
-                  ? "border-destructive/40 bg-destructive/15"
-                  : "border-white/10 bg-card/60";
+      <div className="space-y-1">
+        {weeks.map((row, wi) => {
+          // weekly summary
+          let weekPnl = 0;
+          const weekActive = new Set<string>();
+          for (const d of row) {
+            if (d.getMonth() !== cursor.getMonth()) continue;
+            const k = ymd(d);
+            const arr = byDay.get(k);
+            if (arr && arr.length) {
+              weekActive.add(k);
+              for (const t of arr) weekPnl += Number(t.pnl) || 0;
+            }
+          }
 
           return (
-            <button
-              key={key}
-              disabled={!hasTrades && !inMonth}
-              onClick={() => hasTrades && setSelectedDay(key)}
-              className={`relative flex aspect-square flex-col justify-between rounded-xl border p-1.5 text-left transition active:scale-95 disabled:opacity-30 ${tone} ${
-                inMonth ? "" : "opacity-40"
-              } ${isToday ? "ring-1 ring-primary" : ""}`}
-            >
-              <span
-                className={`text-[11px] font-semibold tabular-nums ${
-                  isToday ? "text-primary" : "text-foreground"
-                }`}
-              >
-                {day.getDate()}
-              </span>
-              {hasTrades && (
-                <div className="flex flex-col gap-0.5">
-                  <span
-                    className={`truncate text-[9px] font-bold tabular-nums leading-none ${
-                      pnl > 0 ? "text-success" : pnl < 0 ? "text-destructive" : "text-muted-foreground"
+            <div key={wi} className="grid grid-cols-[repeat(7,minmax(0,1fr))_42px] gap-1">
+              {row.map((day) => {
+                const key = ymd(day);
+                const inMonth = day.getMonth() === cursor.getMonth();
+                const dayTrades = byDay.get(key) ?? [];
+                const pnl = dayTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+                const wins = dayTrades.filter((t) => (Number(t.pnl) || 0) > 0).length;
+                const winRate = dayTrades.length ? (wins / dayTrades.length) * 100 : 0;
+                const isToday = key === todayKey;
+                const hasTrades = dayTrades.length > 0;
+
+                const tone = !inMonth
+                  ? "border-white/5 bg-card/20 opacity-40"
+                  : !hasTrades
+                    ? "border-white/5 bg-card/30"
+                    : pnl > 0
+                      ? "border-success/30 bg-success/10"
+                      : pnl < 0
+                        ? "border-destructive/30 bg-destructive/10"
+                        : "border-white/10 bg-card/60";
+
+                return (
+                  <button
+                    key={key}
+                    disabled={!hasTrades}
+                    onClick={() => setSelectedDay(key)}
+                    className={`relative flex aspect-square flex-col rounded-lg border p-1 text-left transition active:scale-95 disabled:active:scale-100 ${tone} ${
+                      isToday ? "ring-1 ring-primary" : ""
                     }`}
                   >
-                    {pnl >= 0 ? "+" : "−"}
-                    {currencySymbol}
-                    {Math.abs(pnl) >= 1000
-                      ? `${(Math.abs(pnl) / 1000).toFixed(1)}k`
-                      : Math.abs(pnl).toFixed(0)}
-                  </span>
-                  <span className="text-[8px] font-medium leading-none text-muted-foreground">
-                    {dayTrades.length}T
-                  </span>
-                </div>
-              )}
-            </button>
+                    <span
+                      className={`text-[9px] font-semibold leading-none tabular-nums ${
+                        isToday ? "text-primary" : "text-muted-foreground"
+                      }`}
+                    >
+                      {day.getDate()}
+                    </span>
+                    {hasTrades && (
+                      <div className="mt-auto flex flex-col gap-0">
+                        <span
+                          className={`truncate text-[10px] font-bold leading-tight tabular-nums ${
+                            pnl > 0
+                              ? "text-success"
+                              : pnl < 0
+                                ? "text-destructive"
+                                : "text-muted-foreground"
+                          }`}
+                        >
+                          {compactMoney(pnl, sym)}
+                        </span>
+                        <span className="text-[8px] leading-tight text-muted-foreground">
+                          {dayTrades.length}T · {winRate.toFixed(0)}%
+                        </span>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+
+              {/* Week summary column */}
+              <div
+                className={`flex aspect-square flex-col items-center justify-center rounded-lg border p-1 text-center ${
+                  weekActive.size === 0
+                    ? "border-white/5 bg-card/20"
+                    : weekPnl > 0
+                      ? "border-success/30 bg-success/10"
+                      : weekPnl < 0
+                        ? "border-destructive/30 bg-destructive/10"
+                        : "border-white/10 bg-card/40"
+                }`}
+              >
+                <span className="text-[8px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  W{wi + 1}
+                </span>
+                <span
+                  className={`text-[10px] font-bold leading-tight tabular-nums ${
+                    weekPnl > 0
+                      ? "text-success"
+                      : weekPnl < 0
+                        ? "text-destructive"
+                        : "text-muted-foreground"
+                  }`}
+                >
+                  {weekActive.size > 0 ? compactMoney(weekPnl, sym) : `${sym}0`}
+                </span>
+                <span className="text-[8px] leading-tight text-muted-foreground">
+                  {weekActive.size}d
+                </span>
+              </div>
+            </div>
           );
         })}
       </div>
@@ -270,22 +379,22 @@ function CalendarPage() {
       {/* Legend */}
       <div className="mt-5 flex items-center justify-center gap-4 text-[10px] text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm bg-success/60" />
-          Gewinn
+          <span className="h-2 w-2 rounded-sm bg-success/60" /> Gewinn
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm bg-destructive/60" />
-          Verlust
+          <span className="h-2 w-2 rounded-sm bg-destructive/60" /> Verlust
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm border border-white/20 bg-card/60" />
-          Kein Trade
+          <span className="h-2 w-2 rounded-sm border border-white/20 bg-card/60" /> Kein Trade
         </span>
       </div>
 
       {/* Day detail sheet */}
       <Sheet open={!!selectedDay} onOpenChange={(o) => !o && setSelectedDay(null)}>
-        <SheetContent side="bottom" className="rounded-t-3xl border-white/10 bg-card/95 px-5 pb-8 pt-5 backdrop-blur-xl">
+        <SheetContent
+          side="bottom"
+          className="rounded-t-3xl border-white/10 bg-card/95 px-5 pb-8 pt-5 backdrop-blur-xl"
+        >
           <SheetHeader className="text-left">
             <SheetTitle className="text-lg font-bold capitalize">{selectedLabel}</SheetTitle>
           </SheetHeader>
@@ -293,7 +402,11 @@ function CalendarPage() {
             <span>{selectedTrades.length} Trades</span>
             <span
               className={`font-semibold tabular-nums ${
-                selectedPnl > 0 ? "text-success" : selectedPnl < 0 ? "text-destructive" : ""
+                selectedPnl > 0
+                  ? "text-success"
+                  : selectedPnl < 0
+                    ? "text-destructive"
+                    : ""
               }`}
             >
               {fmt(selectedPnl)}
