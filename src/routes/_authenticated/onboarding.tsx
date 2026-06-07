@@ -16,6 +16,7 @@ import {
   Sparkles,
   Zap,
   Search,
+  AtSign,
 } from "lucide-react";
 import { HardPaywall } from "@/components/HardPaywall";
 
@@ -39,9 +40,10 @@ const QUESTIONS: Question[] = [
   { key: "identity", section: "4", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
 ];
 
-// Step layout: [0]=Country, [1..Q]=Questions, [Q+1]=Goal
-const COUNTRY_STEP = 0;
-const FIRST_QUESTION_STEP = 1;
+// Step layout: [0]=Username, [1]=Country, [2..Q+1]=Questions, [Q+2]=Goal
+const USERNAME_STEP = 0;
+const COUNTRY_STEP = 1;
+const FIRST_QUESTION_STEP = 2;
 const GOAL_STEP = FIRST_QUESTION_STEP + QUESTIONS.length;
 const TOTAL_STEPS = GOAL_STEP + 1;
 
@@ -66,27 +68,37 @@ function OnboardingPage() {
   const [buildDone, setBuildDone] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
 
+  const [username, setUsername] = useState("");
+  const [usernameChecking, setUsernameChecking] = useState(false);
+
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
 
+  const isUsernameStep = step === USERNAME_STEP;
   const isCountryStep = step === COUNTRY_STEP;
   const isGoalStep = step === GOAL_STEP;
   const currentQuestionIndex = step - FIRST_QUESTION_STEP;
-  const current = !isCountryStep && !isGoalStep ? QUESTIONS[currentQuestionIndex] : null;
+  const current = !isUsernameStep && !isCountryStep && !isGoalStep ? QUESTIONS[currentQuestionIndex] : null;
   const selected = current ? answers[current.key] ?? [] : [];
 
-  const canNext = isCountryStep
-    ? !!country
-    : isGoalStep
-      ? goalText.trim().length > 2 && goalDays > 0
-      : selected.length > 0;
+  const usernameValid = /^[a-z0-9_]{3,20}$/.test(username);
+
+  const canNext = isUsernameStep
+    ? usernameValid && !usernameChecking
+    : isCountryStep
+      ? !!country
+      : isGoalStep
+        ? goalText.trim().length > 2 && goalDays > 0
+        : selected.length > 0;
   const isLast = isGoalStep;
 
-  const sectionInfo = isCountryStep
-    ? { num: "0", label: t("onboarding.country.section") }
-    : isGoalStep
-      ? { num: "3", label: t("onboarding.goal.section") }
-      : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
+  const sectionInfo = isUsernameStep
+    ? { num: "0", label: t("onboarding.username.section", { defaultValue: "Dein Profil" }) }
+    : isCountryStep
+      ? { num: "0", label: t("onboarding.country.section") }
+      : isGoalStep
+        ? { num: "3", label: t("onboarding.goal.section") }
+        : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
 
   const filteredCountries = useMemo(() => {
     const q = countrySearch.trim().toLowerCase();
@@ -155,6 +167,31 @@ function OnboardingPage() {
 
   const next = async () => {
     if (!canNext) return;
+    if (isUsernameStep) {
+      setUsernameChecking(true);
+      try {
+        const uname = username.trim().toLowerCase();
+        const { data: avail, error: availErr } = await supabase.rpc("username_available", { _username: uname });
+        if (availErr) throw availErr;
+        if (!avail) {
+          toast.error("Username ist bereits vergeben");
+          return;
+        }
+        const { data: userData } = await supabase.auth.getUser();
+        const uid = userData.user?.id;
+        if (!uid) throw new Error("Not authenticated");
+        const { error: upErr } = await supabase
+          .from("profiles")
+          .update({ username: uname, display_name: uname })
+          .eq("id", uid);
+        if (upErr) throw upErr;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Fehler");
+        return;
+      } finally {
+        setUsernameChecking(false);
+      }
+    }
     if (!isLast) {
       setStep(step + 1);
       return;
@@ -171,6 +208,23 @@ function OnboardingPage() {
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
+
+  // Skip username step if user already has one (e.g. social login or existing account)
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", u.user.id)
+        .maybeSingle();
+      if (p?.username && /^[a-z0-9_]{3,20}$/.test(p.username)) {
+        setUsername(p.username);
+        setStep((s) => (s === USERNAME_STEP ? COUNTRY_STEP : s));
+      }
+    })();
+  }, []);
 
   if (showPaywall) {
     return <HardPaywall onSubscribed={() => navigate({ to: "/dashboard" })} />;
@@ -298,7 +352,38 @@ function OnboardingPage() {
       </div>
 
       <div key={step} className="animate-fade-in">
-        {isCountryStep ? (
+        {isUsernameStep ? (
+          <>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">
+              {t("onboarding.username.title", { defaultValue: "Wähle deinen Username" })}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("onboarding.username.subtitle", {
+                defaultValue: "3–20 Zeichen, nur a–z, 0–9 und _. Andere Trader sehen dich darunter.",
+              })}
+            </p>
+
+            <div className="relative mt-6">
+              <AtSign className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                autoFocus
+                value={username}
+                onChange={(e) =>
+                  setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))
+                }
+                placeholder="trader_123"
+                className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+            {username.length > 0 && !usernameValid && (
+              <p className="mt-2 text-xs text-destructive">
+                {t("onboarding.username.invalid", {
+                  defaultValue: "3–20 Zeichen, nur a–z, 0–9, _",
+                })}
+              </p>
+            )}
+          </>
+        ) : isCountryStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">{t("onboarding.country.title")}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{t("onboarding.country.subtitle")}</p>
