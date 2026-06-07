@@ -311,9 +311,8 @@ function CalendarPage() {
                 return (
                   <button
                     key={key}
-                    disabled={!hasTrades}
                     onClick={() => setSelectedDay(key)}
-                    className={`relative flex aspect-square flex-col rounded-lg border p-1 text-left transition active:scale-95 disabled:active:scale-100 ${tone} ${
+                    className={`relative flex aspect-square flex-col rounded-lg border p-1 text-left transition active:scale-95 ${tone} ${
                       isToday ? "ring-1 ring-primary" : ""
                     }`}
                   >
