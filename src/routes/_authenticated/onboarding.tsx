@@ -40,9 +40,10 @@ const QUESTIONS: Question[] = [
   { key: "identity", section: "4", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
 ];
 
-// Step layout: [0]=Country, [1..Q]=Questions, [Q+1]=Goal
-const COUNTRY_STEP = 0;
-const FIRST_QUESTION_STEP = 1;
+// Step layout: [0]=Username, [1]=Country, [2..Q+1]=Questions, [Q+2]=Goal
+const USERNAME_STEP = 0;
+const COUNTRY_STEP = 1;
+const FIRST_QUESTION_STEP = 2;
 const GOAL_STEP = FIRST_QUESTION_STEP + QUESTIONS.length;
 const TOTAL_STEPS = GOAL_STEP + 1;
 
