@@ -137,10 +137,12 @@ function CalendarPage() {
         day.setDate(gridStart.getDate() + w * 7 + d);
         row.push(day);
       }
-      rows.push(row);
+      // only keep weeks that contain at least one day from the current month
+      if (row.some((d) => d.getMonth() === cursor.getMonth())) rows.push(row);
     }
     return rows;
-  }, [gridStart]);
+  }, [gridStart, cursor]);
+
 
   // Month totals (only days inside the actual month)
   const monthStats = useMemo(() => {
