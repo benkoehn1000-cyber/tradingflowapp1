@@ -137,10 +137,12 @@ function CalendarPage() {
         day.setDate(gridStart.getDate() + w * 7 + d);
         row.push(day);
       }
-      rows.push(row);
+      // only keep weeks that contain at least one day from the current month
+      if (row.some((d) => d.getMonth() === cursor.getMonth())) rows.push(row);
     }
     return rows;
-  }, [gridStart]);
+  }, [gridStart, cursor]);
+
 
   // Month totals (only days inside the actual month)
   const monthStats = useMemo(() => {
@@ -286,6 +288,11 @@ function CalendarPage() {
               {row.map((day) => {
                 const key = ymd(day);
                 const inMonth = day.getMonth() === cursor.getMonth();
+
+                if (!inMonth) {
+                  return <div key={key} className="aspect-square" />;
+                }
+
                 const dayTrades = byDay.get(key) ?? [];
                 const pnl = dayTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
                 const wins = dayTrades.filter((t) => (Number(t.pnl) || 0) > 0).length;
@@ -293,15 +300,13 @@ function CalendarPage() {
                 const isToday = key === todayKey;
                 const hasTrades = dayTrades.length > 0;
 
-                const tone = !inMonth
-                  ? "border-white/5 bg-card/20 opacity-40"
-                  : !hasTrades
-                    ? "border-white/5 bg-card/30"
-                    : pnl > 0
-                      ? "border-success/30 bg-success/10"
-                      : pnl < 0
-                        ? "border-destructive/30 bg-destructive/10"
-                        : "border-white/10 bg-card/60";
+                const tone = !hasTrades
+                  ? "border-white/5 bg-card/30"
+                  : pnl > 0
+                    ? "border-success/30 bg-success/10"
+                    : pnl < 0
+                      ? "border-destructive/30 bg-destructive/10"
+                      : "border-white/10 bg-card/60";
 
                 return (
                   <button
@@ -340,6 +345,7 @@ function CalendarPage() {
                   </button>
                 );
               })}
+
 
               {/* Week summary column */}
               <div
