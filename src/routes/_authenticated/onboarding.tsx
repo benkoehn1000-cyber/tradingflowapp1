@@ -16,6 +16,7 @@ import {
   Sparkles,
   Zap,
   Search,
+  AtSign,
 } from "lucide-react";
 import { HardPaywall } from "@/components/HardPaywall";
 
