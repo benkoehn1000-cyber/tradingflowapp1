@@ -311,9 +311,8 @@ function CalendarPage() {
                 return (
                   <button
                     key={key}
-                    disabled={!hasTrades}
                     onClick={() => setSelectedDay(key)}
-                    className={`relative flex aspect-square flex-col rounded-lg border p-1 text-left transition active:scale-95 disabled:active:scale-100 ${tone} ${
+                    className={`relative flex aspect-square flex-col rounded-lg border p-1 text-left transition active:scale-95 ${tone} ${
                       isToday ? "ring-1 ring-primary" : ""
                     }`}
                   >
@@ -462,7 +461,16 @@ function CalendarPage() {
               );
             })}
             {selectedTrades.length === 0 && (
-              <p className="py-8 text-center text-sm text-muted-foreground">Keine Trades</p>
+              <div className="flex flex-col items-center gap-3 py-6">
+                <p className="text-sm text-muted-foreground">Keine Trades an diesem Tag</p>
+                <Link
+                  to="/journal/new"
+                  onClick={() => setSelectedDay(null)}
+                  className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition active:scale-95"
+                >
+                  + Trade hinzufügen
+                </Link>
+              </div>
             )}
           </div>
         </SheetContent>
