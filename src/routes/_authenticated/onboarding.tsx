@@ -167,6 +167,31 @@ function OnboardingPage() {
 
   const next = async () => {
     if (!canNext) return;
+    if (isUsernameStep) {
+      setUsernameChecking(true);
+      try {
+        const uname = username.trim().toLowerCase();
+        const { data: avail, error: availErr } = await supabase.rpc("username_available", { _username: uname });
+        if (availErr) throw availErr;
+        if (!avail) {
+          toast.error("Username ist bereits vergeben");
+          return;
+        }
+        const { data: userData } = await supabase.auth.getUser();
+        const uid = userData.user?.id;
+        if (!uid) throw new Error("Not authenticated");
+        const { error: upErr } = await supabase
+          .from("profiles")
+          .update({ username: uname, display_name: uname })
+          .eq("id", uid);
+        if (upErr) throw upErr;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Fehler");
+        return;
+      } finally {
+        setUsernameChecking(false);
+      }
+    }
     if (!isLast) {
       setStep(step + 1);
       return;
