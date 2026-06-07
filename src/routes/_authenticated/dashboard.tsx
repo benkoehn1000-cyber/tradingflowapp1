@@ -23,6 +23,7 @@ import {
   Settings2,
   Pencil,
   Trash2,
+  CalendarDays,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -535,7 +536,25 @@ function DashboardPage() {
         </section>
       </div>
 
+      {/* Calendar entry */}
+      <button
+        onClick={() => navigate({ to: "/calendar" })}
+        className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-card/60 px-4 py-3.5 text-left transition active:scale-[0.98] hover:border-primary/30"
+      >
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20">
+          <CalendarDays className="h-5 w-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold">Trading Kalender</p>
+          <p className="text-[11px] text-muted-foreground">P&amp;L &amp; Trades pro Tag ansehen</p>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+
       {/* Stats bento grid */}
+
       <section className="mb-6 grid grid-cols-2 gap-3">
         <StatTile
           dotClass="bg-success"
