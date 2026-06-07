@@ -311,34 +311,7 @@ function DashboardPage() {
 
   const loaded = !profileLoading && !accountsLoading;
   const atLimit = accounts.length >= accountLimit;
-  const needsProfile =
-    !!profile &&
-    (!profile.username?.trim() || !profile.birthdate || !profile.country?.trim());
-
-  // First-run: collect username, birthdate, country
-  if (loaded && needsProfile) {
-    return (
-      <div className="relative min-h-screen">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
-          <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-success/10 blur-3xl" />
-        </div>
-        <Dialog open>
-          <DialogContent
-            className="w-full max-w-md overflow-hidden rounded-3xl border-white/10 bg-card p-0 [&>button]:hidden"
-            onPointerDownOutside={(e) => e.preventDefault()}
-            onEscapeKeyDown={(e) => e.preventDefault()}
-          >
-            <ProfileSetup
-              onDone={() => {
-                queryClient.invalidateQueries({ queryKey: ["profile"] });
-              }}
-            />
-          </DialogContent>
-        </Dialog>
-      </div>
-    );
-  }
+  // Welcome popup removed — username & country are collected during onboarding.
 
   // No-account state → popup over a blurred backdrop
   if (loaded && !hasAccount) {
