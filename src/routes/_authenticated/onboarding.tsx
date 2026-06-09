@@ -265,6 +265,15 @@ function OnboardingPage() {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
 
+  useEffect(() => {
+    setShowAllOptions(false);
+    setCountryExpanded(false);
+  }, [step]);
+
+  useEffect(() => {
+    if (countrySearch.trim()) setCountryExpanded(true);
+  }, [countrySearch]);
+
   // Skip username step if user already has one (e.g. social login or existing account)
   useEffect(() => {
     (async () => {
