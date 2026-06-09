@@ -91,9 +91,28 @@ function OnboardingPage() {
   const [rateHover, setRateHover] = useState(0);
 
   // Chart step state
+  const analyze = useServerFn(analyzeChart);
+  type ChartAnalysis = {
+    asset?: string;
+    direction?: "long" | "short";
+    entry?: number;
+    stop_loss?: number;
+    take_profit?: number;
+    rr?: number;
+    confidence?: number;
+    reasoning?: string;
+  };
   const [chartPreview, setChartPreview] = useState<string | null>(null);
-  const [chartAnalyzing, setChartAnalyzing] = useState(false);
-  const [chartAnalyzed, setChartAnalyzed] = useState(false);
+  const [chartStage, setChartStage] = useState<"idle" | "uploading" | "analyzing" | "done">("idle");
+  const [chartAnalysis, setChartAnalysis] = useState<ChartAnalysis | null>(null);
+  const [chartAsset, setChartAsset] = useState("");
+  const [chartDirection, setChartDirection] = useState<"long" | "short">("long");
+  const [chartEntry, setChartEntry] = useState("");
+  const [chartStopLoss, setChartStopLoss] = useState("");
+  const [chartTp, setChartTp] = useState("");
+  const [chartRr, setChartRr] = useState("");
+  const [chartNotes, setChartNotes] = useState("");
+  const [, setChartNotesAudio] = useState<Blob | null>(null);
 
   const isUsernameStep = step === USERNAME_STEP;
   const isCountryStep = step === COUNTRY_STEP;
