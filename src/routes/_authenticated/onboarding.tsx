@@ -83,9 +83,6 @@ function OnboardingPage() {
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
 
-  const [goalText, setGoalText] = useState("");
-  const [goalDays, setGoalDays] = useState(30);
-
   // Rate step state
   const [rateStars, setRateStars] = useState(0);
   const [rateHover, setRateHover] = useState(0);
