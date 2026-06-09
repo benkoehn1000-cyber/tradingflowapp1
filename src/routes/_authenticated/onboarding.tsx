@@ -83,11 +83,28 @@ function OnboardingPage() {
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
 
+  const [goalText, setGoalText] = useState("");
+  const [goalDays, setGoalDays] = useState(30);
+
+  // Rate step state
+  const [rateStars, setRateStars] = useState(0);
+  const [rateHover, setRateHover] = useState(0);
+
+  // Chart step state
+  const [chartPreview, setChartPreview] = useState<string | null>(null);
+  const [chartAnalyzing, setChartAnalyzing] = useState(false);
+  const [chartAnalyzed, setChartAnalyzed] = useState(false);
+
   const isUsernameStep = step === USERNAME_STEP;
   const isCountryStep = step === COUNTRY_STEP;
+  const isRateStep = step === RATE_STEP;
+  const isChartStep = step === CHART_STEP;
   const isGoalStep = step === GOAL_STEP;
   const currentQuestionIndex = step - FIRST_QUESTION_STEP;
-  const current = !isUsernameStep && !isCountryStep && !isGoalStep ? QUESTIONS[currentQuestionIndex] : null;
+  const current =
+    !isUsernameStep && !isCountryStep && !isRateStep && !isChartStep && !isGoalStep
+      ? QUESTIONS[currentQuestionIndex]
+      : null;
   const selected = current ? answers[current.key] ?? [] : [];
 
   const usernameValid = /^[a-z0-9_]{3,20}$/.test(username);
@@ -96,18 +113,26 @@ function OnboardingPage() {
     ? usernameValid && !usernameChecking
     : isCountryStep
       ? !!country
-      : isGoalStep
-        ? goalText.trim().length > 2 && goalDays > 0
-        : selected.length > 0;
+      : isRateStep
+        ? true
+        : isChartStep
+          ? true
+          : isGoalStep
+            ? goalText.trim().length > 2 && goalDays > 0
+            : selected.length > 0;
   const isLast = isGoalStep;
 
   const sectionInfo = isUsernameStep
     ? { num: "0", label: t("onboarding.username.section", { defaultValue: "Dein Profil" }) }
     : isCountryStep
       ? { num: "0", label: t("onboarding.country.section") }
-      : isGoalStep
-        ? { num: "3", label: t("onboarding.goal.section") }
-        : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
+      : isRateStep
+        ? { num: "★", label: t("onboarding.rate.section", { defaultValue: "Loved by traders" }) }
+        : isChartStep
+          ? { num: "AI", label: t("onboarding.chart.section", { defaultValue: "Trade Analyzer" }) }
+          : isGoalStep
+            ? { num: "3", label: t("onboarding.goal.section") }
+            : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
 
   const filteredCountries = useMemo(() => {
     const q = countrySearch.trim().toLowerCase();
