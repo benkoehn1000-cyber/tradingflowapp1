@@ -764,6 +764,14 @@ function OnboardingPage() {
             {t("onboarding.multiSelectHint")}
           </p>
         )}
+        {(isRateStep || isChartStep) && (
+          <button
+            onClick={() => setStep(step + 1)}
+            className="mt-3 block w-full text-center text-[12px] font-medium text-muted-foreground/80 underline-offset-2 hover:underline"
+          >
+            {t("onboarding.noThanks", { defaultValue: "Nein, danke" })}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -774,6 +782,15 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div>
       <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">{label}</label>
       {children}
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border/60 bg-background/40 px-3 py-2">
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-sm font-semibold text-foreground">{value}</p>
     </div>
   );
 }
