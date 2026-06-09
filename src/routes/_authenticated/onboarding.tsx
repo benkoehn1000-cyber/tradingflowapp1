@@ -826,7 +826,7 @@ function OnboardingPage() {
             )}
 
             <div className="mt-7 space-y-2.5">
-              {current.options.map((opt, i) => {
+              {(showAllOptions ? current.options : current.options.slice(0, 4)).map((opt, i) => {
                 const label = t(`onboarding.q.${current.key}.${opt}` as any);
                 const active = selected.includes(opt);
                 return (
@@ -851,6 +851,16 @@ function OnboardingPage() {
                   </button>
                 );
               })}
+              {current.options.length > 4 && (
+                <button
+                  onClick={() => setShowAllOptions((s) => !s)}
+                  className="flex w-full items-center justify-center gap-1 rounded-2xl border border-dashed border-border/60 py-3 text-sm font-medium text-muted-foreground transition-all active:scale-[0.98]"
+                >
+                  {showAllOptions
+                    ? t("onboarding.less", { defaultValue: "Weniger anzeigen" })
+                    : t("onboarding.more", { defaultValue: `+${current.options.length - 4} mehr anzeigen` })}
+                </button>
+              )}
             </div>
           </>
         ) : null}
