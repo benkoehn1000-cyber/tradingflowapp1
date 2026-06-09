@@ -17,6 +17,13 @@ import {
   Zap,
   Search,
   AtSign,
+  Star,
+  Quote,
+  Upload,
+  ImageIcon,
+  TrendingUp,
+  TrendingDown,
+  Loader2,
 } from "lucide-react";
 import { HardPaywall } from "@/components/HardPaywall";
 
@@ -40,11 +47,13 @@ const QUESTIONS: Question[] = [
   { key: "identity", section: "4", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
 ];
 
-// Step layout: [0]=Username, [1]=Country, [2..Q+1]=Questions, [Q+2]=Goal
+// Step layout: [0]=Username, [1]=Country, [2]=Rate, [3..Q+2]=Questions, [Q+3]=Chart, [Q+4]=Goal
 const USERNAME_STEP = 0;
 const COUNTRY_STEP = 1;
-const FIRST_QUESTION_STEP = 2;
-const GOAL_STEP = FIRST_QUESTION_STEP + QUESTIONS.length;
+const RATE_STEP = 2;
+const FIRST_QUESTION_STEP = 3;
+const CHART_STEP = FIRST_QUESTION_STEP + QUESTIONS.length;
+const GOAL_STEP = CHART_STEP + 1;
 const TOTAL_STEPS = GOAL_STEP + 1;
 
 const BUILD_STEPS = [
