@@ -114,6 +114,9 @@ function OnboardingPage() {
   const [chartNotes, setChartNotes] = useState("");
   const [, setChartNotesAudio] = useState<Blob | null>(null);
 
+  const [showAllOptions, setShowAllOptions] = useState(false);
+  const [countryExpanded, setCountryExpanded] = useState(false);
+
   const isUsernameStep = step === USERNAME_STEP;
   const isCountryStep = step === COUNTRY_STEP;
   const isRateStep = step === RATE_STEP;
@@ -262,7 +265,22 @@ function OnboardingPage() {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
 
+  useEffect(() => {
+    setShowAllOptions(false);
+    setCountryExpanded(false);
+  }, [step]);
+
+  useEffect(() => {
+    if (countrySearch.trim()) setCountryExpanded(true);
+  }, [countrySearch]);
+
   // Skip username step if user already has one (e.g. social login or existing account)
+  useEffect(() => {
+    if (!current) return;
+    const hiddenSelected = selected.some((s) => !current.options.slice(0, 4).includes(s));
+    if (hiddenSelected) setShowAllOptions(true);
+  }, [current?.key]);
+
   useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
@@ -451,8 +469,8 @@ function OnboardingPage() {
               />
             </div>
 
-            <div className="mt-4 max-h-[55vh] space-y-2 overflow-y-auto pr-1">
-              {filteredCountries.map((c) => {
+            <div className="mt-4 space-y-2">
+              {filteredCountries.slice(0, countryExpanded ? filteredCountries.length : 5).map((c) => {
                 const active = country === c.code;
                 return (
                   <button
@@ -478,6 +496,16 @@ function OnboardingPage() {
                   </button>
                 );
               })}
+              {filteredCountries.length > 5 && (
+                <button
+                  onClick={() => setCountryExpanded((e) => !e)}
+                  className="flex w-full items-center justify-center gap-1 rounded-2xl border border-dashed border-border/60 py-3 text-sm font-medium text-muted-foreground transition-all active:scale-[0.98]"
+                >
+                  {countryExpanded
+                    ? t("onboarding.less", { defaultValue: "Weniger anzeigen" })
+                    : t("onboarding.showAll", { defaultValue: `+${filteredCountries.length - 5} mehr anzeigen` })}
+                </button>
+              )}
             </div>
           </>
         ) : isRateStep ? (
@@ -798,7 +826,7 @@ function OnboardingPage() {
             )}
 
             <div className="mt-7 space-y-2.5">
-              {current.options.map((opt, i) => {
+              {(showAllOptions ? current.options : current.options.slice(0, 4)).map((opt, i) => {
                 const label = t(`onboarding.q.${current.key}.${opt}` as any);
                 const active = selected.includes(opt);
                 return (
@@ -823,6 +851,16 @@ function OnboardingPage() {
                   </button>
                 );
               })}
+              {current.options.length > 4 && (
+                <button
+                  onClick={() => setShowAllOptions((s) => !s)}
+                  className="flex w-full items-center justify-center gap-1 rounded-2xl border border-dashed border-border/60 py-3 text-sm font-medium text-muted-foreground transition-all active:scale-[0.98]"
+                >
+                  {showAllOptions
+                    ? t("onboarding.less", { defaultValue: "Weniger anzeigen" })
+                    : t("onboarding.more", { defaultValue: `+${current.options.length - 4} mehr anzeigen` })}
+                </button>
+              )}
             </div>
           </>
         ) : null}
