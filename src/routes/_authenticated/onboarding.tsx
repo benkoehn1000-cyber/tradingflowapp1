@@ -114,6 +114,9 @@ function OnboardingPage() {
   const [chartNotes, setChartNotes] = useState("");
   const [, setChartNotesAudio] = useState<Blob | null>(null);
 
+  const [showAllOptions, setShowAllOptions] = useState(false);
+  const [countryExpanded, setCountryExpanded] = useState(false);
+
   const isUsernameStep = step === USERNAME_STEP;
   const isCountryStep = step === COUNTRY_STEP;
   const isRateStep = step === RATE_STEP;
