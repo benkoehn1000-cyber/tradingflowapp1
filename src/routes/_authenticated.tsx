@@ -30,6 +30,7 @@ function AuthLayout() {
   const isTradeDetail = /^\/journal\/[^/]+/.test(location.pathname);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       const { data: sess } = await supabase.auth.getSession();
       if (sess.session) {
@@ -38,6 +39,7 @@ function AuthLayout() {
           .select("onboarding_completed, country")
           .eq("id", sess.session.user.id)
           .maybeSingle();
+        if (cancelled) return;
         const done = profile?.onboarding_completed ?? false;
         // Sync language from country if no manual override saved yet
         try {
@@ -51,10 +53,15 @@ function AuthLayout() {
           navigate({ to: "/onboarding" });
         }
       }
-      setReady(true);
+      if (!cancelled) setReady(true);
     })();
+    return () => {
+      cancelled = true;
+    };
+    // Re-check when navigating away from onboarding so BottomNav appears
+    // immediately after the user finishes setup (no refresh required).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isOnboarding]);
 
   const { isPro, loading: subLoading, refresh } = useSubscription();
 
