@@ -26,6 +26,9 @@ import {
   Loader2,
 } from "lucide-react";
 import { HardPaywall } from "@/components/HardPaywall";
+import { VoiceNote } from "@/components/VoiceNote";
+import { useServerFn } from "@tanstack/react-start";
+import { analyzeChart } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
@@ -88,9 +91,28 @@ function OnboardingPage() {
   const [rateHover, setRateHover] = useState(0);
 
   // Chart step state
+  const analyze = useServerFn(analyzeChart);
+  type ChartAnalysis = {
+    asset?: string;
+    direction?: "long" | "short";
+    entry?: number;
+    stop_loss?: number;
+    take_profit?: number;
+    rr?: number;
+    confidence?: number;
+    reasoning?: string;
+  };
   const [chartPreview, setChartPreview] = useState<string | null>(null);
-  const [chartAnalyzing, setChartAnalyzing] = useState(false);
-  const [chartAnalyzed, setChartAnalyzed] = useState(false);
+  const [chartStage, setChartStage] = useState<"idle" | "uploading" | "analyzing" | "done">("idle");
+  const [chartAnalysis, setChartAnalysis] = useState<ChartAnalysis | null>(null);
+  const [chartAsset, setChartAsset] = useState("");
+  const [chartDirection, setChartDirection] = useState<"long" | "short">("long");
+  const [chartEntry, setChartEntry] = useState("");
+  const [chartStopLoss, setChartStopLoss] = useState("");
+  const [chartTp, setChartTp] = useState("");
+  const [chartRr, setChartRr] = useState("");
+  const [chartNotes, setChartNotes] = useState("");
+  const [, setChartNotesAudio] = useState<Blob | null>(null);
 
   const isUsernameStep = step === USERNAME_STEP;
   const isCountryStep = step === COUNTRY_STEP;
@@ -568,20 +590,33 @@ function OnboardingPage() {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                      setChartPreview(String(reader.result));
-                      setChartAnalyzing(true);
-                      setChartAnalyzed(false);
-                      setTimeout(() => {
-                        setChartAnalyzing(false);
-                        setChartAnalyzed(true);
-                      }, 1800);
-                    };
-                    reader.readAsDataURL(file);
+                    setChartPreview(URL.createObjectURL(file));
+                    setChartStage("uploading");
+                    try {
+                      const { data: userData } = await supabase.auth.getUser();
+                      if (!userData.user) throw new Error("Not authenticated");
+                      const path = `${userData.user.id}/onboarding-${Date.now()}-${file.name.replace(/[^a-z0-9.]/gi, "_")}`;
+                      const { error: upErr } = await supabase.storage.from("trade-charts").upload(path, file);
+                      if (upErr) throw upErr;
+                      const { data: pub } = supabase.storage.from("trade-charts").getPublicUrl(path);
+                      setChartStage("analyzing");
+                      const result = (await analyze({ data: { imageUrl: pub.publicUrl } })) as ChartAnalysis;
+                      setChartAnalysis(result);
+                      setChartAsset(result.asset ?? "");
+                      if (result.direction === "long" || result.direction === "short") setChartDirection(result.direction);
+                      setChartEntry(result.entry != null ? String(result.entry) : "");
+                      setChartStopLoss(result.stop_loss != null ? String(result.stop_loss) : "");
+                      setChartTp(result.take_profit != null ? String(result.take_profit) : "");
+                      setChartRr(result.rr != null ? String(result.rr) : "");
+                      setChartStage("done");
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : "Analyse fehlgeschlagen");
+                      setChartPreview(null);
+                      setChartStage("idle");
+                    }
                   }}
                 />
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
@@ -598,49 +633,92 @@ function OnboardingPage() {
               <div className="mt-7 space-y-4">
                 <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-secondary/30">
                   <img src={chartPreview} alt="Chart preview" className="h-48 w-full object-cover" />
-                  {chartAnalyzing && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
-                      <div className="flex items-center gap-2 rounded-full bg-primary/15 px-4 py-2 text-xs font-semibold text-primary">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        {t("onboarding.chart.analyzing", { defaultValue: "AI analysiert…" })}
+                  {(chartStage === "uploading" || chartStage === "analyzing") && (
+                    <>
+                      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                        <div className="scan-glow" />
+                        <div className="scan-bar" />
                       </div>
-                    </div>
+                      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border/40 bg-background/80 px-3 py-1.5 backdrop-blur-md">
+                        {chartStage === "uploading" ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                        ) : (
+                          <Sparkles className="h-3.5 w-3.5 animate-pulse text-primary" />
+                        )}
+                        <p className="text-[11px] font-semibold tracking-wide">
+                          {chartStage === "uploading" ? "Uploading…" : "AI is analyzing…"}
+                        </p>
+                      </div>
+                    </>
                   )}
                 </div>
 
-                {chartAnalyzed && (
-                  <div className="animate-fade-in space-y-3 rounded-3xl border border-primary/30 bg-primary/5 p-5">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-primary" />
-                      <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                        {t("onboarding.chart.previewLabel", { defaultValue: "Vorschau (nicht gespeichert)" })}
+                {chartStage === "done" && (
+                  <div className="animate-fade-in space-y-4 rounded-3xl border border-primary/30 bg-primary/5 p-5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-sm font-semibold">
+                        <Sparkles className="h-4 w-4 text-primary" />
+                        Detected by AI
+                      </div>
+                      {typeof chartAnalysis?.confidence === "number" && (
+                        <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
+                          {Math.round((chartAnalysis.confidence ?? 0) * 100)}%
+                        </span>
+                      )}
+                    </div>
+
+                    <ChartField label="Asset" value={chartAsset} onChange={setChartAsset} placeholder="BTCUSD" />
+
+                    <div>
+                      <p className="text-xs uppercase tracking-wider text-muted-foreground">Direction</p>
+                      <div className="mt-2 grid grid-cols-2 gap-2">
+                        {(["long", "short"] as const).map((d) => (
+                          <button
+                            key={d}
+                            onClick={() => setChartDirection(d)}
+                            className={`flex items-center justify-center gap-1.5 rounded-2xl py-2.5 text-sm font-semibold capitalize transition-all ${
+                              chartDirection === d
+                                ? d === "long"
+                                  ? "bg-emerald-500/20 text-emerald-400"
+                                  : "bg-destructive/20 text-destructive"
+                                : "bg-secondary text-muted-foreground"
+                            }`}
+                          >
+                            {d === "long" ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                            {d}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <ChartField label="Entry" value={chartEntry} onChange={setChartEntry} type="number" />
+                      <ChartField label="Stop Loss" value={chartStopLoss} onChange={setChartStopLoss} type="number" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <ChartField label="Take Profit" value={chartTp} onChange={setChartTp} type="number" />
+                      <ChartField label="R/R" value={chartRr} onChange={setChartRr} type="number" placeholder="1.5" />
+                    </div>
+
+                    {chartAnalysis?.reasoning && (
+                      <p className="rounded-2xl bg-secondary/40 p-3 text-xs leading-relaxed text-muted-foreground">
+                        {chartAnalysis.reasoning}
                       </p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 text-sm">
-                      <Stat label="Asset" value="NASDAQ" />
-                      <Stat
-                        label="Direction"
-                        value={
-                          <span className="inline-flex items-center gap-1 text-emerald-400">
-                            <TrendingUp className="h-3.5 w-3.5" /> Long
-                          </span>
-                        }
-                      />
-                      <Stat label="Entry" value="20,415" />
-                      <Stat label="Stop Loss" value="20,360" />
-                      <Stat label="Take Profit" value="20,540" />
-                      <Stat label="R/R" value="2.3R" />
-                    </div>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {t("onboarding.chart.reasoning", {
-                        defaultValue:
-                          "Sauberer Pullback an die 20er EMA mit bullischer Engulfing-Kerze. Risk/Reward solide, Stop unter Swing-Low.",
-                      })}
-                    </p>
+                    )}
+
+                    <VoiceNote
+                      label="Notes"
+                      value={chartNotes}
+                      onChange={setChartNotes}
+                      onAudioChange={setChartNotesAudio}
+                      placeholder="What did you see? Type or speak…"
+                    />
+
                     <button
                       onClick={() => {
                         setChartPreview(null);
-                        setChartAnalyzed(false);
+                        setChartAnalysis(null);
+                        setChartStage("idle");
                       }}
                       className="w-full rounded-xl border border-border/60 bg-secondary/40 py-2 text-xs font-medium text-muted-foreground transition-all active:scale-[0.98]"
                     >
@@ -791,6 +869,33 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
     <div className="rounded-xl border border-border/60 bg-background/40 px-3 py-2">
       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-sm font-semibold text-foreground">{value}</p>
+    </div>
+  );
+}
+
+function ChartField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  type?: string;
+}) {
+  return (
+    <div>
+      <label className="text-xs uppercase tracking-wider text-muted-foreground">{label}</label>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="mt-2 w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+      />
     </div>
   );
 }
