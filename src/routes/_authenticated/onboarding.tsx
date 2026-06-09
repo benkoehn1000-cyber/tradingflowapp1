@@ -511,7 +511,7 @@ function OnboardingPage() {
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
                 {rateStars > 0
-                  ? t("onboarding.rate.tapped", { defaultValue: "Tippe „Weiter" um fortzufahren" })
+                  ? t("onboarding.rate.tapped", { defaultValue: 'Tippe „Weiter" um fortzufahren' })
                   : t("onboarding.rate.tapStars", { defaultValue: "Tippe auf die Sterne" })}
               </p>
             </div>
