@@ -276,6 +276,12 @@ function OnboardingPage() {
 
   // Skip username step if user already has one (e.g. social login or existing account)
   useEffect(() => {
+    if (!current) return;
+    const hiddenSelected = selected.some((s) => !current.options.slice(0, 4).includes(s));
+    if (hiddenSelected) setShowAllOptions(true);
+  }, [current?.key]);
+
+  useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
