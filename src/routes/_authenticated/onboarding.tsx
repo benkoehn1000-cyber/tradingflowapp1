@@ -463,8 +463,8 @@ function OnboardingPage() {
               />
             </div>
 
-            <div className="mt-4 max-h-[55vh] space-y-2 overflow-y-auto pr-1">
-              {filteredCountries.map((c) => {
+            <div className="mt-4 space-y-2">
+              {filteredCountries.slice(0, countryExpanded ? filteredCountries.length : 5).map((c) => {
                 const active = country === c.code;
                 return (
                   <button
@@ -490,6 +490,16 @@ function OnboardingPage() {
                   </button>
                 );
               })}
+              {filteredCountries.length > 5 && (
+                <button
+                  onClick={() => setCountryExpanded((e) => !e)}
+                  className="flex w-full items-center justify-center gap-1 rounded-2xl border border-dashed border-border/60 py-3 text-sm font-medium text-muted-foreground transition-all active:scale-[0.98]"
+                >
+                  {countryExpanded
+                    ? t("onboarding.less", { defaultValue: "Weniger anzeigen" })
+                    : t("onboarding.showAll", { defaultValue: `+${filteredCountries.length - 5} mehr anzeigen` })}
+                </button>
+              )}
             </div>
           </>
         ) : isRateStep ? (
