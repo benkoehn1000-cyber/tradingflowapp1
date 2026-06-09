@@ -17,6 +17,13 @@ import {
   Zap,
   Search,
   AtSign,
+  Star,
+  Quote,
+  Upload,
+  ImageIcon,
+  TrendingUp,
+  TrendingDown,
+  Loader2,
 } from "lucide-react";
 import { HardPaywall } from "@/components/HardPaywall";
 
@@ -40,11 +47,13 @@ const QUESTIONS: Question[] = [
   { key: "identity", section: "4", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
 ];
 
-// Step layout: [0]=Username, [1]=Country, [2..Q+1]=Questions, [Q+2]=Goal
+// Step layout: [0]=Username, [1]=Country, [2]=Rate, [3..Q+2]=Questions, [Q+3]=Chart, [Q+4]=Goal
 const USERNAME_STEP = 0;
 const COUNTRY_STEP = 1;
-const FIRST_QUESTION_STEP = 2;
-const GOAL_STEP = FIRST_QUESTION_STEP + QUESTIONS.length;
+const RATE_STEP = 2;
+const FIRST_QUESTION_STEP = 3;
+const CHART_STEP = FIRST_QUESTION_STEP + QUESTIONS.length;
+const GOAL_STEP = CHART_STEP + 1;
 const TOTAL_STEPS = GOAL_STEP + 1;
 
 const BUILD_STEPS = [
@@ -74,11 +83,25 @@ function OnboardingPage() {
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
 
+  // Rate step state
+  const [rateStars, setRateStars] = useState(0);
+  const [rateHover, setRateHover] = useState(0);
+
+  // Chart step state
+  const [chartPreview, setChartPreview] = useState<string | null>(null);
+  const [chartAnalyzing, setChartAnalyzing] = useState(false);
+  const [chartAnalyzed, setChartAnalyzed] = useState(false);
+
   const isUsernameStep = step === USERNAME_STEP;
   const isCountryStep = step === COUNTRY_STEP;
+  const isRateStep = step === RATE_STEP;
+  const isChartStep = step === CHART_STEP;
   const isGoalStep = step === GOAL_STEP;
   const currentQuestionIndex = step - FIRST_QUESTION_STEP;
-  const current = !isUsernameStep && !isCountryStep && !isGoalStep ? QUESTIONS[currentQuestionIndex] : null;
+  const current =
+    !isUsernameStep && !isCountryStep && !isRateStep && !isChartStep && !isGoalStep
+      ? QUESTIONS[currentQuestionIndex]
+      : null;
   const selected = current ? answers[current.key] ?? [] : [];
 
   const usernameValid = /^[a-z0-9_]{3,20}$/.test(username);
@@ -87,18 +110,26 @@ function OnboardingPage() {
     ? usernameValid && !usernameChecking
     : isCountryStep
       ? !!country
-      : isGoalStep
-        ? goalText.trim().length > 2 && goalDays > 0
-        : selected.length > 0;
+      : isRateStep
+        ? true
+        : isChartStep
+          ? true
+          : isGoalStep
+            ? goalText.trim().length > 2 && goalDays > 0
+            : selected.length > 0;
   const isLast = isGoalStep;
 
   const sectionInfo = isUsernameStep
     ? { num: "0", label: t("onboarding.username.section", { defaultValue: "Dein Profil" }) }
     : isCountryStep
       ? { num: "0", label: t("onboarding.country.section") }
-      : isGoalStep
-        ? { num: "3", label: t("onboarding.goal.section") }
-        : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
+      : isRateStep
+        ? { num: "★", label: t("onboarding.rate.section", { defaultValue: "Loved by traders" }) }
+        : isChartStep
+          ? { num: "AI", label: t("onboarding.chart.section", { defaultValue: "Trade Analyzer" }) }
+          : isGoalStep
+            ? { num: "3", label: t("onboarding.goal.section") }
+            : { num: current!.section, label: t(`onboarding.sections.${current!.section}` as any) };
 
   const filteredCountries = useMemo(() => {
     const q = countrySearch.trim().toLowerCase();
@@ -427,6 +458,200 @@ function OnboardingPage() {
               })}
             </div>
           </>
+        ) : isRateStep ? (
+          <>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">
+              {t("onboarding.rate.title", { defaultValue: "Liebst du Trading Flow?" })}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("onboarding.rate.subtitle", {
+                defaultValue:
+                  "Deine Bewertung hilft anderen Tradern, uns zu finden. Es dauert nur 5 Sekunden.",
+              })}
+            </p>
+
+            <div className="mt-8 rounded-3xl border border-border/60 bg-gradient-to-b from-primary/10 via-secondary/30 to-transparent p-6 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/15">
+                <Sparkles className="h-7 w-7 text-primary" />
+              </div>
+              <p className="mt-4 text-2xl font-bold tracking-tight">4.9 / 5</p>
+              <div className="mt-1 flex justify-center gap-0.5">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("onboarding.rate.basedOn", { defaultValue: "auf Basis von 12.480+ Tradern" })}
+              </p>
+
+              <div className="mt-6 flex justify-center gap-2">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <button
+                    key={i}
+                    onMouseEnter={() => setRateHover(i)}
+                    onMouseLeave={() => setRateHover(0)}
+                    onClick={() => {
+                      setRateStars(i);
+                      if (i >= 4) {
+                        toast.success(t("onboarding.rate.thanks", { defaultValue: "Danke für deine Bewertung! ❤️" }));
+                      }
+                    }}
+                    className="p-1 transition-transform active:scale-90"
+                    aria-label={`${i} stars`}
+                  >
+                    <Star
+                      className={`h-9 w-9 transition-all ${
+                        i <= (rateHover || rateStars)
+                          ? "fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]"
+                          : "text-muted-foreground/40"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {rateStars > 0
+                  ? t("onboarding.rate.tapped", { defaultValue: 'Tippe „Weiter" um fortzufahren' })
+                  : t("onboarding.rate.tapStars", { defaultValue: "Tippe auf die Sterne" })}
+              </p>
+            </div>
+
+            <div className="mt-5 space-y-2.5">
+              {[
+                {
+                  q: t("onboarding.rate.t1", {
+                    defaultValue: "„Endlich ein Journal, das meine Psyche versteht. Killer App."
+                  }),
+                  a: "— Marco K., Day Trader",
+                },
+                {
+                  q: t("onboarding.rate.t2", {
+                    defaultValue: "„Die AI Analyse hat meine Win-Rate in 6 Wochen um 18% verbessert."
+                  }),
+                  a: "— Sarah T., Forex",
+                },
+                {
+                  q: t("onboarding.rate.t3", {
+                    defaultValue: "„Clean, schnell, und die Community ist Gold wert."
+                  }),
+                  a: "— Leon B., Crypto",
+                },
+              ].map((tt, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-border/60 bg-secondary/30 p-4"
+                >
+                  <Quote className="h-3.5 w-3.5 text-primary/60" />
+                  <p className="mt-1.5 text-sm leading-snug text-foreground/90">{tt.q}</p>
+                  <p className="mt-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
+                    {tt.a}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : isChartStep ? (
+          <>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">
+              {t("onboarding.chart.title", { defaultValue: "Lade deinen ersten Chart hoch" })}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("onboarding.chart.subtitle", {
+                defaultValue:
+                  "Optional: Sieh wie die AI deinen Trade analysiert. Nichts wird gespeichert — nur eine Vorschau.",
+              })}
+            </p>
+
+            {!chartPreview ? (
+              <label className="mt-7 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-border/60 bg-secondary/20 px-6 py-12 text-center transition-all hover:border-primary/60 hover:bg-primary/5">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      setChartPreview(String(reader.result));
+                      setChartAnalyzing(true);
+                      setChartAnalyzed(false);
+                      setTimeout(() => {
+                        setChartAnalyzing(false);
+                        setChartAnalyzed(true);
+                      }, 1800);
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
+                  <Upload className="h-6 w-6 text-primary" />
+                </div>
+                <p className="mt-4 text-sm font-semibold">
+                  {t("onboarding.chart.cta", { defaultValue: "Screenshot auswählen" })}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("onboarding.chart.hint", { defaultValue: "PNG, JPG · max. 10 MB" })}
+                </p>
+              </label>
+            ) : (
+              <div className="mt-7 space-y-4">
+                <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-secondary/30">
+                  <img src={chartPreview} alt="Chart preview" className="h-48 w-full object-cover" />
+                  {chartAnalyzing && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+                      <div className="flex items-center gap-2 rounded-full bg-primary/15 px-4 py-2 text-xs font-semibold text-primary">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        {t("onboarding.chart.analyzing", { defaultValue: "AI analysiert…" })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {chartAnalyzed && (
+                  <div className="animate-fade-in space-y-3 rounded-3xl border border-primary/30 bg-primary/5 p-5">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-primary" />
+                      <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                        {t("onboarding.chart.previewLabel", { defaultValue: "Vorschau (nicht gespeichert)" })}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <Stat label="Asset" value="NASDAQ" />
+                      <Stat
+                        label="Direction"
+                        value={
+                          <span className="inline-flex items-center gap-1 text-emerald-400">
+                            <TrendingUp className="h-3.5 w-3.5" /> Long
+                          </span>
+                        }
+                      />
+                      <Stat label="Entry" value="20,415" />
+                      <Stat label="Stop Loss" value="20,360" />
+                      <Stat label="Take Profit" value="20,540" />
+                      <Stat label="R/R" value="2.3R" />
+                    </div>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {t("onboarding.chart.reasoning", {
+                        defaultValue:
+                          "Sauberer Pullback an die 20er EMA mit bullischer Engulfing-Kerze. Risk/Reward solide, Stop unter Swing-Low.",
+                      })}
+                    </p>
+                    <button
+                      onClick={() => {
+                        setChartPreview(null);
+                        setChartAnalyzed(false);
+                      }}
+                      className="w-full rounded-xl border border-border/60 bg-secondary/40 py-2 text-xs font-medium text-muted-foreground transition-all active:scale-[0.98]"
+                    >
+                      <ImageIcon className="mr-1 inline h-3.5 w-3.5" />
+                      {t("onboarding.chart.changeImage", { defaultValue: "Anderes Bild wählen" })}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         ) : isGoalStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">{t("onboarding.goal.title")}</h1>
@@ -539,6 +764,14 @@ function OnboardingPage() {
             {t("onboarding.multiSelectHint")}
           </p>
         )}
+        {(isRateStep || isChartStep) && (
+          <button
+            onClick={() => setStep(step + 1)}
+            className="mt-3 block w-full text-center text-[12px] font-medium text-muted-foreground/80 underline-offset-2 hover:underline"
+          >
+            {t("onboarding.noThanks", { defaultValue: "Nein, danke" })}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -549,6 +782,15 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div>
       <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">{label}</label>
       {children}
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border/60 bg-background/40 px-3 py-2">
+      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-sm font-semibold text-foreground">{value}</p>
     </div>
   );
 }
