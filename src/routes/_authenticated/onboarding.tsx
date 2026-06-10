@@ -511,7 +511,7 @@ function OnboardingPage() {
         ) : isRateStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
-              {t("onboarding.rate.title", { defaultValue: "Liebst du Trading Flow?" })}
+              {t("onboarding.rate.title", { defaultValue: "Möchtest du uns unterstützen?" })}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("onboarding.rate.subtitle", {
@@ -520,21 +520,25 @@ function OnboardingPage() {
               })}
             </p>
 
-            <div className="mt-8 rounded-3xl border border-border/60 bg-gradient-to-b from-primary/10 via-secondary/30 to-transparent p-6 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/15">
-                <Sparkles className="h-7 w-7 text-primary" />
+            <div className="mt-6 rounded-3xl border border-border/60 bg-gradient-to-b from-primary/10 via-secondary/30 to-transparent p-5 text-center">
+              <div className="flex items-center justify-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15">
+                  <Sparkles className="h-6 w-6 text-primary" />
+                </div>
+                <div className="text-left">
+                  <p className="text-xl font-bold tracking-tight leading-none">4.9 / 5</p>
+                  <div className="mt-1 flex gap-0.5">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[10px] text-muted-foreground">
+                    {t("onboarding.rate.basedOn", { defaultValue: "12.480+ Trader" })}
+                  </p>
+                </div>
               </div>
-              <p className="mt-4 text-2xl font-bold tracking-tight">4.9 / 5</p>
-              <div className="mt-1 flex justify-center gap-0.5">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("onboarding.rate.basedOn", { defaultValue: "auf Basis von 12.480+ Tradern" })}
-              </p>
 
-              <div className="mt-6 flex justify-center gap-2">
+              <div className="mt-5 flex justify-center gap-2">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <button
                     key={i}
@@ -561,45 +565,12 @@ function OnboardingPage() {
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
                 {rateStars > 0
-                  ? t("onboarding.rate.tapped", { defaultValue: 'Tippe „Weiter" um fortzufahren' })
+                  ? t("onboarding.rate.tapped", { defaultValue: "Tippe „Abstimmen" um fortzufahren" })
                   : t("onboarding.rate.tapStars", { defaultValue: "Tippe auf die Sterne" })}
               </p>
             </div>
-
-            <div className="mt-5 space-y-2.5">
-              {[
-                {
-                  q: t("onboarding.rate.t1", {
-                    defaultValue: "„Endlich ein Journal, das meine Psyche versteht. Killer App."
-                  }),
-                  a: "— Marco K., Day Trader",
-                },
-                {
-                  q: t("onboarding.rate.t2", {
-                    defaultValue: "„Die AI Analyse hat meine Win-Rate in 6 Wochen um 18% verbessert."
-                  }),
-                  a: "— Sarah T., Forex",
-                },
-                {
-                  q: t("onboarding.rate.t3", {
-                    defaultValue: "„Clean, schnell, und die Community ist Gold wert."
-                  }),
-                  a: "— Leon B., Crypto",
-                },
-              ].map((tt, i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl border border-border/60 bg-secondary/30 p-4"
-                >
-                  <Quote className="h-3.5 w-3.5 text-primary/60" />
-                  <p className="mt-1.5 text-sm leading-snug text-foreground/90">{tt.q}</p>
-                  <p className="mt-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
-                    {tt.a}
-                  </p>
-                </div>
-              ))}
-            </div>
           </>
+
         ) : isChartStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
