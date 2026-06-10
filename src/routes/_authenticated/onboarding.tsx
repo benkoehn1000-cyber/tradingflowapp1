@@ -286,20 +286,12 @@ function OnboardingPage() {
   }, [step]);
 
   useEffect(() => {
-    setShowAllOptions(false);
     setCountryExpanded(false);
   }, [step]);
 
   useEffect(() => {
     if (countrySearch.trim()) setCountryExpanded(true);
   }, [countrySearch]);
-
-  // Skip username step if user already has one (e.g. social login or existing account)
-  useEffect(() => {
-    if (!current) return;
-    const hiddenSelected = selected.some((s) => !current.options.slice(0, 4).includes(s));
-    if (hiddenSelected) setShowAllOptions(true);
-  }, [current?.key]);
 
   useEffect(() => {
     (async () => {
@@ -851,7 +843,7 @@ function OnboardingPage() {
             )}
 
             <div className="mt-7 space-y-2.5">
-              {(showAllOptions ? current.options : current.options.slice(0, 4)).map((opt, i) => {
+              {current.options.map((opt, i) => {
                 const label = t(`onboarding.q.${current.key}.${opt}` as any);
                 const active = selected.includes(opt);
                 return (
@@ -876,16 +868,50 @@ function OnboardingPage() {
                   </button>
                 );
               })}
-              {current.options.length > 4 && (
+              {(customOptions[current.key] ?? []).map((opt, i) => {
+                const active = selected.includes(opt);
+                return (
+                  <button
+                    key={`custom-${opt}-${i}`}
+                    onClick={() => toggle(opt)}
+                    style={{ animationDelay: `${(current.options.length + i) * 40}ms` }}
+                    className={`flex w-full animate-fade-in items-center justify-between rounded-2xl border px-4 py-4 text-left text-sm font-medium transition-all active:scale-[0.98] ${
+                      active
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border bg-secondary/40 text-muted-foreground"
+                    }`}
+                  >
+                    <span>{opt}</span>
+                    <span
+                      className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
+                        active ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                      }`}
+                    >
+                      {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                    </span>
+                  </button>
+                );
+              })}
+              <div className="flex items-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/20 px-3 py-2">
+                <input
+                  value={customInputs[current.key] ?? ""}
+                  onChange={(e) => setCustomInputs((prev) => ({ ...prev, [current.key]: e.target.value }))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCustomOption();
+                    }
+                  }}
+                  placeholder={t("onboarding.customPlaceholder", { defaultValue: "Eigene Antwort hinzufügen…" })}
+                  className="flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none"
+                />
                 <button
-                  onClick={() => setShowAllOptions((s) => !s)}
-                  className="flex w-full items-center justify-center gap-1 rounded-2xl border border-dashed border-border/60 py-3 text-sm font-medium text-muted-foreground transition-all active:scale-[0.98]"
+                  onClick={addCustomOption}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary transition-all active:scale-90"
                 >
-                  {showAllOptions
-                    ? t("onboarding.less", { defaultValue: "Weniger anzeigen" })
-                    : t("onboarding.more", { defaultValue: `+${current.options.length - 4} mehr anzeigen` })}
+                  +
                 </button>
-              )}
+              </div>
             </div>
           </>
         ) : null}
