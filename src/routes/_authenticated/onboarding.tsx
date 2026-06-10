@@ -29,6 +29,9 @@ import { HardPaywall } from "@/components/HardPaywall";
 import { VoiceNote } from "@/components/VoiceNote";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeChart } from "@/lib/ai.functions";
+import appPreview1 from "@/assets/app-preview-1.jpg";
+import appPreview2 from "@/assets/app-preview-2.jpg";
+
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
