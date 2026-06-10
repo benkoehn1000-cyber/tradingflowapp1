@@ -843,8 +843,13 @@ function OnboardingPage() {
           disabled={!canNext}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-40"
         >
-          {isLast ? t("common.finish") : t("common.continue")}
+          {isRateStep
+            ? t("onboarding.rate.vote", { defaultValue: "Abstimmen" })
+            : isLast
+              ? t("common.finish")
+              : t("common.continue")}
           <ArrowRight className="h-4 w-4" />
+
         </button>
         {current && (
           <p className="mt-3 text-center text-[11px] text-muted-foreground">
