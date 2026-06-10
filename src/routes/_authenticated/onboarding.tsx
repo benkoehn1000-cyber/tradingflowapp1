@@ -180,6 +180,22 @@ function OnboardingPage() {
     });
   };
 
+  const addCustomOption = () => {
+    if (!current) return;
+    const val = (customInputs[current.key] ?? "").trim();
+    if (!val) return;
+    setCustomOptions((prev) => ({
+      ...prev,
+      [current.key]: [...(prev[current.key] ?? []), val],
+    }));
+    setAnswers((prev) => {
+      const arr = prev[current.key] ?? [];
+      if (arr.includes(val)) return prev;
+      return { ...prev, [current.key]: [...arr, val] };
+    });
+    setCustomInputs((prev) => ({ ...prev, [current.key]: "" }));
+  };
+
   const pickCountry = (code: string) => {
     setCountry(code);
     const lang = langForCountry(code);
