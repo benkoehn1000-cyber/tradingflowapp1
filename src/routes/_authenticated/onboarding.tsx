@@ -510,66 +510,100 @@ function OnboardingPage() {
           </>
         ) : isRateStep ? (
           <>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">
+            <h1 className="mt-2 text-2xl font-bold tracking-tight">
               {t("onboarding.rate.title", { defaultValue: "Möchtest du uns unterstützen?" })}
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               {t("onboarding.rate.subtitle", {
                 defaultValue:
-                  "Deine Bewertung hilft anderen Tradern, uns zu finden. Es dauert nur 5 Sekunden.",
+                  "Eine Bewertung hilft anderen Tradern, uns zu finden — dauert nur 5 Sekunden.",
               })}
             </p>
 
-            <div className="mt-6 rounded-3xl border border-border/60 bg-gradient-to-b from-primary/10 via-secondary/30 to-transparent p-5 text-center">
-              <div className="flex items-center justify-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15">
-                  <Sparkles className="h-6 w-6 text-primary" />
-                </div>
-                <div className="text-left">
-                  <p className="text-xl font-bold tracking-tight leading-none">4.9 / 5</p>
-                  <div className="mt-1 flex gap-0.5">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                    ))}
-                  </div>
-                  <p className="mt-1 text-[10px] text-muted-foreground">
-                    {t("onboarding.rate.basedOn", { defaultValue: "12.480+ Trader" })}
-                  </p>
-                </div>
-              </div>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <img
+                src={appPreview1}
+                alt="Trading Flow Journal"
+                loading="lazy"
+                width={512}
+                height={768}
+                className="w-full rounded-2xl border border-border/60 object-cover shadow-lg shadow-primary/10"
+              />
+              <img
+                src={appPreview2}
+                alt="Trading Flow AI Analyse"
+                loading="lazy"
+                width={512}
+                height={768}
+                className="w-full rounded-2xl border border-border/60 object-cover shadow-lg shadow-primary/10"
+              />
+            </div>
 
-              <div className="mt-5 flex justify-center gap-2">
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs">
+              <div className="flex gap-0.5">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <button
-                    key={i}
-                    onMouseEnter={() => setRateHover(i)}
-                    onMouseLeave={() => setRateHover(0)}
-                    onClick={() => {
-                      setRateStars(i);
-                      if (i >= 4) {
-                        toast.success(t("onboarding.rate.thanks", { defaultValue: "Danke für deine Bewertung! ❤️" }));
-                      }
-                    }}
-                    className="p-1 transition-transform active:scale-90"
-                    aria-label={`${i} stars`}
-                  >
-                    <Star
-                      className={`h-9 w-9 transition-all ${
-                        i <= (rateHover || rateStars)
-                          ? "fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]"
-                          : "text-muted-foreground/40"
-                      }`}
-                    />
-                  </button>
+                  <Star key={i} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
                 ))}
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">
-                {rateStars > 0
-                  ? t("onboarding.rate.tapped", { defaultValue: 'Tippe „Abstimmen" um fortzufahren' })
-                  : t("onboarding.rate.tapStars", { defaultValue: "Tippe auf die Sterne" })}
-              </p>
+              <span className="font-semibold">4.9</span>
+              <span className="text-muted-foreground">· 12.480+ Trader</span>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {[
+                {
+                  name: "Marco K.",
+                  role: "Day Trader",
+                  stars: 5,
+                  q: t("onboarding.rate.t1", {
+                    defaultValue: "Endlich ein Journal, das meine Psyche versteht.",
+                  }),
+                },
+                {
+                  name: "Sarah T.",
+                  role: "Forex",
+                  stars: 5,
+                  q: t("onboarding.rate.t2", {
+                    defaultValue: "Win-Rate in 6 Wochen um 18% verbessert.",
+                  }),
+                },
+                {
+                  name: "Leon B.",
+                  role: "Crypto",
+                  stars: 4,
+                  q: t("onboarding.rate.t3", {
+                    defaultValue: "Clean, schnell, die Community ist Gold wert.",
+                  }),
+                },
+              ].map((tt, i) => (
+                <div
+                  key={i}
+                  className="rounded-xl border border-border/60 bg-secondary/30 px-3 py-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] font-semibold text-foreground">
+                      {tt.name} <span className="font-normal text-muted-foreground">· {tt.role}</span>
+                    </p>
+                    <div className="flex gap-0.5">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          className={`h-2.5 w-2.5 ${
+                            s <= tt.stars
+                              ? "fill-yellow-400 text-yellow-400"
+                              : "text-muted-foreground/30"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="mt-0.5 text-[12px] leading-snug text-foreground/85">"{tt.q}"</p>
+                </div>
+              ))}
             </div>
           </>
+
+
 
         ) : isChartStep ? (
           <>
