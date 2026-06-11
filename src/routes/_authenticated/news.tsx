@@ -35,13 +35,11 @@ const calendarQueryOptions = {
 
 export const Route = createFileRoute("/_authenticated/news")({
   component: NewsPage,
-  loader: async ({ context }) => {
-    // Prefetch in parallel; never throw out of the loader so a flaky upstream
-    // (CDN rate-limit, RSS hiccup) doesn't blank the page on a fresh open.
-    await Promise.allSettled([
-      context.queryClient.ensureQueryData(calendarQueryOptions),
-      context.queryClient.ensureQueryData(feedQueryOptions),
-    ]);
+  loader: ({ context }) => {
+    // Warm the cache without blocking direct browser opens. If an upstream feed
+    // is slow, the page still renders and the in-page loaders handle it.
+    void context.queryClient.prefetchQuery(calendarQueryOptions);
+    void context.queryClient.prefetchQuery(feedQueryOptions);
   },
 });
 

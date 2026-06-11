@@ -11,11 +11,26 @@ import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
 import { Loader2 } from "lucide-react";
 
+const AUTH_REDIRECT_KEY = "tj_auth_redirect";
+
+function rememberAuthRedirect(pathname: string, search: string) {
+  if (typeof window === "undefined") return;
+  const target = `${pathname}${search}`;
+  if (!target.startsWith("/") || target.startsWith("//") || target.startsWith("/login")) return;
+  try {
+    sessionStorage.setItem(AUTH_REDIRECT_KEY, target);
+    localStorage.setItem(AUTH_REDIRECT_KEY, target);
+  } catch {}
+}
+
 export const Route = createFileRoute("/_authenticated")({
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     if (typeof window === "undefined") return;
     const { data } = await supabase.auth.getSession();
-    if (!data.session) throw redirect({ to: "/login" });
+    if (!data.session) {
+      rememberAuthRedirect(location.pathname, location.searchStr ?? "");
+      throw redirect({ to: "/login" });
+    }
   },
   component: AuthLayout,
 });
