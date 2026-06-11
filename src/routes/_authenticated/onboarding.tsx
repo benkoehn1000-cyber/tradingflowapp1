@@ -652,28 +652,28 @@ function OnboardingPage() {
                     if (!file) return;
                     setChartPreview(URL.createObjectURL(file));
                     setChartStage("uploading");
-                    try {
-                      const { data: userData } = await supabase.auth.getUser();
-                      if (!userData.user) throw new Error("Not authenticated");
-                      const path = `${userData.user.id}/onboarding-${Date.now()}-${file.name.replace(/[^a-z0-9.]/gi, "_")}`;
-                      const { error: upErr } = await supabase.storage.from("trade-charts").upload(path, file);
-                      if (upErr) throw upErr;
-                      const { data: pub } = supabase.storage.from("trade-charts").getPublicUrl(path);
-                      setChartStage("analyzing");
-                      const result = (await analyze({ data: { imageUrl: pub.publicUrl } })) as ChartAnalysis;
-                      setChartAnalysis(result);
-                      setChartAsset(result.asset ?? "");
-                      if (result.direction === "long" || result.direction === "short") setChartDirection(result.direction);
-                      setChartEntry(result.entry != null ? String(result.entry) : "");
-                      setChartStopLoss(result.stop_loss != null ? String(result.stop_loss) : "");
-                      setChartTp(result.take_profit != null ? String(result.take_profit) : "");
-                      setChartRr(result.rr != null ? String(result.rr) : "");
-                      setChartStage("done");
-                    } catch (err) {
-                      toast.error(err instanceof Error ? err.message : "Analyse fehlgeschlagen");
-                      setChartPreview(null);
-                      setChartStage("idle");
-                    }
+                    await new Promise((r) => setTimeout(r, 1200));
+                    setChartStage("analyzing");
+                    await new Promise((r) => setTimeout(r, 1800));
+                    // Demo-Daten — keine echte AI-Analyse im Onboarding
+                    const demo: ChartAnalysis = {
+                      asset: "BTCUSD",
+                      direction: "long",
+                      entry: 64320,
+                      stop_loss: 62800,
+                      take_profit: 67200,
+                      rr: 1.95,
+                      confidence: 0.72,
+                      reasoning: "Demo-Analyse: Preis hält sich über dem 200-MA mit steigendem Volumen. Widerstandsbereich wurde getestet. (Keine echten Marktdaten im Onboarding-Preview)",
+                    };
+                    setChartAnalysis(demo);
+                    setChartAsset(demo.asset ?? "");
+                    if (demo.direction === "long" || demo.direction === "short") setChartDirection(demo.direction);
+                    setChartEntry(demo.entry != null ? String(demo.entry) : "");
+                    setChartStopLoss(demo.stop_loss != null ? String(demo.stop_loss) : "");
+                    setChartTp(demo.take_profit != null ? String(demo.take_profit) : "");
+                    setChartRr(demo.rr != null ? String(demo.rr) : "");
+                    setChartStage("done");
                   }}
                 />
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
