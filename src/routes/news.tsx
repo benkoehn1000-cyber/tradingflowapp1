@@ -19,11 +19,12 @@ import { ProfileButton } from "@/components/ProfileButton";
 // Der Server lädt sie per Cronjob alle paar Minuten und Realtime pusht
 // Updates sofort an alle offenen Browser.
 async function fetchCalendarFromCache(): Promise<{ events: CalendarEvent[]; error: string | null; fetchedAt: string }> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("news_cache")
     .select("data, updated_at")
     .eq("key", "calendar")
     .maybeSingle();
+  if (error) throw error;
   const payload = (data?.data as { events?: CalendarEvent[]; error?: string | null } | null) ?? null;
   return {
     events: payload?.events ?? [],
@@ -33,13 +34,40 @@ async function fetchCalendarFromCache(): Promise<{ events: CalendarEvent[]; erro
 }
 
 async function fetchFeedFromCache(): Promise<{ items: NewsTweet[] }> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("news_cache")
     .select("data")
     .eq("key", "feed")
     .maybeSingle();
+  if (error) throw error;
   const payload = (data?.data as { items?: NewsTweet[] } | null) ?? null;
   return { items: payload?.items ?? [] };
+}
+
+function readStoredFeed(): { items: NewsTweet[] } | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const raw = localStorage.getItem("newsFeedCache");
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as { items?: NewsTweet[] };
+    return Array.isArray(parsed.items) && parsed.items.length > 0 ? { items: parsed.items } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readStoredCalendar(): { events: CalendarEvent[]; error: string | null; fetchedAt: string } | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const raw = localStorage.getItem("economicCalendarCache");
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as { events?: CalendarEvent[]; error?: string | null; fetchedAt?: string };
+    return Array.isArray(parsed.events) && parsed.events.length > 0
+      ? { events: parsed.events, error: parsed.error ?? null, fetchedAt: parsed.fetchedAt ?? new Date().toISOString() }
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const feedQueryOptions = {
@@ -196,8 +224,20 @@ function NewsPage() {
     return d;
   });
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
-  const feedQ = useQuery(feedQueryOptions);
+  const [activeTab, setActiveTab] = useState<"calendar" | "feed">("feed");
+  const feedQ = useQuery({ ...feedQueryOptions, initialData: readStoredFeed });
+
+  useEffect(() => {
+    if (data?.events?.length) {
+      try { localStorage.setItem("economicCalendarCache", JSON.stringify(data)); } catch {}
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (feedQ.data?.items?.length) {
+      try { localStorage.setItem("newsFeedCache", JSON.stringify(feedQ.data)); } catch {}
+    }
+  }, [feedQ.data]);
 
   // Load per-user prefs + markets from Supabase
   useEffect(() => {
