@@ -87,6 +87,7 @@ function OnboardingPage() {
 
   const [username, setUsername] = useState("");
   const [usernameChecking, setUsernameChecking] = useState(false);
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
 
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
@@ -143,7 +144,7 @@ function OnboardingPage() {
   const usernameValid = /^[a-z0-9_]{3,20}$/.test(username);
 
   const canNext = isUsernameStep
-    ? usernameValid && !usernameChecking
+    ? usernameValid && !usernameChecking && usernameAvailable !== false
     : isCountryStep
       ? !!country
       : isRateStep
@@ -267,7 +268,14 @@ function OnboardingPage() {
           .from("profiles")
           .update({ username: uname, display_name: uname })
           .eq("id", uid);
-        if (upErr) throw upErr;
+        if (upErr) {
+          if (upErr.code === "23505" || /duplicate|unique/i.test(upErr.message)) {
+            setUsernameAvailable(false);
+            toast.error("Username ist bereits vergeben");
+            return;
+          }
+          throw upErr;
+        }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Fehler");
         return;
@@ -291,6 +299,29 @@ function OnboardingPage() {
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
+
+  // Live username availability check (debounced)
+  useEffect(() => {
+    if (!isUsernameStep) return;
+    if (!usernameValid) {
+      setUsernameAvailable(null);
+      return;
+    }
+    let cancelled = false;
+    setUsernameChecking(true);
+    const t = setTimeout(async () => {
+      const uname = username.trim().toLowerCase();
+      const { data, error } = await supabase.rpc("username_available", { _username: uname });
+      if (cancelled) return;
+      setUsernameAvailable(error ? null : !!data);
+      setUsernameChecking(false);
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+      setUsernameChecking(false);
+    };
+  }, [username, usernameValid, isUsernameStep]);
 
   useEffect(() => {
     setCountryExpanded(false);
@@ -470,6 +501,23 @@ function OnboardingPage() {
                 {t("onboarding.username.invalid", {
                   defaultValue: "3–20 Zeichen, nur a–z, 0–9, _",
                 })}
+              </p>
+            )}
+            {usernameValid && usernameChecking && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {t("onboarding.username.checking", { defaultValue: "Verfügbarkeit wird geprüft…" })}
+              </p>
+            )}
+            {usernameValid && !usernameChecking && usernameAvailable === false && (
+              <p className="mt-2 text-xs text-destructive">
+                {t("onboarding.username.taken", {
+                  defaultValue: "Dieser Username ist bereits vergeben. Bitte wähle einen anderen.",
+                })}
+              </p>
+            )}
+            {usernameValid && !usernameChecking && usernameAvailable === true && (
+              <p className="mt-2 text-xs text-primary">
+                {t("onboarding.username.available", { defaultValue: "Username ist verfügbar" })}
               </p>
             )}
           </>
