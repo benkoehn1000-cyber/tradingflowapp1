@@ -95,7 +95,7 @@ export function useMyConversations() {
         if (otherIds.length > 0) {
           const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: otherIds });
           const profById: Record<string, Profile> = {};
-          (profs ?? []).forEach((p: Profile) => { profById[p.id] = p; });
+          ((profs ?? []) as unknown as Profile[]).forEach((p) => { profById[p.id] = p; });
           (dmMembers ?? []).forEach((m) => {
             if (m.user_id !== userId) otherProfileByConv[m.conversation_id] = profById[m.user_id] ?? null;
           });
