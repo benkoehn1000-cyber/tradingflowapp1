@@ -496,6 +496,23 @@ function OnboardingPage() {
                 })}
               </p>
             )}
+            {usernameValid && usernameChecking && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {t("onboarding.username.checking", { defaultValue: "Verfügbarkeit wird geprüft…" })}
+              </p>
+            )}
+            {usernameValid && !usernameChecking && usernameAvailable === false && (
+              <p className="mt-2 text-xs text-destructive">
+                {t("onboarding.username.taken", {
+                  defaultValue: "Dieser Username ist bereits vergeben. Bitte wähle einen anderen.",
+                })}
+              </p>
+            )}
+            {usernameValid && !usernameChecking && usernameAvailable === true && (
+              <p className="mt-2 text-xs text-primary">
+                {t("onboarding.username.available", { defaultValue: "Username ist verfügbar" })}
+              </p>
+            )}
           </>
         ) : isCountryStep ? (
           <>
