@@ -132,7 +132,27 @@ function liveUrlFor(title: string): string | null {
 
 function NewsPage() {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery(calendarQueryOptions);
+
+  // Realtime: sobald der Server-Cron neue Daten in news_cache schreibt,
+  // bekommen alle Browser sofort den frischen Stand — kein User-Refresh nötig.
+  useEffect(() => {
+    const ch = supabase
+      .channel("news_cache_changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "news_cache" },
+        (payload) => {
+          const key = (payload.new as { key?: string } | null)?.key;
+          if (key === "calendar") queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] });
+          if (key === "feed") queryClient.invalidateQueries({ queryKey: ["news-feed-cache"] });
+        },
+      )
+      .subscribe();
+    return () => { void supabase.removeChannel(ch); };
+  }, [queryClient]);
+
 
   const [userMarkets, setUserMarkets] = useState<string[]>([]);
   const [impactFilter, setImpactFilter] = useState<Set<string>>(new Set());
