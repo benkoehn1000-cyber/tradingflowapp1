@@ -144,7 +144,7 @@ function OnboardingPage() {
   const usernameValid = /^[a-z0-9_]{3,20}$/.test(username);
 
   const canNext = isUsernameStep
-    ? usernameValid && !usernameChecking
+    ? usernameValid && !usernameChecking && usernameAvailable !== false
     : isCountryStep
       ? !!country
       : isRateStep
