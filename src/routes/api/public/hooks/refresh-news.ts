@@ -16,6 +16,9 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
         // Calendar
         try {
           const cal = await fetchEconomicCalendarData();
+          if (cal.events.length === 0) {
+            results.calendar = { ok: false, count: 0, error: "No fresh calendar data; kept previous cache" };
+          } else {
           const { error } = await supabaseAdmin
             .from("news_cache")
             .upsert(
@@ -24,6 +27,7 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
             );
           if (error) throw error;
           results.calendar = { ok: true, count: cal.events.length };
+          }
         } catch (e) {
           results.calendar = { ok: false, error: e instanceof Error ? e.message : String(e) };
         }
@@ -31,6 +35,9 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
         // News Feed
         try {
           const feed = await fetchNewsFeedData();
+          if (feed.items.length === 0) {
+            results.feed = { ok: false, count: 0, error: "No fresh feed data; kept previous cache" };
+          } else {
           const { error } = await supabaseAdmin
             .from("news_cache")
             .upsert(
@@ -39,6 +46,7 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
             );
           if (error) throw error;
           results.feed = { ok: true, count: feed.items.length };
+          }
         } catch (e) {
           results.feed = { ok: false, error: e instanceof Error ? e.message : String(e) };
         }
