@@ -422,7 +422,7 @@ function SettingsPage() {
             }
           />
         </div>
-        {!emailVerified && (
+        {!emailVerified && twoFa && (
           <Button variant="outline" className="w-full" onClick={() => startOtp("verify_email")} disabled={otpSending}>
             {otpSending ? <Loader2 className="h-4 w-4 animate-spin" /> : t("settings.verifyEmail")}
           </Button>
