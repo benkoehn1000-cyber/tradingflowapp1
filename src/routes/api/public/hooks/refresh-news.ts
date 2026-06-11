@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getEconomicCalendar } from "@/lib/calendar.functions";
-import { getNewsFeed } from "@/lib/news-feed.functions";
+import { fetchEconomicCalendarData } from "@/lib/calendar.functions";
+import { fetchNewsFeedData } from "@/lib/news-feed.functions";
 
 // Cron-getriggerter Endpunkt: lädt News + Wirtschaftskalender und speichert
 // sie zentral in der news_cache-Tabelle, damit alle Nutzer dieselben Daten
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
 
         // Calendar
         try {
-          const cal = await getEconomicCalendar();
+          const cal = await fetchEconomicCalendarData();
           const { error } = await supabaseAdmin
             .from("news_cache")
             .upsert(
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
 
         // News Feed
         try {
-          const feed = await getNewsFeed();
+          const feed = await fetchNewsFeedData();
           const { error } = await supabaseAdmin
             .from("news_cache")
             .upsert(
