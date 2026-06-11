@@ -93,12 +93,9 @@ export function useMyConversations() {
           new Set((dmMembers ?? []).filter((m) => m.user_id !== userId).map((m) => m.user_id)),
         );
         if (otherIds.length > 0) {
-          const { data: profs } = await supabase
-            .from("profiles")
-            .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
-            .in("id", otherIds);
+          const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: otherIds });
           const profById: Record<string, Profile> = {};
-          (profs ?? []).forEach((p) => { profById[p.id] = p as Profile; });
+          (profs ?? []).forEach((p: Profile) => { profById[p.id] = p; });
           (dmMembers ?? []).forEach((m) => {
             if (m.user_id !== userId) otherProfileByConv[m.conversation_id] = profById[m.user_id] ?? null;
           });
