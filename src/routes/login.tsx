@@ -12,6 +12,20 @@ import logoAsset from "@/assets/logo.png.asset.json";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
 const LAST_ROUTE_KEY = "tj_last_route";
 
+function normalizeRedirectTarget(target: string | null) {
+  if (!target) return null;
+  let path = target;
+  try {
+    const url = new URL(target, window.location.origin);
+    if (url.origin !== window.location.origin) return null;
+    path = `${url.pathname}${url.search}${url.hash}`;
+  } catch {}
+  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/login") || path.includes("[object Object]")) {
+    return null;
+  }
+  return path;
+}
+
 function consumeRedirectTarget() {
   if (typeof window === "undefined") return "/journal";
   const read = (store: Storage) => {
@@ -23,11 +37,8 @@ function consumeRedirectTarget() {
       return null;
     }
   };
-  const target = read(sessionStorage) || read(localStorage) || localStorage.getItem(LAST_ROUTE_KEY);
-  if (!target || !target.startsWith("/") || target.startsWith("//") || target.startsWith("/login") || target.includes("[object Object]")) {
-    return "/journal";
-  }
-  return target;
+  const searchTarget = new URLSearchParams(window.location.search).get("redirect");
+  return normalizeRedirectTarget(searchTarget) || normalizeRedirectTarget(read(sessionStorage)) || normalizeRedirectTarget(read(localStorage)) || normalizeRedirectTarget(localStorage.getItem(LAST_ROUTE_KEY)) || "/journal";
 }
 
 function goAfterLogin(navigate: ReturnType<typeof useNavigate>) {
@@ -46,7 +57,12 @@ function preserveCurrentProtectedUrl() {
   } catch {}
 }
 
-export const Route = createFileRoute("/login")({ component: LoginPage });
+export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+  }),
+  component: LoginPage,
+});
 
 function LoginPage() {
   const { t } = useTranslation();

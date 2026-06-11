@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
@@ -23,15 +23,13 @@ function rememberAuthRedirect(pathname: string, search: string) {
   } catch {}
 }
 
+function loginHrefFor(location: { href?: string; pathname: string; searchStr?: string }) {
+  const target = location.href || `${location.pathname}${location.searchStr ?? ""}`;
+  return `/login?redirect=${encodeURIComponent(target)}`;
+}
+
 export const Route = createFileRoute("/_authenticated")({
-  beforeLoad: async ({ location }) => {
-    if (typeof window === "undefined") return;
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) {
-      rememberAuthRedirect(location.pathname, location.searchStr ?? "");
-      throw redirect({ to: "/login" });
-    }
-  },
+  ssr: false,
   component: AuthLayout,
 });
 
@@ -48,25 +46,28 @@ function AuthLayout() {
     let cancelled = false;
     (async () => {
       const { data: sess } = await supabase.auth.getSession();
-      if (sess.session) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("onboarding_completed, country")
-          .eq("id", sess.session.user.id)
-          .maybeSingle();
-        if (cancelled) return;
-        const done = profile?.onboarding_completed ?? false;
-        // Sync language from country if no manual override saved yet
-        try {
-          const override = typeof window !== "undefined" ? window.localStorage.getItem("app.language") : null;
-          if (!override && profile?.country) {
-            setAppLanguage(langForCountry(profile.country));
-          }
-        } catch {}
-        setNeedsOnboarding(!done);
-        if (!done && !isOnboarding) {
-          navigate({ to: "/onboarding" });
+      if (!sess.session) {
+        rememberAuthRedirect(location.pathname, location.searchStr ?? "");
+        navigate({ href: loginHrefFor(location), replace: true });
+        return;
+      }
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("onboarding_completed, country")
+        .eq("id", sess.session.user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      const done = profile?.onboarding_completed ?? false;
+      // Sync language from country if no manual override saved yet
+      try {
+        const override = typeof window !== "undefined" ? window.localStorage.getItem("app.language") : null;
+        if (!override && profile?.country) {
+          setAppLanguage(langForCountry(profile.country));
         }
+      } catch {}
+      setNeedsOnboarding(!done);
+      if (!done && !isOnboarding) {
+        navigate({ to: "/onboarding" });
       }
       if (!cancelled) setReady(true);
     })();

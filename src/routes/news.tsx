@@ -33,7 +33,7 @@ const calendarQueryOptions = {
 };
 
 
-export const Route = createFileRoute("/_authenticated/news")({
+export const Route = createFileRoute("/news")({
   component: NewsPage,
   loader: ({ context }) => {
     // Warm the cache without blocking direct browser opens. If an upstream feed
