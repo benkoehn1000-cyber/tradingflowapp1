@@ -72,10 +72,14 @@ function NewTradePage() {
       const path = `${userData.user.id}/${Date.now()}-${f.name.replace(/[^a-z0-9.]/gi, "_")}`;
       const { error: upErr } = await supabase.storage.from("trade-charts").upload(path, f);
       if (upErr) throw upErr;
-      const { data: pub } = supabase.storage.from("trade-charts").getPublicUrl(path);
-      setImageUrl(pub.publicUrl);
+      // trade-charts is a private bucket — use a long-lived signed URL
+      const { data: signed, error: signErr } = await supabase.storage
+        .from("trade-charts")
+        .createSignedUrl(path, 60 * 60 * 24 * 365 * 10); // 10 years
+      if (signErr || !signed) throw signErr ?? new Error("Failed to sign URL");
+      setImageUrl(signed.signedUrl);
       setStage("analyzing");
-      const result = (await analyze({ data: { imageUrl: pub.publicUrl } })) as Analysis;
+      const result = (await analyze({ data: { imageUrl: signed.signedUrl } })) as Analysis;
       setAnalysis(result);
       setAsset(result.asset ?? "");
       if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
@@ -114,7 +118,15 @@ function NewTradePage() {
       toast.error(`Voice memo (${kind}) konnte nicht gespeichert werden`);
       return null;
     }
-    return supabase.storage.from("trade-audio").getPublicUrl(path).data.publicUrl;
+    // trade-audio is a private bucket — use a long-lived signed URL
+    const { data: signed, error: signErr } = await supabase.storage
+      .from("trade-audio")
+      .createSignedUrl(path, 60 * 60 * 24 * 365 * 10); // 10 years
+    if (signErr || !signed) {
+      console.error("Voice memo sign failed:", signErr);
+      return null;
+    }
+    return signed.signedUrl;
   };
 
   const handleSave = async () => {
