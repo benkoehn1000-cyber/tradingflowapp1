@@ -797,13 +797,8 @@ function DashboardPage() {
               onClick={async () => {
                 setUnlockLoading(true);
                 try {
-                  const { data: u } = await supabase.auth.getUser();
-                  if (!u.user) { toast.error("Please sign in first"); return; }
-                  const { error } = await supabase
-                    .from("profiles")
-                    .update({ account_limit: 20 })
-                    .eq("id", u.user.id);
-                  if (error) throw error;
+                  const { unlockAccountSlots } = await import("@/lib/accounts.functions");
+                  await unlockAccountSlots();
                   toast.success("Unlocked! You can now create more accounts.");
                   setUnlockOpen(false);
                   queryClient.invalidateQueries({ queryKey: ["profile"] });
