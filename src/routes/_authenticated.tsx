@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated")({
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
       rememberAuthRedirect(location.pathname, location.searchStr ?? "");
-      throw redirect({ to: "/login" });
+      throw redirect({ to: "/login", search: { redirect: location.href } });
     }
   },
   component: AuthLayout,
