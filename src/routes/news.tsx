@@ -37,6 +37,7 @@ const calendarQueryOptions = {
 
 
 export const Route = createFileRoute("/news")({
+  ssr: false,
   component: NewsPage,
   loader: ({ context }) => {
     // Warm the cache without blocking direct browser opens. If an upstream feed
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/news")({
     void context.queryClient.prefetchQuery(feedQueryOptions);
   },
 });
+
 
 const IMPACT_FILTERS: { key: "High" | "Medium" | "Low"; label: string }[] = [
   { key: "High", label: "High" },
