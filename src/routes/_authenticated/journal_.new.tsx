@@ -118,7 +118,15 @@ function NewTradePage() {
       toast.error(`Voice memo (${kind}) konnte nicht gespeichert werden`);
       return null;
     }
-    return supabase.storage.from("trade-audio").getPublicUrl(path).data.publicUrl;
+    // trade-audio is a private bucket — use a long-lived signed URL
+    const { data: signed, error: signErr } = await supabase.storage
+      .from("trade-audio")
+      .createSignedUrl(path, 60 * 60 * 24 * 365 * 10); // 10 years
+    if (signErr || !signed) {
+      console.error("Voice memo sign failed:", signErr);
+      return null;
+    }
+    return signed.signedUrl;
   };
 
   const handleSave = async () => {
