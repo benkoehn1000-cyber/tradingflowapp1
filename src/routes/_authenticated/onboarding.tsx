@@ -348,7 +348,7 @@ function OnboardingPage() {
   }, []);
 
   if (showPaywall) {
-    return <HardPaywall onSubscribed={() => navigate({ to: "/dashboard" })} />;
+    return <HardPaywall completeOnboardingOnSubscribe onSubscribed={() => navigate({ to: "/dashboard" })} />;
   }
 
   if (finalizing) {
