@@ -23,13 +23,18 @@ function rememberAuthRedirect(pathname: string, search: string) {
   } catch {}
 }
 
+function loginHrefFor(location: { href?: string; pathname: string; searchStr?: string }) {
+  const target = location.href || `${location.pathname}${location.searchStr ?? ""}`;
+  return `/login?redirect=${encodeURIComponent(target)}`;
+}
+
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
       rememberAuthRedirect(location.pathname, location.searchStr ?? "");
-      throw redirect({ to: "/login", search: { redirect: location.href } });
+      throw redirect({ href: loginHrefFor(location) });
     }
   },
   component: AuthLayout,
@@ -50,7 +55,7 @@ function AuthLayout() {
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session) {
         rememberAuthRedirect(location.pathname, location.searchStr ?? "");
-        navigate({ to: "/login", search: { redirect: `${location.pathname}${location.searchStr ?? ""}` }, replace: true });
+        navigate({ href: loginHrefFor(location), replace: true });
         return;
       }
       const { data: profile } = await supabase
