@@ -12,6 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
 import { getNewsFeed, type NewsTweet } from "@/lib/news-feed.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { BottomNav } from "@/components/BottomNav";
+import { ProfileButton } from "@/components/ProfileButton";
+
 
 const feedQueryOptions = {
   queryKey: ["news-feed"] as const,
