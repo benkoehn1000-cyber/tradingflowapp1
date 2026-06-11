@@ -35,8 +35,13 @@ const calendarQueryOptions = {
 
 export const Route = createFileRoute("/_authenticated/news")({
   component: NewsPage,
-  loader: ({ context }) => {
-    void context.queryClient.prefetchQuery(calendarQueryOptions);
+  loader: async ({ context }) => {
+    // Prefetch in parallel; never throw out of the loader so a flaky upstream
+    // (CDN rate-limit, RSS hiccup) doesn't blank the page on a fresh open.
+    await Promise.allSettled([
+      context.queryClient.ensureQueryData(calendarQueryOptions),
+      context.queryClient.ensureQueryData(feedQueryOptions),
+    ]);
   },
 });
 
@@ -147,7 +152,7 @@ function NewsPage() {
   });
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
-  const feedQ = useQuery({ ...feedQueryOptions, enabled: activeTab === "feed" });
+  const feedQ = useQuery(feedQueryOptions);
 
   // Load per-user prefs + markets from Supabase
   useEffect(() => {
