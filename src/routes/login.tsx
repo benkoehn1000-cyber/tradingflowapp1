@@ -36,6 +36,16 @@ function goAfterLogin(navigate: ReturnType<typeof useNavigate>) {
   else navigate({ href: target });
 }
 
+function preserveCurrentProtectedUrl() {
+  if (typeof window === "undefined") return;
+  const target = `${window.location.pathname}${window.location.search}`;
+  if (!target.startsWith("/") || target.startsWith("//") || target.startsWith("/login") || target === "/") return;
+  try {
+    sessionStorage.setItem(AUTH_REDIRECT_KEY, target);
+    localStorage.setItem(AUTH_REDIRECT_KEY, target);
+  } catch {}
+}
+
 export const Route = createFileRoute("/login")({ component: LoginPage });
 
 function LoginPage() {
@@ -52,6 +62,7 @@ function LoginPage() {
   const [otpLoading, setOtpLoading] = useState(false);
 
   useEffect(() => {
+    preserveCurrentProtectedUrl();
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) goAfterLogin(navigate);
     });
