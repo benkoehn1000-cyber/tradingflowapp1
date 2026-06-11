@@ -161,7 +161,7 @@ function liveUrlFor(title: string): string | null {
 function NewsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, error } = useQuery(calendarQueryOptions);
+  const { data, isLoading, error } = useQuery({ ...calendarQueryOptions, initialData: readStoredCalendar });
 
   // Realtime: sobald der Server-Cron neue Daten in news_cache schreibt,
   // bekommen alle Browser sofort den frischen Stand — kein User-Refresh nötig.
