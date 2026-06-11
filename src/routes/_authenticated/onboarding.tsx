@@ -293,6 +293,29 @@ function OnboardingPage() {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }, [step]);
 
+  // Live username availability check (debounced)
+  useEffect(() => {
+    if (!isUsernameStep) return;
+    if (!usernameValid) {
+      setUsernameAvailable(null);
+      return;
+    }
+    let cancelled = false;
+    setUsernameChecking(true);
+    const t = setTimeout(async () => {
+      const uname = username.trim().toLowerCase();
+      const { data, error } = await supabase.rpc("username_available", { _username: uname });
+      if (cancelled) return;
+      setUsernameAvailable(error ? null : !!data);
+      setUsernameChecking(false);
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+      setUsernameChecking(false);
+    };
+  }, [username, usernameValid, isUsernameStep]);
+
   useEffect(() => {
     setCountryExpanded(false);
   }, [step]);
