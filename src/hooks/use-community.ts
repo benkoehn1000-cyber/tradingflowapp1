@@ -235,11 +235,8 @@ export function useProfilesByIds(ids: string[]) {
     queryKey: ["community", "profiles", ids.sort().join(",")],
     enabled: ids.length > 0,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
-        .in("id", ids);
-      return (data ?? []) as Profile[];
+      const { data } = await supabase.rpc("get_public_profiles", { _ids: ids });
+      return ((data ?? []) as unknown as Profile[]);
     },
   });
 }
