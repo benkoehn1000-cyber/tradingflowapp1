@@ -627,12 +627,17 @@ function OnboardingPage() {
         ) : isChartStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
-              {t("onboarding.chart.title", { defaultValue: "Lade deinen ersten Chart hoch" })}
+              {t("onboarding.chart.title", { defaultValue: "Teste dein Journal" })}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("onboarding.chart.subtitle", {
                 defaultValue:
-                  "Optional: Sieh wie die AI deinen Trade analysiert. Nichts wird gespeichert — nur eine Vorschau.",
+                  "Optional: Lade einen Chart hoch und sieh, wie die AI analysiert.",
+              })}
+            </p>
+            <p className="mt-2 rounded-xl border border-dashed border-border/60 bg-secondary/20 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+              {t("onboarding.chart.disclaimer", {
+                defaultValue: "Hinweis: Diese Ansicht enthält keine echten Marktdaten. Die AI-Analyse funktioniert hier nur als Vorschau und ersetzt keine professionelle Beratung.",
               })}
             </p>
 
