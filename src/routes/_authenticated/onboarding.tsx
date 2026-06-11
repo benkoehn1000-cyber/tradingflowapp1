@@ -855,7 +855,7 @@ function OnboardingPage() {
             )}
 
             <div className="mt-7 space-y-2.5">
-              {current.options.map((opt, i) => {
+              {current.options.slice(0, 4).map((opt, i) => {
                 const label = t(`onboarding.q.${current.key}.${opt}` as any);
                 const active = selected.includes(opt);
                 return (
