@@ -147,7 +147,11 @@ async function fetchFeed(url: string): Promise<CalendarEvent[]> {
   return events;
 }
 
-export const getEconomicCalendar = createServerFn({ method: "GET" }).handler(async () => {
+export async function fetchEconomicCalendarData(): Promise<{
+  events: CalendarEvent[];
+  error: string | null;
+  fetchedAt: string;
+}> {
   try {
     // Parallel fetch — each has its own retry + stale cache fallback
     const results = await Promise.all(FEEDS.map((u) => fetchFeed(u)));
@@ -178,12 +182,6 @@ export const getEconomicCalendar = createServerFn({ method: "GET" }).handler(asy
       })
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
-    setResponseHeaders(
-      new Headers({
-        // Short edge cache; client will also refetch on its own interval
-        "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
-      }),
-    );
     return { events, error: null as string | null, fetchedAt: new Date().toISOString() };
   } catch (e) {
     return {
@@ -192,4 +190,14 @@ export const getEconomicCalendar = createServerFn({ method: "GET" }).handler(asy
       fetchedAt: new Date().toISOString(),
     };
   }
+}
+
+export const getEconomicCalendar = createServerFn({ method: "GET" }).handler(async () => {
+  setResponseHeaders(
+    new Headers({
+      // Short edge cache; client will also refetch on its own interval
+      "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
+    }),
+  );
+  return fetchEconomicCalendarData();
 });

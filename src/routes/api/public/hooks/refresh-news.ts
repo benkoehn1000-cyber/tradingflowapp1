@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getEconomicCalendar } from "@/lib/calendar.functions";
-import { getNewsFeed } from "@/lib/news-feed.functions";
+import { fetchEconomicCalendarData } from "@/lib/calendar.functions";
+import { fetchNewsFeedData } from "@/lib/news-feed.functions";
 
 // Cron-getriggerter Endpunkt: lädt News + Wirtschaftskalender und speichert
 // sie zentral in der news_cache-Tabelle, damit alle Nutzer dieselben Daten
@@ -15,7 +15,10 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
 
         // Calendar
         try {
-          const cal = await getEconomicCalendar();
+          const cal = await fetchEconomicCalendarData();
+          if (cal.events.length === 0) {
+            results.calendar = { ok: false, count: 0, error: "No fresh calendar data; kept previous cache" };
+          } else {
           const { error } = await supabaseAdmin
             .from("news_cache")
             .upsert(
@@ -24,13 +27,17 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
             );
           if (error) throw error;
           results.calendar = { ok: true, count: cal.events.length };
+          }
         } catch (e) {
           results.calendar = { ok: false, error: e instanceof Error ? e.message : String(e) };
         }
 
         // News Feed
         try {
-          const feed = await getNewsFeed();
+          const feed = await fetchNewsFeedData();
+          if (feed.items.length === 0) {
+            results.feed = { ok: false, count: 0, error: "No fresh feed data; kept previous cache" };
+          } else {
           const { error } = await supabaseAdmin
             .from("news_cache")
             .upsert(
@@ -39,6 +46,7 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
             );
           if (error) throw error;
           results.feed = { ok: true, count: feed.items.length };
+          }
         } catch (e) {
           results.feed = { ok: false, error: e instanceof Error ? e.message : String(e) };
         }

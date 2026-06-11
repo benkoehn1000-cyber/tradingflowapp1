@@ -128,11 +128,7 @@ async function fetchOgImage(url: string): Promise<string | null> {
   }
 }
 
-export const getNewsFeed = createServerFn({ method: "GET" }).handler(async () => {
-  setResponseHeaders({
-    "cache-control": "public, max-age=120, s-maxage=120",
-  });
-
+export async function fetchNewsFeedData(): Promise<{ items: NewsTweet[] }> {
   const all: NewsTweet[] = [];
   await Promise.all(
     FEEDS.map(async (f) => {
@@ -160,4 +156,12 @@ export const getNewsFeed = createServerFn({ method: "GET" }).handler(async () =>
   );
 
   return { items };
+}
+
+export const getNewsFeed = createServerFn({ method: "GET" }).handler(async () => {
+  setResponseHeaders({
+    "cache-control": "public, max-age=120, s-maxage=120",
+  });
+
+  return fetchNewsFeedData();
 });
