@@ -541,48 +541,25 @@ export type Database = {
       }
     }
     Views: {
-      public_profiles: {
-        Row: {
-          avatar_url: string | null
-          created_at: string | null
-          display_name: string | null
-          id: string | null
-          is_online: boolean | null
-          last_seen: string | null
-          subscription_tier: string | null
-          updated_at: string | null
-          username: string | null
-        }
-        Insert: {
-          avatar_url?: string | null
-          created_at?: string | null
-          display_name?: string | null
-          id?: string | null
-          is_online?: boolean | null
-          last_seen?: string | null
-          subscription_tier?: string | null
-          updated_at?: string | null
-          username?: string | null
-        }
-        Update: {
-          avatar_url?: string | null
-          created_at?: string | null
-          display_name?: string | null
-          id?: string | null
-          is_online?: boolean | null
-          last_seen?: string | null
-          subscription_tier?: string | null
-          updated_at?: string | null
-          username?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       contains_banned_word: { Args: { _text: string }; Returns: boolean }
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
       conv_write_policy: { Args: { _conv: string }; Returns: string }
       delete_my_account: { Args: never; Returns: undefined }
+      get_public_profiles: {
+        Args: { _ids: string[] }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          id: string
+          is_online: boolean
+          last_seen: string
+          subscription_tier: string
+          username: string
+        }[]
+      }
       is_conv_admin: {
         Args: { _conv: string; _user: string }
         Returns: boolean
@@ -595,6 +572,18 @@ export type Database = {
       is_conv_muted: {
         Args: { _conv: string; _user: string }
         Returns: boolean
+      }
+      search_public_profiles: {
+        Args: { _exclude: string; _q: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          id: string
+          is_online: boolean
+          last_seen: string
+          subscription_tier: string
+          username: string
+        }[]
       }
       transfer_group_ownership: {
         Args: { _conv: string; _new_owner: string }
