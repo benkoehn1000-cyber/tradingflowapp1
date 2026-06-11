@@ -302,13 +302,8 @@ export async function findOrCreateDM(currentUserId: string, otherUserId: string)
 
 export async function searchUsers(q: string, currentUserId: string): Promise<Profile[]> {
   if (!q.trim()) return [];
-  const { data } = await supabase
-    .from("profiles")
-    .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
-    .or(`display_name.ilike.%${q}%,username.ilike.%${q}%`)
-    .neq("id", currentUserId)
-    .limit(20);
-  return (data ?? []) as Profile[];
+  const { data } = await supabase.rpc("search_public_profiles", { _q: q, _exclude: currentUserId });
+  return ((data ?? []) as unknown as Profile[]);
 }
 
 export async function searchPublicGroups(q: string) {
