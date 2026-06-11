@@ -9,28 +9,52 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
-import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
-import { getNewsFeed, type NewsTweet } from "@/lib/news-feed.functions";
+import type { CalendarEvent } from "@/lib/calendar.functions";
+import type { NewsTweet } from "@/lib/news-feed.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileButton } from "@/components/ProfileButton";
 
+// Zentraler Cache: alle Nutzer lesen dieselben Daten direkt aus der DB.
+// Der Server lädt sie per Cronjob alle paar Minuten und Realtime pusht
+// Updates sofort an alle offenen Browser.
+async function fetchCalendarFromCache(): Promise<{ events: CalendarEvent[]; error: string | null; fetchedAt: string }> {
+  const { data } = await supabase
+    .from("news_cache")
+    .select("data, updated_at")
+    .eq("key", "calendar")
+    .maybeSingle();
+  const payload = (data?.data as { events?: CalendarEvent[]; error?: string | null } | null) ?? null;
+  return {
+    events: payload?.events ?? [],
+    error: payload?.error ?? null,
+    fetchedAt: data?.updated_at ?? new Date().toISOString(),
+  };
+}
+
+async function fetchFeedFromCache(): Promise<{ items: NewsTweet[] }> {
+  const { data } = await supabase
+    .from("news_cache")
+    .select("data")
+    .eq("key", "feed")
+    .maybeSingle();
+  const payload = (data?.data as { items?: NewsTweet[] } | null) ?? null;
+  return { items: payload?.items ?? [] };
+}
 
 const feedQueryOptions = {
-  queryKey: ["news-feed"] as const,
-  queryFn: () => getNewsFeed(),
+  queryKey: ["news-feed-cache"] as const,
+  queryFn: fetchFeedFromCache,
   staleTime: 60 * 1000,
   gcTime: 10 * 60 * 1000,
-  refetchInterval: 2 * 60 * 1000,
   refetchOnWindowFocus: true,
 };
 
 const calendarQueryOptions = {
-  queryKey: ["economic-calendar"] as const,
-  queryFn: () => getEconomicCalendar(),
-  staleTime: 5 * 60 * 1000, // 5 min — upstream CDN rate-limits worker IPs
-  gcTime: 60 * 60 * 1000, // 1 h
-  refetchInterval: 5 * 60 * 1000, // refresh every 5 min in background
+  queryKey: ["economic-calendar-cache"] as const,
+  queryFn: fetchCalendarFromCache,
+  staleTime: 60 * 1000,
+  gcTime: 60 * 60 * 1000,
   refetchOnWindowFocus: true,
   refetchOnReconnect: true,
 };
@@ -40,8 +64,6 @@ export const Route = createFileRoute("/news")({
   ssr: false,
   component: NewsPage,
   loader: ({ context }) => {
-    // Warm the cache without blocking direct browser opens. If an upstream feed
-    // is slow, the page still renders and the in-page loaders handle it.
     void context.queryClient.prefetchQuery(calendarQueryOptions);
     void context.queryClient.prefetchQuery(feedQueryOptions);
   },

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
           const { error } = await supabaseAdmin
             .from("news_cache")
             .upsert(
-              { key: "calendar", data: cal as unknown as object, updated_at: new Date().toISOString() },
+              { key: "calendar", data: cal as never, updated_at: new Date().toISOString() },
               { onConflict: "key" },
             );
           if (error) throw error;
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/api/public/hooks/refresh-news")({
           const { error } = await supabaseAdmin
             .from("news_cache")
             .upsert(
-              { key: "feed", data: feed as unknown as object, updated_at: new Date().toISOString() },
+              { key: "feed", data: feed as never, updated_at: new Date().toISOString() },
               { onConflict: "key" },
             );
           if (error) throw error;
