@@ -268,7 +268,14 @@ function OnboardingPage() {
           .from("profiles")
           .update({ username: uname, display_name: uname })
           .eq("id", uid);
-        if (upErr) throw upErr;
+        if (upErr) {
+          if (upErr.code === "23505" || /duplicate|unique/i.test(upErr.message)) {
+            setUsernameAvailable(false);
+            toast.error("Username ist bereits vergeben");
+            return;
+          }
+          throw upErr;
+        }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Fehler");
         return;
