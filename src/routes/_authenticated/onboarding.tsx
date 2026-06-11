@@ -53,14 +53,16 @@ const QUESTIONS: Question[] = [
   { key: "identity", section: "4", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
 ];
 
-// Step layout: [0]=Username, [1]=Country, [2]=Rate, [3..Q+2]=Questions, [Q+3]=Chart, [Q+4]=Goal
+// Step layout: [0]=Username, [1]=Country, [2]=Rate, [3..7]=Questions 0-4, [8]=Chart, [9..10]=Questions 5-6, [11]=Goal
 const USERNAME_STEP = 0;
 const COUNTRY_STEP = 1;
 const RATE_STEP = 2;
 const FIRST_QUESTION_STEP = 3;
-const CHART_STEP = FIRST_QUESTION_STEP + QUESTIONS.length;
-const GOAL_STEP = CHART_STEP + 1;
-const TOTAL_STEPS = GOAL_STEP + 1;
+const QUESTIONS_BEFORE_CHART = 5;
+const CHART_STEP = FIRST_QUESTION_STEP + QUESTIONS_BEFORE_CHART; // 8
+const SECOND_QUESTION_STEP = CHART_STEP + 1; // 9
+const GOAL_STEP = SECOND_QUESTION_STEP + (QUESTIONS.length - QUESTIONS_BEFORE_CHART); // 11
+const TOTAL_STEPS = GOAL_STEP + 1; // 12
 
 const BUILD_STEPS = [
   { key: "s1", icon: Brain, ms: 1800 },
@@ -126,7 +128,12 @@ function OnboardingPage() {
   const isRateStep = step === RATE_STEP;
   const isChartStep = step === CHART_STEP;
   const isGoalStep = step === GOAL_STEP;
-  const currentQuestionIndex = step - FIRST_QUESTION_STEP;
+  const currentQuestionIndex =
+    step >= FIRST_QUESTION_STEP && step < CHART_STEP
+      ? step - FIRST_QUESTION_STEP
+      : step >= SECOND_QUESTION_STEP && step < GOAL_STEP
+        ? step - SECOND_QUESTION_STEP + QUESTIONS_BEFORE_CHART
+        : -1;
   const current =
     !isUsernameStep && !isCountryStep && !isRateStep && !isChartStep && !isGoalStep
       ? QUESTIONS[currentQuestionIndex]
@@ -620,12 +627,17 @@ function OnboardingPage() {
         ) : isChartStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
-              {t("onboarding.chart.title", { defaultValue: "Lade deinen ersten Chart hoch" })}
+              {t("onboarding.chart.title", { defaultValue: "Teste dein Journal" })}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("onboarding.chart.subtitle", {
                 defaultValue:
-                  "Optional: Sieh wie die AI deinen Trade analysiert. Nichts wird gespeichert — nur eine Vorschau.",
+                  "Optional: Lade einen Chart hoch und sieh, wie die AI analysiert.",
+              })}
+            </p>
+            <p className="mt-2 rounded-xl border border-dashed border-border/60 bg-secondary/20 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+              {t("onboarding.chart.disclaimer", {
+                defaultValue: "Hinweis: Diese Ansicht enthält keine echten Marktdaten. Die AI-Analyse funktioniert hier nur als Vorschau und ersetzt keine professionelle Beratung.",
               })}
             </p>
 
