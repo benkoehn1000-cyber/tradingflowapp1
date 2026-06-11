@@ -649,8 +649,12 @@ function NewsPage() {
           : "Feed via ForexLive · Informational use only"}
       </p>
     </div>
+      <BottomNav />
+      <ProfileButton />
+    </div>
   );
 }
+
 
 function HolidayBanner({ weekday, holidays }: { weekday: string; holidays: CalendarEvent[] }) {
   const countries = Array.from(new Set(holidays.map((h) => h.country)));
