@@ -87,6 +87,7 @@ function OnboardingPage() {
 
   const [username, setUsername] = useState("");
   const [usernameChecking, setUsernameChecking] = useState(false);
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
 
   const [goalText, setGoalText] = useState("");
   const [goalDays, setGoalDays] = useState(30);
