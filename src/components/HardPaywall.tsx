@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -14,11 +15,13 @@ import {
 } from "lucide-react";
 
 type Props = {
-  onSubscribed?: () => void;
+  onSubscribed?: () => void | Promise<void>;
   showSignOut?: boolean;
+  completeOnboardingOnSubscribe?: boolean;
 };
 
-export function HardPaywall({ onSubscribed, showSignOut = true }: Props) {
+export function HardPaywall({ onSubscribed, showSignOut = true, completeOnboardingOnSubscribe = false }: Props) {
+  const queryClient = useQueryClient();
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
   const [loading, setLoading] = useState(false);
 
@@ -32,17 +35,22 @@ export function HardPaywall({ onSubscribed, showSignOut = true }: Props) {
   ];
 
   const subscribe = async () => {
+    if (loading) return;
     setLoading(true);
     try {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("profiles")
-        .update({ subscription_tier: "pro" })
+        .update({
+          subscription_tier: "pro",
+          ...(completeOnboardingOnSubscribe ? { onboarding_completed: true } : {}),
+        })
         .eq("id", u.user.id);
       if (error) throw error;
+      await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Trading Flow Pro");
-      onSubscribed?.();
+      await onSubscribed?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Subscription failed");
     } finally {
