@@ -49,8 +49,8 @@ function AuthLayout() {
     (async () => {
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session) {
-        rememberAuthRedirect(location.pathname, location.search);
-        navigate({ to: "/login", search: { redirect: `${location.pathname}${location.search}` }, replace: true });
+        rememberAuthRedirect(location.pathname, location.searchStr ?? "");
+        navigate({ to: "/login", search: { redirect: `${location.pathname}${location.searchStr ?? ""}` }, replace: true });
         return;
       }
       const { data: profile } = await supabase
