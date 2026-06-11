@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
@@ -30,13 +30,6 @@ function loginHrefFor(location: { href?: string; pathname: string; searchStr?: s
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async ({ location }) => {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) {
-      rememberAuthRedirect(location.pathname, location.searchStr ?? "");
-      throw redirect({ href: loginHrefFor(location) });
-    }
-  },
   component: AuthLayout,
 });
 
