@@ -93,12 +93,9 @@ export function useMyConversations() {
           new Set((dmMembers ?? []).filter((m) => m.user_id !== userId).map((m) => m.user_id)),
         );
         if (otherIds.length > 0) {
-          const { data: profs } = await supabase
-            .from("profiles")
-            .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
-            .in("id", otherIds);
+          const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: otherIds });
           const profById: Record<string, Profile> = {};
-          (profs ?? []).forEach((p) => { profById[p.id] = p as Profile; });
+          ((profs ?? []) as unknown as Profile[]).forEach((p) => { profById[p.id] = p; });
           (dmMembers ?? []).forEach((m) => {
             if (m.user_id !== userId) otherProfileByConv[m.conversation_id] = profById[m.user_id] ?? null;
           });
@@ -225,12 +222,9 @@ export function useMembers(conversationId: string | undefined) {
         .eq("conversation_id", conversationId!);
       const ids = (mems ?? []).map((m) => m.user_id);
       if (ids.length === 0) return [];
-      const { data: profs } = await supabase
-        .from("profiles")
-        .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
-        .in("id", ids);
+      const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: ids });
       const profMap: Record<string, Profile> = {};
-      (profs ?? []).forEach((p) => { profMap[p.id] = p as Profile; });
+      ((profs ?? []) as unknown as Profile[]).forEach((p) => { profMap[p.id] = p; });
       return (mems ?? []).map((m) => ({ ...(m as Member), profile: profMap[m.user_id] ?? null }));
     },
   });
@@ -241,11 +235,8 @@ export function useProfilesByIds(ids: string[]) {
     queryKey: ["community", "profiles", ids.sort().join(",")],
     enabled: ids.length > 0,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
-        .in("id", ids);
-      return (data ?? []) as Profile[];
+      const { data } = await supabase.rpc("get_public_profiles", { _ids: ids });
+      return ((data ?? []) as unknown as Profile[]);
     },
   });
 }
@@ -311,13 +302,8 @@ export async function findOrCreateDM(currentUserId: string, otherUserId: string)
 
 export async function searchUsers(q: string, currentUserId: string): Promise<Profile[]> {
   if (!q.trim()) return [];
-  const { data } = await supabase
-    .from("profiles")
-    .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
-    .or(`display_name.ilike.%${q}%,username.ilike.%${q}%`)
-    .neq("id", currentUserId)
-    .limit(20);
-  return (data ?? []) as Profile[];
+  const { data } = await supabase.rpc("search_public_profiles", { _q: q, _exclude: currentUserId });
+  return ((data ?? []) as unknown as Profile[]);
 }
 
 export async function searchPublicGroups(q: string) {

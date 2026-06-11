@@ -548,6 +548,18 @@ export type Database = {
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
       conv_write_policy: { Args: { _conv: string }; Returns: string }
       delete_my_account: { Args: never; Returns: undefined }
+      get_public_profiles: {
+        Args: { _ids: string[] }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          id: string
+          is_online: boolean
+          last_seen: string
+          subscription_tier: string
+          username: string
+        }[]
+      }
       is_conv_admin: {
         Args: { _conv: string; _user: string }
         Returns: boolean
@@ -560,6 +572,18 @@ export type Database = {
       is_conv_muted: {
         Args: { _conv: string; _user: string }
         Returns: boolean
+      }
+      search_public_profiles: {
+        Args: { _exclude: string; _q: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          id: string
+          is_online: boolean
+          last_seen: string
+          subscription_tier: string
+          username: string
+        }[]
       }
       transfer_group_ownership: {
         Args: { _conv: string; _new_owner: string }
