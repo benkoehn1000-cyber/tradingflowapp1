@@ -293,7 +293,9 @@ function NewsPage() {
   }
 
   return (
+    <div className="min-h-screen-safe pb-28 md:pb-8 md:pl-64">
     <div className="px-5 pt-14 pb-32">
+
       {/* Header */}
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
