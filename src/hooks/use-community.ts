@@ -222,12 +222,9 @@ export function useMembers(conversationId: string | undefined) {
         .eq("conversation_id", conversationId!);
       const ids = (mems ?? []).map((m) => m.user_id);
       if (ids.length === 0) return [];
-      const { data: profs } = await supabase
-        .from("profiles")
-        .select("id,display_name,username,avatar_url,is_online,last_seen,subscription_tier")
-        .in("id", ids);
+      const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: ids });
       const profMap: Record<string, Profile> = {};
-      (profs ?? []).forEach((p) => { profMap[p.id] = p as Profile; });
+      ((profs ?? []) as unknown as Profile[]).forEach((p) => { profMap[p.id] = p; });
       return (mems ?? []).map((m) => ({ ...(m as Member), profile: profMap[m.user_id] ?? null }));
     },
   });
