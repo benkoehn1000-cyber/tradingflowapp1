@@ -12,6 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { getEconomicCalendar, type CalendarEvent } from "@/lib/calendar.functions";
 import { getNewsFeed, type NewsTweet } from "@/lib/news-feed.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { BottomNav } from "@/components/BottomNav";
+import { ProfileButton } from "@/components/ProfileButton";
+
 
 const feedQueryOptions = {
   queryKey: ["news-feed"] as const,
@@ -293,7 +296,9 @@ function NewsPage() {
   }
 
   return (
+    <div className="min-h-screen-safe pb-28 md:pb-8 md:pl-64">
     <div className="px-5 pt-14 pb-32">
+
       {/* Header */}
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
@@ -647,8 +652,12 @@ function NewsPage() {
           : "Feed via ForexLive · Informational use only"}
       </p>
     </div>
+      <BottomNav />
+      <ProfileButton />
+    </div>
   );
 }
+
 
 function HolidayBanner({ weekday, holidays }: { weekday: string; holidays: CalendarEvent[] }) {
   const countries = Array.from(new Set(holidays.map((h) => h.country)));
