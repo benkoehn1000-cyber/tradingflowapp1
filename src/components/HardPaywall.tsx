@@ -42,11 +42,11 @@ export function HardPaywall({ onSubscribed, showSignOut = true, completeOnboardi
       if (!u.user) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("profiles")
-        .update({
+        .upsert({
+          id: u.user.id,
           subscription_tier: "pro",
           ...(completeOnboardingOnSubscribe ? { onboarding_completed: true } : {}),
-        })
-        .eq("id", u.user.id);
+        }, { onConflict: "id" });
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Trading Flow Pro");

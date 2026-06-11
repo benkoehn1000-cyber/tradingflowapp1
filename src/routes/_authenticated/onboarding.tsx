@@ -224,12 +224,12 @@ function OnboardingPage() {
 
       const { error: pErr } = await supabase
         .from("profiles")
-        .update({
+        .upsert({
+          id: uid,
           onboarding_completed: true,
           onboarding_data: answers,
           country: country ?? undefined,
-        })
-        .eq("id", uid);
+        }, { onConflict: "id" });
       if (pErr) throw pErr;
 
       const { error: gErr } = await supabase
@@ -266,8 +266,7 @@ function OnboardingPage() {
         if (!uid) throw new Error("Not authenticated");
         const { error: upErr } = await supabase
           .from("profiles")
-          .update({ username: uname, display_name: uname })
-          .eq("id", uid);
+          .upsert({ id: uid, username: uname, display_name: uname }, { onConflict: "id" });
         if (upErr) {
           if (upErr.code === "23505" || /duplicate|unique/i.test(upErr.message)) {
             setUsernameAvailable(false);
