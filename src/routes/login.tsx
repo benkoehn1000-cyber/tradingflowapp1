@@ -9,6 +9,33 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { Button } from "@/components/ui/button";
 import logoAsset from "@/assets/logo.png.asset.json";
 
+const AUTH_REDIRECT_KEY = "tj_auth_redirect";
+const LAST_ROUTE_KEY = "tj_last_route";
+
+function consumeRedirectTarget() {
+  if (typeof window === "undefined") return "/journal";
+  const read = (store: Storage) => {
+    try {
+      const target = store.getItem(AUTH_REDIRECT_KEY);
+      store.removeItem(AUTH_REDIRECT_KEY);
+      return target;
+    } catch {
+      return null;
+    }
+  };
+  const target = read(sessionStorage) || read(localStorage) || localStorage.getItem(LAST_ROUTE_KEY);
+  if (!target || !target.startsWith("/") || target.startsWith("//") || target.startsWith("/login") || target.includes("[object Object]")) {
+    return "/journal";
+  }
+  return target;
+}
+
+function goAfterLogin(navigate: ReturnType<typeof useNavigate>) {
+  const target = consumeRedirectTarget();
+  if (target === "/journal") navigate({ to: "/journal" });
+  else navigate({ href: target });
+}
+
 export const Route = createFileRoute("/login")({ component: LoginPage });
 
 function LoginPage() {
@@ -26,7 +53,7 @@ function LoginPage() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/journal" });
+      if (data.session) goAfterLogin(navigate);
     });
   }, [navigate]);
 
@@ -69,7 +96,7 @@ function LoginPage() {
           }
         }
       }
-      navigate({ to: "/journal" });
+      goAfterLogin(navigate);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error");
     } finally {
@@ -88,7 +115,7 @@ function LoginPage() {
     setOtpLoading(false);
     if (error) return toast.error("Ungültiger Code");
     setTwoFaEmail(null);
-    navigate({ to: "/journal" });
+    goAfterLogin(navigate);
   };
 
   const resend2fa = async () => {
@@ -111,7 +138,7 @@ function LoginPage() {
       setLoading(false);
       return;
     }
-    if (!res.redirected) navigate({ to: "/journal" });
+    if (!res.redirected) goAfterLogin(navigate);
   };
   const handleGoogle = () => handleOAuth("google");
   const handleApple = () => handleOAuth("apple");
