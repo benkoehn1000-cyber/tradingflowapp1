@@ -26,7 +26,7 @@ export function NewFeedNotifier() {
           const items = ((payload.new as { data?: { items?: NewsTweet[] } } | null)?.data?.items) ?? [];
           const top = items[0];
           if (!top) return;
-          const topId = String(top.id ?? top.url ?? top.text ?? "");
+          const topId = String(top.id ?? top.link ?? top.title ?? "");
           // First event after mount: just remember the baseline; don't toast.
           if (!initializedRef.current) {
             initializedRef.current = true;
@@ -42,7 +42,7 @@ export function NewFeedNotifier() {
             return;
           }
 
-          const preview = (top.text ?? "").slice(0, 80);
+          const preview = (top.title ?? top.summary ?? "").slice(0, 80);
           toast.info("Neuer News-Feed", {
             description: preview || "Tippe, um den neuen Beitrag zu öffnen.",
             action: {
