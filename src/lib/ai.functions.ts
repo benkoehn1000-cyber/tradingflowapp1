@@ -35,18 +35,20 @@ export const analyzeChart = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ imageUrl: z.string().url() }).parse(d))
   .handler(async ({ data }) => {
-    const system = `You are an experienced trading analyst. Analyze the chart screenshot and extract ONLY the trade data visible in the chart. Reply with valid JSON in exactly this shape:
+    const system = `You are an experienced trading analyst. First decide whether the uploaded image is a readable trading chart. Reply with valid JSON in exactly this shape:
 {
-  "asset": string,                // e.g. "NASDAQ", "BTCUSD", "EURUSD"
+  "chart_detected": boolean,       // true ONLY if the image clearly shows a trading chart with readable price data
+  "unreadable_reason": string,     // if chart_detected is false: short reason ("no_chart" | "blurry" | "low_quality" | "numbers_unreadable")
+  "asset": string,                 // e.g. "NASDAQ", "BTCUSD", "EURUSD"
   "direction": "long" | "short",
   "entry": number,
   "stop_loss": number,
-  "take_profit": number,          // the first/main TP
-  "rr": number,                   // Risk/Reward to the main TP
-  "confidence": number,           // 0-1
-  "reasoning": string             // 1-2 sentence rationale
+  "take_profit": number,           // the first/main TP
+  "rr": number,                    // Risk/Reward to the main TP
+  "confidence": number,            // 0-1
+  "reasoning": string              // 1-2 sentence rationale
 }
-If a value is not clearly visible, omit the field. Do NOT guess outcome (Win/Loss), strategy, emotion, notes or tags — the user does that themselves.`;
+If the image is not a trading chart, or is too blurry / low quality to read the numbers reliably, set chart_detected=false, fill unreadable_reason, and omit asset/direction/entry/stop_loss/take_profit/rr. If a single value is not clearly visible, omit just that field. Do NOT guess outcome (Win/Loss), strategy, emotion, notes or tags — the user does that themselves.`;
     const raw = await callLovableAI({
       model: "google/gemini-2.5-flash",
       response_format: { type: "json_object" },
@@ -64,7 +66,7 @@ If a value is not clearly visible, omit the field. Do NOT guess outcome (Win/Los
     try {
       return JSON.parse(raw);
     } catch {
-      return { reasoning: raw, asset: null, direction: null };
+      return { chart_detected: false, unreadable_reason: "parse_error", reasoning: raw, asset: null, direction: null };
     }
   });
 
