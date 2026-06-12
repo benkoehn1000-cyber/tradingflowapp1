@@ -218,6 +218,23 @@ function NewTradePage() {
     setPreviewUrl(null);
     setImageUrl(null);
     setAnalysis(null);
+    setNoDataReason(null);
+  };
+
+  const continueWithoutData = () => {
+    const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    setTitle(`Trade ${dateStr}`);
+    setNoDataReason(null);
+    setStage("done");
+  };
+
+  const retakePhoto = () => {
+    setPreviewUrl(null);
+    setImageUrl(null);
+    setAnalysis(null);
+    setNoDataReason(null);
+    setStage("capture");
+    setTimeout(() => cameraInputRef.current?.click(), 100);
   };
 
   return (
