@@ -18,7 +18,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         unstyled: false,
         classNames: {
           toast:
-            "group toast pointer-events-auto !w-screen !max-w-none !min-h-0 !h-auto !items-center !justify-center !rounded-t-none !rounded-b-2xl !border-0 !border-b !border-border/60 !bg-card/95 !text-foreground !backdrop-blur-xl !shadow-lg !px-5 !pb-3",
+            "group toast pointer-events-auto !w-screen !max-w-none !min-h-0 !h-auto !items-center !justify-center !rounded-t-none !rounded-b-2xl !border-0 !border-b !border-white/10 !bg-zinc-950/90 !text-foreground !backdrop-blur-xl !shadow-lg !px-5 !pb-3",
           title:
             "!text-sm !font-semibold !leading-snug !whitespace-normal !break-words !text-center",
           description:
@@ -29,13 +29,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
           cancelButton:
             "!rounded-full !bg-white/10 !text-current !px-3 !py-1 !text-xs",
           success:
-            "!bg-emerald-600/95 !text-white !border-emerald-700/60 [&_[data-icon]]:!text-white",
+            "!ring-2 !ring-emerald-500/60 !shadow-[0_0_20px_rgba(16,185,129,0.35)] !text-emerald-50 [&_[data-icon]]:!text-emerald-300",
           error:
-            "!bg-red-600/95 !text-white !border-red-700/60 [&_[data-icon]]:!text-white",
+            "!ring-2 !ring-red-500/60 !shadow-[0_0_20px_rgba(239,68,68,0.35)] !text-red-50 [&_[data-icon]]:!text-red-300",
           warning:
-            "!bg-yellow-500/95 !text-black !border-yellow-600/60 [&_[data-icon]]:!text-black",
+            "!ring-2 !ring-yellow-500/60 !shadow-[0_0_20px_rgba(234,179,8,0.35)] !text-yellow-50 [&_[data-icon]]:!text-yellow-300",
           info:
-            "!bg-yellow-500/95 !text-black !border-yellow-600/60 [&_[data-icon]]:!text-black",
+            "!ring-2 !ring-amber-500/60 !shadow-[0_0_20px_rgba(245,158,11,0.35)] !text-amber-50 [&_[data-icon]]:!text-amber-300",
         },
       }}
       {...props}
