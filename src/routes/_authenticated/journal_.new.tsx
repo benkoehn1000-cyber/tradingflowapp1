@@ -23,7 +23,7 @@ type Analysis = {
   reasoning?: string;
 };
 
-type Stage = "capture" | "uploading" | "analyzing" | "done";
+type Stage = "capture" | "uploading" | "analyzing" | "no_data" | "done";
 
 function NewTradePage() {
   const navigate = useNavigate();
