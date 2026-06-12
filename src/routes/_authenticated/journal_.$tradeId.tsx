@@ -570,11 +570,11 @@ function TradeDetailPage() {
 
       {shareOpen && (
         <div
-          className="fixed inset-0 z-[110] flex items-end justify-center bg-background/80 backdrop-blur-sm animate-fade-in sm:items-center overflow-y-auto"
+          className="fixed inset-0 z-[110] flex items-start justify-center bg-background/80 backdrop-blur-sm animate-fade-in overflow-y-auto overscroll-contain"
           onClick={() => setShareOpen(false)}
         >
           <div
-            className="w-full max-w-sm p-3 pb-6 animate-slide-in-bottom"
+            className="w-full max-w-sm p-3 pb-10 my-auto animate-slide-in-bottom"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="overflow-hidden rounded-3xl border border-border/40 bg-card/95 backdrop-blur-xl p-5">
