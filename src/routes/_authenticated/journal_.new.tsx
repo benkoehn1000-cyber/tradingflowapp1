@@ -11,6 +11,8 @@ import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
 type Analysis = {
+  chart_detected?: boolean;
+  unreadable_reason?: string;
   asset?: string;
   direction?: "long" | "short";
   entry?: number;
@@ -80,6 +82,22 @@ function NewTradePage() {
       setImageUrl(signed.signedUrl);
       setStage("analyzing");
       const result = (await analyze({ data: { imageUrl: signed.signedUrl } })) as Analysis;
+
+      // No chart detected or image unreadable → ask user for a new image
+      const hasUsableData =
+        result.asset || result.direction || result.entry != null || result.stop_loss != null || result.take_profit != null;
+      if (result.chart_detected === false || !hasUsableData) {
+        const reason = result.unreadable_reason ?? "";
+        const msg =
+          reason === "blurry" || reason === "low_quality" || reason === "numbers_unreadable"
+            ? "Bild zu unscharf — Zahlen nicht lesbar. Bitte ein neues Bild hochladen."
+            : "Kein Chart erkannt. Bitte ein neues Chart-Bild hochladen.";
+        toast.error(msg);
+        setStage("capture");
+        setPreviewUrl(null);
+        return;
+      }
+
       setAnalysis(result);
       setAsset(result.asset ?? "");
       if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
