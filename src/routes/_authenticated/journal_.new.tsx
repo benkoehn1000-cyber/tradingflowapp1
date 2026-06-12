@@ -95,9 +95,7 @@ function NewTradePage() {
             : "Keine Trade-Informationen erkannt.";
         setNoDataReason(msg);
         setAnalysis(result);
-        setStage("done");
-        const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-        setTitle(`Trade ${dateStr}`);
+        setStage("no_data");
         return;
       }
 
