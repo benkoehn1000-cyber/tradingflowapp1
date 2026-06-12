@@ -247,6 +247,7 @@ function NewTradePage() {
         {stage === "capture" && "Take a photo — AI extracts the trade data"}
         {stage === "uploading" && "Uploading image…"}
         {stage === "analyzing" && "AI is analyzing your chart…"}
+        {stage === "no_data" && "Keine Daten erkannt — bitte wählen"}
         {stage === "done" && "Review data, add tags & strategy"}
       </p>
 
