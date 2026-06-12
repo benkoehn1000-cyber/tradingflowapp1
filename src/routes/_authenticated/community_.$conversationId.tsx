@@ -308,6 +308,9 @@ function ConversationView() {
                                     direction={t.direction}
                                     pnl={t.pnl}
                                     tradedAt={t.traded_at}
+                                    entry={t.entry}
+                                    takeProfit={t.take_profit ?? t.take_profits?.[0]}
+                                    username={t.shared_by ?? t.username}
                                     imageUrl={m.image_url}
                                     width={240}
                                     onImageClick={m.image_url ? () => setZoomImg(m.image_url!) : undefined}

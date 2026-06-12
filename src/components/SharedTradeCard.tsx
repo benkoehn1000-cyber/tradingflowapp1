@@ -1,6 +1,5 @@
-import { format } from "date-fns";
-import { BarChart3, TrendingDown, TrendingUp } from "lucide-react";
 import type { MouseEvent } from "react";
+import logoAsset from "@/assets/logo.png.asset.json";
 
 type SharedTradeCardProps = {
   asset?: string | null;
@@ -14,69 +13,47 @@ type SharedTradeCardProps = {
   rr?: number | null;
   strategy?: string | null;
   takeProfit?: number | null;
+  entry?: number | null;
+  username?: string | null;
+  leverage?: number | null;
 };
 
-const getTone = (pnl?: number | null) => {
-  if (pnl == null || Number.isNaN(pnl)) {
-    return {
-      border: "rgba(148, 163, 184, 0.38)",
-      glow: "rgba(148, 163, 184, 0.10)",
-      cornerGlow: "rgba(59, 130, 246, 0.10)",
-      soft: "rgba(255, 255, 255, 0.05)",
-      text: "#e5e7eb",
-      badgeBg: "rgba(148, 163, 184, 0.08)",
-    };
-  }
+const APP_NAME = "Trading Flow";
+const APP_TAG = "App Store";
 
-  if (pnl >= 0) {
-    return {
-      border: "rgba(34, 197, 94, 0.60)",
-      glow: "rgba(34, 197, 94, 0.10)",
-      cornerGlow: "rgba(34, 197, 94, 0.08)",
-      soft: "rgba(34, 197, 94, 0.12)",
-      text: "#4ade80",
-      badgeBg: "rgba(34, 197, 94, 0.10)",
-    };
-  }
-
-  return {
-    border: "rgba(251, 113, 133, 0.56)",
-    glow: "rgba(244, 63, 94, 0.08)",
-    cornerGlow: "rgba(251, 113, 133, 0.06)",
-    soft: "rgba(251, 113, 133, 0.12)",
-    text: "#fda4af",
-    badgeBg: "rgba(244, 63, 94, 0.10)",
-  };
+const formatPrice = (n: number) => {
+  const abs = Math.abs(n);
+  const digits = abs >= 1000 ? 2 : abs >= 1 ? 4 : 5;
+  return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 };
 
 export function SharedTradeCard({
   asset,
   direction,
   pnl,
-  tradedAt,
   imageUrl,
   width = 360,
   imageCrossOrigin,
   onImageClick,
-  rr,
-  strategy,
+  entry,
   takeProfit,
+  username,
+  leverage,
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
-  const tone = getTone(numericPnl);
-  const dateLabel = tradedAt ? format(new Date(tradedAt), "MMM d, yyyy") : null;
+  const isLong = direction === "long";
+
+  const profitColor = positive ? "#34d399" : positive === false ? "#fb7185" : "#e5e7eb";
+  const dirColor = isLong ? "#34d399" : "#fb7185";
+  const handle = (username || "trader").replace(/^@/, "");
+
   const handleImageClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!onImageClick) return;
     event.preventDefault();
     event.stopPropagation();
     onImageClick(event);
   };
-  const secondaryFact = takeProfit != null && Number.isFinite(Number(takeProfit))
-    ? { label: "TP", value: String(Number(takeProfit)), numeric: true }
-    : strategy?.trim()
-      ? { label: "Setup", value: strategy.trim(), numeric: false }
-      : null;
 
   return (
     <div
@@ -84,190 +61,228 @@ export function SharedTradeCard({
         width,
         position: "relative",
         overflow: "hidden",
-        borderRadius: 20,
-        padding: "28px 20px 24px",
-        background: "linear-gradient(180deg, rgba(10,10,10,0.98) 0%, rgba(12,18,28,0.98) 100%)",
+        borderRadius: 22,
+        aspectRatio: "9 / 13",
+        background: "#050505",
         color: "#fafafa",
         fontFamily: "system-ui, -apple-system, sans-serif",
-        border: `1px solid ${tone.border}`,
-        boxShadow: `0 0 0 1px ${tone.soft}, 0 16px 40px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.05)`,
+        border: "1px solid rgba(255,255,255,0.06)",
+        boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
+        display: "flex",
+        flexDirection: "column",
       }}
     >
+      {/* Blurred chart background */}
+      {imageUrl && (
+        <div
+          onClick={handleImageClick}
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            cursor: onImageClick ? "zoom-in" : "default",
+          }}
+        >
+          <img
+            src={imageUrl}
+            alt=""
+            crossOrigin={imageCrossOrigin}
+            style={{
+              position: "absolute",
+              inset: "-6%",
+              width: "112%",
+              height: "112%",
+              objectFit: "cover",
+              filter: "blur(14px) saturate(1.1) brightness(0.55)",
+              opacity: 0.55,
+            }}
+          />
+          {/* Vignette so edges blend into card */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "radial-gradient(120% 80% at 50% 40%, transparent 0%, rgba(5,5,5,0.55) 60%, rgba(5,5,5,0.95) 100%)",
+            }}
+          />
+          {/* Bottom fade */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(180deg, rgba(5,5,5,0.4) 0%, rgba(5,5,5,0.1) 35%, rgba(5,5,5,0.85) 100%)",
+            }}
+          />
+        </div>
+      )}
+
+      {/* Watermark username */}
       <div
         aria-hidden
         style={{
           position: "absolute",
           inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
           pointerEvents: "none",
-          background: `radial-gradient(circle at top right, ${tone.cornerGlow} 0%, transparent 30%), radial-gradient(circle at bottom left, ${tone.glow} 0%, transparent 28%)`,
+          overflow: "hidden",
         }}
-      />
+      >
+        <span
+          style={{
+            fontSize: 72,
+            fontWeight: 900,
+            letterSpacing: 8,
+            textTransform: "uppercase",
+            color: "rgba(255,255,255,0.045)",
+            transform: "rotate(-22deg)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          @{handle} · @{handle}
+        </span>
+      </div>
 
-      <div style={{ position: "relative" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: 1, opacity: 0.74 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            <BarChart3 size={12} /> Trade
-          </span>
-          {dateLabel && <span>{dateLabel}</span>}
-        </div>
+      {/* Top username (replaces Bybit wordmark) */}
+      <div
+        style={{
+          position: "relative",
+          padding: "18px 20px 0",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        <img src={logoAsset.url} alt="" style={{ width: 22, height: 22, objectFit: "contain" }} />
+        <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
+          @{handle}
+        </span>
+      </div>
 
-        <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.1 }}>{asset ?? "Trade"}</span>
-          {direction && (() => {
-            const isLong = direction === "long";
-            const dirBorder = isLong ? "rgba(34, 197, 94, 0.60)" : "rgba(251, 113, 133, 0.56)";
-            const dirBg = isLong ? "rgba(34, 197, 94, 0.10)" : "rgba(244, 63, 94, 0.10)";
-            const dirText = isLong ? "#4ade80" : "#fda4af";
-            return (
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  padding: "3px 8px",
-                  borderRadius: 999,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
-                  border: `1px solid ${dirBorder}`,
-                  background: dirBg,
-                  color: dirText,
-                }}
-              >
-                {isLong ? "Long" : "Short"}
-              </span>
-            );
-          })()}
-        </div>
-
-        {imageUrl && (
-          <div
-            onClick={handleImageClick}
-            style={{
-              marginTop: 14,
-              cursor: onImageClick ? "zoom-in" : "default",
-            }}
-          >
-            <img
-              src={imageUrl}
-              alt="Shared trade image"
-              crossOrigin={imageCrossOrigin}
+      {/* Main content */}
+      <div style={{ position: "relative", padding: "22px 20px 18px", flex: 1, display: "flex", flexDirection: "column" }}>
+        {/* Asset + direction */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.05 }}>{asset ?? "Trade"}</span>
+          {direction && (
+            <span
               style={{
-                width: "100%",
-                aspectRatio: "16 / 9",
-                objectFit: "cover",
-                borderRadius: 14,
-                display: "block",
-                border: "1px solid rgba(255,255,255,0.08)",
+                padding: "4px 9px",
+                borderRadius: 6,
+                fontSize: 12,
+                fontWeight: 700,
+                color: dirColor,
+                background: `${dirColor}1a`,
+                border: `1px solid ${dirColor}55`,
+                textTransform: "capitalize",
+                whiteSpace: "nowrap",
               }}
-            />
+            >
+              {direction}{leverage ? ` ${leverage}x` : ""}
+            </span>
+          )}
+        </div>
+
+        {/* PnL */}
+        {numericPnl != null && (
+          <div style={{ marginTop: 18 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
+              Profit
+            </div>
+            <div
+              style={{
+                marginTop: 4,
+                fontSize: 42,
+                fontWeight: 800,
+                color: profitColor,
+                lineHeight: 1.05,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {positive ? "+" : ""}
+              {numericPnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+            </div>
           </div>
         )}
 
-        {(rr != null || secondaryFact || numericPnl != null) && (
-          <div style={{ marginTop: 16 }}>
-            {(rr != null || secondaryFact) && (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: rr != null && secondaryFact ? "1fr 1px 1fr" : "1fr",
-                  alignItems: "stretch",
-                  gap: 0,
-                  padding: "10px 6px",
-                  borderRadius: 16,
-                  background: "linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 100%)",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                }}
-              >
-                {rr != null && Number.isFinite(Number(rr)) && (
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 3,
-                      padding: "2px 8px",
-                    }}
-                  >
-                    <span style={{ opacity: 0.5, fontSize: 9.5, letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 700 }}>
-                      Risk · Reward
-                    </span>
-                    <span style={{ fontSize: 15, fontWeight: 700, color: "#fafafa", fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>
-                      {Number(rr).toFixed(2)}
-                    </span>
-                  </div>
-                )}
-                {rr != null && secondaryFact && (
-                  <div style={{ width: 1, background: "rgba(255,255,255,0.08)" }} />
-                )}
-                {secondaryFact && (
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 3,
-                      padding: "2px 8px",
-                      minWidth: 0,
-                    }}
-                  >
-                    <span style={{ opacity: 0.5, fontSize: 9.5, letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 700 }}>
-                      {secondaryFact.label === "TP" ? "Take Profit" : secondaryFact.label}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 15,
-                        fontWeight: 700,
-                        color: "#fafafa",
-                        fontVariantNumeric: secondaryFact.numeric ? "tabular-nums" : undefined,
-                        lineHeight: 1,
-                        maxWidth: "100%",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
-                      {secondaryFact.value}
-                    </span>
-                  </div>
-                )}
+        {/* Entry / Exit */}
+        <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 14, maxWidth: "60%" }}>
+          {entry != null && Number.isFinite(Number(entry)) && (
+            <div>
+              <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55, textTransform: "none" }}>Entry Price</div>
+              <div style={{ marginTop: 2, fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                {formatPrice(Number(entry))}
               </div>
-            )}
-            {numericPnl != null && (
-              <div
-                style={{
-                  marginTop: rr != null || secondaryFact ? 14 : 0,
-                  display: "flex",
-                  justifyContent: "center",
-                }}
-              >
-                <div
-                  style={{
-                    minWidth: 172,
-                    padding: "14px 20px 16px",
-                    borderRadius: 18,
-                    background: "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.015) 100%)",
-                    border: `1px solid ${tone.border}`,
-                    boxShadow: `0 0 0 1px ${tone.soft}, 0 12px 28px rgba(0,0,0,0.24)`,
-                    textAlign: "center",
-                  }}
-                >
-                  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.1, textTransform: "uppercase", opacity: 0.58 }}>
-                    P&amp;L
-                  </div>
-                  <div style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 8 }}>
-                    {positive ? <TrendingUp size={19} color={tone.text} /> : <TrendingDown size={19} color={tone.text} />}
-                    <span style={{ fontSize: 27, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", color: tone.text }}>
-                      {positive ? "+" : ""}{numericPnl.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
+            </div>
+          )}
+          {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
+            <div>
+              <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55 }}>Exit Price</div>
+              <div style={{ marginTop: 2, fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                {formatPrice(Number(takeProfit))}
               </div>
-            )}
+            </div>
+          )}
+        </div>
+
+        {/* Logo (where rocket sits in reference) */}
+        <img
+          src={logoAsset.url}
+          alt=""
+          style={{
+            position: "absolute",
+            right: 14,
+            bottom: 28,
+            width: "44%",
+            maxWidth: 180,
+            height: "auto",
+            objectFit: "contain",
+            opacity: 0.95,
+            filter: "drop-shadow(0 12px 30px rgba(94,234,212,0.35))",
+            pointerEvents: "none",
+          }}
+        />
+      </div>
+
+      {/* Bottom CTA strip */}
+      <div
+        style={{
+          position: "relative",
+          margin: "0 12px 12px",
+          padding: "14px 14px",
+          borderRadius: 16,
+          background: "rgba(255,255,255,0.94)",
+          color: "#0a0a0a",
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+        }}
+      >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 12, fontWeight: 500, color: "#3f3f46", lineHeight: 1.25 }}>
+            If you want to journal your own trades.
           </div>
-        )}
+          <div style={{ marginTop: 4, fontSize: 14, fontWeight: 800, color: "#0a0a0a", letterSpacing: 0.1 }}>
+            {APP_TAG}: {APP_NAME}
+          </div>
+        </div>
+        <div
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 14,
+            background: "#0a0a0a",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          <img src={logoAsset.url} alt={APP_NAME} style={{ width: 38, height: 38, objectFit: "contain" }} />
+        </div>
       </div>
     </div>
   );
