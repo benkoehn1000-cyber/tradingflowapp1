@@ -296,6 +296,22 @@ function NewTradePage() {
         </div>
       )}
 
+      {stage === "no_data" && (
+        <div className="mt-3 space-y-3">
+          <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            {noDataReason ?? "Keine Trade-Informationen erkannt."}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={retakePhoto} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
+              <Camera className="h-4 w-4" /> Neues Foto
+            </button>
+            <button onClick={continueWithoutData} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
+              Weiter ohne Infos
+            </button>
+          </div>
+        </div>
+      )}
+
       {stage === "done" && (
         <>
           {/* AI-extracted data */}
