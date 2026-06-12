@@ -4,9 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
-import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check, RotateCcw, Plus, X } from "lucide-react";
+import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check, RotateCcw, Plus, X, AlertCircle } from "lucide-react";
 import { VoiceNote } from "@/components/VoiceNote";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { ProjectBanner } from "@/components/ui/project-banner";
 
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
@@ -297,21 +299,31 @@ function NewTradePage() {
         </div>
       )}
 
-      {stage === "no_data" && (
-        <div className="mt-3 space-y-3">
-          <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-            {noDataReason ?? "Keine Trade-Informationen erkannt."}
+      <Dialog open={stage === "no_data"} onOpenChange={(open) => { if (!open) reset(); }}>
+        <DialogContent className="max-w-sm rounded-3xl p-5">
+          <div className="flex flex-col items-center text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+              <AlertCircle className="h-6 w-6 text-red-600" />
+            </div>
+            <h2 className="text-lg font-bold">Keine Daten erkannt</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {noDataReason ?? "Keine Trade-Informationen erkannt."}
+            </p>
+            <div className="mt-4 flex justify-center">
+              <ProjectBanner variant="error" label={noDataReason ?? "Keine Trade-Informationen erkannt."} />
+            </div>
+            <div className="mt-5 grid w-full grid-cols-1 gap-2">
+              <button onClick={retakePhoto} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
+                <Camera className="h-4 w-4" /> Neues Foto
+              </button>
+              <button onClick={continueWithoutData} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
+                Weiter ohne Infos
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button onClick={retakePhoto} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
-              <Camera className="h-4 w-4" /> Neues Foto
-            </button>
-            <button onClick={continueWithoutData} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
-              Weiter ohne Infos
-            </button>
-          </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
+
 
       {stage === "done" && (
         <>
