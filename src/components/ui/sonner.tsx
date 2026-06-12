@@ -23,11 +23,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
         unstyled: true,
         classNames: {
           toast:
-            "pointer-events-auto mx-auto flex w-auto max-w-[95vw] items-center gap-2 rounded-full p-1 pr-4 shadow-sm",
+            "pointer-events-auto mx-auto flex w-auto max-w-[95vw] flex-row items-center gap-2 rounded-full p-1 pr-4 shadow-sm [&>[data-content]]:flex [&>[data-content]]:flex-row [&>[data-content]]:items-center [&>[data-content]]:gap-2 [&>[data-content]]:min-w-0",
+          content: "flex flex-row items-center gap-2 min-w-0",
           title: "text-sm font-medium whitespace-nowrap",
           description: "text-xs opacity-80 whitespace-nowrap",
-          icon: "flex items-center",
-          actionButton: "whitespace-nowrap",
+          icon: "flex items-center shrink-0",
+          actionButton: "!whitespace-nowrap shrink-0 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold",
+          cancelButton: "!whitespace-nowrap shrink-0 rounded-full bg-white/50 px-3 py-1 text-xs font-semibold",
           info: "!bg-sky-100/90 [&_[data-title]]:!text-sky-700 [&_[data-description]]:!text-sky-700/80",
           warning: "!bg-amber-100/90 [&_[data-title]]:!text-amber-800 [&_[data-description]]:!text-amber-800/80",
           error: "!bg-red-100/90 [&_[data-title]]:!text-red-700 [&_[data-description]]:!text-red-700/80",
