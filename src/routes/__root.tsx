@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { NewFeedNotifier } from "@/components/NewFeedNotifier";
 import "@/i18n";
 
 function NotFoundComponent() {
@@ -138,6 +139,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthSync />
+      <NewFeedNotifier />
       <Outlet />
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
