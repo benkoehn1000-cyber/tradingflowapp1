@@ -130,6 +130,11 @@ function AuthSync() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    import("@/lib/register-sw").then(({ registerSW }) => registerSW());
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <AuthSync />
