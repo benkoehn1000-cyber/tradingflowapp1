@@ -29,13 +29,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
           cancelButton:
             "!rounded-full !bg-white/10 !text-current !px-3 !py-1 !text-xs",
           success:
-            "!ring-2 !ring-emerald-500/60 !shadow-[0_0_20px_rgba(16,185,129,0.35)] !text-emerald-50 [&_[data-icon]]:!text-emerald-300",
+            "!shadow-[0_0_40px_12px_rgba(16,185,129,0.55),0_0_80px_24px_rgba(16,185,129,0.3)] !text-emerald-50 [&_[data-icon]]:!text-emerald-300",
           error:
-            "!ring-2 !ring-red-500/60 !shadow-[0_0_20px_rgba(239,68,68,0.35)] !text-red-50 [&_[data-icon]]:!text-red-300",
+            "!shadow-[0_0_40px_12px_rgba(239,68,68,0.6),0_0_80px_24px_rgba(239,68,68,0.35)] !text-red-50 [&_[data-icon]]:!text-red-300",
           warning:
-            "!ring-2 !ring-yellow-500/60 !shadow-[0_0_20px_rgba(234,179,8,0.35)] !text-yellow-50 [&_[data-icon]]:!text-yellow-300",
+            "!shadow-[0_0_40px_12px_rgba(234,179,8,0.55),0_0_80px_24px_rgba(234,179,8,0.3)] !text-yellow-50 [&_[data-icon]]:!text-yellow-300",
           info:
-            "!ring-2 !ring-amber-500/60 !shadow-[0_0_20px_rgba(245,158,11,0.35)] !text-amber-50 [&_[data-icon]]:!text-amber-300",
+            "!shadow-[0_0_40px_12px_rgba(245,158,11,0.55),0_0_80px_24px_rgba(245,158,11,0.3)] !text-amber-50 [&_[data-icon]]:!text-amber-300",
         },
       }}
       {...props}
