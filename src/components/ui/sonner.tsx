@@ -1,4 +1,5 @@
-import { Toaster as Sonner } from "sonner";
+import { Toaster as Sonner, toast as sonnerToast } from "sonner";
+import { ArrowUpRight } from "lucide-react";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
@@ -7,40 +8,88 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       className="toaster group"
       position="top-center"
-      offset="0px"
-      mobileOffset="0px"
-      style={
-        {
-          "--width": "100vw",
-        } as React.CSSProperties
-      }
       toastOptions={{
-        unstyled: false,
+        unstyled: true,
         classNames: {
           toast:
-            "group toast pointer-events-auto !w-screen !max-w-none !min-h-0 !h-auto !items-center !justify-center !rounded-t-none !rounded-b-2xl !border-0 !border-b !border-white/10 !bg-zinc-950/90 !text-foreground !backdrop-blur-xl !shadow-lg !px-5 !pb-3",
-          title:
-            "!text-sm !font-semibold !leading-snug !whitespace-normal !break-words !text-center",
-          description:
-            "!text-xs !opacity-90 !leading-snug !whitespace-normal !break-words !text-center",
-          content: "!flex-1 !min-w-0 !flex !flex-col !items-center !justify-center",
-          actionButton:
-            "!rounded-full !bg-white/20 !text-current !px-3 !py-1 !text-xs !font-semibold",
-          cancelButton:
-            "!rounded-full !bg-white/10 !text-current !px-3 !py-1 !text-xs",
-          success:
-            "!shadow-[0_0_40px_12px_rgba(16,185,129,0.55),0_0_80px_24px_rgba(16,185,129,0.3)] !text-emerald-50 [&_[data-icon]]:!text-emerald-300",
-          error:
-            "!shadow-[0_0_40px_12px_rgba(239,68,68,0.6),0_0_80px_24px_rgba(239,68,68,0.35)] !text-red-50 [&_[data-icon]]:!text-red-300",
-          warning:
-            "!shadow-[0_0_40px_12px_rgba(234,179,8,0.55),0_0_80px_24px_rgba(234,179,8,0.3)] !text-yellow-50 [&_[data-icon]]:!text-yellow-300",
-          info:
-            "!shadow-[0_0_40px_12px_rgba(245,158,11,0.55),0_0_80px_24px_rgba(245,158,11,0.3)] !text-amber-50 [&_[data-icon]]:!text-amber-300",
+            "pointer-events-auto mx-auto flex w-auto max-w-[92vw] items-center gap-2 rounded-full p-1 pr-3 shadow-sm",
         },
       }}
       {...props}
     />
   );
+};
+
+type PillKind = "info" | "warning" | "error" | "success";
+
+const styles: Record<PillKind, { wrap: string; badge: string; text: string }> = {
+  info: {
+    wrap: "bg-sky-100/90",
+    badge: "bg-white text-sky-700",
+    text: "text-sky-700",
+  },
+  warning: {
+    wrap: "bg-amber-100/90",
+    badge: "bg-white text-amber-800",
+    text: "text-amber-800",
+  },
+  error: {
+    wrap: "bg-red-100/90",
+    badge: "bg-white text-red-700",
+    text: "text-red-700",
+  },
+  success: {
+    wrap: "bg-emerald-100/90",
+    badge: "bg-white text-emerald-700",
+    text: "text-emerald-700",
+  },
+};
+
+const labels: Record<PillKind, string> = {
+  info: "Info",
+  warning: "Warning",
+  error: "Error",
+  success: "Success",
+};
+
+function Pill({
+  kind,
+  message,
+  onClick,
+}: {
+  kind: PillKind;
+  message: string;
+  onClick?: () => void;
+}) {
+  const s = styles[kind];
+  return (
+    <div
+      onClick={onClick}
+      className={`flex items-center gap-2 rounded-full p-1 pr-3 shadow-sm ${s.wrap} ${onClick ? "cursor-pointer" : ""}`}
+    >
+      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${s.badge}`}>
+        {labels[kind]}
+      </span>
+      <span className={`text-sm font-medium ${s.text}`}>{message}</span>
+      {onClick && <ArrowUpRight className={`h-4 w-4 ${s.text}`} />}
+    </div>
+  );
+}
+
+type PillOptions = { onClick?: () => void; duration?: number };
+
+function show(kind: PillKind, message: string, opts?: PillOptions) {
+  return sonnerToast.custom(
+    () => <Pill kind={kind} message={message} onClick={opts?.onClick} />,
+    { duration: opts?.duration },
+  );
+}
+
+export const pillToast = {
+  info: (msg: string, opts?: PillOptions) => show("info", msg, opts),
+  warning: (msg: string, opts?: PillOptions) => show("warning", msg, opts),
+  error: (msg: string, opts?: PillOptions) => show("error", msg, opts),
+  success: (msg: string, opts?: PillOptions) => show("success", msg, opts),
 };
 
 export { Toaster };
