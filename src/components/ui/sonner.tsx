@@ -7,23 +7,23 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       className="toaster group"
       position="top-center"
-      offset="calc(env(safe-area-inset-top, 0px) + 24px)"
-      mobileOffset="calc(env(safe-area-inset-top, 0px) + 24px)"
+      offset="0px"
+      mobileOffset="0px"
       style={
         {
-          "--width": "calc(100vw - 16px)",
+          "--width": "100vw",
         } as React.CSSProperties
       }
       toastOptions={{
         unstyled: false,
         classNames: {
           toast:
-            "group toast pointer-events-auto !w-full !max-w-none !min-h-0 !h-auto !items-start !rounded-2xl !border !border-border/60 !bg-card/95 !text-foreground !backdrop-blur-xl !shadow-lg !px-5 !py-3",
+            "group toast pointer-events-auto !w-screen !max-w-none !min-h-0 !h-auto !items-center !justify-center !rounded-t-none !rounded-b-2xl !border-0 !border-b !border-border/60 !bg-card/95 !text-foreground !backdrop-blur-xl !shadow-lg !px-5 !pb-3",
           title:
-            "!text-sm !font-semibold !text-foreground !leading-snug !whitespace-normal !break-words",
+            "!text-sm !font-semibold !text-foreground !leading-snug !whitespace-normal !break-words !text-center",
           description:
-            "!text-xs !text-muted-foreground !leading-snug !whitespace-normal !break-words",
-          content: "!flex-1 !min-w-0",
+            "!text-xs !text-muted-foreground !leading-snug !whitespace-normal !break-words !text-center",
+          content: "!flex-1 !min-w-0 !flex !flex-col !items-center !justify-center",
           actionButton:
             "!rounded-full !bg-primary !text-primary-foreground !px-3 !py-1 !text-xs !font-semibold",
           cancelButton:
@@ -34,6 +34,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           info: "[&_[data-icon]]:!text-accent",
         },
       }}
+      style2={undefined as never}
       {...props}
     />
   );
