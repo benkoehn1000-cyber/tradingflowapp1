@@ -23,7 +23,7 @@ type Analysis = {
   reasoning?: string;
 };
 
-type Stage = "capture" | "uploading" | "analyzing" | "done";
+type Stage = "capture" | "uploading" | "analyzing" | "no_data" | "done";
 
 function NewTradePage() {
   const navigate = useNavigate();
@@ -37,6 +37,7 @@ function NewTradePage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [saving, setSaving] = useState(false);
+  const [noDataReason, setNoDataReason] = useState<string | null>(null);
 
   // editable AI fields
   const [asset, setAsset] = useState("");
@@ -90,11 +91,11 @@ function NewTradePage() {
         const reason = result.unreadable_reason ?? "";
         const msg =
           reason === "blurry" || reason === "low_quality" || reason === "numbers_unreadable"
-            ? "Bild zu unscharf — Zahlen nicht lesbar. Bitte ein neues Bild hochladen."
-            : "Kein Chart erkannt. Bitte ein neues Chart-Bild hochladen.";
-        toast.error(msg);
-        setStage("capture");
-        setPreviewUrl(null);
+            ? "Bild zu unscharf — Zahlen nicht lesbar."
+            : "Keine Trade-Informationen erkannt.";
+        setNoDataReason(msg);
+        setAnalysis(result);
+        setStage("no_data");
         return;
       }
 
@@ -217,6 +218,23 @@ function NewTradePage() {
     setPreviewUrl(null);
     setImageUrl(null);
     setAnalysis(null);
+    setNoDataReason(null);
+  };
+
+  const continueWithoutData = () => {
+    const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    setTitle(`Trade ${dateStr}`);
+    setNoDataReason(null);
+    setStage("done");
+  };
+
+  const retakePhoto = () => {
+    setPreviewUrl(null);
+    setImageUrl(null);
+    setAnalysis(null);
+    setNoDataReason(null);
+    setStage("capture");
+    setTimeout(() => cameraInputRef.current?.click(), 100);
   };
 
   return (
@@ -229,6 +247,7 @@ function NewTradePage() {
         {stage === "capture" && "Take a photo — AI extracts the trade data"}
         {stage === "uploading" && "Uploading image…"}
         {stage === "analyzing" && "AI is analyzing your chart…"}
+        {stage === "no_data" && "Keine Daten erkannt — bitte wählen"}
         {stage === "done" && "Review data, add tags & strategy"}
       </p>
 
@@ -275,6 +294,22 @@ function NewTradePage() {
           <button onClick={() => galleryInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
             <ImageIcon className="h-4 w-4" /> From gallery
           </button>
+        </div>
+      )}
+
+      {stage === "no_data" && (
+        <div className="mt-3 space-y-3">
+          <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            {noDataReason ?? "Keine Trade-Informationen erkannt."}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={retakePhoto} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
+              <Camera className="h-4 w-4" /> Neues Foto
+            </button>
+            <button onClick={continueWithoutData} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
+              Weiter ohne Infos
+            </button>
+          </div>
         </div>
       )}
 
