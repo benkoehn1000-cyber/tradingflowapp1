@@ -2,40 +2,35 @@ import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
+const Badge = ({ children, className }: { children: React.ReactNode; className: string }) => (
+  <span className={`rounded-full bg-white px-3 py-1 text-xs font-semibold ${className}`}>
+    {children}
+  </span>
+);
+
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
       position="top-center"
-      offset="0px"
-      mobileOffset="0px"
-      style={
-        {
-          "--width": "100vw",
-        } as React.CSSProperties
-      }
+      icons={{
+        info: <Badge className="text-sky-700">Info</Badge>,
+        warning: <Badge className="text-amber-800">Warning</Badge>,
+        error: <Badge className="text-red-700">Error</Badge>,
+        success: <Badge className="text-emerald-700">Success</Badge>,
+      }}
       toastOptions={{
-        unstyled: false,
+        unstyled: true,
         classNames: {
           toast:
-            "group toast pointer-events-auto !w-screen !max-w-none !min-h-0 !h-auto !items-center !justify-center !rounded-t-none !rounded-b-2xl !border-0 !border-b !border-white/10 !bg-zinc-950/90 !text-foreground !backdrop-blur-xl !shadow-lg !px-5 !pb-3",
-          title:
-            "!text-sm !font-semibold !leading-snug !whitespace-normal !break-words !text-center",
-          description:
-            "!text-xs !opacity-90 !leading-snug !whitespace-normal !break-words !text-center",
-          content: "!flex-1 !min-w-0 !flex !flex-col !items-center !justify-center",
-          actionButton:
-            "!rounded-full !bg-white/20 !text-current !px-3 !py-1 !text-xs !font-semibold",
-          cancelButton:
-            "!rounded-full !bg-white/10 !text-current !px-3 !py-1 !text-xs",
-          success:
-            "!shadow-[0_0_40px_12px_rgba(16,185,129,0.55),0_0_80px_24px_rgba(16,185,129,0.3)] !text-emerald-50 [&_[data-icon]]:!text-emerald-300",
-          error:
-            "!shadow-[0_0_40px_12px_rgba(239,68,68,0.6),0_0_80px_24px_rgba(239,68,68,0.35)] !text-red-50 [&_[data-icon]]:!text-red-300",
-          warning:
-            "!shadow-[0_0_40px_12px_rgba(234,179,8,0.55),0_0_80px_24px_rgba(234,179,8,0.3)] !text-yellow-50 [&_[data-icon]]:!text-yellow-300",
-          info:
-            "!shadow-[0_0_40px_12px_rgba(245,158,11,0.55),0_0_80px_24px_rgba(245,158,11,0.3)] !text-amber-50 [&_[data-icon]]:!text-amber-300",
+            "pointer-events-auto mx-auto flex w-auto max-w-[92vw] items-center gap-2 rounded-full p-1 pr-4 shadow-sm",
+          title: "text-sm font-medium",
+          description: "text-xs opacity-80",
+          icon: "flex items-center",
+          info: "!bg-sky-100/90 [&_[data-title]]:!text-sky-700 [&_[data-description]]:!text-sky-700/80",
+          warning: "!bg-amber-100/90 [&_[data-title]]:!text-amber-800 [&_[data-description]]:!text-amber-800/80",
+          error: "!bg-red-100/90 [&_[data-title]]:!text-red-700 [&_[data-description]]:!text-red-700/80",
+          success: "!bg-emerald-100/90 [&_[data-title]]:!text-emerald-700 [&_[data-description]]:!text-emerald-700/80",
         },
       }}
       {...props}
