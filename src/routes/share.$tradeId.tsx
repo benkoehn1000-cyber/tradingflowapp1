@@ -79,7 +79,9 @@ function SharePage() {
             imageUrl={trade.image_url}
             rr={trade.rr}
             strategy={trade.strategy}
+            entry={trade.entry}
             takeProfit={trade.take_profit}
+            username={trade.shared_by}
             width="100%"
           />
 
