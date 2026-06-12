@@ -28,8 +28,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
         unstyled: true,
         classNames: {
           toast:
-            "pointer-events-auto mx-auto mt-2 flex w-auto max-w-[95vw] flex-row items-center justify-center gap-2 rounded-full p-1 pr-4 shadow-[0_4px_14px_rgba(0,0,0,0.08)] [&>[data-content]]:flex [&>[data-content]]:flex-row [&>[data-content]]:items-center [&>[data-content]]:justify-center [&>[data-content]]:gap-2 [&>[data-content]]:min-w-0",
-          content: "flex flex-row items-center justify-center gap-2 min-w-0 text-center",
+            "pointer-events-auto mx-auto mt-2 flex w-auto max-w-[95vw] flex-row items-center gap-2 rounded-full p-1 pr-4 shadow-[0_4px_14px_rgba(0,0,0,0.08)] [&>[data-content]]:flex [&>[data-content]]:flex-row [&>[data-content]]:items-center [&>[data-content]]:justify-center [&>[data-content]]:gap-2 [&>[data-content]]:min-w-0",
+          content: "flex flex-1 flex-row items-center justify-center gap-2 min-w-0 text-center",
           title:
             "text-sm font-semibold text-center whitespace-nowrap inline-flex items-center after:ml-1.5 after:text-[15px] after:leading-none after:content-['↗']",
           description: "text-xs text-center opacity-80 whitespace-nowrap",
