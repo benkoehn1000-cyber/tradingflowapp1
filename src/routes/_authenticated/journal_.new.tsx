@@ -91,11 +91,13 @@ function NewTradePage() {
         const reason = result.unreadable_reason ?? "";
         const msg =
           reason === "blurry" || reason === "low_quality" || reason === "numbers_unreadable"
-            ? "Bild zu unscharf — Zahlen nicht lesbar. Bitte ein neues Bild hochladen."
-            : "Kein Chart erkannt. Bitte ein neues Chart-Bild hochladen.";
-        toast.error(msg);
-        setStage("capture");
-        setPreviewUrl(null);
+            ? "Bild zu unscharf — Zahlen nicht lesbar."
+            : "Keine Trade-Informationen erkannt.";
+        setNoDataReason(msg);
+        setAnalysis(result);
+        setStage("done");
+        const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+        setTitle(`Trade ${dateStr}`);
         return;
       }
 
