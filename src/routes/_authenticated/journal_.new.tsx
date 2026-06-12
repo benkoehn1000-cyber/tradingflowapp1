@@ -37,6 +37,7 @@ function NewTradePage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [saving, setSaving] = useState(false);
+  const [noDataReason, setNoDataReason] = useState<string | null>(null);
 
   // editable AI fields
   const [asset, setAsset] = useState("");
