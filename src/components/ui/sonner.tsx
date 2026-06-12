@@ -34,7 +34,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
           info: "[&_[data-icon]]:!text-accent",
         },
       }}
-      style2={undefined as never}
       {...props}
     />
   );
