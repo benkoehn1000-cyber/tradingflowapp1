@@ -172,16 +172,16 @@ export function SharedTradeCard({
       </div>
 
       {/* Main content */}
-      <div style={{ position: "relative", padding: "56px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div style={{ position: "relative", padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {/* Asset + direction */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5 }}>{asset ?? "Trade"}</span>
           {direction && (
             <span
               style={{
-                padding: "6px 12px",
-                borderRadius: 8,
-                fontSize: 14,
+                padding: "3px 8px",
+                borderRadius: 5,
+                fontSize: 11,
                 fontWeight: 800,
                 color: dirColor,
                 background: `${dirColor}1a`,
