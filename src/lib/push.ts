@@ -38,7 +38,7 @@ async function getRegistration() {
   return reg;
 }
 
-export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean }) {
+export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean; goalReminders?: boolean }) {
   if (!isPushSupported()) throw new Error("Push not supported on this device");
   const perm = await ensurePermission();
   if (perm !== "granted") throw new Error("Notifications permission denied");
@@ -69,13 +69,14 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean 
       timezone,
       daily_enabled: prefs.daily,
       weekly_enabled: prefs.weekly,
+      goal_reminders_enabled: prefs.goalReminders ?? true,
     },
     { onConflict: "endpoint" },
   );
   if (error) throw error;
 }
 
-export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean }) {
+export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean; goalReminders?: boolean }) {
   if (!isPushSupported()) return;
   try {
     const reg = await navigator.serviceWorker.getRegistration("/");
@@ -88,10 +89,12 @@ export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean
       .update({
         ...(prefs.daily !== undefined ? { daily_enabled: prefs.daily } : {}),
         ...(prefs.weekly !== undefined ? { weekly_enabled: prefs.weekly } : {}),
+        ...(prefs.goalReminders !== undefined ? { goal_reminders_enabled: prefs.goalReminders } : {}),
       })
       .eq("endpoint", sub.endpoint);
   } catch {}
 }
+
 
 export async function unsubscribePush() {
   if (!isPushSupported()) return;
