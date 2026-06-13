@@ -33,8 +33,7 @@ async function run(request: Request) {
 
     const { data: subs, error } = await supabaseAdmin
       .from("push_subscriptions")
-      .select("*")
-      ;
+      .select("*");
     if (error) throw error;
 
 
