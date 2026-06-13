@@ -291,7 +291,7 @@ export function SharedTradeCard({
           justifyContent: "center",
           gap: 10,
           flexShrink: 0,
-          boxShadow: "0 10px 24px rgba(45,212,191,0.32)",
+          boxShadow: "0 10px 24px rgba(94,234,212,0.45)",
         }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
