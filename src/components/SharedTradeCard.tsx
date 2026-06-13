@@ -267,6 +267,10 @@ export function SharedTradeCard({
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+                // Zoom & shift so the price ladder (right), top toolbar, and
+                // left sidebar are cropped out — focus is on the chart body.
+                transform: "scale(1.55) translate(-7%, 4%)",
+                transformOrigin: "center center",
               }}
             />
           </div>
