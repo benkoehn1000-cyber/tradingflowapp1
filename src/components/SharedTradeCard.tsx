@@ -241,21 +241,21 @@ export function SharedTradeCard({
           )}
         </div>
 
-        {/* User chart image with feathered edges blending into background */}
+        {/* User chart image — sharp, larger, only edges feathered into background */}
         {imageUrl && (
           <div
             style={{
               position: "absolute",
-              right: 10,
-              bottom: 8,
-              width: "46%",
-              maxWidth: 200,
+              right: -6,
+              bottom: -6,
+              width: "72%",
+              maxWidth: 280,
               aspectRatio: "1 / 1",
               pointerEvents: "none",
               WebkitMaskImage:
-                "radial-gradient(ellipse at center, #000 45%, rgba(0,0,0,0.6) 70%, transparent 95%)",
+                "radial-gradient(ellipse 70% 70% at 55% 55%, #000 60%, rgba(0,0,0,0.85) 78%, transparent 100%)",
               maskImage:
-                "radial-gradient(ellipse at center, #000 45%, rgba(0,0,0,0.6) 70%, transparent 95%)",
+                "radial-gradient(ellipse 70% 70% at 55% 55%, #000 60%, rgba(0,0,0,0.85) 78%, transparent 100%)",
             }}
           >
             <img
@@ -266,8 +266,6 @@ export function SharedTradeCard({
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
-                borderRadius: 14,
-                filter: "blur(1px) saturate(1.05) brightness(0.95)",
               }}
             />
           </div>
