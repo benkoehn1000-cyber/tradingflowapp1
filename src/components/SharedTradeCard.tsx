@@ -133,12 +133,12 @@ export function SharedTradeCard({
       >
         <span
           style={{
-            fontSize: 60,
+            fontSize: 88,
             fontWeight: 900,
-            letterSpacing: 4,
+            letterSpacing: 2,
             textTransform: "uppercase",
-            color: "rgba(255,255,255,0.08)",
-            transform: "rotate(38deg)",
+            color: "rgba(255,255,255,0.09)",
+            transform: "rotate(55deg)",
             whiteSpace: "nowrap",
           }}
         >
