@@ -10,8 +10,8 @@ function urlBase64ToUint8Array(base64String: string) {
   return out;
 }
 
-function asUint8Array(buf: BufferSource | null) {
-  if (!buf) return "";
+function asUint8Array(buf: BufferSource | null): Uint8Array {
+  if (!buf) return new Uint8Array(0);
   return ArrayBuffer.isView(buf)
     ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
     : new Uint8Array(buf);
