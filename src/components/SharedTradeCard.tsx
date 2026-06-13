@@ -242,21 +242,25 @@ export function SharedTradeCard({
           )}
         </div>
 
-        {/* User chart image — sharp, larger, only edges feathered into background */}
+        {/* User chart image — sharp, larger, edges feather into background */}
         {imageUrl && (
           <div
             style={{
               position: "absolute",
-              right: -6,
-              bottom: -6,
+              right: -8,
+              bottom: -8,
               width: "72%",
               maxWidth: 280,
               aspectRatio: "1 / 1",
               pointerEvents: "none",
+              // Stronger fade on the right & top edges where chart UIs usually
+              // place the price ladder and the symbol/toolbar.
               WebkitMaskImage:
-                "radial-gradient(ellipse 70% 70% at 55% 55%, #000 60%, rgba(0,0,0,0.85) 78%, transparent 100%)",
+                "linear-gradient(to left, transparent 0%, #000 22%), linear-gradient(to bottom, transparent 0%, #000 22%), radial-gradient(ellipse at 45% 60%, #000 55%, rgba(0,0,0,0.6) 82%, transparent 100%)",
+              WebkitMaskComposite: "source-in",
               maskImage:
-                "radial-gradient(ellipse 70% 70% at 55% 55%, #000 60%, rgba(0,0,0,0.85) 78%, transparent 100%)",
+                "linear-gradient(to left, transparent 0%, #000 22%), linear-gradient(to bottom, transparent 0%, #000 22%), radial-gradient(ellipse at 45% 60%, #000 55%, rgba(0,0,0,0.6) 82%, transparent 100%)",
+              maskComposite: "intersect",
             }}
           >
             <img
@@ -267,10 +271,6 @@ export function SharedTradeCard({
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
-                // Zoom & shift so the price ladder (right), top toolbar, and
-                // left sidebar are cropped out — focus is on the chart body.
-                transform: "scale(1.55) translate(-7%, 4%)",
-                transformOrigin: "center center",
               }}
             />
           </div>
