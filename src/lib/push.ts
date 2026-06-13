@@ -63,10 +63,11 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
   const reg = await getRegistration();
   let sub = await reg.pushManager.getSubscription();
   const previousEndpoint = sub?.endpoint;
+  const savedKey = localStorage.getItem("pushVapidPublicKey.v1");
   const currentKey = sub?.options?.applicationServerKey
     ? bufToBase64Url(sub.options.applicationServerKey)
     : "";
-  if (sub && currentKey && currentKey !== VAPID_PUBLIC_KEY) {
+  if (sub && (savedKey !== VAPID_PUBLIC_KEY || (currentKey && currentKey !== VAPID_PUBLIC_KEY))) {
     await sub.unsubscribe();
     sub = null;
   }
@@ -103,6 +104,7 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
   if (previousEndpoint && previousEndpoint !== endpoint) {
     await supabase.from("push_subscriptions").delete().eq("endpoint", previousEndpoint);
   }
+  localStorage.setItem("pushVapidPublicKey.v1", VAPID_PUBLIC_KEY);
 
   return reg;
 }
