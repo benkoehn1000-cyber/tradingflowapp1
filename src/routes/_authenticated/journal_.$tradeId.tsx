@@ -177,8 +177,8 @@ function TradeDetailPage() {
     queryKey: ["profile", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("display_name, username").eq("id", user!.id).maybeSingle();
-      return data as { display_name: string | null; username: string | null } | null;
+      const { data } = await supabase.from("profiles").select("display_name, username, avatar_url").eq("id", user!.id).maybeSingle();
+      return data as { display_name: string | null; username: string | null; avatar_url: string | null } | null;
     },
   });
 
@@ -612,6 +612,7 @@ function TradeDetailPage() {
                     pnl={trade.pnl}
                     tradedAt={trade.traded_at}
                     imageUrl={shareImageSrc}
+                    logoSrc={shareLogoSrc}
                     width="100%"
                     rr={trade.rr}
                     strategy={trade.strategy}
@@ -788,6 +789,28 @@ function ShareActions({
   const [copied, setCopied] = useState(false);
   const shareUrl = `${SHARE_BASE_URL}/share/${tradeId}`;
   const filename = `tradingflow-${(asset ?? "trade").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${tradeId.slice(0, 6)}.png`;
+  const dataUrlCache = useRef(new Map<string, string>());
+
+  const urlToDataUrl = async (url: string) => {
+    const cached = dataUrlCache.current.get(url);
+    if (cached) return cached;
+
+    const response = await fetch(url, {
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Could not load export image: ${response.status}`);
+    const blob = await response.blob();
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("Could not convert export image"));
+      reader.readAsDataURL(blob);
+    });
+    dataUrlCache.current.set(url, dataUrl);
+    return dataUrl;
+  };
 
   const inlineImages = async (root: HTMLElement) => {
     const imgs = Array.from(root.querySelectorAll("img"));
@@ -796,15 +819,9 @@ function ShareActions({
         const src = img.getAttribute("src");
         if (!src || src.startsWith("data:")) return;
         try {
-          const res = await fetch(src, { mode: "cors", cache: "no-cache" });
-          const blob = await res.blob();
-          const dataUrl: string = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          });
+          const dataUrl = await urlToDataUrl(src);
           img.setAttribute("src", dataUrl);
+          img.setAttribute("srcset", "");
           img.removeAttribute("crossorigin");
           await img.decode().catch(() => {});
         } catch {
@@ -812,40 +829,42 @@ function ShareActions({
         }
       })
     );
-    // Also inline CSS background-image url(...) on descendants
-    const all = Array.from(root.querySelectorAll<HTMLElement>("*"));
+
+    // Also inline CSS background-image url(...) on the root and descendants.
+    const all = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))];
     await Promise.all(
       all.map(async (el) => {
-        const bg = el.style.backgroundImage;
-        const m = bg && bg.match(/url\(["']?(.+?)["']?\)/);
-        if (!m) return;
-        const url = m[1];
-        if (url.startsWith("data:")) return;
+        const bg = el.style.backgroundImage || getComputedStyle(el).backgroundImage;
+        const urls = Array.from(bg.matchAll(/url\(["']?(.+?)["']?\)/g)).map((match) => match[1]);
+        if (!urls.length) return;
         try {
-          const res = await fetch(url, { mode: "cors", cache: "no-cache" });
-          const blob = await res.blob();
-          const dataUrl: string = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          });
-          el.style.backgroundImage = `url("${dataUrl}")`;
+          let nextBg = bg;
+          for (const url of urls) {
+            if (url.startsWith("data:")) continue;
+            const dataUrl = await urlToDataUrl(url);
+            nextBg = nextBg.replace(url, dataUrl);
+          }
+          el.style.backgroundImage = nextBg;
         } catch {
           // ignore
         }
       })
     );
+
+    await waitForImages(root);
   };
 
   const renderBlob = async () => {
     if (!cardRef.current) throw new Error("Card not ready");
+    await document.fonts?.ready?.catch(() => undefined);
     await inlineImages(cardRef.current);
     // Render twice — first call primes layout/fonts, second produces final image
-    await toBlob(cardRef.current, { pixelRatio: 3, backgroundColor: "#121212" });
+    await toBlob(cardRef.current, { pixelRatio: 3, backgroundColor: "#121212", includeQueryParams: true, fetchRequestInit: { cache: "no-store" } });
     const blob = await toBlob(cardRef.current, {
       pixelRatio: 3,
       backgroundColor: "#121212",
+      includeQueryParams: true,
+      fetchRequestInit: { cache: "no-store" },
     });
     if (!blob) throw new Error("Could not render image");
     return blob;
