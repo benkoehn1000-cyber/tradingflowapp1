@@ -74,9 +74,15 @@ function NewTradePage() {
     try {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
-      const path = `${userData.user.id}/${Date.now()}-${f.name.replace(/[^a-z0-9.]/gi, "_")}`;
-      const { error: upErr } = await supabase.storage.from("trade-charts").upload(path, f);
-      if (upErr) throw upErr;
+      const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `${userData.user.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("trade-charts")
+        .upload(path, f, { contentType: f.type || "image/jpeg", upsert: true });
+      if (upErr) {
+        console.error("trade-charts upload failed", upErr);
+        throw upErr;
+      }
       // trade-charts is a private bucket — use a long-lived signed URL
       const { data: signed, error: signErr } = await supabase.storage
         .from("trade-charts")
