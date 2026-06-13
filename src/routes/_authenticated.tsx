@@ -7,7 +7,6 @@ import { ProTeaserModal } from "@/components/ProTeaserModal";
 import { HardPaywall } from "@/components/HardPaywall";
 import { ProfileButton } from "@/components/ProfileButton";
 import { useSubscription } from "@/hooks/use-subscription";
-import { useSummaryNotifications } from "@/hooks/use-summary-notifications";
 import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
 import { Loader2 } from "lucide-react";
