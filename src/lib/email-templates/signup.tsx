@@ -1,6 +1,5 @@
 import * as React from "react";
 import { Button, Text } from "@react-email/components";
-import type { BrandedEmailProps } from "./_layout";
 import { BrandedEmail, styles } from "./_layout";
 
 interface SignupEmailProps {
@@ -35,4 +34,3 @@ export const SignupEmail = ({ recipient, confirmationUrl, token }: SignupEmailPr
 );
 
 export default SignupEmail;
-export type { BrandedEmailProps };
