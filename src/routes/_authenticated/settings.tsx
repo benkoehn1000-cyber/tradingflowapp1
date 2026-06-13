@@ -693,9 +693,10 @@ function SettingsPage() {
           )}
         </div>
       </section>
+      )}
 
       {/* Session */}
-
+      {tab === "security" && (
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.session")}
