@@ -97,7 +97,7 @@ function CreateGroup() {
         <div className="space-y-4 animate-fade-in">
           <p className="text-xs text-muted-foreground">Add a group picture (optional)</p>
           <button onClick={() => fileRef.current?.click()} className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-3xl bg-secondary">
-            {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : imgUrl ? <img src={imgUrl} alt="" className="h-full w-full object-cover" /> : <Camera className="h-7 w-7 text-muted-foreground" />}
+            {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : imgPreview ? <img src={imgPreview} alt="" className="h-full w-full object-cover" /> : <Camera className="h-7 w-7 text-muted-foreground" />}
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImg(f); }} />
           <button onClick={() => setStep(3)} className="w-full rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground">Continue</button>
