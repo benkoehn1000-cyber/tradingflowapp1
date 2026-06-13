@@ -12,6 +12,7 @@ type Props = {
 };
 
 type SR = any;
+const BAR_COUNT = 32;
 
 export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }: Props) {
   const [open, setOpen] = useState(false);
@@ -20,7 +21,7 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [bars, setBars] = useState<number[]>(() => Array(32).fill(0));
+  const [bars, setBars] = useState<number[]>(() => Array(BAR_COUNT).fill(0));
 
   const recognitionRef = useRef<SR | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
@@ -43,7 +44,7 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     rafRef.current = null;
     audioCtxRef.current?.close().catch(() => {});
     audioCtxRef.current = null;
-    setBars(Array(28).fill(0));
+    setBars(Array(BAR_COUNT).fill(0));
   };
 
   useEffect(() => () => cleanup(), []);
@@ -86,17 +87,18 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     // smooth scrolling waveform (Lovable-style)
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      if (ctx.state === "suspended") await ctx.resume();
       audioCtxRef.current = ctx;
       const src = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 1024;
-      analyser.smoothingTimeConstant = 0.85;
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.65;
       src.connect(analyser);
       const buf = new Uint8Array(analyser.fftSize);
-      const BAR_COUNT = 32;
       const queue: number[] = new Array(BAR_COUNT).fill(0);
       let smoothed = 0;
       let last = 0;
+      let noiseFloor = 0.006;
       const tick = (t: number) => {
         rafRef.current = requestAnimationFrame(tick);
         // throttle to ~30fps for cleanliness
@@ -109,10 +111,12 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
           sum += v * v;
         }
         const rms = Math.sqrt(sum / buf.length);
-        // noise gate + soft compression
-        const gated = rms < 0.015 ? 0 : Math.min(1, (rms - 0.015) * 3.2);
-        const eased = Math.pow(gated, 0.7);
-        smoothed = smoothed * 0.4 + eased * 0.6;
+        // Adaptive noise floor + high sensitivity so mobile mics visibly react.
+        if (rms < noiseFloor * 1.8) noiseFloor = noiseFloor * 0.96 + rms * 0.04;
+        const signal = Math.max(0, rms - noiseFloor * 0.9);
+        const boosted = Math.min(1, signal * 22);
+        const eased = Math.pow(boosted, 0.55);
+        smoothed = smoothed * 0.28 + eased * 0.72;
         queue.shift();
         queue.push(smoothed);
         setBars([...queue]);
