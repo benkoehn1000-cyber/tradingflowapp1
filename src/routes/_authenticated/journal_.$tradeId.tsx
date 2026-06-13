@@ -781,7 +781,7 @@ function ShareActions({
   asset,
 }: {
   tradeId: string;
-  cardRef: React.RefObject<HTMLDivElement>;
+  cardRef: React.RefObject<HTMLDivElement | null>;
   asset: string | null;
 }) {
   const [busy, setBusy] = useState<null | "share" | "download" | "link">(null);
