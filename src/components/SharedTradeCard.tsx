@@ -246,63 +246,31 @@ export function SharedTradeCard({
         />
       </div>
 
-      {/* Bottom CTA strip */}
+      {/* Bottom CTA — Jetzt Downloaden */}
       <div
         style={{
           position: "relative",
-          margin: "0 12px 12px",
-          padding: "12px 12px",
-          borderRadius: 16,
-          background: "rgba(255,255,255,0.94)",
-          color: "#0a0a0a",
+          margin: "0 14px 14px",
+          padding: "16px 18px",
+          borderRadius: 18,
+          background: "linear-gradient(180deg, #5eead4 0%, #2dd4bf 100%)",
+          color: "#04201c",
           display: "flex",
           alignItems: "center",
+          justifyContent: "center",
           gap: 12,
           flexShrink: 0,
+          boxShadow: "0 12px 30px rgba(45,212,191,0.35)",
         }}
       >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span
-              aria-hidden
-              style={{
-                width: 16,
-                height: 16,
-                borderRadius: 5,
-                background: "#0a84ff",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M8.2 18.8 15.8 5.2" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-                <path d="M5.6 15.2h12.8" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-                <path d="M15.8 18.8 12.9 13.6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
-            </span>
-            <span style={{ fontSize: 15, fontWeight: 900, color: "#0a0a0a", lineHeight: 1 }}>App Store</span>
-          </div>
-          <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
-            <img src={logoAsset.url} alt="" style={{ width: 16, height: 16, objectFit: "contain" }} />
-            <span style={{ fontSize: 13, fontWeight: 800, color: "#0a0a0a", lineHeight: 1 }}>{APP_NAME}</span>
-          </div>
-        </div>
-        <div
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 14,
-            background: "#0a0a0a",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
-          <img src={logoAsset.url} alt={APP_NAME} style={{ width: 38, height: 38, objectFit: "contain" }} />
-        </div>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+          <path d="M12 3v12" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M6 11l6 6 6-6" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M5 20h14" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+        <span style={{ fontSize: 17, fontWeight: 900, letterSpacing: 0.4, lineHeight: 1.1, textTransform: "uppercase" }}>
+          Jetzt Downloaden
+        </span>
       </div>
     </div>
   );
