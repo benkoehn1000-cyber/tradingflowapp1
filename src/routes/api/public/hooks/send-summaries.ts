@@ -127,11 +127,18 @@ async function run() {
           dayTrades.length === 0
             ? "☀️ New trading day"
             : `☀️ Yesterday's profit: ${fmt(pnl)}`;
-        await send(title, body);
+        await send(title, body, "/dashboard");
         await supabaseAdmin
           .from("push_subscriptions")
           .update({ last_daily_at: now.toISOString() })
           .eq("endpoint", s.endpoint);
+
+        // Right after the daily summary, send today's news teaser
+        await send(
+          "📰 This is today's news",
+          "Tap to read the top stories shaping markets today.",
+          "/news",
+        );
       }
 
       if (wantWeekly) {
