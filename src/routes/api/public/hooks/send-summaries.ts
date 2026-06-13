@@ -119,15 +119,19 @@ async function run(request: Request) {
             JSON.stringify({ title, body, url }),
           );
           sent++;
+          return true;
         } catch (err: any) {
           if (err?.statusCode === 404 || err?.statusCode === 410) {
             await supabaseAdmin
               .from("push_subscriptions")
               .delete()
               .eq("endpoint", s.endpoint);
+          } else if (err?.statusCode === 401 || err?.statusCode === 403) {
+            console.error("push send auth failed", err?.statusCode, err?.body);
           } else {
             console.error("push send failed", err?.statusCode, err?.body);
           }
+          return false;
         }
       };
 
@@ -144,23 +148,27 @@ async function run(request: Request) {
             ? "☀️ New trading day"
             : `☀️ Today your profit is ${fmt(pnl)}`;
         const targetUrl = latestTradeId ? `/journal/${latestTradeId}` : "/journal";
-        await send(title, body, targetUrl);
-        await supabaseAdmin
-          .from("push_subscriptions")
-          .update({ last_daily_at: now.toISOString() })
-          .eq("endpoint", s.endpoint);
+        const delivered = await send(title, body, targetUrl);
+        if (delivered) {
+          await supabaseAdmin
+            .from("push_subscriptions")
+            .update({ last_daily_at: now.toISOString() })
+            .eq("endpoint", s.endpoint);
+        }
       }
 
       if (wantNews) {
-        await send(
+        const delivered = await send(
           "📰 This is today's news",
           "Tap to read the top stories shaping markets today.",
           "/news",
         );
-        await supabaseAdmin
-          .from("push_subscriptions")
-          .update({ last_news_at: now.toISOString() })
-          .eq("endpoint", s.endpoint);
+        if (delivered) {
+          await supabaseAdmin
+            .from("push_subscriptions")
+            .update({ last_news_at: now.toISOString() })
+            .eq("endpoint", s.endpoint);
+        }
       }
 
 
@@ -173,11 +181,13 @@ async function run(request: Request) {
             ? "No trades this week. Plan the next one."
             : `${all.length} trades · ${wr}% win rate · P&L ${fmt(pnl)}`;
         const title = `📈 Week recap: ${fmt(pnl)}`;
-        await send(title, body, "/dashboard");
-        await supabaseAdmin
-          .from("push_subscriptions")
-          .update({ last_weekly_at: now.toISOString() })
-          .eq("endpoint", s.endpoint);
+        const delivered = await send(title, body, "/dashboard");
+        if (delivered) {
+          await supabaseAdmin
+            .from("push_subscriptions")
+            .update({ last_weekly_at: now.toISOString() })
+            .eq("endpoint", s.endpoint);
+        }
       }
 
       // Goal deadline reminders: at local midnight, warn when <=10% time left (ceil)
