@@ -575,25 +575,25 @@ function TradeDetailPage() {
           onClick={() => setShareOpen(false)}
         >
           <div
-            className="w-full max-w-[332px] py-1 animate-slide-in-bottom"
+            className="w-full max-w-sm py-2 animate-slide-in-bottom"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="max-h-[calc(100dvh-0.5rem)] overflow-y-auto rounded-3xl border border-border/40 bg-card/95 p-3 backdrop-blur-xl">
-              <div className="mb-2 flex items-center justify-between px-0.5">
+            <div className="rounded-3xl border border-border/40 bg-card/95 p-4 backdrop-blur-xl">
+              <div className="mb-3 flex items-center justify-between px-0.5">
                 <div>
-                  <h3 className="text-base font-bold leading-none">Share trade</h3>
-                  <p className="mt-1 text-[11px] text-muted-foreground">Send a link — opens anywhere</p>
+                  <h3 className="text-lg font-bold leading-none">Share trade</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">Send a link — opens anywhere</p>
                 </div>
                 <button
                   onClick={() => setShareOpen(false)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full glass active:scale-95"
+                  className="flex h-8 w-8 items-center justify-center rounded-full glass active:scale-95"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Preview card */}
-              <div className="mx-auto max-w-[286px] overflow-hidden rounded-3xl ring-1 ring-white/5">
+              <div className="mx-auto w-full overflow-hidden rounded-3xl ring-1 ring-white/5">
                 <div
                   ref={shareCardRef}
                   style={{
