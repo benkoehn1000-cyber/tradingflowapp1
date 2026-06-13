@@ -41,8 +41,8 @@ export async function registerSW() {
       })
     );
 
-    if ("Notification" in window && Notification.permission === "granted") {
-      await navigator.serviceWorker.register("/push-sw.js", { scope: "/" });
-    }
+    // Always register the push SW so showNotification() works for local feedback.
+    // The push subscription itself is created in subscribeForPush() after permission.
+    try { await navigator.serviceWorker.register("/push-sw.js", { scope: "/" }); } catch {}
   }
 }
