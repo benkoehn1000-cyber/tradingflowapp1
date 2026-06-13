@@ -784,7 +784,7 @@ function ShareActions({
   cardRef: React.RefObject<HTMLDivElement | null>;
   asset: string | null;
 }) {
-  const [busy, setBusy] = useState<null | "share" | "download" | "link">(null);
+  const [busy, setBusy] = useState<null | "share" | "link">(null);
   const [copied, setCopied] = useState(false);
   const shareUrl = `${SHARE_BASE_URL}/share/${tradeId}`;
   const filename = `tradingflow-${(asset ?? "trade").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${tradeId.slice(0, 6)}.png`;
