@@ -21,10 +21,9 @@ export function OrientationLock() {
     // Try to lock orientation to portrait
     const tryLock = async () => {
       try {
-        // @ts-expect-error - screen.orientation may have lock method
-        if (window.screen.orientation?.lock) {
-          // @ts-expect-error
-          await window.screen.orientation.lock("portrait");
+        const so = window.screen.orientation as unknown as { lock?: (type: string) => Promise<void> };
+        if (so?.lock) {
+          await so.lock("portrait");
         }
       } catch {
         // Lock not supported or permission denied
@@ -38,10 +37,9 @@ export function OrientationLock() {
       if (window.screen.orientation) {
         window.screen.orientation.removeEventListener("change", checkOrientation);
       }
-      // @ts-expect-error
-      if (window.screen.orientation?.unlock) {
-        // @ts-expect-error
-        window.screen.orientation.unlock();
+      const so = window.screen.orientation as unknown as { unlock?: () => void };
+      if (so?.unlock) {
+        so.unlock();
       }
     };
   }, []);
