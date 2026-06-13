@@ -163,7 +163,7 @@ export function SharedTradeCard({
       </div>
 
       {/* Main content */}
-      <div style={{ position: "relative", padding: "22px 20px 18px", flex: 1, display: "flex", flexDirection: "column" }}>
+      <div style={{ position: "relative", padding: "20px 20px 10px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {/* Asset + direction */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.05 }}>{asset ?? "Trade"}</span>
@@ -195,25 +195,25 @@ export function SharedTradeCard({
             <div
               style={{
                 marginTop: 4,
-                fontSize: 42,
+                fontSize: 36,
                 fontWeight: 800,
                 color: profitColor,
                 lineHeight: 1.05,
                 fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
               }}
             >
-              {positive ? "+" : ""}
-              {numericPnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+              {`${positive ? "+" : ""}${numericPnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
             </div>
           </div>
         )}
 
         {/* Entry / Exit */}
-        <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 14, maxWidth: "60%" }}>
+        <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 10, maxWidth: "60%" }}>
           {entry != null && Number.isFinite(Number(entry)) && (
             <div>
               <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55, textTransform: "none" }}>Entry Price</div>
-              <div style={{ marginTop: 2, fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ marginTop: 2, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(entry))}
               </div>
             </div>
@@ -221,7 +221,7 @@ export function SharedTradeCard({
           {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
             <div>
               <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55 }}>Exit Price</div>
-              <div style={{ marginTop: 2, fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ marginTop: 2, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(takeProfit))}
               </div>
             </div>
@@ -235,8 +235,8 @@ export function SharedTradeCard({
           style={{
             position: "absolute",
             right: 14,
-            bottom: 28,
-            width: "44%",
+            bottom: 12,
+            width: "40%",
             maxWidth: 180,
             height: "auto",
             objectFit: "contain",
@@ -259,6 +259,7 @@ export function SharedTradeCard({
           display: "flex",
           alignItems: "center",
           gap: 12,
+          flexShrink: 0,
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>

@@ -570,35 +570,36 @@ function TradeDetailPage() {
 
       {shareOpen && (
         <div
-          className="fixed inset-0 z-[110] flex items-start justify-center bg-background/80 backdrop-blur-sm animate-fade-in overflow-y-auto overscroll-contain"
+          className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto overscroll-contain bg-background/80 p-2 backdrop-blur-sm animate-fade-in"
+          style={{ height: "100dvh" }}
           onClick={() => setShareOpen(false)}
         >
           <div
-            className="w-full max-w-sm p-3 pb-10 my-auto animate-slide-in-bottom"
+            className="w-full max-w-[332px] py-1 animate-slide-in-bottom"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="overflow-hidden rounded-3xl border border-border/40 bg-card/95 backdrop-blur-xl p-5">
-              <div className="mb-4 flex items-center justify-between px-0.5">
+            <div className="max-h-[calc(100dvh-0.5rem)] overflow-y-auto rounded-3xl border border-border/40 bg-card/95 p-3 backdrop-blur-xl">
+              <div className="mb-2 flex items-center justify-between px-0.5">
                 <div>
                   <h3 className="text-base font-bold leading-none">Share trade</h3>
                   <p className="mt-1 text-[11px] text-muted-foreground">Send a link — opens anywhere</p>
                 </div>
                 <button
                   onClick={() => setShareOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full glass active:scale-95"
+                  className="flex h-7 w-7 items-center justify-center rounded-full glass active:scale-95"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Preview card */}
-              <div className="rounded-3xl overflow-hidden ring-1 ring-white/5">
+              <div className="mx-auto max-w-[286px] overflow-hidden rounded-3xl ring-1 ring-white/5">
                 <div
                   ref={shareCardRef}
                   style={{
                     width: "100%",
                     background: "#121212",
-                    padding: "22px 18px 20px",
+                    padding: "10px 8px",
                     fontFamily: "system-ui, -apple-system, sans-serif",
                     color: "#fafafa",
                     boxSizing: "border-box",
@@ -800,14 +801,14 @@ function ShareLinkBox({ tradeId }: { tradeId: string }) {
   };
 
   return (
-    <div className="mt-4 space-y-2">
-      <div className="flex items-center gap-2 rounded-2xl border border-border/50 bg-secondary/40 px-3 py-2.5">
+    <div className="mt-3 space-y-2">
+      <div className="flex items-center gap-2 rounded-2xl border border-border/50 bg-secondary/40 px-3 py-2">
         <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{shareUrl}</span>
       </div>
       <button
         onClick={copy}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground active:scale-95"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground active:scale-95"
       >
         {copied ? <CheckCheck className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
         {copied ? "Copied!" : "Copy share link"}
