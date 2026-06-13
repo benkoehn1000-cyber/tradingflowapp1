@@ -125,11 +125,14 @@ function NewTradePage() {
       const analysisDataUrl = await fileToAnalysisDataUrl(f);
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
-      const uploadPromise = uploadTradeChart(f, userData.user.id);
+      const uploadPromise = uploadTradeChart(f, userData.user.id).catch((uploadError) => {
+        console.error("trade-charts upload failed", uploadError);
+        return null;
+      });
       setStage("analyzing");
       const result = (await analyze({ data: { imageDataUrl: analysisDataUrl } })) as Analysis;
       const uploadedImageUrl = await uploadPromise;
-      setImageUrl(uploadedImageUrl);
+      if (uploadedImageUrl) setImageUrl(uploadedImageUrl);
 
       // No chart detected or image unreadable → ask user for a new image
       const hasUsableData =
