@@ -789,10 +789,61 @@ function ShareActions({
   const shareUrl = `${SHARE_BASE_URL}/share/${tradeId}`;
   const filename = `tradingflow-${(asset ?? "trade").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${tradeId.slice(0, 6)}.png`;
 
+  const inlineImages = async (root: HTMLElement) => {
+    const imgs = Array.from(root.querySelectorAll("img"));
+    await Promise.all(
+      imgs.map(async (img) => {
+        const src = img.getAttribute("src");
+        if (!src || src.startsWith("data:")) return;
+        try {
+          const res = await fetch(src, { mode: "cors", cache: "no-cache" });
+          const blob = await res.blob();
+          const dataUrl: string = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          img.setAttribute("src", dataUrl);
+          img.removeAttribute("crossorigin");
+          await img.decode().catch(() => {});
+        } catch {
+          // ignore single image failure
+        }
+      })
+    );
+    // Also inline CSS background-image url(...) on descendants
+    const all = Array.from(root.querySelectorAll<HTMLElement>("*"));
+    await Promise.all(
+      all.map(async (el) => {
+        const bg = el.style.backgroundImage;
+        const m = bg && bg.match(/url\(["']?(.+?)["']?\)/);
+        if (!m) return;
+        const url = m[1];
+        if (url.startsWith("data:")) return;
+        try {
+          const res = await fetch(url, { mode: "cors", cache: "no-cache" });
+          const blob = await res.blob();
+          const dataUrl: string = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          el.style.backgroundImage = `url("${dataUrl}")`;
+        } catch {
+          // ignore
+        }
+      })
+    );
+  };
+
   const renderBlob = async () => {
     if (!cardRef.current) throw new Error("Card not ready");
+    await inlineImages(cardRef.current);
+    // Render twice — first call primes layout/fonts, second produces final image
+    await toBlob(cardRef.current, { pixelRatio: 3, backgroundColor: "#121212" });
     const blob = await toBlob(cardRef.current, {
-      cacheBust: true,
       pixelRatio: 3,
       backgroundColor: "#121212",
     });
