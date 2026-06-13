@@ -16,6 +16,7 @@ type SharedTradeCardProps = {
   entry?: number | null;
   username?: string | null;
   leverage?: number | null;
+  logoSrc?: string;
 };
 
 const APP_NAME = "Trading Flow";
@@ -38,6 +39,7 @@ export function SharedTradeCard({
   takeProfit,
   username,
   leverage,
+  logoSrc = logoAsset.url,
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
@@ -83,16 +85,14 @@ export function SharedTradeCard({
             cursor: onImageClick ? "zoom-in" : "default",
           }}
         >
-          <img
-            src={imageUrl}
-            alt=""
-            crossOrigin={imageCrossOrigin}
+          <div
+            data-export-bg="chart-blur"
             style={{
               position: "absolute",
               inset: "-6%",
-              width: "112%",
-              height: "112%",
-              objectFit: "cover",
+              backgroundImage: `url("${imageUrl}")`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
               filter: "blur(14px) saturate(1.1) brightness(0.55)",
               opacity: 0.55,
             }}
@@ -158,7 +158,7 @@ export function SharedTradeCard({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          <img src={logoAsset.url} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
+          <img src={logoSrc} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
           <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
             Trading
             <span style={{ marginLeft: 4, color: "#5eead4", textShadow: "0 0 6px rgba(94,234,212,0.35)" }}>
@@ -253,24 +253,30 @@ export function SharedTradeCard({
               maxWidth: 280,
               aspectRatio: "1 / 1",
               pointerEvents: "none",
-              // Stronger fade on the right & top edges where chart UIs usually
-              // place the price ladder and the symbol/toolbar.
-              WebkitMaskImage:
-                "linear-gradient(to left, transparent 0%, #000 22%), linear-gradient(to bottom, transparent 0%, #000 22%), radial-gradient(ellipse at 45% 60%, #000 55%, rgba(0,0,0,0.6) 82%, transparent 100%)",
-              WebkitMaskComposite: "source-in",
-              maskImage:
-                "linear-gradient(to left, transparent 0%, #000 22%), linear-gradient(to bottom, transparent 0%, #000 22%), radial-gradient(ellipse at 45% 60%, #000 55%, rgba(0,0,0,0.6) 82%, transparent 100%)",
-              maskComposite: "intersect",
+              overflow: "hidden",
+              borderRadius: 18,
+              opacity: 0.64,
             }}
           >
-            <img
-              src={imageUrl}
-              alt=""
-              crossOrigin={imageCrossOrigin}
+            <div
+              data-export-bg="chart-sharp"
               style={{
+                position: "absolute",
+                inset: 0,
+                backgroundImage: `url("${imageUrl}")`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
                 width: "100%",
                 height: "100%",
-                objectFit: "cover",
+              }}
+            />
+            <div
+              aria-hidden
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(90deg, #050505 0%, rgba(5,5,5,0.18) 34%, transparent 62%), linear-gradient(180deg, #050505 0%, rgba(5,5,5,0.08) 28%, transparent 58%), radial-gradient(ellipse at 48% 55%, transparent 45%, rgba(5,5,5,0.7) 86%, #050505 100%)",
               }}
             />
           </div>
