@@ -206,8 +206,12 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
 
   const confirm = async () => {
     if (recording) stopRecording();
-    // wait a tick for MediaRecorder onstop to flush
-    await new Promise((r) => setTimeout(r, 200));
+    // wait for MediaRecorder to actually flush its data
+    if (stopPromiseRef.current) {
+      try { await stopPromiseRef.current; } catch {}
+    } else {
+      await new Promise((r) => setTimeout(r, 250));
+    }
 
     let text = "";
 
@@ -215,9 +219,10 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     if (chunksRef.current.length) {
       try {
         setTranscribing(true);
-        const blob = new Blob(chunksRef.current, { type: mediaRecRef.current?.mimeType || "audio/webm" });
+        const mime = mediaRecRef.current?.mimeType || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type: mime });
         const b64 = await blobToBase64(blob);
-        const result = await transcribe({ data: { audioBase64: b64, mime: blob.type } });
+        const result = await transcribe({ data: { audioBase64: b64, mime } });
         text = (result?.text ?? "").trim();
       } catch (e: any) {
         setError(e?.message ?? "Transcription failed");
