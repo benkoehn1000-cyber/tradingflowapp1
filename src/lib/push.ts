@@ -1,7 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-
-export const VAPID_PUBLIC_KEY =
-  "BLKddVUernrOnvSblPUtvUkG5VsLpYEwqYjLeKp3JFLnvJUcgF6C3IpPIcHlopfGV0rGDQ7hYDnEldC4FglyOoY";
+import { VAPID_PUBLIC_KEY } from "@/lib/vapid";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -21,7 +19,12 @@ function bufToBase64(buf: ArrayBuffer | null) {
 }
 
 export function isPushSupported() {
-  return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window;
+  return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+export function isStandaloneWebApp() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
 }
 
 export async function ensurePermission() {
@@ -40,6 +43,10 @@ async function getRegistration() {
 
 export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean; goalReminders?: boolean }) {
   if (!isPushSupported()) throw new Error("Push not supported on this device");
+  const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isiOS && !isStandaloneWebApp()) {
+    throw new Error("On iPhone, open Trading Flow from the Home Screen icon before enabling notifications.");
+  }
   const perm = await ensurePermission();
   if (perm !== "granted") throw new Error("Notifications permission denied");
 
@@ -74,6 +81,8 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
     { onConflict: "endpoint" },
   );
   if (error) throw error;
+
+  return reg;
 }
 
 export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean; goalReminders?: boolean }) {
