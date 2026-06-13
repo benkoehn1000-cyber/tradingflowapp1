@@ -49,12 +49,16 @@ function SettingsPage() {
     feedNews: boolean;
     highImpact: boolean;
     chatMessages: boolean;
+    dailySummary: boolean;
+    weeklySummary: boolean;
   };
   const DEFAULT_NOTIFS: NotifPrefs = {
     newDay: true,
     feedNews: true,
     highImpact: true,
     chatMessages: true,
+    dailySummary: true,
+    weeklySummary: true,
   };
   const [notifs, setNotifs] = useState<NotifPrefs>(() => {
     if (typeof window === "undefined") return DEFAULT_NOTIFS;
@@ -597,6 +601,20 @@ function SettingsPage() {
             description="Notify me about new messages in chats I'm part of."
             checked={notifs.chatMessages}
             onChange={(v) => setNotif("chatMessages", v)}
+          />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="Daily summary"
+            description="A short recap of today's trades and P&L."
+            checked={notifs.dailySummary}
+            onChange={(v) => setNotif("dailySummary", v)}
+          />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="Weekly summary"
+            description="Every Sunday: your weekly trades, win rate and P&L."
+            checked={notifs.weeklySummary}
+            onChange={(v) => setNotif("weeklySummary", v)}
           />
         </div>
         <div className="rounded-2xl border border-border/40 bg-card/40 p-4">
