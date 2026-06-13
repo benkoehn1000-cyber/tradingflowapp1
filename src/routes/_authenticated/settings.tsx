@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { subscribeForPush, updatePushPrefs } from "@/lib/push";
+import { useResendCooldown } from "@/hooks/use-resend-cooldown";
 import { useEffect } from "react";
 
 
@@ -130,6 +131,8 @@ function SettingsPage() {
   const [otpCode, setOtpCode] = useState("");
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
+  const otpResendCooldown = useResendCooldown(60);
+  const deleteResendCooldown = useResendCooldown(60);
 
   // Display name edit
   const [editNameOpen, setEditNameOpen] = useState(false);
@@ -227,6 +230,7 @@ function SettingsPage() {
     if (error) return toast.error(error.message);
     setOtpPurpose(purpose);
     setOtpCode("");
+    otpResendCooldown.start();
     toast.success("6-digit code sent to " + profile.email);
   };
 
@@ -302,6 +306,7 @@ function SettingsPage() {
     });
     setDeleteOtpSending(false);
     if (error) return toast.error(error.message);
+    deleteResendCooldown.start();
     toast.success("Code sent to " + profile.email);
     setDeleteStep("code");
   };
@@ -789,11 +794,13 @@ function SettingsPage() {
             </Button>
           </div>
           <button
-            className="w-full text-center text-xs text-muted-foreground underline"
-            onClick={() => startOtp(otpPurpose)}
-            disabled={otpSending}
+            className="w-full text-center text-xs text-muted-foreground underline disabled:no-underline disabled:opacity-60"
+            onClick={() => !otpResendCooldown.isCoolingDown && startOtp(otpPurpose)}
+            disabled={otpSending || otpResendCooldown.isCoolingDown}
           >
-            {t("settings.resendCode")}
+            {otpResendCooldown.isCoolingDown
+              ? `${t("settings.resendCode")} (${otpResendCooldown.remaining}s)`
+              : t("settings.resendCode")}
           </button>
         </Modal>
       )}
@@ -874,11 +881,13 @@ function SettingsPage() {
                 )}
               </Button>
               <button
-                className="w-full text-center text-xs text-muted-foreground underline"
-                onClick={sendDeleteCode}
-                disabled={deleteOtpSending}
+                className="w-full text-center text-xs text-muted-foreground underline disabled:no-underline disabled:opacity-60"
+                onClick={() => !deleteResendCooldown.isCoolingDown && sendDeleteCode()}
+                disabled={deleteOtpSending || deleteResendCooldown.isCoolingDown}
               >
-                {t("settings.resendCode")}
+                {deleteResendCooldown.isCoolingDown
+                  ? `${t("settings.resendCode")} (${deleteResendCooldown.remaining}s)`
+                  : t("settings.resendCode")}
               </button>
             </>
           )}

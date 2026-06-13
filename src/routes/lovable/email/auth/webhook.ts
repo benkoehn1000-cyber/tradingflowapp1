@@ -31,10 +31,10 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "tradingflowapp1"
+const SITE_NAME = "Trading Flow"
 const SENDER_DOMAIN = "notify.tradingflow.store"
 const ROOT_DOMAIN = "tradingflow.store"
-const FROM_DOMAIN = "tradingflow.store"
+const FROM_DOMAIN = "notify.tradingflow.store"
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return '***'
