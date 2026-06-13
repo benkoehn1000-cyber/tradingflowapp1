@@ -1,47 +1,24 @@
-## Ziel
+Plan:
 
-Die ganze App auf 5 Sprachen bringen: **EN (default), DE, FR, ES, IT**. Sprache wird im Onboarding über die Country-Auswahl gesetzt (DE→Deutsch, AT/CH→Deutsch, FR→Französisch, ES→Spanisch, IT→Italienisch, alles andere→Englisch) und kann später in Settings geändert werden.
+1. Make notification setup happen earlier
+- Add a small first-run notification prompt inside the signed-in app instead of hiding it only in Settings.
+- When the user accepts, register the device for push and save all notification preferences as enabled by default: daily, weekly, goal reminders, and the existing local notification toggles.
+- Respect browser rules: iOS still requires the Home Screen app, and the browser must show the native permission dialog from a user action.
 
-## Umfang (sehr groß – ca. 7000 Zeilen Code)
+2. Make Settings reflect “everything on” clearly
+- Keep all notification toggles default-on.
+- Add an “Enable all notifications” action that registers push and updates the backend subscription with all supported push types enabled.
+- When a user turns a toggle back on, ensure the push subscription is recreated if missing.
 
-Damit das sauber wird, mache ich es in **zwei Schritten** innerhalb derselben Auslieferung:
+3. Fix immediate goal-completed push
+- Update the goal completion flow so the backend push is called right after the goal is marked completed, not after query refresh/state timing can interfere.
+- Use the server function through the correct client call pattern and surface/log failures instead of silently swallowing them.
+- Add a fallback local/service-worker notification after successful completion so the user sees feedback within seconds on the same device even if remote push delivery is delayed.
 
-### Schritt 1 – Infrastruktur + Kern-UI (in dieser Runde)
-1. `i18next` + `react-i18next` installieren
-2. `src/i18n/index.ts` mit Setup + LanguageDetector (liest aus `profiles.country` / localStorage)
-3. `src/i18n/locales/{en,de,fr,es,it}.json` mit allen Keys
-4. Spalte `language` in `profiles` (Migration), wird beim Country-Speichern automatisch gesetzt
-5. `LanguageSwitcher` in Settings (oben)
-6. Übersetzt: **Onboarding, BottomNav, Settings, Login, Dashboard-Header, Goals, Journal-Liste, Chat-Header, Community-Liste, News-Header, Add-Menü**
+4. Verify backend push prerequisites
+- Check the project secrets for the private VAPID key without exposing it.
+- If the private key is missing, add clear in-app/server error handling and tell you exactly that push sending cannot work until the secret exists.
 
-### Schritt 2 – Restliche Detail-Seiten (direkt im Anschluss, gleiche Runde)
-- `journal_.new.tsx`, `journal_.$tradeId.tsx`, `dashboard.tsx` (Charts/Cards), `news.tsx` (Filter), `community_.*` (Group settings, create, conversation), `goals.tsx` Detail-Modals, alle Toast-Messages, alle AlertDialogs
-
-## Country → Language Mapping
-
-```text
-DE, AT, CH (de-Speaker) → de
-FR, BE, LU              → fr
-ES, MX, AR              → es
-IT                      → it
-alle anderen            → en
-```
-
-In Settings: manueller Override per Dropdown (5 Sprachen).
-
-## Technische Details
-
-- **Stack**: `i18next` + `react-i18next` + `i18next-browser-languagedetector`
-- **Pattern**: `const { t } = useTranslation(); <h1>{t("dashboard.title")}</h1>`
-- **Keys flach + namespaced**: `common.cancel`, `onboarding.welcome.title`, `goals.newGoal.title` etc.
-- **Reihenfolge**: Migration → install → i18n setup → JSON-Dateien → Routen umstellen
-- **Dynamische Inhalte** (User-Eingaben, AI-Antworten, News-Artikel von externer API): bleiben in Originalsprache – nur UI-Chrome wird übersetzt
-- **Toasts/Errors**: ja, werden übersetzt
-- **Date/Number Formatting**: `Intl.DateTimeFormat(i18n.language)` für lokales Datumsformat
-
-## Risiken / Hinweise
-
-- Das ist viel Code – ich werde pro Datei das gesamte sichtbare Englisch/Deutsch durch `t(...)` ersetzen. Bei so vielen Strings können einzelne übersehen werden; wenn dir etwas auffällt, sag bescheid und ich fixe es nach.
-- Übersetzungen mache ich selbst (kein Übersetzungs-Service); FR/ES/IT werden grammatikalisch korrekt, aber nicht von Muttersprachlern geprüft.
-
-Soll ich starten?
+5. Confirm scheduled notifications
+- Keep the midnight daily/weekly/goal reminder route intact.
+- Verify it still uses enabled backend subscriptions and does not skip users who only have goal reminders enabled.
