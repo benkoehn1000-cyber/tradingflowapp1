@@ -54,6 +54,7 @@ function SettingsPage() {
     chatMessages: boolean;
     dailySummary: boolean;
     weeklySummary: boolean;
+    goalReminders: boolean;
   };
   const DEFAULT_NOTIFS: NotifPrefs = {
     newDay: true,
@@ -62,7 +63,9 @@ function SettingsPage() {
     chatMessages: true,
     dailySummary: true,
     weeklySummary: true,
+    goalReminders: true,
   };
+
   const [notifs, setNotifs] = useState<NotifPrefs>(() => {
     if (typeof window === "undefined") return DEFAULT_NOTIFS;
     try {
