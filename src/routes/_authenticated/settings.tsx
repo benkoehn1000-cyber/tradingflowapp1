@@ -675,8 +675,33 @@ function SettingsPage() {
               }
             }}
           />
+          <NotifRow
+            icon={<Bell className="h-4 w-4 text-primary" />}
+            title="Goal deadline reminders"
+            description="Push when a goal has only its final 10% of time left (rounded up)."
+            checked={notifs.goalReminders}
+            onChange={async (v) => {
+              setNotif("goalReminders", v);
+              try {
+                if (v) {
+                  await subscribeForPush({
+                    daily: notifs.dailySummary,
+                    weekly: notifs.weeklySummary,
+                    goalReminders: true,
+                  });
+                  toast.success("Goal reminders enabled");
+                } else {
+                  await updatePushPrefs({ goalReminders: false });
+                }
+              } catch (e) {
+                setNotif("goalReminders", !v);
+                toast.error(e instanceof Error ? e.message : "Could not enable");
+              }
+            }}
+          />
 
         </div>
+
         <div className="rounded-2xl border border-border/40 bg-card/40 p-4">
           {notifPermission === "granted" ? (
             <p className="flex items-center gap-2 text-xs text-success">
