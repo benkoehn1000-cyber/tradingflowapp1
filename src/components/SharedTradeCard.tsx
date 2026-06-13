@@ -209,6 +209,11 @@ export function SharedTradeCard({
                 lineHeight: 1.05,
                 fontVariantNumeric: "tabular-nums",
                 whiteSpace: "nowrap",
+                textShadow: positive
+                  ? "0 0 12px rgba(52,211,153,0.75), 0 0 28px rgba(52,211,153,0.45)"
+                  : positive === false
+                    ? "0 0 12px rgba(251,113,133,0.75), 0 0 28px rgba(251,113,133,0.45)"
+                    : "none",
               }}
             >
               {`${positive ? "+" : ""}${numericPnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
