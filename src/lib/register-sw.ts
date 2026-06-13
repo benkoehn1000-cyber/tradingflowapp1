@@ -20,7 +20,8 @@ export async function registerSW() {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(
         regs.map((reg) => {
-          if (reg.scope?.includes(window.location.origin)) {
+          const scriptUrl = reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL || "";
+          if (scriptUrl.endsWith("/sw.js") || scriptUrl.endsWith("/service-worker.js")) {
             return reg.unregister();
           }
         })
@@ -30,15 +31,18 @@ export async function registerSW() {
   }
 
   if ("serviceWorker" in navigator) {
-    const { Workbox } = await import("workbox-window");
-    const wb = new Workbox("/sw.js");
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(
+      regs.map((reg) => {
+        const scriptUrl = reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL || "";
+        if (scriptUrl.endsWith("/sw.js") || scriptUrl.endsWith("/service-worker.js")) {
+          return reg.unregister();
+        }
+      })
+    );
 
-    wb.addEventListener("installed", (event) => {
-      if (event.isUpdate) {
-        window.location.reload();
-      }
-    });
-
-    await wb.register();
+    if ("Notification" in window && Notification.permission === "granted") {
+      await navigator.serviceWorker.register("/push-sw.js", { scope: "/" });
+    }
   }
 }
