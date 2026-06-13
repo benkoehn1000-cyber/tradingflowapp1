@@ -55,27 +55,26 @@ function SharePage() {
           </button>
         </div>
       ) : (
-        <div className="flex w-full max-w-sm flex-col items-center gap-6">
-          <SharedTradeCard
-            asset={trade.asset}
-            direction={trade.direction}
-            pnl={trade.pnl}
-            tradedAt={trade.traded_at}
-            imageUrl={trade.image_url}
-            rr={trade.rr}
-            strategy={trade.strategy}
-            entry={trade.entry}
-            takeProfit={trade.take_profit}
-            username={trade.shared_by}
-            width="100%"
-          />
-
+        <div className="w-full max-w-sm">
           <button
+            type="button"
             onClick={handleDownload}
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground glow active:scale-95"
+            className="block w-full appearance-none border-0 bg-transparent p-0 text-left active:scale-[0.99] transition-transform"
+            aria-label="Download Trading Flow"
           >
-            <Download className="h-4 w-4" />
-            Download now
+            <SharedTradeCard
+              asset={trade.asset}
+              direction={trade.direction}
+              pnl={trade.pnl}
+              tradedAt={trade.traded_at}
+              imageUrl={trade.image_url}
+              rr={trade.rr}
+              strategy={trade.strategy}
+              entry={trade.entry}
+              takeProfit={trade.take_profit}
+              username={trade.shared_by}
+              width="100%"
+            />
           </button>
         </div>
       )}
