@@ -187,14 +187,14 @@ export function SharedTradeCard({
 
         {/* PnL */}
         {numericPnl != null && (
-          <div style={{ marginTop: 18 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
+          <div style={{ marginTop: 14 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
               Profit
             </div>
             <div
               style={{
                 marginTop: 4,
-                fontSize: 36,
+                fontSize: 34,
                 fontWeight: 800,
                 color: profitColor,
                 lineHeight: 1.05,
@@ -208,19 +208,19 @@ export function SharedTradeCard({
         )}
 
         {/* Entry / Exit */}
-        <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 10, maxWidth: "60%" }}>
+        <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 8, maxWidth: "60%" }}>
           {entry != null && Number.isFinite(Number(entry)) && (
             <div>
-              <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55, textTransform: "none" }}>Entry Price</div>
-              <div style={{ marginTop: 2, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.55, textTransform: "none" }}>Entry Price</div>
+              <div style={{ marginTop: 2, fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(entry))}
               </div>
             </div>
           )}
           {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
             <div>
-              <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55 }}>Exit Price</div>
-              <div style={{ marginTop: 2, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.55 }}>Exit Price</div>
+              <div style={{ marginTop: 2, fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(takeProfit))}
               </div>
             </div>
