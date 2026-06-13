@@ -878,64 +878,53 @@ function ShareActions({
   };
 
   return (
-    <div className="mt-4 space-y-3">
-      {/* iOS-style grouped action list */}
-      <div className="overflow-hidden rounded-2xl bg-secondary/50 backdrop-blur-xl">
+    <div className="mt-4">
+      {/* iOS-style horizontal action row */}
+      <div className="flex items-stretch gap-2">
         <button
           onClick={shareImage}
           disabled={busy !== null}
-          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-white/5 disabled:opacity-60"
+          className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl bg-secondary/50 p-3 backdrop-blur-xl transition-colors active:bg-white/5 disabled:opacity-60"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary">
-            <Share2 className="h-4.5 w-4.5" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <Share2 className="h-5 w-5" />
           </span>
-          <span className="flex-1">
-            <span className="block text-[15px] font-semibold leading-tight">Share image</span>
-            <span className="block text-[12px] text-muted-foreground">Open the iOS share sheet</span>
-          </span>
+          <span className="text-[12px] font-semibold leading-tight">Share image</span>
           {busy === "share" ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
           ) : null}
         </button>
-        <div className="mx-4 h-px bg-border/50" />
+
         <button
           onClick={downloadImage}
           disabled={busy !== null}
-          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-white/5 disabled:opacity-60"
+          className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl bg-secondary/50 p-3 backdrop-blur-xl transition-colors active:bg-white/5 disabled:opacity-60"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary">
-            <Download className="h-4.5 w-4.5" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <Download className="h-5 w-5" />
           </span>
-          <span className="flex-1">
-            <span className="block text-[15px] font-semibold leading-tight">Save image</span>
-            <span className="block text-[12px] text-muted-foreground">Download as PNG to your device</span>
-          </span>
+          <span className="text-[12px] font-semibold leading-tight">Save image</span>
           {busy === "download" ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
           ) : null}
         </button>
-        <div className="mx-4 h-px bg-border/50" />
+
         <button
           onClick={copyLink}
           disabled={busy !== null}
-          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-white/5 disabled:opacity-60"
+          className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl bg-secondary/50 p-3 backdrop-blur-xl transition-colors active:bg-white/5 disabled:opacity-60"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary">
-            {copied ? <CheckCheck className="h-4.5 w-4.5" /> : <Link2 className="h-4.5 w-4.5" />}
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary">
+            {copied ? <CheckCheck className="h-5 w-5" /> : <Link2 className="h-5 w-5" />}
           </span>
-          <span className="flex-1">
-            <span className="block text-[15px] font-semibold leading-tight">
-              {copied ? "Link copied" : "Copy link"}
-            </span>
-            <span className="block truncate text-[12px] text-muted-foreground">{shareUrl}</span>
+          <span className="text-[12px] font-semibold leading-tight">
+            {copied ? "Link copied" : "Copy link"}
           </span>
           {busy === "link" && !copied ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
           ) : null}
         </button>
       </div>
-
-      {/* iOS-style Cancel button (handled by close) */}
     </div>
   );
 }
