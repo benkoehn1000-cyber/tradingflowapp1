@@ -27,6 +27,7 @@ import { Route as AuthenticatedJournalTradeIdRouteImport } from './routes/_authe
 import { Route as AuthenticatedCommunityNewRouteImport } from './routes/_authenticated/community_.new'
 import { Route as AuthenticatedCommunityCreateGroupRouteImport } from './routes/_authenticated/community_.create-group'
 import { Route as AuthenticatedCommunityConversationIdRouteImport } from './routes/_authenticated/community_.$conversationId'
+import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as ApiPublicHooksSendSummariesRouteImport } from './routes/api/public/hooks/send-summaries'
 import { Route as ApiPublicHooksRefreshNewsRouteImport } from './routes/api/public/hooks/refresh-news'
 import { Route as AuthenticatedCommunityJoinCodeRouteImport } from './routes/_authenticated/community_.join.$code'
@@ -125,6 +126,12 @@ const AuthenticatedCommunityConversationIdRoute =
     path: '/community/$conversationId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSendSummariesRoute =
   ApiPublicHooksSendSummariesRouteImport.update({
     id: '/api/public/hooks/send-summaries',
@@ -171,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/community/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRoutesByTo {
@@ -194,6 +202,7 @@ export interface FileRoutesByTo {
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/community/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRoutesById {
@@ -219,6 +228,7 @@ export interface FileRoutesById {
   '/_authenticated/community_/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/_authenticated/community_/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRouteTypes {
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
     | '/community/join/$code'
     | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
+    | '/lovable/email/queue/process'
     | '/community/groups/$id/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -267,6 +278,7 @@ export interface FileRouteTypes {
     | '/community/join/$code'
     | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
+    | '/lovable/email/queue/process'
     | '/community/groups/$id/settings'
   id:
     | '__root__'
@@ -291,6 +303,7 @@ export interface FileRouteTypes {
     | '/_authenticated/community_/join/$code'
     | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
+    | '/lovable/email/queue/process'
     | '/_authenticated/community_/groups/$id/settings'
   fileRoutesById: FileRoutesById
 }
@@ -302,6 +315,7 @@ export interface RootRouteChildren {
   ShareTradeIdRoute: typeof ShareTradeIdRoute
   ApiPublicHooksRefreshNewsRoute: typeof ApiPublicHooksRefreshNewsRoute
   ApiPublicHooksSendSummariesRoute: typeof ApiPublicHooksSendSummariesRoute
+  LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -432,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommunityConversationIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/send-summaries': {
       id: '/api/public/hooks/send-summaries'
       path: '/api/public/hooks/send-summaries'
@@ -514,6 +535,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShareTradeIdRoute: ShareTradeIdRoute,
   ApiPublicHooksRefreshNewsRoute: ApiPublicHooksRefreshNewsRoute,
   ApiPublicHooksSendSummariesRoute: ApiPublicHooksSendSummariesRoute,
+  LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
