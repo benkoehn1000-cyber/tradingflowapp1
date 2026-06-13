@@ -16,6 +16,10 @@ export const Route = createFileRoute("/share/$tradeId")({
       { name: "description", content: "A trade shared from Trading Flow. Start your own AI-powered trading journal." },
       { property: "og:title", content: "Shared Trade — Trading Flow" },
       { property: "og:description", content: "Check out this trade shared from Trading Flow." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Shared Trade — Trading Flow" },
+      { name: "twitter:description", content: "Check out this trade shared from Trading Flow." },
     ],
   }),
 });
