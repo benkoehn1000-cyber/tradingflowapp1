@@ -772,9 +772,11 @@ function EditField({
   );
 }
 
+const SHARE_BASE_URL = "https://tradingflow.store";
+
 function ShareLinkBox({ tradeId }: { tradeId: string }) {
   const [copied, setCopied] = useState(false);
-  const shareUrl = typeof window === "undefined" ? `/share/${tradeId}` : `${window.location.origin}/share/${tradeId}`;
+  const shareUrl = `${SHARE_BASE_URL}/share/${tradeId}`;
 
   const copy = async () => {
     try {
