@@ -43,8 +43,9 @@ export function SharedTradeCard({
   const positive = numericPnl != null ? numericPnl >= 0 : null;
   const isLong = direction === "long";
 
-  const profitColor = positive ? "#34d399" : positive === false ? "#fb7185" : "#e5e7eb";
-  const dirColor = isLong ? "#34d399" : "#fb7185";
+  const BRAND_TEAL = "#5eead4";
+  const profitColor = positive ? BRAND_TEAL : positive === false ? "#fb7185" : "#e5e7eb";
+  const dirColor = isLong ? BRAND_TEAL : "#fb7185";
   const handle = (username || "trader").replace(/^@/, "");
 
   const handleImageClick = (event: MouseEvent<HTMLDivElement>) => {
