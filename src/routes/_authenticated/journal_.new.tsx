@@ -108,23 +108,11 @@ function NewTradePage() {
       const analysisDataUrl = await fileToAnalysisDataUrl(f);
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
-      const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const path = `${userData.user.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from("trade-charts")
-        .upload(path, f, { contentType: f.type || "image/jpeg", upsert: true });
-      if (upErr) {
-        console.error("trade-charts upload failed", upErr);
-        throw upErr;
-      }
-      // trade-charts is a private bucket — use a long-lived signed URL
-      const { data: signed, error: signErr } = await supabase.storage
-        .from("trade-charts")
-        .createSignedUrl(path, 60 * 60 * 24 * 365 * 10); // 10 years
-      if (signErr || !signed) throw signErr ?? new Error("Failed to sign URL");
-      setImageUrl(signed.signedUrl);
+      const uploadPromise = uploadTradeChart(f, userData.user.id);
       setStage("analyzing");
       const result = (await analyze({ data: { imageDataUrl: analysisDataUrl } })) as Analysis;
+      const uploadedImageUrl = await uploadPromise;
+      setImageUrl(uploadedImageUrl);
 
       // No chart detected or image unreadable → ask user for a new image
       const hasUsableData =
