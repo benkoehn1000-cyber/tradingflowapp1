@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/vapid";
 
 // Hourly cron endpoint. For each subscription whose local time is currently
 // 00:xx, sends a daily summary push (and on Sundays a weekly summary).
@@ -18,9 +19,9 @@ async function run() {
     const webpush = (await import("web-push")).default;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const publicKey = process.env.VAPID_PUBLIC_KEY!;
+    const publicKey = process.env.VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY;
     const privateKey = process.env.VAPID_PRIVATE_KEY!;
-    const subject = process.env.VAPID_SUBJECT || "mailto:support@tradingflow.store";
+    const subject = process.env.VAPID_SUBJECT || VAPID_SUBJECT;
     if (!publicKey || !privateKey) {
       return new Response("VAPID keys missing", { status: 500 });
     }

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/vapid";
 
 export const notifyGoalCompleted = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -25,9 +26,9 @@ export const notifyGoalCompleted = createServerFn({ method: "POST" })
     if (!subs || subs.length === 0) return { ok: true, sent: 0 };
 
     const webpush = (await import("web-push")).default;
-    const publicKey = process.env.VAPID_PUBLIC_KEY!;
+    const publicKey = process.env.VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY;
     const privateKey = process.env.VAPID_PRIVATE_KEY!;
-    const subject = process.env.VAPID_SUBJECT || "mailto:support@tradingflow.store";
+    const subject = process.env.VAPID_SUBJECT || VAPID_SUBJECT;
     if (!publicKey || !privateKey) return { ok: false, reason: "vapid_missing" as const };
     webpush.setVapidDetails(subject, publicKey, privateKey);
 
