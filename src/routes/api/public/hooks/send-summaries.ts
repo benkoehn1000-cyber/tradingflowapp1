@@ -94,14 +94,14 @@ async function run() {
           new Date(t.traded_at) < dayEndUtc,
       );
 
-      const send = async (title: string, body: string) => {
+      const send = async (title: string, body: string, url: string = "/dashboard") => {
         try {
           await webpush.sendNotification(
             {
               endpoint: s.endpoint,
               keys: { p256dh: s.p256dh, auth: s.auth },
             },
-            JSON.stringify({ title, body, url: "/dashboard" }),
+            JSON.stringify({ title, body, url }),
           );
           sent++;
         } catch (err: any) {
