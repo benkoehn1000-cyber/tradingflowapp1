@@ -6,8 +6,8 @@ import { getSharedTrade } from "@/lib/share.functions";
 import logoAsset from "@/assets/logo.png.asset.json";
 
 // App store links — replace with real URLs when live
-const APP_STORE_URL = "https://apps.apple.com/app/tradingflow";
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=app.tradingflow";
+const APP_STORE_URL = "https://apps.apple.com/search?term=Trading%20Flow";
+const PLAY_STORE_URL = "https://play.google.com/store/search?q=Trading%20Flow&c=apps";
 
 export const Route = createFileRoute("/share/$tradeId")({
   component: SharePage,
