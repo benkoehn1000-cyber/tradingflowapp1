@@ -8,13 +8,17 @@ import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/vapid";
 export const Route = createFileRoute("/api/public/hooks/send-summaries")({
   server: {
     handlers: {
-      POST: async () => run(),
-      GET: async () => run(),
+      POST: async ({ request }) => run(request),
+      GET: async ({ request }) => run(request),
     },
   },
 });
 
-async function run() {
+async function run(request: Request) {
+  const url = new URL(request.url);
+  const kind = (url.searchParams.get("kind") || "all").toLowerCase();
+  const doDaily = kind === "all" || kind === "daily";
+  const doNews = kind === "all" || kind === "news";
   try {
     const webpush = (await import("web-push")).default;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
