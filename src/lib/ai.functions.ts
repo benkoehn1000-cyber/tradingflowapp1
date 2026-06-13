@@ -24,7 +24,7 @@ export const transcribeAudio = createServerFn({ method: "POST" })
         {
           role: "system",
           content:
-            "Transcribe the audio recording verbatim. Auto-detect the spoken language and return the transcription in that same language. Return ONLY the plain transcription text, no quotes, no comments.",
+            "You are a multilingual speech transcriber. Detect the spoken language automatically (German, English, French, Spanish, Italian, Portuguese, Dutch, Turkish, Arabic, Russian, Japanese, Chinese, or any other) and transcribe the audio verbatim in that same language, preserving punctuation. If multiple languages are spoken, keep each phrase in its original language. Return ONLY the plain transcription text — no quotes, no labels, no comments.",
         },
         {
           role: "user",

@@ -145,33 +145,11 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
       rafRef.current = requestAnimationFrame(tick);
     } catch {}
 
-    // speech recognition (optional)
-    const W = window as any;
-    const SRClass = W.SpeechRecognition || W.webkitSpeechRecognition;
-    if (SRClass) {
-      try {
-        const rec: SR = new SRClass();
-        rec.lang = navigator.language || "en-US";
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.onresult = (e: any) => {
-          let interim = "";
-          for (let i = e.resultIndex; i < e.results.length; i++) {
-            const t = e.results[i][0].transcript;
-            if (e.results[i].isFinal) finalRef.current += t + " ";
-            else interim += t;
-          }
-          setLiveText(finalRef.current + interim);
-        };
-        rec.onerror = (e: any) => {
-          if (e.error && e.error !== "no-speech" && e.error !== "aborted") {
-            setError(`Speech recognition: ${e.error}`);
-          }
-        };
-        rec.start();
-        recognitionRef.current = rec;
-      } catch {}
-    }
+    // Note: we intentionally skip the browser SpeechRecognition API here
+    // because it's locked to a single language. Final transcription is done
+    // server-side with Gemini, which auto-detects any spoken language
+    // (Deutsch, English, Français, Español, …) and returns the text in
+    // that same language.
 
     setRecording(true);
   };
