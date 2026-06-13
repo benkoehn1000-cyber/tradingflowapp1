@@ -262,12 +262,16 @@ export function SharedTradeCard({
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: "#3f3f46", lineHeight: 1.25 }}>
-            If you want to journal your own trades.
-          </div>
-          <div style={{ marginTop: 4, fontSize: 14, fontWeight: 800, color: "#0a0a0a", letterSpacing: 0.1 }}>
-            {APP_TAG}: {APP_NAME}
-          </div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: "#3f3f46", lineHeight: 1.2, letterSpacing: 0.8, textTransform: "uppercase" }}>
+              Get it on the
+            </div>
+            <div style={{ marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ fontSize: 15, fontWeight: 900, color: "#0a0a0a", lineHeight: 1 }}>App Store</span>
+            </div>
+            <div style={{ marginTop: 7, display: "flex", alignItems: "center", gap: 6 }}>
+              <img src={logoAsset.url} alt="" style={{ width: 15, height: 15, objectFit: "contain" }} />
+              <span style={{ fontSize: 13, fontWeight: 800, color: "#0a0a0a", lineHeight: 1 }}>{APP_NAME}</span>
+            </div>
         </div>
         <div
           style={{
