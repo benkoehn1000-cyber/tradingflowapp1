@@ -7,6 +7,7 @@ import { ProTeaserModal } from "@/components/ProTeaserModal";
 import { HardPaywall } from "@/components/HardPaywall";
 import { ProfileButton } from "@/components/ProfileButton";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
+import { MicPermissionPrompt } from "@/components/MicPermissionPrompt";
 import { useSubscription } from "@/hooks/use-subscription";
 import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
