@@ -29,8 +29,9 @@ async function run() {
     const { data: subs, error } = await supabaseAdmin
       .from("push_subscriptions")
       .select("*")
-      .or("daily_enabled.eq.true,weekly_enabled.eq.true");
+      .or("daily_enabled.eq.true,weekly_enabled.eq.true,goal_reminders_enabled.eq.true");
     if (error) throw error;
+
 
     const now = new Date();
     let sent = 0;
