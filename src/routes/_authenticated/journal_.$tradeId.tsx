@@ -775,45 +775,168 @@ function EditField({
 
 const SHARE_BASE_URL = "https://tradingflow.store";
 
-function ShareLinkBox({ tradeId }: { tradeId: string }) {
+function ShareActions({
+  tradeId,
+  cardRef,
+  asset,
+}: {
+  tradeId: string;
+  cardRef: React.RefObject<HTMLDivElement>;
+  asset: string | null;
+}) {
+  const [busy, setBusy] = useState<null | "share" | "download" | "link">(null);
   const [copied, setCopied] = useState(false);
   const shareUrl = `${SHARE_BASE_URL}/share/${tradeId}`;
+  const filename = `tradingflow-${(asset ?? "trade").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${tradeId.slice(0, 6)}.png`;
 
-  const copy = async () => {
+  const renderPng = async () => {
+    if (!cardRef.current) throw new Error("Card not ready");
+    return await toPng(cardRef.current, {
+      cacheBust: true,
+      pixelRatio: 3,
+      backgroundColor: "#121212",
+    });
+  };
+
+  const renderBlob = async () => {
+    if (!cardRef.current) throw new Error("Card not ready");
+    const blob = await toBlob(cardRef.current, {
+      cacheBust: true,
+      pixelRatio: 3,
+      backgroundColor: "#121212",
+    });
+    if (!blob) throw new Error("Could not render image");
+    return blob;
+  };
+
+  const shareImage = async () => {
+    setBusy("share");
     try {
+      const blob = await renderBlob();
+      const file = new File([blob], filename, { type: "image/png" });
       const navAny = navigator as Navigator & {
-        share?: (d: { url: string; title?: string; text?: string }) => Promise<void>;
+        canShare?: (d: { files?: File[] }) => boolean;
+        share?: (d: { files?: File[]; url?: string; title?: string; text?: string }) => Promise<void>;
       };
-      if (navAny.share) {
-        try {
-          await navAny.share({ url: shareUrl, title: "My Trade", text: "Check out my trade on Trading Flow" });
-          return;
-        } catch {
-          // fall through to clipboard
-        }
+      if (navAny.share && navAny.canShare?.({ files: [file] })) {
+        await navAny.share({
+          files: [file],
+          title: "My Trade",
+          text: "Check out my trade on Trading Flow",
+        });
+      } else {
+        // Fallback: download
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast.success("Image saved");
       }
+    } catch (e: unknown) {
+      if ((e as { name?: string })?.name !== "AbortError") {
+        toast.error("Could not share image");
+      }
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const downloadImage = async () => {
+    setBusy("download");
+    try {
+      const dataUrl = await renderPng();
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast.success("Image saved");
+    } catch {
+      toast.error("Could not download image");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const copyLink = async () => {
+    setBusy("link");
+    try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       toast.success("Link copied");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Could not copy link");
+    } finally {
+      setBusy(null);
     }
   };
 
   return (
-    <div className="mt-3 space-y-2">
-      <div className="flex items-center gap-2 rounded-2xl border border-border/50 bg-secondary/40 px-3 py-2">
-        <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{shareUrl}</span>
+    <div className="mt-4 space-y-3">
+      {/* iOS-style grouped action list */}
+      <div className="overflow-hidden rounded-2xl bg-secondary/50 backdrop-blur-xl">
+        <button
+          onClick={shareImage}
+          disabled={busy !== null}
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-white/5 disabled:opacity-60"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <Share2 className="h-4.5 w-4.5" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-[15px] font-semibold leading-tight">Share image</span>
+            <span className="block text-[12px] text-muted-foreground">Open the iOS share sheet</span>
+          </span>
+          {busy === "share" ? (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+          ) : null}
+        </button>
+        <div className="mx-4 h-px bg-border/50" />
+        <button
+          onClick={downloadImage}
+          disabled={busy !== null}
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-white/5 disabled:opacity-60"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <Download className="h-4.5 w-4.5" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-[15px] font-semibold leading-tight">Save image</span>
+            <span className="block text-[12px] text-muted-foreground">Download as PNG to your device</span>
+          </span>
+          {busy === "download" ? (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+          ) : null}
+        </button>
+        <div className="mx-4 h-px bg-border/50" />
+        <button
+          onClick={copyLink}
+          disabled={busy !== null}
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-white/5 disabled:opacity-60"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary">
+            {copied ? <CheckCheck className="h-4.5 w-4.5" /> : <Link2 className="h-4.5 w-4.5" />}
+          </span>
+          <span className="flex-1">
+            <span className="block text-[15px] font-semibold leading-tight">
+              {copied ? "Link copied" : "Copy link"}
+            </span>
+            <span className="block truncate text-[12px] text-muted-foreground">{shareUrl}</span>
+          </span>
+          {busy === "link" && !copied ? (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+          ) : null}
+        </button>
       </div>
-      <button
-        onClick={copy}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground active:scale-95"
-      >
-        {copied ? <CheckCheck className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-        {copied ? "Copied!" : "Copy share link"}
-      </button>
+
+      {/* iOS-style Cancel button (handled by close) */}
     </div>
   );
 }
+
