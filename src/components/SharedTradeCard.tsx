@@ -33,7 +33,6 @@ export function SharedTradeCard({
   pnl,
   imageUrl,
   width = 360,
-  imageCrossOrigin,
   onImageClick,
   entry,
   takeProfit,
