@@ -19,7 +19,6 @@ type SharedTradeCardProps = {
 };
 
 const APP_NAME = "Trading Flow";
-const APP_TAG = "App Store";
 
 const formatPrice = (n: number) => {
   const abs = Math.abs(n);
@@ -150,29 +149,29 @@ export function SharedTradeCard({
       <div
         style={{
           position: "relative",
-          padding: "18px 20px 0",
+          padding: "14px 18px 0",
           display: "flex",
           alignItems: "center",
           gap: 8,
         }}
       >
-        <img src={logoAsset.url} alt="" style={{ width: 22, height: 22, objectFit: "contain" }} />
-        <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
+        <img src={logoAsset.url} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
+        <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
           @{handle}
         </span>
       </div>
 
       {/* Main content */}
-      <div style={{ position: "relative", padding: "20px 20px 10px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div style={{ position: "relative", padding: "18px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {/* Asset + direction */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.05 }}>{asset ?? "Trade"}</span>
+          <span style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.05 }}>{asset ?? "Trade"}</span>
           {direction && (
             <span
               style={{
                 padding: "4px 9px",
                 borderRadius: 6,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: 700,
                 color: dirColor,
                 background: `${dirColor}1a`,
@@ -188,14 +187,14 @@ export function SharedTradeCard({
 
         {/* PnL */}
         {numericPnl != null && (
-          <div style={{ marginTop: 18 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
+          <div style={{ marginTop: 14 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
               Profit
             </div>
             <div
               style={{
                 marginTop: 4,
-                fontSize: 36,
+                fontSize: 34,
                 fontWeight: 800,
                 color: profitColor,
                 lineHeight: 1.05,
@@ -209,19 +208,19 @@ export function SharedTradeCard({
         )}
 
         {/* Entry / Exit */}
-        <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 10, maxWidth: "60%" }}>
+        <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 8, maxWidth: "60%" }}>
           {entry != null && Number.isFinite(Number(entry)) && (
             <div>
-              <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55, textTransform: "none" }}>Entry Price</div>
-              <div style={{ marginTop: 2, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.55, textTransform: "none" }}>Entry Price</div>
+              <div style={{ marginTop: 2, fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(entry))}
               </div>
             </div>
           )}
           {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
             <div>
-              <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55 }}>Exit Price</div>
-              <div style={{ marginTop: 2, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.55 }}>Exit Price</div>
+              <div style={{ marginTop: 2, fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(takeProfit))}
               </div>
             </div>
@@ -252,7 +251,7 @@ export function SharedTradeCard({
         style={{
           position: "relative",
           margin: "0 12px 12px",
-          padding: "14px 14px",
+          padding: "12px 12px",
           borderRadius: 16,
           background: "rgba(255,255,255,0.94)",
           color: "#0a0a0a",
@@ -263,17 +262,37 @@ export function SharedTradeCard({
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: "#3f3f46", lineHeight: 1.25 }}>
-            If you want to journal your own trades.
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span
+              aria-hidden
+              style={{
+                width: 16,
+                height: 16,
+                borderRadius: 5,
+                background: "#0a84ff",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8.2 18.8 15.8 5.2" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M5.6 15.2h12.8" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M15.8 18.8 12.9 13.6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span style={{ fontSize: 15, fontWeight: 900, color: "#0a0a0a", lineHeight: 1 }}>App Store</span>
           </div>
-          <div style={{ marginTop: 4, fontSize: 14, fontWeight: 800, color: "#0a0a0a", letterSpacing: 0.1 }}>
-            {APP_TAG}: {APP_NAME}
+          <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
+            <img src={logoAsset.url} alt="" style={{ width: 16, height: 16, objectFit: "contain" }} />
+            <span style={{ fontSize: 13, fontWeight: 800, color: "#0a0a0a", lineHeight: 1 }}>{APP_NAME}</span>
           </div>
         </div>
         <div
           style={{
-            width: 56,
-            height: 56,
+            width: 52,
+            height: 52,
             borderRadius: 14,
             background: "#0a0a0a",
             display: "flex",
