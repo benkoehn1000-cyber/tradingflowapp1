@@ -150,7 +150,7 @@ async function run() {
             ? "No trades this week. Plan the next one."
             : `${all.length} trades · ${wr}% win rate · P&L ${fmt(pnl)}`;
         const title = `📈 Week recap: ${fmt(pnl)}`;
-        await send(title, body);
+        await send(title, body, "/dashboard");
         await supabaseAdmin
           .from("push_subscriptions")
           .update({ last_weekly_at: now.toISOString() })
