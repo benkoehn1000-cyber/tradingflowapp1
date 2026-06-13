@@ -91,16 +91,24 @@ function SettingsPage() {
       return;
     }
     try {
-      const perm = await Notification.requestPermission();
-      setNotifPermission(perm);
-      if (perm === "granted") {
-        new Notification("Notifications enabled", { body: "You'll get updates from TradingFlow." });
+      const reg = await subscribeForPush({
+        daily: notifs.dailySummary,
+        weekly: notifs.weeklySummary,
+        goalReminders: notifs.goalReminders,
+      });
+      setNotifPermission(Notification.permission);
+      if (Notification.permission === "granted") {
+        await reg.showNotification("Notifications enabled", {
+          body: "You'll get updates from TradingFlow.",
+          icon: "/icon-192.png",
+          badge: "/icon-192.png",
+          data: { url: "/settings" },
+        });
         toast.success("Notifications enabled");
-      } else if (perm === "denied") {
-        toast.error("Notifications blocked. Enable them in your device settings.");
       }
-    } catch {
-      toast.error("Could not enable notifications.");
+    } catch (e) {
+      setNotifPermission("Notification" in window ? Notification.permission : "unsupported");
+      toast.error(e instanceof Error ? e.message : "Could not enable notifications.");
     }
   }
 
@@ -644,7 +652,7 @@ function SettingsPage() {
               setNotif("dailySummary", v);
               try {
                 if (v) {
-                  await subscribeForPush({ daily: true, weekly: notifs.weeklySummary });
+                  await subscribeForPush({ daily: true, weekly: notifs.weeklySummary, goalReminders: notifs.goalReminders });
                   toast.success("Daily summary enabled");
                 } else {
                   await updatePushPrefs({ daily: false });
@@ -664,7 +672,7 @@ function SettingsPage() {
               setNotif("weeklySummary", v);
               try {
                 if (v) {
-                  await subscribeForPush({ daily: notifs.dailySummary, weekly: true });
+                  await subscribeForPush({ daily: notifs.dailySummary, weekly: true, goalReminders: notifs.goalReminders });
                   toast.success("Weekly summary enabled");
                 } else {
                   await updatePushPrefs({ weekly: false });
