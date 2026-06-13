@@ -29,6 +29,7 @@ import {
   Camera,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { subscribeForPush, updatePushPrefs } from "@/lib/push";
 import { useEffect } from "react";
 
 
