@@ -284,7 +284,7 @@ export function SharedTradeCard({
           margin: "0 14px 14px",
           padding: "11px 16px",
           borderRadius: 14,
-          background: "linear-gradient(180deg, #5eead4 0%, #2dd4bf 100%)",
+          background: "#5eead4",
           color: "#04201c",
           display: "flex",
           alignItems: "center",
