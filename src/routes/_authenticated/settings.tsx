@@ -713,8 +713,10 @@ function SettingsPage() {
           </button>
         </div>
       </section>
+      )}
 
       {/* Delete account */}
+      {tab === "security" && (
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-destructive/80">
           {t("settings.dangerZone")}
