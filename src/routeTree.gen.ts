@@ -28,6 +28,8 @@ import { Route as AuthenticatedCommunityNewRouteImport } from './routes/_authent
 import { Route as AuthenticatedCommunityCreateGroupRouteImport } from './routes/_authenticated/community_.create-group'
 import { Route as AuthenticatedCommunityConversationIdRouteImport } from './routes/_authenticated/community_.$conversationId'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicHooksSendSummariesRouteImport } from './routes/api/public/hooks/send-summaries'
 import { Route as ApiPublicHooksRefreshNewsRouteImport } from './routes/api/public/hooks/refresh-news'
 import { Route as AuthenticatedCommunityJoinCodeRouteImport } from './routes/_authenticated/community_.join.$code'
@@ -132,6 +134,16 @@ const LovableEmailQueueProcessRoute =
     path: '/lovable/email/queue/process',
     getParentRoute: () => rootRouteImport,
   } as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksSendSummariesRoute =
   ApiPublicHooksSendSummariesRouteImport.update({
     id: '/api/public/hooks/send-summaries',
@@ -178,6 +190,8 @@ export interface FileRoutesByFullPath {
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/community/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
@@ -202,6 +216,8 @@ export interface FileRoutesByTo {
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/community/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
@@ -228,6 +244,8 @@ export interface FileRoutesById {
   '/_authenticated/community_/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/_authenticated/community_/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
@@ -254,6 +272,8 @@ export interface FileRouteTypes {
     | '/community/join/$code'
     | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
     | '/community/groups/$id/settings'
   fileRoutesByTo: FileRoutesByTo
@@ -278,6 +298,8 @@ export interface FileRouteTypes {
     | '/community/join/$code'
     | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
     | '/community/groups/$id/settings'
   id:
@@ -303,6 +325,8 @@ export interface FileRouteTypes {
     | '/_authenticated/community_/join/$code'
     | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
     | '/_authenticated/community_/groups/$id/settings'
   fileRoutesById: FileRoutesById
@@ -315,6 +339,8 @@ export interface RootRouteChildren {
   ShareTradeIdRoute: typeof ShareTradeIdRoute
   ApiPublicHooksRefreshNewsRoute: typeof ApiPublicHooksRefreshNewsRoute
   ApiPublicHooksSendSummariesRoute: typeof ApiPublicHooksSendSummariesRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
 }
 
@@ -453,6 +479,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/send-summaries': {
       id: '/api/public/hooks/send-summaries'
       path: '/api/public/hooks/send-summaries'
@@ -535,6 +575,8 @@ const rootRouteChildren: RootRouteChildren = {
   ShareTradeIdRoute: ShareTradeIdRoute,
   ApiPublicHooksRefreshNewsRoute: ApiPublicHooksRefreshNewsRoute,
   ApiPublicHooksSendSummariesRoute: ApiPublicHooksSendSummariesRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
 }
 export const routeTree = rootRouteImport
