@@ -81,6 +81,7 @@ function AuthLayout() {
   }, [isOnboarding]);
 
   const { isPro, loading: subLoading, refresh } = useSubscription();
+  useSummaryNotifications();
 
   // Persist last visited route so refresh / re-open returns to the same page
   useEffect(() => {
