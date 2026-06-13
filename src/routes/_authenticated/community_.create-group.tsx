@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Camera, Hash, Lock, Link2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadChatImage, useCurrentUser } from "@/hooks/use-community";
+import { uploadChatMedia, useCurrentUser } from "@/hooks/use-community";
 import { useSubscription, openPaywall } from "@/hooks/use-subscription";
 import { toast } from "sonner";
 
@@ -26,19 +26,15 @@ function CreateGroup() {
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
-  const [imgUrl, setImgUrl] = useState<string | null>(null);
+  const [imgFile, setImgFile] = useState<File | null>(null);
+  const [imgPreview, setImgPreview] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<Visibility>("public");
   const [uploading, setUploading] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  const handleImg = async (f: File) => {
-    if (!userId) return;
-    setUploading(true);
-    try {
-      const url = await uploadChatImage(f, userId);
-      setImgUrl(url);
-    } catch (e: any) { toast.error(e?.message ?? "Upload failed"); }
-    finally { setUploading(false); }
+  const handleImg = (f: File) => {
+    setImgFile(f);
+    setImgPreview(URL.createObjectURL(f));
   };
 
   const create = async () => {
@@ -49,10 +45,21 @@ function CreateGroup() {
         .from("conversations")
         .insert({
           type: "group", name: name.trim(), description: desc.trim() || null,
-          image_url: imgUrl, visibility, owner_id: userId,
+          image_url: null, visibility, owner_id: userId,
         })
         .select().single();
       if (error) throw error;
+      if (imgFile) {
+        setUploading(true);
+        try {
+          const url = await uploadChatMedia({ file: imgFile, userId, scope: "groups", conversationId: data.id });
+          await supabase.from("conversations").update({ image_url: url }).eq("id", data.id);
+        } catch (e: any) {
+          toast.error(e?.message ?? "Image upload failed");
+        } finally {
+          setUploading(false);
+        }
+      }
       toast.success("Group created");
       navigate({ to: "/community/$conversationId", params: { conversationId: data.id } });
     } catch (e: any) { toast.error(e?.message ?? "Failed to create"); setCreating(false); }
@@ -90,7 +97,7 @@ function CreateGroup() {
         <div className="space-y-4 animate-fade-in">
           <p className="text-xs text-muted-foreground">Add a group picture (optional)</p>
           <button onClick={() => fileRef.current?.click()} className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-3xl bg-secondary">
-            {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : imgUrl ? <img src={imgUrl} alt="" className="h-full w-full object-cover" /> : <Camera className="h-7 w-7 text-muted-foreground" />}
+            {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : imgPreview ? <img src={imgPreview} alt="" className="h-full w-full object-cover" /> : <Camera className="h-7 w-7 text-muted-foreground" />}
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImg(f); }} />
           <button onClick={() => setStep(3)} className="w-full rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground">Continue</button>
