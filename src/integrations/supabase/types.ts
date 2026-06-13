@@ -372,6 +372,51 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          daily_enabled: boolean
+          endpoint: string
+          id: string
+          last_daily_at: string | null
+          last_weekly_at: string | null
+          p256dh: string
+          timezone: string
+          updated_at: string
+          user_id: string
+          weekly_enabled: boolean
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          daily_enabled?: boolean
+          endpoint: string
+          id?: string
+          last_daily_at?: string | null
+          last_weekly_at?: string | null
+          p256dh: string
+          timezone?: string
+          updated_at?: string
+          user_id: string
+          weekly_enabled?: boolean
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          daily_enabled?: boolean
+          endpoint?: string
+          id?: string
+          last_daily_at?: string | null
+          last_weekly_at?: string | null
+          p256dh?: string
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          weekly_enabled?: boolean
+        }
+        Relationships: []
+      }
       trades: {
         Row: {
           account_id: string | null
