@@ -789,15 +789,6 @@ function ShareActions({
   const shareUrl = `${SHARE_BASE_URL}/share/${tradeId}`;
   const filename = `tradingflow-${(asset ?? "trade").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${tradeId.slice(0, 6)}.png`;
 
-  const renderPng = async () => {
-    if (!cardRef.current) throw new Error("Card not ready");
-    return await toPng(cardRef.current, {
-      cacheBust: true,
-      pixelRatio: 3,
-      backgroundColor: "#121212",
-    });
-  };
-
   const renderBlob = async () => {
     if (!cardRef.current) throw new Error("Card not ready");
     const blob = await toBlob(cardRef.current, {
@@ -840,24 +831,6 @@ function ShareActions({
       if ((e as { name?: string })?.name !== "AbortError") {
         toast.error("Could not share image");
       }
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const downloadImage = async () => {
-    setBusy("download");
-    try {
-      const dataUrl = await renderPng();
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      toast.success("Image saved");
-    } catch {
-      toast.error("Could not download image");
     } finally {
       setBusy(null);
     }
