@@ -159,7 +159,10 @@ export function SharedTradeCard({
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
           <img src={logoAsset.url} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
           <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
-            {APP_NAME}
+            Trading
+            <span style={{ marginLeft: 4, color: "#5eead4", textShadow: "0 0 10px rgba(94,234,212,0.85), 0 0 20px rgba(94,234,212,0.45)" }}>
+              Flow
+            </span>
           </span>
         </div>
         <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(250,250,250,0.85)" }}>
@@ -206,6 +209,11 @@ export function SharedTradeCard({
                 lineHeight: 1.05,
                 fontVariantNumeric: "tabular-nums",
                 whiteSpace: "nowrap",
+                textShadow: positive
+                  ? "0 0 12px rgba(52,211,153,0.75), 0 0 28px rgba(52,211,153,0.45)"
+                  : positive === false
+                    ? "0 0 12px rgba(251,113,133,0.75), 0 0 28px rgba(251,113,133,0.45)"
+                    : "none",
               }}
             >
               {`${positive ? "+" : ""}${numericPnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
@@ -233,21 +241,21 @@ export function SharedTradeCard({
           )}
         </div>
 
-        {/* User chart image with feathered edges blending into background */}
+        {/* User chart image — sharp, larger, only edges feathered into background */}
         {imageUrl && (
           <div
             style={{
               position: "absolute",
-              right: 10,
-              bottom: 8,
-              width: "46%",
-              maxWidth: 200,
+              right: -6,
+              bottom: -6,
+              width: "72%",
+              maxWidth: 280,
               aspectRatio: "1 / 1",
               pointerEvents: "none",
               WebkitMaskImage:
-                "radial-gradient(ellipse at center, #000 45%, rgba(0,0,0,0.6) 70%, transparent 95%)",
+                "radial-gradient(ellipse 70% 70% at 55% 55%, #000 60%, rgba(0,0,0,0.85) 78%, transparent 100%)",
               maskImage:
-                "radial-gradient(ellipse at center, #000 45%, rgba(0,0,0,0.6) 70%, transparent 95%)",
+                "radial-gradient(ellipse 70% 70% at 55% 55%, #000 60%, rgba(0,0,0,0.85) 78%, transparent 100%)",
             }}
           >
             <img
@@ -258,8 +266,6 @@ export function SharedTradeCard({
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
-                borderRadius: 14,
-                filter: "blur(1px) saturate(1.05) brightness(0.95)",
               }}
             />
           </div>
