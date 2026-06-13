@@ -168,12 +168,27 @@ async function run() {
 
         for (const g of goals ?? []) {
           const created = new Date(g.created_at).getTime();
+          const goalEnd = created + g.target_days * 86400000;
           const elapsed = (now.getTime() - created) / 86400000;
           const daysLeft = Math.max(0, Math.ceil(g.target_days - elapsed));
-          if (daysLeft <= 0) continue;
+          const lastRem = g.last_reminder_at ? new Date(g.last_reminder_at).getTime() : 0;
+
+          // Expired: time's up, not completed, not yet notified about expiry
+          if (elapsed >= g.target_days) {
+            if (lastRem >= goalEnd) continue;
+            const title = "⌛ Your goal has expired";
+            const body = `"${g.title}" — time's up. Tap to extend the deadline or mark it done.`;
+            await send(title, body, "/goals");
+            await supabaseAdmin
+              .from("user_goals")
+              .update({ last_reminder_at: now.toISOString() })
+              .eq("id", g.id);
+            continue;
+          }
+
+          // Final-stretch reminder: <=10% time left (rounded up), once per day
           const threshold = Math.max(1, Math.ceil(g.target_days * 0.1));
           if (daysLeft > threshold) continue;
-          // Dedupe: only once per local calendar day per goal
           if (g.last_reminder_at && dateKeyInTz(new Date(g.last_reminder_at), tz) === localDateKey) continue;
 
           const title =
@@ -187,6 +202,7 @@ async function run() {
             .update({ last_reminder_at: now.toISOString() })
             .eq("id", g.id);
         }
+
       }
     }
 
