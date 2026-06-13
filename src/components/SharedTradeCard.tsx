@@ -195,11 +195,12 @@ export function SharedTradeCard({
             <div
               style={{
                 marginTop: 4,
-                fontSize: 42,
+                fontSize: 36,
                 fontWeight: 800,
                 color: profitColor,
                 lineHeight: 1.05,
                 fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
               }}
             >
               {positive ? "+" : ""}
@@ -209,11 +210,11 @@ export function SharedTradeCard({
         )}
 
         {/* Entry / Exit */}
-        <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 14, maxWidth: "60%" }}>
+        <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 10, maxWidth: "60%" }}>
           {entry != null && Number.isFinite(Number(entry)) && (
             <div>
               <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55, textTransform: "none" }}>Entry Price</div>
-              <div style={{ marginTop: 2, fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ marginTop: 2, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(entry))}
               </div>
             </div>
@@ -221,7 +222,7 @@ export function SharedTradeCard({
           {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
             <div>
               <div style={{ fontSize: 11, letterSpacing: 0.6, opacity: 0.55 }}>Exit Price</div>
-              <div style={{ marginTop: 2, fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ marginTop: 2, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(takeProfit))}
               </div>
             </div>
