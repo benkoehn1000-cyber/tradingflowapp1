@@ -263,7 +263,25 @@ export function SharedTradeCard({
       >
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ fontSize: 16, lineHeight: 1 }} aria-hidden></span>
+            <span
+              aria-hidden
+              style={{
+                width: 16,
+                height: 16,
+                borderRadius: 5,
+                background: "#0a84ff",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8.2 18.8 15.8 5.2" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M5.6 15.2h12.8" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M15.8 18.8 12.9 13.6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+            </span>
             <span style={{ fontSize: 15, fontWeight: 900, color: "#0a0a0a", lineHeight: 1 }}>App Store</span>
           </div>
           <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
