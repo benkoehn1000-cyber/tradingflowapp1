@@ -593,7 +593,7 @@ function TradeDetailPage() {
               </div>
 
               {/* Preview card */}
-              <div className="mx-auto max-w-[270px] overflow-hidden rounded-3xl ring-1 ring-white/5">
+              <div className="mx-auto max-w-[286px] overflow-hidden rounded-3xl ring-1 ring-white/5">
                 <div
                   ref={shareCardRef}
                   style={{
