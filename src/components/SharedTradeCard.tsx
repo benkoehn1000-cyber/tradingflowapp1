@@ -159,7 +159,10 @@ export function SharedTradeCard({
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
           <img src={logoAsset.url} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
           <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
-            {APP_NAME}
+            Trading
+            <span style={{ marginLeft: 4, color: "#5eead4", textShadow: "0 0 10px rgba(94,234,212,0.85), 0 0 20px rgba(94,234,212,0.45)" }}>
+              Flow
+            </span>
           </span>
         </div>
         <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(250,250,250,0.85)" }}>
