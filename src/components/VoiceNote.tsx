@@ -32,6 +32,8 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
   const audioCtxRef = useRef<AudioContext | null>(null);
   const rafRef = useRef<number | null>(null);
 
+  const stopPromiseRef = useRef<Promise<void> | null>(null);
+
   const cleanup = () => {
     try { recognitionRef.current?.stop?.(); } catch {}
     recognitionRef.current = null;
@@ -48,6 +50,20 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
   };
 
   useEffect(() => () => cleanup(), []);
+
+  const pickMime = () => {
+    const MR: any = (window as any).MediaRecorder;
+    if (!MR || !MR.isTypeSupported) return "";
+    const candidates = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/mp4;codecs=mp4a.40.2",
+      "audio/mp4",
+      "audio/aac",
+    ];
+    for (const c of candidates) if (MR.isTypeSupported(c)) return c;
+    return "";
+  };
 
   const startRecording = async () => {
     setError(null);
@@ -66,19 +82,24 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
 
     // audio recording
     try {
-      const mr = new MediaRecorder(stream);
-      mr.ondataavailable = (e) => e.data.size && chunksRef.current.push(e.data);
-      mr.onstop = () => {
-        if (chunksRef.current.length) {
-          const blob = new Blob(chunksRef.current, { type: mr.mimeType || "audio/webm" });
-          setAudioUrl((prev) => {
-            if (prev) URL.revokeObjectURL(prev);
-            return URL.createObjectURL(blob);
-          });
-          onAudioChange?.(blob);
-        }
-      };
-      mr.start();
+      const mime = pickMime();
+      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      mr.ondataavailable = (e) => e.data && e.data.size && chunksRef.current.push(e.data);
+      stopPromiseRef.current = new Promise<void>((resolve) => {
+        mr.onstop = () => {
+          if (chunksRef.current.length) {
+            const blob = new Blob(chunksRef.current, { type: mr.mimeType || mime || "audio/webm" });
+            setAudioUrl((prev) => {
+              if (prev) URL.revokeObjectURL(prev);
+              return URL.createObjectURL(blob);
+            });
+            onAudioChange?.(blob);
+          }
+          resolve();
+        };
+      });
+      // request a chunk every 250ms so data is flushed continuously
+      mr.start(250);
       mediaRecRef.current = mr;
     } catch {
       setError("Recording not possible");
@@ -130,7 +151,7 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     if (SRClass) {
       try {
         const rec: SR = new SRClass();
-        rec.lang = "en-US";
+        rec.lang = navigator.language || "en-US";
         rec.continuous = true;
         rec.interimResults = true;
         rec.onresult = (e: any) => {
@@ -185,8 +206,12 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
 
   const confirm = async () => {
     if (recording) stopRecording();
-    // wait a tick for MediaRecorder onstop to flush
-    await new Promise((r) => setTimeout(r, 200));
+    // wait for MediaRecorder to actually flush its data
+    if (stopPromiseRef.current) {
+      try { await stopPromiseRef.current; } catch {}
+    } else {
+      await new Promise((r) => setTimeout(r, 250));
+    }
 
     let text = "";
 
@@ -194,9 +219,10 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     if (chunksRef.current.length) {
       try {
         setTranscribing(true);
-        const blob = new Blob(chunksRef.current, { type: mediaRecRef.current?.mimeType || "audio/webm" });
+        const mime = mediaRecRef.current?.mimeType || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type: mime });
         const b64 = await blobToBase64(blob);
-        const result = await transcribe({ data: { audioBase64: b64, mime: blob.type } });
+        const result = await transcribe({ data: { audioBase64: b64, mime } });
         text = (result?.text ?? "").trim();
       } catch (e: any) {
         setError(e?.message ?? "Transcription failed");
