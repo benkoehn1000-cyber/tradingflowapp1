@@ -117,7 +117,7 @@ export function SharedTradeCard({
         </div>
       )}
 
-      {/* Watermark username */}
+      {/* Watermark — site name, diagonal top-left to bottom-right */}
       <div
         aria-hidden
         style={{
@@ -132,31 +132,37 @@ export function SharedTradeCard({
       >
         <span
           style={{
-            fontSize: 72,
+            fontSize: 64,
             fontWeight: 900,
-            letterSpacing: 8,
+            letterSpacing: 6,
             textTransform: "uppercase",
-            color: "rgba(255,255,255,0.045)",
-            transform: "rotate(-22deg)",
+            color: "rgba(255,255,255,0.05)",
+            transform: "rotate(-30deg)",
             whiteSpace: "nowrap",
           }}
         >
-          @{handle} · @{handle}
+          {APP_NAME} · {APP_NAME}
         </span>
       </div>
 
-      {/* Top username (replaces Bybit wordmark) */}
+      {/* Top bar — site name left, @username right */}
       <div
         style={{
           position: "relative",
           padding: "14px 18px 0",
           display: "flex",
           alignItems: "center",
+          justifyContent: "space-between",
           gap: 8,
         }}
       >
-        <img src={logoAsset.url} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
-        <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+          <img src={logoAsset.url} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
+          <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
+            {APP_NAME}
+          </span>
+        </div>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(250,250,250,0.85)" }}>
           @{handle}
         </span>
       </div>
