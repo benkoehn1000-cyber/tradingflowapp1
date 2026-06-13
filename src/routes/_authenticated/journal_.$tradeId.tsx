@@ -571,12 +571,12 @@ function TradeDetailPage() {
 
       {shareOpen && (
         <div
-          className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto overscroll-contain bg-background/80 p-2 backdrop-blur-sm animate-fade-in"
-          style={{ height: "100dvh" }}
+          className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto overscroll-contain bg-background/80 p-2 backdrop-blur-sm animate-fade-in"
+          style={{ minHeight: "100dvh" }}
           onClick={() => setShareOpen(false)}
         >
           <div
-            className="w-full max-w-sm py-2 animate-slide-in-bottom"
+            className="my-auto w-full max-w-sm animate-slide-in-bottom"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="rounded-3xl border border-border/40 bg-card/95 p-4 backdrop-blur-xl">
