@@ -8,13 +8,17 @@ import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/vapid";
 export const Route = createFileRoute("/api/public/hooks/send-summaries")({
   server: {
     handlers: {
-      POST: async () => run(),
-      GET: async () => run(),
+      POST: async ({ request }) => run(request),
+      GET: async ({ request }) => run(request),
     },
   },
 });
 
-async function run() {
+async function run(request: Request) {
+  const url = new URL(request.url);
+  const kind = (url.searchParams.get("kind") || "all").toLowerCase();
+  const doDaily = kind === "all" || kind === "daily";
+  const doNews = kind === "all" || kind === "news";
   try {
     const webpush = (await import("web-push")).default;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -29,8 +33,7 @@ async function run() {
 
     const { data: subs, error } = await supabaseAdmin
       .from("push_subscriptions")
-      .select("*")
-      .or("daily_enabled.eq.true,weekly_enabled.eq.true,goal_reminders_enabled.eq.true");
+      .select("*");
     if (error) throw error;
 
 
@@ -64,18 +67,27 @@ async function run() {
       if (localHour !== 0) continue;
 
       const wantDaily =
+        doDaily &&
         s.daily_enabled &&
         (!s.last_daily_at ||
           dateKeyInTz(new Date(s.last_daily_at), tz) !== localDateKey);
 
       const wantWeekly =
+        doDaily &&
         s.weekly_enabled &&
         localWeekday === 0 &&
         (!s.last_weekly_at ||
           isoWeekKeyInTz(new Date(s.last_weekly_at), tz) !==
             isoWeekKeyInTz(now, tz));
 
-      if (!wantDaily && !wantWeekly && !s.goal_reminders_enabled) continue;
+      const wantNews =
+        doNews &&
+        (!s.last_news_at ||
+          dateKeyInTz(new Date(s.last_news_at), tz) !== localDateKey);
+
+      const wantGoals = doDaily && s.goal_reminders_enabled;
+
+      if (!wantDaily && !wantWeekly && !wantNews && !wantGoals) continue;
 
       // Compute yesterday / last 7 days P&L in the user's tz
       const dayStartUtc = startOfLocalDayUtc(now, tz, -1); // yesterday 00:00
@@ -84,10 +96,11 @@ async function run() {
 
       const { data: trades } = await supabaseAdmin
         .from("trades")
-        .select("pnl, outcome, traded_at")
+        .select("id, pnl, outcome, traded_at")
         .eq("user_id", s.user_id)
         .gte("traded_at", weekStartUtc.toISOString())
-        .lt("traded_at", dayEndUtc.toISOString());
+        .lt("traded_at", dayEndUtc.toISOString())
+        .order("traded_at", { ascending: false });
 
       const all = trades ?? [];
       const dayTrades = all.filter(
@@ -121,6 +134,7 @@ async function run() {
       if (wantDaily) {
         const pnl = sum(dayTrades.map((t) => Number(t.pnl) || 0));
         const wins = dayTrades.filter((t) => t.outcome === "win").length;
+        const latestTradeId = dayTrades[0]?.id;
         const body =
           dayTrades.length === 0
             ? "No trades logged yesterday. New day, fresh charts."
@@ -128,20 +142,27 @@ async function run() {
         const title =
           dayTrades.length === 0
             ? "☀️ New trading day"
-            : `☀️ Yesterday's profit: ${fmt(pnl)}`;
-        await send(title, body, "/dashboard");
+            : `☀️ Today your profit is ${fmt(pnl)}`;
+        const targetUrl = latestTradeId ? `/journal/${latestTradeId}` : "/journal";
+        await send(title, body, targetUrl);
         await supabaseAdmin
           .from("push_subscriptions")
           .update({ last_daily_at: now.toISOString() })
           .eq("endpoint", s.endpoint);
+      }
 
-        // Right after the daily summary, send today's news teaser
+      if (wantNews) {
         await send(
           "📰 This is today's news",
           "Tap to read the top stories shaping markets today.",
           "/news",
         );
+        await supabaseAdmin
+          .from("push_subscriptions")
+          .update({ last_news_at: now.toISOString() })
+          .eq("endpoint", s.endpoint);
       }
+
 
       if (wantWeekly) {
         const pnl = sum(all.map((t) => Number(t.pnl) || 0));
@@ -160,7 +181,7 @@ async function run() {
       }
 
       // Goal deadline reminders: at local midnight, warn when <=10% time left (ceil)
-      if (s.goal_reminders_enabled) {
+      if (wantGoals) {
         const { data: goals } = await supabaseAdmin
           .from("user_goals")
           .select("id, title, target_days, created_at, last_reminder_at")

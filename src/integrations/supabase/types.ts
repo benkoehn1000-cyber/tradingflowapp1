@@ -468,6 +468,7 @@ export type Database = {
           goal_reminders_enabled: boolean
           id: string
           last_daily_at: string | null
+          last_news_at: string | null
           last_weekly_at: string | null
           p256dh: string
           timezone: string
@@ -483,6 +484,7 @@ export type Database = {
           goal_reminders_enabled?: boolean
           id?: string
           last_daily_at?: string | null
+          last_news_at?: string | null
           last_weekly_at?: string | null
           p256dh: string
           timezone?: string
@@ -498,6 +500,7 @@ export type Database = {
           goal_reminders_enabled?: boolean
           id?: string
           last_daily_at?: string | null
+          last_news_at?: string | null
           last_weekly_at?: string | null
           p256dh?: string
           timezone?: string
