@@ -10,12 +10,22 @@ function urlBase64ToUint8Array(base64String: string) {
   return out;
 }
 
-function bufToBase64(buf: ArrayBuffer | null) {
-  if (!buf) return "";
-  const bytes = new Uint8Array(buf);
+function asUint8Array(buf: BufferSource | null): Uint8Array {
+  if (!buf) return new Uint8Array(0);
+  return ArrayBuffer.isView(buf)
+    ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+    : new Uint8Array(buf);
+}
+
+function bufToBase64(buf: BufferSource | null) {
+  const bytes = asUint8Array(buf);
   let s = "";
   for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
   return btoa(s);
+}
+
+function bufToBase64Url(buf: BufferSource | null) {
+  return bufToBase64(buf).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 export function isPushSupported() {
@@ -52,6 +62,15 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
 
   const reg = await getRegistration();
   let sub = await reg.pushManager.getSubscription();
+  const previousEndpoint = sub?.endpoint;
+  const savedKey = localStorage.getItem("pushVapidPublicKey.v1");
+  const currentKey = sub?.options?.applicationServerKey
+    ? bufToBase64Url(sub.options.applicationServerKey)
+    : "";
+  if (sub && (savedKey !== VAPID_PUBLIC_KEY || (currentKey && currentKey !== VAPID_PUBLIC_KEY))) {
+    await sub.unsubscribe();
+    sub = null;
+  }
   if (!sub) {
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
@@ -81,6 +100,11 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
     { onConflict: "endpoint" },
   );
   if (error) throw error;
+
+  if (previousEndpoint && previousEndpoint !== endpoint) {
+    await supabase.from("push_subscriptions").delete().eq("endpoint", previousEndpoint);
+  }
+  localStorage.setItem("pushVapidPublicKey.v1", VAPID_PUBLIC_KEY);
 
   return reg;
 }
