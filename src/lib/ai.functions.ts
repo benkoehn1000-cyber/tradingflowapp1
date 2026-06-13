@@ -9,20 +9,28 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     z.object({ audioBase64: z.string().min(1).max(8_000_000), mime: z.string().min(1).max(64) }).parse(d),
   )
   .handler(async ({ data }) => {
-    const dataUrl = `data:${data.mime};base64,${data.audioBase64}`;
+    // Map browser MediaRecorder mime → provider audio format
+    const m = (data.mime || "").toLowerCase();
+    let format: "webm" | "mp4" | "mp3" | "wav" | "ogg" | "m4a" | "aac" | "flac" = "webm";
+    if (m.includes("mp4") || m.includes("m4a") || m.includes("aac")) format = "m4a";
+    else if (m.includes("mpeg") || m.includes("mp3")) format = "mp3";
+    else if (m.includes("wav")) format = "wav";
+    else if (m.includes("ogg")) format = "ogg";
+    else if (m.includes("flac")) format = "flac";
+
     const raw = await callLovableAI({
       model: "google/gemini-2.5-flash",
       messages: [
         {
           role: "system",
           content:
-            "Transcribe the audio recording in English. Return ONLY the plain transcription text, without quotes, comments, or explanations.",
+            "Transcribe the audio recording verbatim. Auto-detect the spoken language and return the transcription in that same language. Return ONLY the plain transcription text, no quotes, no comments.",
         },
         {
           role: "user",
           content: [
-            { type: "text", text: "Transcribe:" },
-            { type: "image_url", image_url: { url: dataUrl } },
+            { type: "text", text: "Transcribe this audio:" },
+            { type: "input_audio", input_audio: { data: data.audioBase64, format } },
           ],
         },
       ],
