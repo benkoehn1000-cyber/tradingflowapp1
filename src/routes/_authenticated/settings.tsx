@@ -592,9 +592,12 @@ function SettingsPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Notifications */}
+      {tab === "notifications" && (
       <section className="space-y-3">
+
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Notifications
         </h2>
