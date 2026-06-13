@@ -27,6 +27,51 @@ type Analysis = {
 
 type Stage = "capture" | "uploading" | "analyzing" | "no_data" | "done";
 
+const readBlobAsDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("Bild konnte nicht gelesen werden"));
+    reader.readAsDataURL(blob);
+  });
+
+async function fileToAnalysisDataUrl(file: File) {
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+    const maxEdge = 1400;
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    if (!blob) throw new Error("Bild konnte nicht vorbereitet werden");
+    return readBlobAsDataUrl(blob);
+  } catch {
+    const dataUrl = await readBlobAsDataUrl(file);
+    if (dataUrl.length > 7_800_000) throw new Error("Bild ist zu groß");
+    return dataUrl;
+  }
+}
+
+async function uploadTradeChart(file: File, userId: string) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const { error: upErr } = await supabase.storage
+    .from("trade-charts")
+    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: true });
+  if (upErr) {
+    console.error("trade-charts upload failed", upErr);
+    throw upErr;
+  }
+  const { data: signed, error: signErr } = await supabase.storage
+    .from("trade-charts")
+    .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+  if (signErr || !signed) throw signErr ?? new Error("Failed to sign URL");
+  return signed.signedUrl;
+}
+
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
@@ -68,29 +113,26 @@ function NewTradePage() {
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
+    e.target.value = "";
     if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      toast.error("Bitte ein Bild auswählen.");
+      return;
+    }
     setPreviewUrl(URL.createObjectURL(f));
     setStage("uploading");
     try {
+      const analysisDataUrl = await fileToAnalysisDataUrl(f);
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
-      const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const path = `${userData.user.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from("trade-charts")
-        .upload(path, f, { contentType: f.type || "image/jpeg", upsert: true });
-      if (upErr) {
-        console.error("trade-charts upload failed", upErr);
-        throw upErr;
-      }
-      // trade-charts is a private bucket — use a long-lived signed URL
-      const { data: signed, error: signErr } = await supabase.storage
-        .from("trade-charts")
-        .createSignedUrl(path, 60 * 60 * 24 * 365 * 10); // 10 years
-      if (signErr || !signed) throw signErr ?? new Error("Failed to sign URL");
-      setImageUrl(signed.signedUrl);
+      const uploadPromise = uploadTradeChart(f, userData.user.id).catch((uploadError) => {
+        console.error("trade-charts upload failed", uploadError);
+        return null;
+      });
       setStage("analyzing");
-      const result = (await analyze({ data: { imageUrl: signed.signedUrl } })) as Analysis;
+      const result = (await analyze({ data: { imageDataUrl: analysisDataUrl } })) as Analysis;
+      const uploadedImageUrl = await uploadPromise;
+      if (uploadedImageUrl) setImageUrl(uploadedImageUrl);
 
       // No chart detected or image unreadable → ask user for a new image
       const hasUsableData =
@@ -119,7 +161,8 @@ function NewTradePage() {
       setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
       setStage("done");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Analyse fehlgeschlagen");
+      console.error("Chart scan failed", err);
+      toast.error("Bild konnte nicht gescannt werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.");
       setStage("capture");
       setPreviewUrl(null);
     }

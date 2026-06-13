@@ -33,8 +33,17 @@ export const transcribeAudio = createServerFn({ method: "POST" })
 
 export const analyzeChart = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ imageUrl: z.string().url() }).parse(d))
+  .inputValidator((d) =>
+    z
+      .object({
+        imageUrl: z.string().url().optional(),
+        imageDataUrl: z.string().min(1).max(8_000_000).optional(),
+      })
+      .refine((value) => value.imageUrl || value.imageDataUrl, "Image required")
+      .parse(d),
+  )
   .handler(async ({ data }) => {
+    const imageSource = data.imageDataUrl ?? data.imageUrl;
     const system = `You are an experienced trading analyst. First decide whether the uploaded image is a readable trading chart. Reply with valid JSON in exactly this shape:
 {
   "chart_detected": boolean,       // true ONLY if the image clearly shows a trading chart with readable price data
@@ -49,20 +58,26 @@ export const analyzeChart = createServerFn({ method: "POST" })
   "reasoning": string              // 1-2 sentence rationale
 }
 If the image is not a trading chart, or is too blurry / low quality to read the numbers reliably, set chart_detected=false, fill unreadable_reason, and omit asset/direction/entry/stop_loss/take_profit/rr. If a single value is not clearly visible, omit just that field. Do NOT guess outcome (Win/Loss), strategy, emotion, notes or tags — the user does that themselves.`;
-    const raw = await callLovableAI({
-      model: "google/gemini-2.5-flash",
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: system },
-        {
-          role: "user",
-          content: [
-            { type: "text", text: "Analyze this chart." },
-            { type: "image_url", image_url: { url: data.imageUrl } },
-          ],
-        },
-      ],
-    });
+    let raw: string;
+    try {
+      raw = await callLovableAI({
+        model: "google/gemini-2.5-flash",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: system },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: "Analyze this chart." },
+              { type: "image_url", image_url: { url: imageSource } },
+            ],
+          },
+        ],
+      });
+    } catch (error) {
+      console.error("Chart analysis failed", error);
+      throw new Error("Analyse konnte nicht gestartet werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.");
+    }
     try {
       return JSON.parse(raw);
     } catch {
