@@ -1,0 +1,103 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export const VAPID_PUBLIC_KEY =
+  "BLKddVUernrOnvSblPUtvUkG5VsLpYEwqYjLeKp3JFLnvJUcgF6C3IpPIcHlopfGV0rGDQ7hYDnEldC4FglyOoY";
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+function bufToBase64(buf: ArrayBuffer | null) {
+  if (!buf) return "";
+  const bytes = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+
+export function isPushSupported() {
+  return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window;
+}
+
+export async function ensurePermission() {
+  if (!("Notification" in window)) return "unsupported" as const;
+  if (Notification.permission === "granted") return "granted" as const;
+  if (Notification.permission === "denied") return "denied" as const;
+  const p = await Notification.requestPermission();
+  return p;
+}
+
+async function getRegistration() {
+  const reg = await navigator.serviceWorker.register("/push-sw.js", { scope: "/" });
+  await navigator.serviceWorker.ready;
+  return reg;
+}
+
+export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean }) {
+  if (!isPushSupported()) throw new Error("Push not supported on this device");
+  const perm = await ensurePermission();
+  if (perm !== "granted") throw new Error("Notifications permission denied");
+
+  const reg = await getRegistration();
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    });
+  }
+
+  const { data: user } = await supabase.auth.getUser();
+  if (!user.user) throw new Error("Not signed in");
+
+  const endpoint = sub.endpoint;
+  const p256dh = bufToBase64(sub.getKey("p256dh"));
+  const auth = bufToBase64(sub.getKey("auth"));
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+  const { error } = await supabase.from("push_subscriptions").upsert(
+    {
+      user_id: user.user.id,
+      endpoint,
+      p256dh,
+      auth,
+      timezone,
+      daily_enabled: prefs.daily,
+      weekly_enabled: prefs.weekly,
+    },
+    { onConflict: "endpoint" },
+  );
+  if (error) throw error;
+}
+
+export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean }) {
+  if (!isPushSupported()) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    const sub = await reg?.pushManager.getSubscription();
+    if (!sub) return;
+    const { data: user } = await supabase.auth.getUser();
+    if (!user.user) return;
+    await supabase
+      .from("push_subscriptions")
+      .update({
+        ...(prefs.daily !== undefined ? { daily_enabled: prefs.daily } : {}),
+        ...(prefs.weekly !== undefined ? { weekly_enabled: prefs.weekly } : {}),
+      })
+      .eq("endpoint", sub.endpoint);
+  } catch {}
+}
+
+export async function unsubscribePush() {
+  if (!isPushSupported()) return;
+  const reg = await navigator.serviceWorker.getRegistration("/");
+  const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return;
+  await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+  await sub.unsubscribe();
+}

@@ -27,6 +27,7 @@ import { Route as AuthenticatedJournalTradeIdRouteImport } from './routes/_authe
 import { Route as AuthenticatedCommunityNewRouteImport } from './routes/_authenticated/community_.new'
 import { Route as AuthenticatedCommunityCreateGroupRouteImport } from './routes/_authenticated/community_.create-group'
 import { Route as AuthenticatedCommunityConversationIdRouteImport } from './routes/_authenticated/community_.$conversationId'
+import { Route as ApiPublicHooksSendSummariesRouteImport } from './routes/api/public/hooks/send-summaries'
 import { Route as ApiPublicHooksRefreshNewsRouteImport } from './routes/api/public/hooks/refresh-news'
 import { Route as AuthenticatedCommunityJoinCodeRouteImport } from './routes/_authenticated/community_.join.$code'
 import { Route as AuthenticatedCommunityGroupsIdSettingsRouteImport } from './routes/_authenticated/community_.groups.$id.settings'
@@ -124,6 +125,12 @@ const AuthenticatedCommunityConversationIdRoute =
     path: '/community/$conversationId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiPublicHooksSendSummariesRoute =
+  ApiPublicHooksSendSummariesRouteImport.update({
+    id: '/api/public/hooks/send-summaries',
+    path: '/api/public/hooks/send-summaries',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksRefreshNewsRoute =
   ApiPublicHooksRefreshNewsRouteImport.update({
     id: '/api/public/hooks/refresh-news',
@@ -163,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/journal/new': typeof AuthenticatedJournalNewRoute
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
+  '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/community/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRoutesByTo {
@@ -185,6 +193,7 @@ export interface FileRoutesByTo {
   '/journal/new': typeof AuthenticatedJournalNewRoute
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
+  '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/community/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRoutesById {
@@ -209,6 +218,7 @@ export interface FileRoutesById {
   '/_authenticated/journal_/new': typeof AuthenticatedJournalNewRoute
   '/_authenticated/community_/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
   '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
+  '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/_authenticated/community_/groups/$id/settings': typeof AuthenticatedCommunityGroupsIdSettingsRoute
 }
 export interface FileRouteTypes {
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/journal/new'
     | '/community/join/$code'
     | '/api/public/hooks/refresh-news'
+    | '/api/public/hooks/send-summaries'
     | '/community/groups/$id/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/journal/new'
     | '/community/join/$code'
     | '/api/public/hooks/refresh-news'
+    | '/api/public/hooks/send-summaries'
     | '/community/groups/$id/settings'
   id:
     | '__root__'
@@ -278,6 +290,7 @@ export interface FileRouteTypes {
     | '/_authenticated/journal_/new'
     | '/_authenticated/community_/join/$code'
     | '/api/public/hooks/refresh-news'
+    | '/api/public/hooks/send-summaries'
     | '/_authenticated/community_/groups/$id/settings'
   fileRoutesById: FileRoutesById
 }
@@ -288,6 +301,7 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRoute
   ShareTradeIdRoute: typeof ShareTradeIdRoute
   ApiPublicHooksRefreshNewsRoute: typeof ApiPublicHooksRefreshNewsRoute
+  ApiPublicHooksSendSummariesRoute: typeof ApiPublicHooksSendSummariesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -418,6 +432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommunityConversationIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/hooks/send-summaries': {
+      id: '/api/public/hooks/send-summaries'
+      path: '/api/public/hooks/send-summaries'
+      fullPath: '/api/public/hooks/send-summaries'
+      preLoaderRoute: typeof ApiPublicHooksSendSummariesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/refresh-news': {
       id: '/api/public/hooks/refresh-news'
       path: '/api/public/hooks/refresh-news'
@@ -492,6 +513,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRoute,
   ShareTradeIdRoute: ShareTradeIdRoute,
   ApiPublicHooksRefreshNewsRoute: ApiPublicHooksRefreshNewsRoute,
+  ApiPublicHooksSendSummariesRoute: ApiPublicHooksSendSummariesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
