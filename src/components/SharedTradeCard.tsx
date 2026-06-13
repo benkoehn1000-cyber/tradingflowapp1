@@ -19,7 +19,6 @@ type SharedTradeCardProps = {
 };
 
 const APP_NAME = "Trading Flow";
-const APP_TAG = "App Store";
 
 const formatPrice = (n: number) => {
   const abs = Math.abs(n);
@@ -150,29 +149,29 @@ export function SharedTradeCard({
       <div
         style={{
           position: "relative",
-          padding: "18px 20px 0",
+          padding: "14px 18px 0",
           display: "flex",
           alignItems: "center",
           gap: 8,
         }}
       >
-        <img src={logoAsset.url} alt="" style={{ width: 22, height: 22, objectFit: "contain" }} />
-        <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
+        <img src={logoAsset.url} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
+        <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
           @{handle}
         </span>
       </div>
 
       {/* Main content */}
-      <div style={{ position: "relative", padding: "20px 20px 10px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div style={{ position: "relative", padding: "18px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {/* Asset + direction */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.05 }}>{asset ?? "Trade"}</span>
+          <span style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.05 }}>{asset ?? "Trade"}</span>
           {direction && (
             <span
               style={{
                 padding: "4px 9px",
                 borderRadius: 6,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: 700,
                 color: dirColor,
                 background: `${dirColor}1a`,
