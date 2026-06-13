@@ -605,17 +605,44 @@ function SettingsPage() {
           <NotifRow
             icon={<Bell className="h-4 w-4 text-primary" />}
             title="Daily summary"
-            description="A short recap of today's trades and P&L."
+            description="Push at your local midnight: yesterday's trades & P&L."
             checked={notifs.dailySummary}
-            onChange={(v) => setNotif("dailySummary", v)}
+            onChange={async (v) => {
+              setNotif("dailySummary", v);
+              try {
+                if (v) {
+                  await subscribeForPush({ daily: true, weekly: notifs.weeklySummary });
+                  toast.success("Daily summary enabled");
+                } else {
+                  await updatePushPrefs({ daily: false });
+                }
+              } catch (e) {
+                setNotif("dailySummary", !v);
+                toast.error(e instanceof Error ? e.message : "Could not enable");
+              }
+            }}
           />
           <NotifRow
             icon={<Bell className="h-4 w-4 text-primary" />}
             title="Weekly summary"
-            description="Every Sunday: your weekly trades, win rate and P&L."
+            description="Push every Sunday at midnight: week's trades, win rate & P&L."
             checked={notifs.weeklySummary}
-            onChange={(v) => setNotif("weeklySummary", v)}
+            onChange={async (v) => {
+              setNotif("weeklySummary", v);
+              try {
+                if (v) {
+                  await subscribeForPush({ daily: notifs.dailySummary, weekly: true });
+                  toast.success("Weekly summary enabled");
+                } else {
+                  await updatePushPrefs({ weekly: false });
+                }
+              } catch (e) {
+                setNotif("weeklySummary", !v);
+                toast.error(e instanceof Error ? e.message : "Could not enable");
+              }
+            }}
           />
+
         </div>
         <div className="rounded-2xl border border-border/40 bg-card/40 p-4">
           {notifPermission === "granted" ? (
