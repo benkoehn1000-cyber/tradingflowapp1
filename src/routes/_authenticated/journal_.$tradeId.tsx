@@ -570,15 +570,16 @@ function TradeDetailPage() {
 
       {shareOpen && (
         <div
-          className="fixed inset-0 z-[110] flex items-start justify-center bg-background/80 backdrop-blur-sm animate-fade-in overflow-y-auto overscroll-contain"
+          className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto overscroll-contain bg-background/80 p-2 backdrop-blur-sm animate-fade-in"
+          style={{ height: "100dvh" }}
           onClick={() => setShareOpen(false)}
         >
           <div
-            className="w-full max-w-sm p-3 pb-10 my-auto animate-slide-in-bottom"
+            className="w-full max-w-[350px] py-2 animate-slide-in-bottom"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="overflow-hidden rounded-3xl border border-border/40 bg-card/95 backdrop-blur-xl p-5">
-              <div className="mb-4 flex items-center justify-between px-0.5">
+            <div className="max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-3xl border border-border/40 bg-card/95 p-4 backdrop-blur-xl">
+              <div className="mb-3 flex items-center justify-between px-0.5">
                 <div>
                   <h3 className="text-base font-bold leading-none">Share trade</h3>
                   <p className="mt-1 text-[11px] text-muted-foreground">Send a link — opens anywhere</p>
@@ -592,13 +593,13 @@ function TradeDetailPage() {
               </div>
 
               {/* Preview card */}
-              <div className="rounded-3xl overflow-hidden ring-1 ring-white/5">
+              <div className="mx-auto max-w-[302px] overflow-hidden rounded-3xl ring-1 ring-white/5">
                 <div
                   ref={shareCardRef}
                   style={{
                     width: "100%",
                     background: "#121212",
-                    padding: "22px 18px 20px",
+                    padding: "18px 12px 14px",
                     fontFamily: "system-ui, -apple-system, sans-serif",
                     color: "#fafafa",
                     boxSizing: "border-box",
