@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Button } from "@/components/ui/button";
+import { useResendCooldown } from "@/hooks/use-resend-cooldown";
 import logoAsset from "@/assets/logo.png.asset.json";
 
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
@@ -76,6 +77,7 @@ function LoginPage() {
   const [twoFaEmail, setTwoFaEmail] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState("");
   const [otpLoading, setOtpLoading] = useState(false);
+  const resendCooldown = useResendCooldown(60);
 
   useEffect(() => {
     preserveCurrentProtectedUrl();
@@ -117,6 +119,7 @@ function LoginPage() {
             if (otpErr) throw otpErr;
             setTwoFaEmail(email);
             setOtpCode("");
+            resendCooldown.start();
             toast.success("Code an " + email + " gesendet");
             setLoading(false);
             return;
@@ -146,12 +149,13 @@ function LoginPage() {
   };
 
   const resend2fa = async () => {
-    if (!twoFaEmail) return;
+    if (!twoFaEmail || resendCooldown.isCoolingDown) return;
     const { error } = await supabase.auth.signInWithOtp({
       email: twoFaEmail,
       options: { shouldCreateUser: false },
     });
     if (error) return toast.error(error.message);
+    resendCooldown.start();
     toast.success("Code erneut gesendet");
   };
 
@@ -296,10 +300,13 @@ function LoginPage() {
               {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Bestätigen & Einloggen"}
             </Button>
             <button
-              className="w-full text-center text-xs text-muted-foreground underline"
+              className="w-full text-center text-xs text-muted-foreground underline disabled:no-underline disabled:opacity-60"
               onClick={resend2fa}
+              disabled={resendCooldown.isCoolingDown}
             >
-              Code erneut senden
+              {resendCooldown.isCoolingDown
+                ? `Code erneut senden (${resendCooldown.remaining}s)`
+                : "Code erneut senden"}
             </button>
           </div>
         </div>
