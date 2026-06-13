@@ -233,49 +233,63 @@ export function SharedTradeCard({
           )}
         </div>
 
-        {/* Logo (where rocket sits in reference) */}
-        <img
-          src={logoAsset.url}
-          alt=""
-          style={{
-            position: "absolute",
-            right: 14,
-            bottom: 12,
-            width: "40%",
-            maxWidth: 180,
-            height: "auto",
-            objectFit: "contain",
-            opacity: 0.95,
-            filter: "drop-shadow(0 12px 30px rgba(94,234,212,0.35))",
-            pointerEvents: "none",
-          }}
-        />
+        {/* User chart image with feathered edges blending into background */}
+        {imageUrl && (
+          <div
+            style={{
+              position: "absolute",
+              right: 10,
+              bottom: 8,
+              width: "46%",
+              maxWidth: 200,
+              aspectRatio: "1 / 1",
+              pointerEvents: "none",
+              WebkitMaskImage:
+                "radial-gradient(ellipse at center, #000 45%, rgba(0,0,0,0.6) 70%, transparent 95%)",
+              maskImage:
+                "radial-gradient(ellipse at center, #000 45%, rgba(0,0,0,0.6) 70%, transparent 95%)",
+            }}
+          >
+            <img
+              src={imageUrl}
+              alt=""
+              crossOrigin={imageCrossOrigin}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                borderRadius: 14,
+                filter: "blur(1px) saturate(1.05) brightness(0.95)",
+              }}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Bottom CTA — Jetzt Downloaden */}
+      {/* Bottom CTA — Download now (single row) */}
       <div
         style={{
           position: "relative",
           margin: "0 14px 14px",
-          padding: "16px 18px",
-          borderRadius: 18,
+          padding: "11px 16px",
+          borderRadius: 14,
           background: "linear-gradient(180deg, #5eead4 0%, #2dd4bf 100%)",
           color: "#04201c",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          gap: 12,
+          gap: 10,
           flexShrink: 0,
-          boxShadow: "0 12px 30px rgba(45,212,191,0.35)",
+          boxShadow: "0 10px 24px rgba(45,212,191,0.32)",
         }}
       >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
           <path d="M12 3v12" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
           <path d="M6 11l6 6 6-6" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M5 20h14" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
-        <span style={{ fontSize: 17, fontWeight: 900, letterSpacing: 0.4, lineHeight: 1.1, textTransform: "uppercase" }}>
-          Jetzt Downloaden
+        <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: 0.4, lineHeight: 1, whiteSpace: "nowrap" }}>
+          Download now
         </span>
       </div>
     </div>
