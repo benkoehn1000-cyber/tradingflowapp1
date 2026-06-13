@@ -224,19 +224,19 @@ export function SharedTradeCard({
         )}
 
         {/* Entry / Exit — sits ABOVE the chart image */}
-        <div style={{ position: "relative", zIndex: 2, marginTop: 14, display: "flex", flexDirection: "column", gap: 8, maxWidth: "60%" }}>
+        <div style={{ position: "relative", zIndex: 2, marginTop: 16, display: "flex", flexDirection: "column", gap: 12, maxWidth: "65%" }}>
           {entry != null && Number.isFinite(Number(entry)) && (
             <div>
-              <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.55, textTransform: "none" }}>Entry Price</div>
-              <div style={{ marginTop: 2, fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7, textTransform: "none" }}>Entry Price</div>
+              <div style={{ marginTop: 3, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(entry))}
               </div>
             </div>
           )}
           {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
             <div>
-              <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.55 }}>Exit Price</div>
-              <div style={{ marginTop: 2, fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7 }}>Exit Price</div>
+              <div style={{ marginTop: 3, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
                 {formatPrice(Number(takeProfit))}
               </div>
             </div>
