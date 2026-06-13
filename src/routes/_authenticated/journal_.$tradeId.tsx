@@ -583,7 +583,7 @@ function TradeDetailPage() {
               <div className="mb-3 flex items-center justify-between px-0.5">
                 <div>
                   <h3 className="text-lg font-bold leading-none">Share trade</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">Send a link — opens anywhere</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Choose how to share your trade</p>
                 </div>
                 <button
                   onClick={() => setShareOpen(false)}
@@ -622,8 +622,8 @@ function TradeDetailPage() {
                 </div>
               </div>
 
-              {/* Link box */}
-              <ShareLinkBox tradeId={trade.id} />
+              {/* iOS-style action list */}
+              <ShareActions tradeId={trade.id} cardRef={shareCardRef} asset={trade.asset} />
             </div>
           </div>
         </div>
