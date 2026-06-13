@@ -258,13 +258,47 @@ export async function sendMessage(params: {
   if (error) throw error;
 }
 
-export async function uploadChatImage(file: File, userId: string): Promise<string> {
-  const ext = file.name.split(".").pop() || "jpg";
-  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("chat-media").upload(path, file, { contentType: file.type });
+// chat-media is a private bucket — uploads use a scoped path and a long-lived signed URL.
+// Path schemes enforced by RLS:
+//   avatars/{userId}/...                   (any signed-in user can read)
+//   chat/{conversationId}/{userId}/...     (only conv members can read)
+//   groups/{conversationId}/{userId}/...   (only conv members can read)
+const CHAT_MEDIA_SIGNED_URL_TTL = 60 * 60 * 24 * 365; // 1 year
+
+export async function uploadChatMedia(opts: {
+  file: File;
+  userId: string;
+  scope: "avatars" | "chat" | "groups";
+  conversationId?: string;
+}): Promise<string> {
+  const ext = opts.file.name.split(".").pop() || "jpg";
+  const fileName = `${crypto.randomUUID()}.${ext}`;
+  const path =
+    opts.scope === "avatars"
+      ? `avatars/${opts.userId}/${fileName}`
+      : `${opts.scope}/${opts.conversationId}/${opts.userId}/${fileName}`;
+  if (opts.scope !== "avatars" && !opts.conversationId) {
+    throw new Error("conversationId required");
+  }
+  const { error } = await supabase.storage
+    .from("chat-media")
+    .upload(path, opts.file, { contentType: opts.file.type, upsert: true });
   if (error) throw error;
-  const { data } = supabase.storage.from("chat-media").getPublicUrl(path);
-  return data.publicUrl;
+  const { data, error: sErr } = await supabase.storage
+    .from("chat-media")
+    .createSignedUrl(path, CHAT_MEDIA_SIGNED_URL_TTL);
+  if (sErr || !data) throw sErr ?? new Error("Failed to sign URL");
+  return data.signedUrl;
+}
+
+/** @deprecated kept for backward compatibility — use uploadChatMedia with an explicit scope */
+export async function uploadChatImage(file: File, userId: string, conversationId?: string): Promise<string> {
+  return uploadChatMedia({
+    file,
+    userId,
+    scope: conversationId ? "chat" : "avatars",
+    conversationId,
+  });
 }
 
 export async function findOrCreateDM(currentUserId: string, otherUserId: string): Promise<string> {

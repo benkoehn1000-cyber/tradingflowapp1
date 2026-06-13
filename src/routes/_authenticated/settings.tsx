@@ -194,12 +194,9 @@ function SettingsPage() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
-      const ext = file.name.split(".").pop() || "jpg";
-      const path = `${user.id}/avatars/${Date.now()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("chat-media").upload(path, file, { upsert: true, contentType: file.type });
-      if (upErr) throw upErr;
-      const { data: { publicUrl } } = supabase.storage.from("chat-media").getPublicUrl(path);
-      const { error: dbErr } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);
+      const { uploadChatMedia } = await import("@/hooks/use-community");
+      const signedUrl = await uploadChatMedia({ file, userId: user.id, scope: "avatars" });
+      const { error: dbErr } = await supabase.from("profiles").update({ avatar_url: signedUrl }).eq("id", user.id);
       if (dbErr) throw dbErr;
       toast.success("Profile picture updated");
       qc.invalidateQueries({ queryKey: ["profile", "me"] });
