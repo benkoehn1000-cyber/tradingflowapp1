@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
 import { getSharedTrade } from "@/lib/share.functions";
-import logoAsset from "@/assets/logo.png.asset.json";
 
 // App store links — replace with real URLs when live
 const APP_STORE_URL = "https://apps.apple.com/search?term=Trading%20Flow";
