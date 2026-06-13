@@ -118,14 +118,12 @@ export function SharedTradeCard({
         </div>
       )}
 
-      {/* Watermark — site name running horizontally across the top */}
+      {/* Watermark — site name, diagonal top-left to bottom-right */}
       <div
         aria-hidden
         style={{
           position: "absolute",
-          top: 38,
-          left: 0,
-          right: 0,
+          inset: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -135,11 +133,12 @@ export function SharedTradeCard({
       >
         <span
           style={{
-            fontSize: 44,
+            fontSize: 60,
             fontWeight: 900,
             letterSpacing: 4,
             textTransform: "uppercase",
-            color: "rgba(255,255,255,0.06)",
+            color: "rgba(255,255,255,0.08)",
+            transform: "rotate(38deg)",
             whiteSpace: "nowrap",
           }}
         >
@@ -173,7 +172,7 @@ export function SharedTradeCard({
       </div>
 
       {/* Main content */}
-      <div style={{ position: "relative", padding: "18px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div style={{ position: "relative", padding: "56px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {/* Asset + direction */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.05 }}>{asset ?? "Trade"}</span>
