@@ -146,7 +146,9 @@ async function run(request: Request) {
         const title =
           dayTrades.length === 0
             ? "☀️ New trading day"
-            : `☀️ Today your profit is ${fmt(pnl)}`;
+            : pnl >= 0
+              ? `☀️ Yesterday was a great day: ${fmt(pnl)}`
+              : `☀️ Yesterday's recap: ${fmt(pnl)}`;
         const targetUrl = latestTradeId ? `/journal/${latestTradeId}` : "/journal";
         const delivered = await send(title, body, targetUrl);
         if (delivered) {

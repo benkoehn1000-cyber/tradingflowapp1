@@ -22,6 +22,19 @@ export function NotificationPrompt() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!isPushSupported()) return;
+    if (Notification.permission === "granted") {
+      try {
+        const saved = JSON.parse(localStorage.getItem("notifPrefs") || "{}");
+        subscribeForPush({
+          daily: saved.dailySummary ?? true,
+          weekly: saved.weeklySummary ?? true,
+          goalReminders: saved.goalReminders ?? true,
+        }).catch(() => {});
+      } catch {
+        subscribeForPush({ daily: true, weekly: true, goalReminders: true }).catch(() => {});
+      }
+      return;
+    }
     if (Notification.permission !== "default") return;
     if (localStorage.getItem(DISMISS_KEY)) return;
     // iOS: only useful from the home-screen app
