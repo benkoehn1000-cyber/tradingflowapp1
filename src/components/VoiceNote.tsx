@@ -151,7 +151,7 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     if (SRClass) {
       try {
         const rec: SR = new SRClass();
-        rec.lang = "en-US";
+        rec.lang = navigator.language || "en-US";
         rec.continuous = true;
         rec.interimResults = true;
         rec.onresult = (e: any) => {
