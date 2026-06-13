@@ -10,15 +10,21 @@ function urlBase64ToUint8Array(base64String: string) {
   return out;
 }
 
-function bufToBase64(buf: ArrayBuffer | null) {
+function asUint8Array(buf: BufferSource | null) {
   if (!buf) return "";
-  const bytes = new Uint8Array(buf);
+  return ArrayBuffer.isView(buf)
+    ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+    : new Uint8Array(buf);
+}
+
+function bufToBase64(buf: BufferSource | null) {
+  const bytes = asUint8Array(buf);
   let s = "";
   for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
   return btoa(s);
 }
 
-function bufToBase64Url(buf: ArrayBuffer | null) {
+function bufToBase64Url(buf: BufferSource | null) {
   return bufToBase64(buf).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
