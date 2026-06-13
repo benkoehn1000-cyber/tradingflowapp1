@@ -111,12 +111,33 @@ function GoalsPage() {
     haptic("success");
     setCompletingId(id);
     setExpandedId(null);
+    const goal = userGoals.find((g) => g.id === id);
+
+    // Fire backend push immediately (don't wait for the animation)
+    notifyGoalCompleted({ data: { goalId: id } }).catch((e) => {
+      console.warn("notifyGoalCompleted failed", e);
+    });
+
+    // Local instant feedback via SW so the user sees a notification within seconds,
+    // even if the remote push round-trips slowly.
+    if (typeof window !== "undefined" && "serviceWorker" in navigator && "Notification" in window && Notification.permission === "granted" && goal) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("/");
+        await reg?.showNotification("🎉 Goal completed — congrats!", {
+          body: `"${goal.title}" — done. Set the next one.`,
+          icon: "/icon-192.png",
+          badge: "/icon-192.png",
+          tag: `goal-completed-${id}`,
+          data: { url: "/goals" },
+        });
+      } catch {}
+    }
+
     // Let the animation play before persisting + refetching
     setTimeout(async () => {
       await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
       await qc.invalidateQueries({ queryKey: ["user_goals"] });
       setCompletingId(null);
-      try { await notifyGoalCompleted({ data: { goalId: id } }); } catch {}
     }, 900);
   };
 
