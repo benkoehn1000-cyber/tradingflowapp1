@@ -181,7 +181,7 @@ async function run(request: Request) {
       }
 
       // Goal deadline reminders: at local midnight, warn when <=10% time left (ceil)
-      if (s.goal_reminders_enabled) {
+      if (wantGoals) {
         const { data: goals } = await supabaseAdmin
           .from("user_goals")
           .select("id, title, target_days, created_at, last_reminder_at")
