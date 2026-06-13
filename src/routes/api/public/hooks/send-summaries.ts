@@ -74,7 +74,7 @@ async function run() {
           isoWeekKeyInTz(new Date(s.last_weekly_at), tz) !==
             isoWeekKeyInTz(now, tz));
 
-      if (!wantDaily && !wantWeekly) continue;
+      if (!wantDaily && !wantWeekly && !s.goal_reminders_enabled) continue;
 
       // Compute yesterday / last 7 days P&L in the user's tz
       const dayStartUtc = startOfLocalDayUtc(now, tz, -1); // yesterday 00:00
