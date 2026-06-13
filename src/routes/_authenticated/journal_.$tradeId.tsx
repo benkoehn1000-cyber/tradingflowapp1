@@ -869,20 +869,6 @@ function ShareActions({
         </button>
 
         <button
-          onClick={downloadImage}
-          disabled={busy !== null}
-          className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl bg-secondary/50 p-3 backdrop-blur-xl transition-colors active:bg-white/5 disabled:opacity-60"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary">
-            <Download className="h-5 w-5" />
-          </span>
-          <span className="text-[12px] font-semibold leading-tight">Save image</span>
-          {busy === "download" ? (
-            <span className="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
-          ) : null}
-        </button>
-
-        <button
           onClick={copyLink}
           disabled={busy !== null}
           className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl bg-secondary/50 p-3 backdrop-blur-xl transition-colors active:bg-white/5 disabled:opacity-60"
