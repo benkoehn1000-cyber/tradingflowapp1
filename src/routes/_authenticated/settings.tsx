@@ -503,7 +503,7 @@ function SettingsPage() {
           )}
         </div>
       </section>
-      )}
+      </>)}
 
       {/* Security */}
       {tab === "security" && (
