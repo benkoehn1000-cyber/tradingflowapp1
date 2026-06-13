@@ -1,84 +1,38 @@
-import * as React from 'react'
-
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Link,
-  Preview,
-  Text,
-} from '@react-email/components'
+import * as React from "react";
+import { Button, Text } from "@react-email/components";
+import type { BrandedEmailProps } from "./_layout";
+import { BrandedEmail, styles } from "./_layout";
 
 interface SignupEmailProps {
-  siteName: string
-  siteUrl: string
-  recipient: string
-  confirmationUrl: string
+  siteName: string;
+  siteUrl: string;
+  recipient: string;
+  confirmationUrl: string;
+  token?: string;
 }
 
-export const SignupEmail = ({
-  siteName,
-  siteUrl,
-  recipient,
-  confirmationUrl,
-}: SignupEmailProps) => (
-  <Html lang="en" dir="ltr">
-    <Head />
-    <Preview>Confirm your email for {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>Confirm your email</Heading>
-        <Text style={text}>
-          Thanks for signing up for{' '}
-          <Link href={siteUrl} style={link}>
-            <strong>{siteName}</strong>
-          </Link>
-          !
-        </Text>
-        <Text style={text}>
-          Please confirm your email address (
-          <Link href={`mailto:${recipient}`} style={link}>
-            {recipient}
-          </Link>
-          ) by clicking the button below:
-        </Text>
-        <Button style={button} href={confirmationUrl}>
-          Verify Email
-        </Button>
-        <Text style={footer}>
-          If you didn't create an account, you can safely ignore this email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
+export const SignupEmail = ({ recipient, confirmationUrl, token }: SignupEmailProps) => (
+  <BrandedEmail preview="Bestätige deine E-Mail-Adresse für Trading Flow">
+    <Text style={styles.heading}>Willkommen bei Trading Flow</Text>
+    <Text style={styles.paragraph}>
+      Bestätige deine E-Mail-Adresse <strong style={{ color: "#fff" }}>{recipient}</strong>,
+      um dein Konto zu aktivieren.
+    </Text>
+    {token ? (
+      <>
+        <Text style={{ ...styles.paragraph, margin: "0 0 12px" }}>Dein 6-stelliger Code:</Text>
+        <Text style={styles.codeBox}>{token}</Text>
+        <Text style={styles.paragraph}>Oder klicke auf den Button unten:</Text>
+      </>
+    ) : null}
+    <Button href={confirmationUrl} style={styles.button}>
+      E-Mail bestätigen
+    </Button>
+    <Text style={styles.small}>
+      Wenn du dich nicht registriert hast, kannst du diese Nachricht ignorieren.
+    </Text>
+  </BrandedEmail>
+);
 
-export default SignupEmail
-
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '20px 25px' }
-const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#000000',
-  margin: '0 0 20px',
-}
-const text = {
-  fontSize: '14px',
-  color: '#55575d',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
-const link = { color: 'inherit', textDecoration: 'underline' }
-const button = {
-  backgroundColor: '#000000',
-  color: '#ffffff',
-  fontSize: '14px',
-  borderRadius: '8px',
-  padding: '12px 20px',
-  textDecoration: 'none',
-}
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
+export default SignupEmail;
+export type { BrandedEmailProps };
