@@ -116,8 +116,10 @@ function GoalsPage() {
       await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
       await qc.invalidateQueries({ queryKey: ["user_goals"] });
       setCompletingId(null);
+      try { await notifyGoalCompleted({ data: { goalId: id } }); } catch {}
     }, 900);
   };
+
 
   const deleteGoal = async (id: string) => {
     await supabase.from("user_goals").delete().eq("id", id);
