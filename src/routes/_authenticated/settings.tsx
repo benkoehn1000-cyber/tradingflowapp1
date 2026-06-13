@@ -506,6 +506,7 @@ function SettingsPage() {
       )}
 
       {/* Security */}
+      {tab === "security" && (
       {tab === "security" && (<>
 
       <section className="space-y-3">
