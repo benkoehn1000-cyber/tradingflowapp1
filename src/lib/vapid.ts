@@ -1,4 +1,4 @@
 export const VAPID_PUBLIC_KEY =
-  "BLKddVUernrOnvSblPUtvUkG5VsLpYEwqYjLeKp3JFLnvJUcgF6C3IpPIcHlopfGV0rGDQ7hYDnEldC4FglyOoY";
+  "BBtfHVUTOACBrFS2WPSrOLfi7sS5WFnfIissZ564akrzhW-l2lCDVwUAkLKkgiXCGEjQafqOoSFY_YwD3SR3ols";
 
 export const VAPID_SUBJECT = "mailto:support@tradingflow.store";

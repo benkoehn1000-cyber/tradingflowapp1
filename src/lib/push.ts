@@ -18,6 +18,10 @@ function bufToBase64(buf: ArrayBuffer | null) {
   return btoa(s);
 }
 
+function bufToBase64Url(buf: ArrayBuffer | null) {
+  return bufToBase64(buf).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
 export function isPushSupported() {
   return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
@@ -52,6 +56,14 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
 
   const reg = await getRegistration();
   let sub = await reg.pushManager.getSubscription();
+  const previousEndpoint = sub?.endpoint;
+  const currentKey = sub?.options?.applicationServerKey
+    ? bufToBase64Url(sub.options.applicationServerKey)
+    : "";
+  if (sub && currentKey && currentKey !== VAPID_PUBLIC_KEY) {
+    await sub.unsubscribe();
+    sub = null;
+  }
   if (!sub) {
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
@@ -81,6 +93,10 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
     { onConflict: "endpoint" },
   );
   if (error) throw error;
+
+  if (previousEndpoint && previousEndpoint !== endpoint) {
+    await supabase.from("push_subscriptions").delete().eq("endpoint", previousEndpoint);
+  }
 
   return reg;
 }
