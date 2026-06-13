@@ -129,7 +129,8 @@ function GroupSettings() {
     if (!file || !userId) return;
     setUploadingImage(true);
     try {
-      const url = await uploadChatImage(file, userId);
+      const { uploadChatMedia } = await import("@/hooks/use-community");
+      const url = await uploadChatMedia({ file, userId, scope: "groups", conversationId: id });
       const { error } = await supabase
         .from("conversations")
         .update({ image_url: url })

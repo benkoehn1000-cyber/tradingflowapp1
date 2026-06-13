@@ -102,7 +102,7 @@ function ConversationView() {
     if (!userId) return;
     try {
       setSending(true);
-      const url = await uploadChatImage(file, userId);
+      const url = await uploadChatImage(file, userId, conversationId);
       await sendMessage({ conversationId, senderId: userId, imageUrl: url, replyToId: replyTo?.id });
       setReplyTo(null);
     } catch (e: any) {
