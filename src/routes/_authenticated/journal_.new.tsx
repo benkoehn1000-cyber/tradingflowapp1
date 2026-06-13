@@ -68,10 +68,16 @@ function NewTradePage() {
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
+    e.target.value = "";
     if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      toast.error("Bitte ein Bild auswählen.");
+      return;
+    }
     setPreviewUrl(URL.createObjectURL(f));
     setStage("uploading");
     try {
+      const analysisDataUrl = await fileToAnalysisDataUrl(f);
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
       const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
@@ -90,7 +96,7 @@ function NewTradePage() {
       if (signErr || !signed) throw signErr ?? new Error("Failed to sign URL");
       setImageUrl(signed.signedUrl);
       setStage("analyzing");
-      const result = (await analyze({ data: { imageUrl: signed.signedUrl } })) as Analysis;
+      const result = (await analyze({ data: { imageDataUrl: analysisDataUrl } })) as Analysis;
 
       // No chart detected or image unreadable → ask user for a new image
       const hasUsableData =
@@ -119,7 +125,8 @@ function NewTradePage() {
       setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
       setStage("done");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Analyse fehlgeschlagen");
+      console.error("Chart scan failed", err);
+      toast.error("Bild konnte nicht gescannt werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.");
       setStage("capture");
       setPreviewUrl(null);
     }
