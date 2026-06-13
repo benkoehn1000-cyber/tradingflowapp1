@@ -43,6 +43,7 @@ function SettingsPage() {
   const qc = useQueryClient();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
+  const [tab, setTab] = useState<"account" | "security" | "notifications">("account");
 
   // Notification preferences (stored locally per device)
   type NotifPrefs = {
@@ -352,9 +353,31 @@ function SettingsPage() {
         <p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p>
       </header>
 
+      {/* Tabs */}
+      <div className="glass-strong sticky top-2 z-10 flex gap-1 rounded-2xl p-1">
+        {([
+          { id: "account", label: t("settings.account") || "Account" },
+          { id: "security", label: t("settings.security") || "Security" },
+          { id: "notifications", label: "Notifications" },
+        ] as const).map((it) => (
+          <button
+            key={it.id}
+            onClick={() => setTab(it.id)}
+            className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ${
+              tab === it.id
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {it.label}
+          </button>
+        ))}
+      </div>
 
       {/* Account */}
+      {tab === "account" && (<>
       <section className="space-y-3">
+
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.account")}
         </h2>
@@ -480,10 +503,11 @@ function SettingsPage() {
           )}
         </div>
       </section>
-
-
+      </>)}
 
       {/* Security */}
+      {tab === "security" && (
+
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.security")}
@@ -568,9 +592,12 @@ function SettingsPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Notifications */}
+      {tab === "notifications" && (
       <section className="space-y-3">
+
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Notifications
         </h2>
@@ -666,9 +693,10 @@ function SettingsPage() {
           )}
         </div>
       </section>
+      )}
 
       {/* Session */}
-
+      {tab === "security" && (
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.session")}
@@ -685,8 +713,10 @@ function SettingsPage() {
           </button>
         </div>
       </section>
+      )}
 
       {/* Delete account */}
+      {tab === "security" && (
       <section className="space-y-3">
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-destructive/80">
           {t("settings.dangerZone")}
@@ -701,6 +731,7 @@ function SettingsPage() {
           </Button>
         </div>
       </section>
+      )}
 
       {/* Edit display name modal */}
       {editNameOpen && (
