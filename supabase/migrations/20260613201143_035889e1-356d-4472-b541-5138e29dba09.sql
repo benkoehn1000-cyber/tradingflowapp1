@@ -1,0 +1,2 @@
+ALTER TABLE public.push_subscriptions ADD COLUMN IF NOT EXISTS goal_reminders_enabled BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE public.user_goals ADD COLUMN IF NOT EXISTS last_reminder_at TIMESTAMPTZ;
