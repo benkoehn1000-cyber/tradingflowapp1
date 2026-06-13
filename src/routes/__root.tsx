@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { NewFeedNotifier } from "@/components/NewFeedNotifier";
+import { OrientationLock } from "@/components/OrientationLock";
 import "@/i18n";
 
 function NotFoundComponent() {
@@ -140,6 +141,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthSync />
       <NewFeedNotifier />
+      <OrientationLock />
       <Outlet />
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
