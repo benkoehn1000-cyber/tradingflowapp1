@@ -465,6 +465,7 @@ export type Database = {
           created_at: string
           daily_enabled: boolean
           endpoint: string
+          goal_reminders_enabled: boolean
           id: string
           last_daily_at: string | null
           last_weekly_at: string | null
@@ -479,6 +480,7 @@ export type Database = {
           created_at?: string
           daily_enabled?: boolean
           endpoint: string
+          goal_reminders_enabled?: boolean
           id?: string
           last_daily_at?: string | null
           last_weekly_at?: string | null
@@ -493,6 +495,7 @@ export type Database = {
           created_at?: string
           daily_enabled?: boolean
           endpoint?: string
+          goal_reminders_enabled?: boolean
           id?: string
           last_daily_at?: string | null
           last_weekly_at?: string | null
@@ -664,6 +667,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           id: string
+          last_reminder_at: string | null
           target_days: number
           title: string
           user_id: string
@@ -672,6 +676,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
+          last_reminder_at?: string | null
           target_days?: number
           title: string
           user_id: string
@@ -680,6 +685,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
+          last_reminder_at?: string | null
           target_days?: number
           title?: string
           user_id?: string

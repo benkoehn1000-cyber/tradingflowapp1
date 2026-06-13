@@ -29,8 +29,9 @@ async function run() {
     const { data: subs, error } = await supabaseAdmin
       .from("push_subscriptions")
       .select("*")
-      .or("daily_enabled.eq.true,weekly_enabled.eq.true");
+      .or("daily_enabled.eq.true,weekly_enabled.eq.true,goal_reminders_enabled.eq.true");
     if (error) throw error;
+
 
     const now = new Date();
     let sent = 0;
@@ -73,7 +74,7 @@ async function run() {
           isoWeekKeyInTz(new Date(s.last_weekly_at), tz) !==
             isoWeekKeyInTz(now, tz));
 
-      if (!wantDaily && !wantWeekly) continue;
+      if (!wantDaily && !wantWeekly && !s.goal_reminders_enabled) continue;
 
       // Compute yesterday / last 7 days P&L in the user's tz
       const dayStartUtc = startOfLocalDayUtc(now, tz, -1); // yesterday 00:00
@@ -156,7 +157,39 @@ async function run() {
           .update({ last_weekly_at: now.toISOString() })
           .eq("endpoint", s.endpoint);
       }
+
+      // Goal deadline reminders: at local midnight, warn when <=10% time left (ceil)
+      if (s.goal_reminders_enabled) {
+        const { data: goals } = await supabaseAdmin
+          .from("user_goals")
+          .select("id, title, target_days, created_at, last_reminder_at")
+          .eq("user_id", s.user_id)
+          .is("completed_at", null);
+
+        for (const g of goals ?? []) {
+          const created = new Date(g.created_at).getTime();
+          const elapsed = (now.getTime() - created) / 86400000;
+          const daysLeft = Math.max(0, Math.ceil(g.target_days - elapsed));
+          if (daysLeft <= 0) continue;
+          const threshold = Math.max(1, Math.ceil(g.target_days * 0.1));
+          if (daysLeft > threshold) continue;
+          // Dedupe: only once per local calendar day per goal
+          if (g.last_reminder_at && dateKeyInTz(new Date(g.last_reminder_at), tz) === localDateKey) continue;
+
+          const title =
+            daysLeft === 1
+              ? "⏰ Last day for your goal"
+              : `⏳ Only ${daysLeft} days left for your goal`;
+          const body = `"${g.title}" — ${daysLeft} of ${g.target_days} day${daysLeft === 1 ? "" : "s"} left. Stay on track.`;
+          await send(title, body, "/goals");
+          await supabaseAdmin
+            .from("user_goals")
+            .update({ last_reminder_at: now.toISOString() })
+            .eq("id", g.id);
+        }
+      }
     }
+
 
     return Response.json({ ok: true, sent, checked: subs?.length ?? 0 });
   } catch (err: any) {
