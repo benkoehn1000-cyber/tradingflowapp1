@@ -55,6 +55,23 @@ async function fileToAnalysisDataUrl(file: File) {
   }
 }
 
+async function uploadTradeChart(file: File, userId: string) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const { error: upErr } = await supabase.storage
+    .from("trade-charts")
+    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: true });
+  if (upErr) {
+    console.error("trade-charts upload failed", upErr);
+    throw upErr;
+  }
+  const { data: signed, error: signErr } = await supabase.storage
+    .from("trade-charts")
+    .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+  if (signErr || !signed) throw signErr ?? new Error("Failed to sign URL");
+  return signed.signedUrl;
+}
+
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
