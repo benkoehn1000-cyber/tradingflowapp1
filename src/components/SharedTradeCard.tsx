@@ -251,7 +251,7 @@ export function SharedTradeCard({
         style={{
           position: "relative",
           margin: "0 12px 12px",
-          padding: "14px 14px",
+          padding: "12px 12px",
           borderRadius: 16,
           background: "rgba(255,255,255,0.94)",
           color: "#0a0a0a",
@@ -262,21 +262,19 @@ export function SharedTradeCard({
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "#3f3f46", lineHeight: 1.2, letterSpacing: 0.8, textTransform: "uppercase" }}>
-              Get it on the
-            </div>
-            <div style={{ marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 900, color: "#0a0a0a", lineHeight: 1 }}>App Store</span>
-            </div>
-            <div style={{ marginTop: 7, display: "flex", alignItems: "center", gap: 6 }}>
-              <img src={logoAsset.url} alt="" style={{ width: 15, height: 15, objectFit: "contain" }} />
-              <span style={{ fontSize: 13, fontWeight: 800, color: "#0a0a0a", lineHeight: 1 }}>{APP_NAME}</span>
-            </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ fontSize: 16, lineHeight: 1 }} aria-hidden></span>
+            <span style={{ fontSize: 15, fontWeight: 900, color: "#0a0a0a", lineHeight: 1 }}>App Store</span>
+          </div>
+          <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
+            <img src={logoAsset.url} alt="" style={{ width: 16, height: 16, objectFit: "contain" }} />
+            <span style={{ fontSize: 13, fontWeight: 800, color: "#0a0a0a", lineHeight: 1 }}>{APP_NAME}</span>
+          </div>
         </div>
         <div
           style={{
-            width: 56,
-            height: 56,
+            width: 52,
+            height: 52,
             borderRadius: 14,
             background: "#0a0a0a",
             display: "flex",
