@@ -118,12 +118,14 @@ export function SharedTradeCard({
         </div>
       )}
 
-      {/* Watermark — site name, diagonal top-left to bottom-right */}
+      {/* Watermark — site name running horizontally across the top */}
       <div
         aria-hidden
         style={{
           position: "absolute",
-          inset: 0,
+          top: 38,
+          left: 0,
+          right: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -133,12 +135,11 @@ export function SharedTradeCard({
       >
         <span
           style={{
-            fontSize: 64,
+            fontSize: 44,
             fontWeight: 900,
-            letterSpacing: 6,
+            letterSpacing: 4,
             textTransform: "uppercase",
-            color: "rgba(255,255,255,0.05)",
-            transform: "rotate(-30deg)",
+            color: "rgba(255,255,255,0.06)",
             whiteSpace: "nowrap",
           }}
         >
