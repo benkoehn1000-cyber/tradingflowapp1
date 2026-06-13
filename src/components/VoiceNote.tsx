@@ -184,10 +184,10 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     // wait a tick for MediaRecorder onstop to flush
     await new Promise((r) => setTimeout(r, 200));
 
-    let text = (liveText || finalRef.current).trim();
+    let text = "";
 
-    // Fallback: if Web Speech didn't capture anything, transcribe server-side
-    if (!text && chunksRef.current.length) {
+    // Always transcribe server-side for accurate, language-aware output
+    if (chunksRef.current.length) {
       try {
         setTranscribing(true);
         const blob = new Blob(chunksRef.current, { type: mediaRecRef.current?.mimeType || "audio/webm" });
@@ -202,6 +202,9 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
         setTranscribing(false);
       }
     }
+
+    // Fallback to any live recognition text if server returned nothing
+    if (!text) text = (liveText || finalRef.current).trim();
 
     if (text) {
       const base = value ? value.trim() + " " : "";
