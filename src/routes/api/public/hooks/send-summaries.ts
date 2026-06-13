@@ -94,14 +94,14 @@ async function run() {
           new Date(t.traded_at) < dayEndUtc,
       );
 
-      const send = async (title: string, body: string) => {
+      const send = async (title: string, body: string, url: string = "/dashboard") => {
         try {
           await webpush.sendNotification(
             {
               endpoint: s.endpoint,
               keys: { p256dh: s.p256dh, auth: s.auth },
             },
-            JSON.stringify({ title, body, url: "/dashboard" }),
+            JSON.stringify({ title, body, url }),
           );
           sent++;
         } catch (err: any) {
@@ -127,11 +127,18 @@ async function run() {
           dayTrades.length === 0
             ? "☀️ New trading day"
             : `☀️ Yesterday's profit: ${fmt(pnl)}`;
-        await send(title, body);
+        await send(title, body, "/dashboard");
         await supabaseAdmin
           .from("push_subscriptions")
           .update({ last_daily_at: now.toISOString() })
           .eq("endpoint", s.endpoint);
+
+        // Right after the daily summary, send today's news teaser
+        await send(
+          "📰 This is today's news",
+          "Tap to read the top stories shaping markets today.",
+          "/news",
+        );
       }
 
       if (wantWeekly) {
@@ -143,7 +150,7 @@ async function run() {
             ? "No trades this week. Plan the next one."
             : `${all.length} trades · ${wr}% win rate · P&L ${fmt(pnl)}`;
         const title = `📈 Week recap: ${fmt(pnl)}`;
-        await send(title, body);
+        await send(title, body, "/dashboard");
         await supabaseAdmin
           .from("push_subscriptions")
           .update({ last_weekly_at: now.toISOString() })
