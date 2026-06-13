@@ -49,12 +49,16 @@ function SettingsPage() {
     feedNews: boolean;
     highImpact: boolean;
     chatMessages: boolean;
+    dailySummary: boolean;
+    weeklySummary: boolean;
   };
   const DEFAULT_NOTIFS: NotifPrefs = {
     newDay: true,
     feedNews: true,
     highImpact: true,
     chatMessages: true,
+    dailySummary: true,
+    weeklySummary: true,
   };
   const [notifs, setNotifs] = useState<NotifPrefs>(() => {
     if (typeof window === "undefined") return DEFAULT_NOTIFS;
