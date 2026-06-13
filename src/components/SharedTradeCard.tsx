@@ -211,7 +211,7 @@ export function SharedTradeCard({
                 fontVariantNumeric: "tabular-nums",
                 whiteSpace: "nowrap",
                 textShadow: positive
-                  ? "0 0 12px rgba(52,211,153,0.75), 0 0 28px rgba(52,211,153,0.45)"
+                  ? "0 0 12px rgba(94,234,212,0.85), 0 0 28px rgba(94,234,212,0.45)"
                   : positive === false
                     ? "0 0 12px rgba(251,113,133,0.75), 0 0 28px rgba(251,113,133,0.45)"
                     : "none",
