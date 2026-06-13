@@ -177,8 +177,8 @@ function TradeDetailPage() {
     queryKey: ["profile", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("display_name, username").eq("id", user!.id).maybeSingle();
-      return data as { display_name: string | null; username: string | null } | null;
+      const { data } = await supabase.from("profiles").select("display_name, username, avatar_url").eq("id", user!.id).maybeSingle();
+      return data as { display_name: string | null; username: string | null; avatar_url: string | null } | null;
     },
   });
 
@@ -612,6 +612,7 @@ function TradeDetailPage() {
                     pnl={trade.pnl}
                     tradedAt={trade.traded_at}
                     imageUrl={shareImageSrc}
+                    logoSrc={shareLogoSrc}
                     width="100%"
                     rr={trade.rr}
                     strategy={trade.strategy}
