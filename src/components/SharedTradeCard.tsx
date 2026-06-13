@@ -43,8 +43,9 @@ export function SharedTradeCard({
   const positive = numericPnl != null ? numericPnl >= 0 : null;
   const isLong = direction === "long";
 
-  const profitColor = positive ? "#34d399" : positive === false ? "#fb7185" : "#e5e7eb";
-  const dirColor = isLong ? "#34d399" : "#fb7185";
+  const BRAND_TEAL = "#5eead4";
+  const profitColor = positive ? BRAND_TEAL : positive === false ? "#fb7185" : "#e5e7eb";
+  const dirColor = isLong ? BRAND_TEAL : "#fb7185";
   const handle = (username || "trader").replace(/^@/, "");
 
   const handleImageClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -210,7 +211,7 @@ export function SharedTradeCard({
                 fontVariantNumeric: "tabular-nums",
                 whiteSpace: "nowrap",
                 textShadow: positive
-                  ? "0 0 12px rgba(52,211,153,0.75), 0 0 28px rgba(52,211,153,0.45)"
+                  ? "0 0 12px rgba(94,234,212,0.85), 0 0 28px rgba(94,234,212,0.45)"
                   : positive === false
                     ? "0 0 12px rgba(251,113,133,0.75), 0 0 28px rgba(251,113,133,0.45)"
                     : "none",
@@ -266,6 +267,10 @@ export function SharedTradeCard({
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+                // Zoom & shift so the price ladder (right), top toolbar, and
+                // left sidebar are cropped out — focus is on the chart body.
+                transform: "scale(1.55) translate(-7%, 4%)",
+                transformOrigin: "center center",
               }}
             />
           </div>
@@ -279,14 +284,14 @@ export function SharedTradeCard({
           margin: "0 14px 14px",
           padding: "11px 16px",
           borderRadius: 14,
-          background: "linear-gradient(180deg, #5eead4 0%, #2dd4bf 100%)",
+          background: "#5eead4",
           color: "#04201c",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           gap: 10,
           flexShrink: 0,
-          boxShadow: "0 10px 24px rgba(45,212,191,0.32)",
+          boxShadow: "0 10px 24px rgba(94,234,212,0.45)",
         }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
