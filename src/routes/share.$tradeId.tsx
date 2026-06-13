@@ -57,20 +57,6 @@ function SharePage() {
         </div>
       ) : (
         <div className="flex w-full max-w-sm flex-col items-center gap-6">
-          {/* Wordmark header */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="flex items-center gap-2.5">
-              <img src={logoAsset.url} alt="Trading Flow" className="h-7 w-7 object-contain" />
-              <div className="text-[22px] font-bold leading-none tracking-tight">
-                <span className="text-foreground">Trading</span>
-                <span className="ml-1.5 text-[#5eead4]">Flow</span>
-              </div>
-            </div>
-            <span className="rounded-full border border-border/40 bg-secondary/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              Shared Trade
-            </span>
-          </div>
-
           <SharedTradeCard
             asset={trade.asset}
             direction={trade.direction}
@@ -85,12 +71,6 @@ function SharePage() {
             width="100%"
           />
 
-          {trade.shared_by && (
-            <p className="-mt-2 text-[11px] uppercase tracking-widest text-muted-foreground">
-              shared by @{trade.shared_by}
-            </p>
-          )}
-
           <button
             onClick={handleDownload}
             className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground glow active:scale-95"
@@ -98,10 +78,6 @@ function SharePage() {
             <Download className="h-4 w-4" />
             Download now
           </button>
-
-          <p className="text-center text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Trading Flow · Track your trades
-          </p>
         </div>
       )}
     </div>
