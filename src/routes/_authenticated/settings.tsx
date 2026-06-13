@@ -731,6 +731,7 @@ function SettingsPage() {
           </Button>
         </div>
       </section>
+      )}
 
       {/* Edit display name modal */}
       {editNameOpen && (
