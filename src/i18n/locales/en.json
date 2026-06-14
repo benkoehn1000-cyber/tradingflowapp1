@@ -156,7 +156,7 @@
     "verifyEmail": "Verify email",
     "security": "Security",
     "twoFa": "Two-factor authentication",
-    "twoFaOn": "A 6-digit code is required on every login.",
+    "twoFaOn": "A 8-digit code is required on every login.",
     "twoFaOff": "Add an extra step at login using a code sent to your email.",
     "enable2fa": "Enable two-factor",
     "disable2fa": "Disable two-factor",
@@ -177,12 +177,12 @@
     "deleteAccept1": "I accept that all of my data, including trades, journal entries and statistics, will be permanently deleted.",
     "deleteAccept2": "I accept that my community messages, groups and shared content will be removed and this action cannot be reversed.",
     "deletePermanently": "Delete account permanently",
-    "codeSentTo": "We sent a 6-digit code to {{email}}. Enter it to confirm deletion.",
+    "codeSentTo": "We sent a 8-digit code to {{email}}. Enter it to confirm deletion.",
     "resendCode": "Resend code",
     "otpTitleVerify": "Verify email",
     "otpTitle2fa": "Enable two-factor",
     "otpTitlePassword": "Change password",
-    "otpSent": "We sent a 6-digit code to {{email}}. Enter it below."
+    "otpSent": "We sent a 8-digit code to {{email}}. Enter it below."
   },
   "dashboard": {
     "hello": "Hello",

@@ -14,7 +14,7 @@ export const SignupEmail = ({ token }: SignupEmailProps) => (
   <BrandedEmail preview="Bestätige deine E-Mail-Adresse für Trading Flow">
     <Text style={styles.heading}>Willkommen bei Trading Flow</Text>
     <Text style={styles.paragraph}>
-      Gib diesen 6-stelligen Code in der App ein, um dein Konto zu aktivieren.
+      Gib diesen 8-stelligen Code in der App ein, um dein Konto zu aktivieren.
     </Text>
     {token ? (
       <>

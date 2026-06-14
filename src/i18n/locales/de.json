@@ -156,7 +156,7 @@
     "verifyEmail": "E-Mail verifizieren",
     "security": "Sicherheit",
     "twoFa": "Zwei-Faktor-Authentifizierung",
-    "twoFaOn": "Bei jedem Login wird ein 6-stelliger Code verlangt.",
+    "twoFaOn": "Bei jedem Login wird ein 8-stelliger Code verlangt.",
     "twoFaOff": "Füge beim Login einen zusätzlichen Schritt per E-Mail-Code hinzu.",
     "enable2fa": "Zwei-Faktor aktivieren",
     "disable2fa": "Zwei-Faktor deaktivieren",
@@ -177,12 +177,12 @@
     "deleteAccept1": "Ich akzeptiere, dass alle meine Daten – inkl. Trades, Journal-Einträge und Statistiken – permanent gelöscht werden.",
     "deleteAccept2": "Ich akzeptiere, dass meine Community-Nachrichten, Gruppen und geteilten Inhalte entfernt werden und dies nicht rückgängig gemacht werden kann.",
     "deletePermanently": "Konto endgültig löschen",
-    "codeSentTo": "Wir haben einen 6-stelligen Code an {{email}} gesendet. Gib ihn ein, um die Löschung zu bestätigen.",
+    "codeSentTo": "Wir haben einen 8-stelligen Code an {{email}} gesendet. Gib ihn ein, um die Löschung zu bestätigen.",
     "resendCode": "Code erneut senden",
     "otpTitleVerify": "E-Mail verifizieren",
     "otpTitle2fa": "Zwei-Faktor aktivieren",
     "otpTitlePassword": "Passwort ändern",
-    "otpSent": "Wir haben einen 6-stelligen Code an {{email}} gesendet. Gib ihn unten ein."
+    "otpSent": "Wir haben einen 8-stelligen Code an {{email}} gesendet. Gib ihn unten ein."
   },
   "dashboard": {
     "hello": "Hallo",
