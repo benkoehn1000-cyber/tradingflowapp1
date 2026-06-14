@@ -22,7 +22,7 @@ export const EmailChangeEmail = ({
       Änderung von{" "}
       <strong style={{ color: BRAND.text }}>{oldEmail}</strong> zu{" "}
       <strong style={{ color: BRAND.text }}>{newEmail}</strong>. Gib den
-      folgenden 8-stelligen Code in der App ein, um die Änderung zu bestätigen.
+      folgenden 6-stelligen Code in der App ein, um die Änderung zu bestätigen.
     </Text>
     {token ? (
       <>
