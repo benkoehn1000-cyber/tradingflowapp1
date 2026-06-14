@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/vapid";
+import { sendWebPush } from "@/lib/webpush.server";
 
 export const notifyGoalCompleted = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
