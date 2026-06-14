@@ -242,11 +242,11 @@ function SettingsPage() {
     setOtpPurpose(purpose);
     setOtpCode("");
     otpResendCooldown.start();
-    toast.success("8-digit code sent to " + profile.email);
+    toast.success("6-digit code sent to " + profile.email);
   };
 
   const verifyOtp = async () => {
-    if (otpCode.length !== 8 || !profile?.email || !otpPurpose) return;
+    if (otpCode.length !== 6 || !profile?.email || !otpPurpose) return;
     setOtpLoading(true);
     const { error } = await supabase.auth.verifyOtp({
       email: profile.email,
@@ -323,7 +323,7 @@ function SettingsPage() {
   };
 
   const confirmDelete = async () => {
-    if (deleteOtp.length !== 8 || !profile?.email) return;
+    if (deleteOtp.length !== 6 || !profile?.email) return;
     setDeleteOtpVerifying(true);
     const { error: otpError } = await supabase.auth.verifyOtp({
       email: profile.email,
@@ -813,9 +813,9 @@ function SettingsPage() {
             {t("settings.otpSent", { email: profile?.email })}
           </p>
           <div className="flex justify-center py-2">
-            <InputOTP maxLength={8} value={otpCode} onChange={setOtpCode}>
+            <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
               <InputOTPGroup>
-                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                {[0, 1, 2, 3, 4, 5].map((i) => (
                   <InputOTPSlot key={i} index={i} />
                 ))}
               </InputOTPGroup>
@@ -825,7 +825,7 @@ function SettingsPage() {
             <Button variant="outline" className="flex-1" onClick={() => setOtpPurpose(null)} disabled={otpLoading}>
               {t("common.cancel")}
             </Button>
-            <Button className="flex-1" onClick={verifyOtp} disabled={otpLoading || otpCode.length !== 8}>
+            <Button className="flex-1" onClick={verifyOtp} disabled={otpLoading || otpCode.length !== 6}>
               {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.confirm")}
             </Button>
           </div>
@@ -894,9 +894,9 @@ function SettingsPage() {
                 {t("settings.codeSentTo", { email: profile?.email })}
               </p>
               <div className="flex justify-center py-2">
-                <InputOTP maxLength={8} value={deleteOtp} onChange={setDeleteOtp}>
+                <InputOTP maxLength={6} value={deleteOtp} onChange={setDeleteOtp}>
                   <InputOTPGroup>
-                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
                       <InputOTPSlot key={i} index={i} />
                     ))}
                   </InputOTPGroup>
@@ -906,7 +906,7 @@ function SettingsPage() {
                 variant="destructive"
                 className="w-full"
                 onClick={confirmDelete}
-                disabled={deleteOtpVerifying || deleting || deleteOtp.length !== 8}
+                disabled={deleteOtpVerifying || deleting || deleteOtp.length !== 6}
               >
                 {deleting || deleteOtpVerifying ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

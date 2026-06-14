@@ -10,7 +10,7 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
   <BrandedEmail preview="Dein Trading Flow Bestätigungscode">
     <Text style={styles.heading}>Identität bestätigen</Text>
     <Text style={styles.paragraph}>
-      Gib diesen 8-stelligen Code in der App ein, um deine Identität zu
+      Gib diesen 6-stelligen Code in der App ein, um deine Identität zu
       bestätigen.
     </Text>
     <Text style={styles.codeLabel}>Code</Text>
