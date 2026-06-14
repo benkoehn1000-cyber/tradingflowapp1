@@ -138,30 +138,26 @@ async function run(request: Request) {
       );
 
       const send = async (title: string, body: string, url: string = "/dashboard") => {
-        try {
-          await webpush.sendNotification(
-            {
-              endpoint: s.endpoint,
-              keys: { p256dh: s.p256dh, auth: s.auth },
-            },
-            JSON.stringify({ title, body, url }),
-          );
+        const res = await sendWebPush(
+          vapid,
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify({ title, body, url }),
+        );
+        if (res.ok) {
           sent++;
           return true;
-        } catch (err: any) {
-          if (err?.statusCode === 404 || err?.statusCode === 410) {
-            await supabaseAdmin
-              .from("push_subscriptions")
-              .delete()
-              .eq("endpoint", s.endpoint);
-          } else if (err?.statusCode === 401 || err?.statusCode === 403) {
-            console.error("push send auth failed", err?.statusCode, err?.body);
-          } else {
-            console.error("push send failed", err?.statusCode, err?.body);
-          }
-          return false;
         }
+        if (res.status === 404 || res.status === 410) {
+          await supabaseAdmin
+            .from("push_subscriptions")
+            .delete()
+            .eq("endpoint", s.endpoint);
+        } else {
+          console.error("push send failed", res.status, res.body);
+        }
+        return false;
       };
+
 
       if (wantDaily) {
         const pnl = sum(dayTrades.map((t) => Number(t.pnl) || 0));
