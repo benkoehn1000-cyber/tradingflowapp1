@@ -815,7 +815,7 @@ function SettingsPage() {
           <div className="flex justify-center py-2">
             <InputOTP maxLength={8} value={otpCode} onChange={setOtpCode}>
               <InputOTPGroup>
-                {[0, 1, 2, 3, 4, 5].map((i) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                   <InputOTPSlot key={i} index={i} />
                 ))}
               </InputOTPGroup>
@@ -896,7 +896,7 @@ function SettingsPage() {
               <div className="flex justify-center py-2">
                 <InputOTP maxLength={8} value={deleteOtp} onChange={setDeleteOtp}>
                   <InputOTPGroup>
-                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                       <InputOTPSlot key={i} index={i} />
                     ))}
                   </InputOTPGroup>
