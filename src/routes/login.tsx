@@ -135,7 +135,7 @@ function LoginPage() {
   };
 
   const verify2fa = async () => {
-    if (otpCode.length !== 6 || !twoFaEmail) return;
+    if (otpCode.length !== 8 || !twoFaEmail) return;
     setOtpLoading(true);
     const { error } = await supabase.auth.verifyOtp({
       email: twoFaEmail,
@@ -285,18 +285,18 @@ function LoginPage() {
               <h2 className="text-lg font-bold">Zwei-Faktor</h2>
             </div>
             <p className="text-sm text-muted-foreground">
-              Wir haben einen 6-stelligen Code an <strong>{twoFaEmail}</strong> gesendet.
+              Wir haben einen 8-stelligen Code an <strong>{twoFaEmail}</strong> gesendet.
             </p>
             <div className="flex justify-center py-2">
-              <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
+              <InputOTP maxLength={8} value={otpCode} onChange={setOtpCode}>
                 <InputOTPGroup>
-                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                  {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                     <InputOTPSlot key={i} index={i} />
                   ))}
                 </InputOTPGroup>
               </InputOTP>
             </div>
-            <Button onClick={verify2fa} disabled={otpLoading || otpCode.length !== 6} className="w-full">
+            <Button onClick={verify2fa} disabled={otpLoading || otpCode.length !== 8} className="w-full">
               {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Bestätigen & Einloggen"}
             </Button>
             <button
