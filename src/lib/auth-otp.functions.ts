@@ -19,7 +19,7 @@ export const resolveAuthOtpCode = createServerFn({ method: "POST" })
 
     const { data: alias, error } = await db
       .from("auth_otp_aliases")
-      .select("provider_token")
+      .select("id, provider_token")
       .eq("recipient_email", email)
       .eq("alias_token", data.token)
       .is("consumed_at", null)
@@ -29,6 +29,13 @@ export const resolveAuthOtpCode = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (error) throw new Error("Code konnte nicht geprüft werden");
+
+    if (alias?.id) {
+      await db
+        .from("auth_otp_aliases")
+        .update({ consumed_at: now })
+        .eq("id", alias.id);
+    }
 
     return { token: alias?.provider_token ?? data.token };
   });
