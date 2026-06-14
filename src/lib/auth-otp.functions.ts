@@ -13,9 +13,11 @@ export const resolveAuthOtpCode = createServerFn({ method: "POST" })
     const now = new Date().toISOString();
     const email = data.email.trim().toLowerCase();
 
-    await supabaseAdmin.from("auth_otp_aliases").delete().lt("expires_at", now);
+    const db = supabaseAdmin as any;
 
-    const { data: alias, error } = await supabaseAdmin
+    await db.from("auth_otp_aliases").delete().lt("expires_at", now);
+
+    const { data: alias, error } = await db
       .from("auth_otp_aliases")
       .select("provider_token")
       .eq("recipient_email", email)
