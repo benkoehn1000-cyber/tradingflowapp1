@@ -486,6 +486,30 @@ function NewTradePage() {
             <VoiceNote label="Notes" value={notes} onChange={setNotes} onAudioChange={setNotesAudio} placeholder="What did you see? Type or speak…" />
             <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} onAudioChange={setEmotionAudio} placeholder="How did you feel?" />
 
+            {/* Mood rating */}
+            <div>
+              <Label>Rate your trade</Label>
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                {([
+                  { key: "positive" as const, emoji: "🙂", label: "Good", bg: "bg-emerald-500/20", ring: "ring-emerald-500", text: "text-emerald-400" },
+                  { key: "neutral" as const, emoji: "😐", label: "Okay", bg: "bg-yellow-500/20", ring: "ring-yellow-500", text: "text-yellow-400" },
+                  { key: "negative" as const, emoji: "🙁", label: "Bad", bg: "bg-red-500/20", ring: "ring-red-500", text: "text-red-400" },
+                ]).map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => setMood(item.key)}
+                    className={`flex flex-col items-center gap-1.5 rounded-2xl py-3 transition-all active:scale-[0.96] ${
+                      mood === item.key ? `${item.bg} ring-2 ${item.ring}` : "bg-secondary"
+                    }`}
+                  >
+                    <span className="text-2xl">{item.emoji}</span>
+                    <span className={`text-[11px] font-semibold ${mood === item.key ? item.text : "text-muted-foreground"}`}>
+                      {item.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
 
