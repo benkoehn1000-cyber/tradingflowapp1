@@ -13,7 +13,9 @@ export const grantProSubscription = createServerFn({ method: "POST" })
   .inputValidator((input: { completeOnboarding?: boolean }) => input ?? {})
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const patch: Record<string, unknown> = { subscription_tier: "pro" };
+    const patch: { subscription_tier: "pro"; onboarding_completed?: boolean } = {
+      subscription_tier: "pro",
+    };
     if (data.completeOnboarding) patch.onboarding_completed = true;
     const { error } = await supabaseAdmin
       .from("profiles")
