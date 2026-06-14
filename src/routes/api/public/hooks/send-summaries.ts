@@ -17,6 +17,7 @@ export const Route = createFileRoute("/api/public/hooks/send-summaries")({
 async function run(request: Request) {
   const url = new URL(request.url);
   const kind = (url.searchParams.get("kind") || "all").toLowerCase();
+  const isTest = url.searchParams.get("test") === "1";
   const doDaily = kind === "all" || kind === "daily";
   const doNews = kind === "all" || kind === "news";
   try {
@@ -35,6 +36,31 @@ async function run(request: Request) {
       .from("push_subscriptions")
       .select("*");
     if (error) throw error;
+
+    if (isTest) {
+      let testSent = 0;
+      const errors: any[] = [];
+      for (const s of subs ?? []) {
+        try {
+          await webpush.sendNotification(
+            { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+            JSON.stringify({
+              title: "🔔 Test push",
+              body: "Wenn du das siehst, funktionieren Push-Nachrichten.",
+              url: "/dashboard",
+            }),
+          );
+          testSent++;
+        } catch (err: any) {
+          errors.push({ statusCode: err?.statusCode, body: String(err?.body || "").slice(0, 200), message: err?.message });
+          if (err?.statusCode === 404 || err?.statusCode === 410) {
+            await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+          }
+        }
+      }
+      return Response.json({ ok: true, test: true, sent: testSent, checked: subs?.length ?? 0, errors });
+    }
+
 
 
     const now = new Date();
