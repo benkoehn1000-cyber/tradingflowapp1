@@ -132,8 +132,9 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         }
 
         // Build template props from payload.data (HookData structure)
+        // IMPORTANT: do NOT truncate the token — Supabase validates the FULL value.
         const rawToken = payload.data.token
-        const token = rawToken ? String(rawToken).slice(0, 6) : undefined
+        const token = rawToken ? String(rawToken) : undefined
         const templateProps = {
           siteName: SITE_NAME,
           siteUrl: `https://${ROOT_DOMAIN}`,
