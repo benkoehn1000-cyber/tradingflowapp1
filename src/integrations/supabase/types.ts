@@ -579,6 +579,7 @@ export type Database = {
           entry: number | null
           id: string
           image_url: string | null
+          mood: string | null
           notes: string | null
           notes_audio_url: string | null
           outcome: string | null
@@ -604,6 +605,7 @@ export type Database = {
           entry?: number | null
           id?: string
           image_url?: string | null
+          mood?: string | null
           notes?: string | null
           notes_audio_url?: string | null
           outcome?: string | null
@@ -629,6 +631,7 @@ export type Database = {
           entry?: number | null
           id?: string
           image_url?: string | null
+          mood?: string | null
           notes?: string | null
           notes_audio_url?: string | null
           outcome?: string | null
