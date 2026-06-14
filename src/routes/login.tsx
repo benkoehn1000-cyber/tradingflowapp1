@@ -140,16 +140,21 @@ function LoginPage() {
   const verify2fa = async () => {
     if (otpCode.length !== 6 || !twoFaEmail) return;
     setOtpLoading(true);
-    const resolved = await resolveOtp({ data: { email: twoFaEmail, token: otpCode } });
-    const { error } = await supabase.auth.verifyOtp({
-      email: twoFaEmail,
-      token: resolved.token,
-      type: "email",
-    });
-    setOtpLoading(false);
-    if (error) return toast.error("Ungültiger Code");
-    setTwoFaEmail(null);
-    goAfterLogin(navigate);
+    try {
+      const resolved = await resolveOtp({ data: { email: twoFaEmail, token: otpCode } });
+      const { error } = await supabase.auth.verifyOtp({
+        email: twoFaEmail,
+        token: resolved.token,
+        type: "email",
+      });
+      if (error) return toast.error("Ungültiger Code");
+      setTwoFaEmail(null);
+      goAfterLogin(navigate);
+    } catch {
+      toast.error("Ungültiger Code");
+    } finally {
+      setOtpLoading(false);
+    }
   };
 
   const resend2fa = async () => {
