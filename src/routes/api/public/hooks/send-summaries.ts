@@ -22,7 +22,6 @@ async function run(request: Request) {
   const doDaily = kind === "all" || kind === "daily";
   const doNews = kind === "all" || kind === "news";
   try {
-    const webpush = (await import("web-push")).default;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const publicKey = process.env.VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY;
@@ -31,7 +30,7 @@ async function run(request: Request) {
     if (!publicKey || !privateKey) {
       return new Response("VAPID keys missing", { status: 500 });
     }
-    webpush.setVapidDetails(subject, publicKey, privateKey);
+    const vapid = { publicKey, privateKey, subject };
 
     const { data: subs, error } = await supabaseAdmin
       .from("push_subscriptions")
@@ -42,25 +41,27 @@ async function run(request: Request) {
       let testSent = 0;
       const errors: any[] = [];
       for (const s of subs ?? []) {
-        try {
-          await webpush.sendNotification(
-            { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            JSON.stringify({
-              title: "🔔 Test push",
-              body: "Wenn du das siehst, funktionieren Push-Nachrichten.",
-              url: "/dashboard",
-            }),
-          );
+        const res = await sendWebPush(
+          vapid,
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify({
+            title: "🔔 Test push",
+            body: "Wenn du das siehst, funktionieren Push-Nachrichten.",
+            url: "/dashboard",
+          }),
+        );
+        if (res.ok) {
           testSent++;
-        } catch (err: any) {
-          errors.push({ statusCode: err?.statusCode, body: String(err?.body || "").slice(0, 200), message: err?.message });
-          if (err?.statusCode === 404 || err?.statusCode === 410) {
+        } else {
+          errors.push({ statusCode: res.status, body: (res.body || "").slice(0, 200) });
+          if (res.status === 404 || res.status === 410) {
             await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
           }
         }
       }
       return Response.json({ ok: true, test: true, sent: testSent, checked: subs?.length ?? 0, errors });
     }
+
 
 
 
