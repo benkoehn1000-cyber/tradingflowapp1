@@ -241,6 +241,7 @@ function NewTradePage() {
         notes_audio_url: notesAudioUrl,
         emotion,
         emotion_audio_url: emotionAudioUrl,
+        mood,
         outcome,
         rr: rr ? Number(rr) : null,
         pnl: Number(pnl),
