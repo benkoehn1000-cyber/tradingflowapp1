@@ -16,13 +16,12 @@ export const BRAND = {
   logoUrl: "https://tradingflow.store/__l5e/assets-v1/1fc4a993-b2b3-43aa-8511-d37e9b758ea0/logo.png",
   siteUrl: "https://tradingflow.store",
   primary: "#00D4A5",
-  primaryDark: "#00B790",
-  surface: "#0F1115",
-  surfaceMuted: "#161A20",
-  border: "#1F242C",
-  textPrimary: "#FFFFFF",
-  textMuted: "#9AA3AF",
-  textDim: "#6B7280",
+  text: "#0F1115",
+  textMuted: "#5B6470",
+  textDim: "#8A93A0",
+  border: "#E6E8EC",
+  surface: "#FFFFFF",
+  surfaceSoft: "#F5F7FA",
 };
 
 const fontStack =
@@ -39,25 +38,20 @@ export const BrandedEmail = ({ preview, children }: BrandedEmailProps) => (
     <Preview>{preview}</Preview>
     <Body style={body}>
       <Container style={outer}>
-        <Section style={card}>
-          <Section style={header}>
-            <Img
-              src={BRAND.logoUrl}
-              alt="Trading Flow"
-              width="48"
-              height="48"
-              style={logoImg}
-            />
-            <Text style={brandText}>
-              Trading <span style={{ color: BRAND.primary }}>Flow</span>
-            </Text>
-          </Section>
-          <Section style={content}>{children}</Section>
-          <Section style={footerWrap}>
-            <Text style={footerText}>
-              © {new Date().getFullYear()} {BRAND.name} · {BRAND.tagline}
-            </Text>
-          </Section>
+        <Section style={header}>
+          <Img
+            src={BRAND.logoUrl}
+            alt="Trading Flow"
+            width="44"
+            height="44"
+            style={logoImg}
+          />
+        </Section>
+        <Section style={content}>{children}</Section>
+        <Section style={footerWrap}>
+          <Text style={footerText}>
+            © {new Date().getFullYear()} {BRAND.name} · {BRAND.tagline}
+          </Text>
         </Section>
       </Container>
     </Body>
@@ -67,11 +61,11 @@ export const BrandedEmail = ({ preview, children }: BrandedEmailProps) => (
 export const styles = {
   heading: {
     fontFamily: fontStack,
-    fontSize: "26px",
-    lineHeight: "1.2",
-    fontWeight: 700,
-    color: BRAND.textPrimary,
-    margin: "0 0 16px",
+    fontSize: "22px",
+    lineHeight: "1.25",
+    fontWeight: 600,
+    color: BRAND.text,
+    margin: "0 0 12px",
     letterSpacing: "-0.01em",
   } as React.CSSProperties,
   paragraph: {
@@ -86,7 +80,7 @@ export const styles = {
     fontSize: "13px",
     lineHeight: "1.5",
     color: BRAND.textDim,
-    margin: "24px 0 0",
+    margin: "20px 0 0",
   } as React.CSSProperties,
   button: {
     display: "inline-block",
@@ -95,8 +89,8 @@ export const styles = {
     fontWeight: 600,
     color: "#0F1115",
     backgroundColor: BRAND.primary,
-    padding: "14px 26px",
-    borderRadius: "12px",
+    padding: "12px 22px",
+    borderRadius: "10px",
     textDecoration: "none",
   } as React.CSSProperties,
   link: {
@@ -104,61 +98,60 @@ export const styles = {
     textDecoration: "none",
     fontFamily: fontStack,
   } as React.CSSProperties,
+  codeLabel: {
+    fontFamily: fontStack,
+    fontSize: "12px",
+    lineHeight: "1.4",
+    color: BRAND.textDim,
+    margin: "0 0 8px",
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.08em",
+    fontWeight: 600,
+  } as React.CSSProperties,
   codeBox: {
-    fontFamily: '"SF Mono", Menlo, Consolas, monospace',
-    fontSize: "32px",
+    fontFamily: '"SF Mono", Menlo, Consolas, "Courier New", monospace',
+    fontSize: "30px",
     fontWeight: 700,
-    letterSpacing: "10px",
-    color: BRAND.textPrimary,
-    backgroundColor: BRAND.surfaceMuted,
+    letterSpacing: "6px",
+    color: BRAND.text,
+    backgroundColor: BRAND.surfaceSoft,
     border: `1px solid ${BRAND.border}`,
-    borderRadius: "14px",
-    padding: "18px 24px",
+    borderRadius: "12px",
+    padding: "16px 20px",
     textAlign: "center" as const,
-    margin: "0 0 24px",
+    margin: "0 0 20px",
+    WebkitUserSelect: "all" as const,
+    userSelect: "all" as const,
+    wordBreak: "break-all" as const,
   } as React.CSSProperties,
 };
 
 const body: React.CSSProperties = {
   backgroundColor: "#ffffff",
   margin: 0,
-  padding: "0",
+  padding: 0,
   fontFamily: fontStack,
 };
 const outer: React.CSSProperties = {
   width: "100%",
-  maxWidth: "560px",
+  maxWidth: "520px",
   margin: "0 auto",
-  padding: "32px 16px",
-};
-const card: React.CSSProperties = {
-  backgroundColor: BRAND.surface,
-  borderRadius: "20px",
-  border: `1px solid ${BRAND.border}`,
-  overflow: "hidden",
+  padding: "32px 20px",
 };
 const header: React.CSSProperties = {
-  padding: "28px 32px 0",
+  padding: "0 0 20px",
   textAlign: "center" as const,
 };
 const logoImg: React.CSSProperties = {
   display: "inline-block",
-  borderRadius: "12px",
+  borderRadius: "10px",
   margin: "0 auto",
 };
-const brandText: React.CSSProperties = {
-  fontFamily: fontStack,
-  fontSize: "20px",
-  fontWeight: 700,
-  color: BRAND.textPrimary,
-  letterSpacing: "-0.01em",
-  margin: "10px 0 0",
-};
-const content: React.CSSProperties = { padding: "28px 32px 8px" };
+const content: React.CSSProperties = { padding: "8px 4px 0" };
 const footerWrap: React.CSSProperties = {
-  padding: "16px 32px 28px",
+  padding: "24px 4px 0",
+  marginTop: "24px",
   borderTop: `1px solid ${BRAND.border}`,
-  marginTop: "16px",
 };
 const footerText: React.CSSProperties = {
   fontFamily: fontStack,

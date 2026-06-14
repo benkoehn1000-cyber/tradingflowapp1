@@ -12,13 +12,18 @@ export const RecoveryEmail = ({ token }: RecoveryEmailProps) => (
   <BrandedEmail preview="Passwort zurücksetzen für Trading Flow">
     <Text style={styles.heading}>Passwort zurücksetzen</Text>
     <Text style={styles.paragraph}>
-      Wir haben eine Anfrage zum Zurücksetzen deines Passworts erhalten. Gib
-      den folgenden 6-stelligen Code in der App ein, um fortzufahren.
+      Gib diesen 6-stelligen Code in der App ein, um dein Passwort
+      zurückzusetzen.
     </Text>
-    {token ? <Text style={styles.codeBox}>{token}</Text> : null}
+    {token ? (
+      <>
+        <Text style={styles.codeLabel}>Code</Text>
+        <Text style={styles.codeBox}>{token}</Text>
+      </>
+    ) : null}
     <Text style={styles.small}>
-      Wenn du diese Anfrage nicht gestellt hast, kannst du diese E-Mail
-      ignorieren — dein Passwort wird nicht geändert.
+      Wenn du das nicht angefordert hast, ignoriere diese E-Mail — dein Passwort
+      wird nicht geändert.
     </Text>
   </BrandedEmail>
 );

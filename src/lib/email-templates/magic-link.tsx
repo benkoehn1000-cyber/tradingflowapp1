@@ -9,15 +9,21 @@ interface MagicLinkEmailProps {
 }
 
 export const MagicLinkEmail = ({ token }: MagicLinkEmailProps) => (
-  <BrandedEmail preview="Dein Login-Code für Trading Flow">
-    <Text style={styles.heading}>Dein Login-Code</Text>
+  <BrandedEmail preview="Dein Trading Flow Sicherheitscode">
+    <Text style={styles.heading}>Dein Sicherheitscode</Text>
     <Text style={styles.paragraph}>
-      Gib den folgenden 6-stelligen Code in der App ein, um dich einzuloggen.
+      Gib diesen 6-stelligen Code in der App ein, um deine Aktion zu bestätigen
+      (Login, Account-Verifizierung oder Account-Löschung).
     </Text>
-    {token ? <Text style={styles.codeBox}>{token}</Text> : null}
+    {token ? (
+      <>
+        <Text style={styles.codeLabel}>Code</Text>
+        <Text style={styles.codeBox}>{token}</Text>
+      </>
+    ) : null}
     <Text style={styles.small}>
-      Dieser Code läuft in wenigen Minuten ab. Wenn du keinen Login angefordert
-      hast, kannst du diese E-Mail ignorieren.
+      Der Code läuft in wenigen Minuten ab. Wenn du das nicht angefordert hast,
+      ignoriere diese E-Mail.
     </Text>
   </BrandedEmail>
 );
