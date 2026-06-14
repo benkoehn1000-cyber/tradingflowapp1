@@ -282,6 +282,18 @@ function OnboardingPage() {
         setUsernameChecking(false);
       }
     }
+    if (isRateStep) {
+      // Open the App Store / Play Store so the user can actually rate the app.
+      try {
+        const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+        const url = /android/i.test(ua)
+          ? "https://play.google.com/store/apps/details?id=app.lovable.tradejourney"
+          : "https://apps.apple.com/app/id6753027677?action=write-review";
+        if (typeof window !== "undefined") window.open(url, "_blank", "noopener,noreferrer");
+      } catch {}
+      setStep(step + 1);
+      return;
+    }
     if (!isLast) {
       setStep(step + 1);
       return;
