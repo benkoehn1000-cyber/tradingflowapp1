@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "@/lib/vapid";
+import { sendWebPush } from "@/lib/webpush.server";
 
 // Hourly cron endpoint. For each subscription whose local time is currently
 // 00:xx, sends a daily summary push (and on Sundays a weekly summary).
@@ -17,10 +18,10 @@ export const Route = createFileRoute("/api/public/hooks/send-summaries")({
 async function run(request: Request) {
   const url = new URL(request.url);
   const kind = (url.searchParams.get("kind") || "all").toLowerCase();
+  const isTest = url.searchParams.get("test") === "1";
   const doDaily = kind === "all" || kind === "daily";
   const doNews = kind === "all" || kind === "news";
   try {
-    const webpush = (await import("web-push")).default;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const publicKey = process.env.VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY;
@@ -29,12 +30,39 @@ async function run(request: Request) {
     if (!publicKey || !privateKey) {
       return new Response("VAPID keys missing", { status: 500 });
     }
-    webpush.setVapidDetails(subject, publicKey, privateKey);
+    const vapid = { publicKey, privateKey, subject };
 
     const { data: subs, error } = await supabaseAdmin
       .from("push_subscriptions")
       .select("*");
     if (error) throw error;
+
+    if (isTest) {
+      let testSent = 0;
+      const errors: any[] = [];
+      for (const s of subs ?? []) {
+        const res = await sendWebPush(
+          vapid,
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify({
+            title: "🔔 Test push",
+            body: "Wenn du das siehst, funktionieren Push-Nachrichten.",
+            url: "/dashboard",
+          }),
+        );
+        if (res.ok) {
+          testSent++;
+        } else {
+          errors.push({ statusCode: res.status, body: (res.body || "").slice(0, 200) });
+          if (res.status === 404 || res.status === 410) {
+            await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+          }
+        }
+      }
+      return Response.json({ ok: true, test: true, sent: testSent, checked: subs?.length ?? 0, errors });
+    }
+
+
 
 
     const now = new Date();
@@ -110,30 +138,26 @@ async function run(request: Request) {
       );
 
       const send = async (title: string, body: string, url: string = "/dashboard") => {
-        try {
-          await webpush.sendNotification(
-            {
-              endpoint: s.endpoint,
-              keys: { p256dh: s.p256dh, auth: s.auth },
-            },
-            JSON.stringify({ title, body, url }),
-          );
+        const res = await sendWebPush(
+          vapid,
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify({ title, body, url }),
+        );
+        if (res.ok) {
           sent++;
           return true;
-        } catch (err: any) {
-          if (err?.statusCode === 404 || err?.statusCode === 410) {
-            await supabaseAdmin
-              .from("push_subscriptions")
-              .delete()
-              .eq("endpoint", s.endpoint);
-          } else if (err?.statusCode === 401 || err?.statusCode === 403) {
-            console.error("push send auth failed", err?.statusCode, err?.body);
-          } else {
-            console.error("push send failed", err?.statusCode, err?.body);
-          }
-          return false;
         }
+        if (res.status === 404 || res.status === 410) {
+          await supabaseAdmin
+            .from("push_subscriptions")
+            .delete()
+            .eq("endpoint", s.endpoint);
+        } else {
+          console.error("push send failed", res.status, res.body);
+        }
+        return false;
       };
+
 
       if (wantDaily) {
         const pnl = sum(dayTrades.map((t) => Number(t.pnl) || 0));
