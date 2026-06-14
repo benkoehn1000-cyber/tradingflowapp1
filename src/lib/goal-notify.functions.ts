@@ -26,12 +26,11 @@ export const notifyGoalCompleted = createServerFn({ method: "POST" })
 
     if (!subs || subs.length === 0) return { ok: true, sent: 0 };
 
-    const webpush = (await import("web-push")).default;
     const publicKey = process.env.VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY;
     const privateKey = process.env.VAPID_PRIVATE_KEY!;
     const subject = process.env.VAPID_SUBJECT || VAPID_SUBJECT;
     if (!publicKey || !privateKey) return { ok: false, reason: "vapid_missing" as const };
-    webpush.setVapidDetails(subject, publicKey, privateKey);
+    const vapid = { publicKey, privateKey, subject };
 
     const created = new Date(goal.created_at).getTime();
     const elapsedDays = Math.max(
@@ -44,17 +43,17 @@ export const notifyGoalCompleted = createServerFn({ method: "POST" })
 
     let sent = 0;
     for (const s of subs) {
-      try {
-        await webpush.sendNotification(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          payload,
-        );
+      const res = await sendWebPush(
+        vapid,
+        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+        payload,
+      );
+      if (res.ok) {
         sent++;
-      } catch (err: any) {
-        if (err?.statusCode === 404 || err?.statusCode === 410) {
-          await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
-        }
+      } else if (res.status === 404 || res.status === 410) {
+        await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
       }
     }
     return { ok: true, sent };
+
   });
