@@ -251,9 +251,17 @@ function SettingsPage() {
   const verifyOtp = async () => {
     if (otpCode.length !== 6 || !profile?.email || !otpPurpose) return;
     setOtpLoading(true);
+    let resolvedToken = otpCode;
+    try {
+      const resolved = await resolveOtp({ data: { email: profile.email, token: otpCode } });
+      resolvedToken = resolved.token;
+    } catch {
+      setOtpLoading(false);
+      return toast.error("Invalid code");
+    }
     const { error } = await supabase.auth.verifyOtp({
       email: profile.email,
-      token: otpCode,
+      token: resolvedToken,
       type: "email",
     });
     if (error) {
@@ -328,9 +336,17 @@ function SettingsPage() {
   const confirmDelete = async () => {
     if (deleteOtp.length !== 6 || !profile?.email) return;
     setDeleteOtpVerifying(true);
+    let resolvedToken = deleteOtp;
+    try {
+      const resolved = await resolveOtp({ data: { email: profile.email, token: deleteOtp } });
+      resolvedToken = resolved.token;
+    } catch {
+      setDeleteOtpVerifying(false);
+      return toast.error("Invalid code");
+    }
     const { error: otpError } = await supabase.auth.verifyOtp({
       email: profile.email,
-      token: deleteOtp,
+      token: resolvedToken,
       type: "email",
     });
     if (otpError) {
