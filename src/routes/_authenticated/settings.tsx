@@ -242,11 +242,11 @@ function SettingsPage() {
     setOtpPurpose(purpose);
     setOtpCode("");
     otpResendCooldown.start();
-    toast.success("8-digit code sent to " + profile.email);
+    toast.success("6-digit code sent to " + profile.email);
   };
 
   const verifyOtp = async () => {
-    if (otpCode.length !== 8 || !profile?.email || !otpPurpose) return;
+    if (otpCode.length !== 6 || !profile?.email || !otpPurpose) return;
     setOtpLoading(true);
     const { error } = await supabase.auth.verifyOtp({
       email: profile.email,
@@ -323,7 +323,7 @@ function SettingsPage() {
   };
 
   const confirmDelete = async () => {
-    if (deleteOtp.length !== 8 || !profile?.email) return;
+    if (deleteOtp.length !== 6 || !profile?.email) return;
     setDeleteOtpVerifying(true);
     const { error: otpError } = await supabase.auth.verifyOtp({
       email: profile.email,
