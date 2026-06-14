@@ -103,6 +103,7 @@ function NewTradePage() {
   const [strategy, setStrategy] = useState<string | null>(null);
   const [emotion, setEmotion] = useState<string | null>(null);
   const [emotionAudio, setEmotionAudio] = useState<Blob | null>(null);
+  const [mood, setMood] = useState<"positive" | "neutral" | "negative" | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
 
