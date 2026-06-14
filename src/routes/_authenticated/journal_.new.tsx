@@ -492,25 +492,41 @@ function NewTradePage() {
               <Label>Rate your trade</Label>
               <div className="mt-3 grid grid-cols-3 gap-3">
                 {([
-                  { key: "positive" as const, emoji: "🙂", label: "Good", bg: "bg-emerald-500/20", ring: "ring-emerald-500", text: "text-emerald-400" },
-                  { key: "neutral" as const, emoji: "😐", label: "Okay", bg: "bg-yellow-500/20", ring: "ring-yellow-500", text: "text-yellow-400" },
-                  { key: "negative" as const, emoji: "🙁", label: "Bad", bg: "bg-red-500/20", ring: "ring-red-500", text: "text-red-400" },
-                ]).map((item) => (
-                  <button
-                    key={item.key}
-                    onClick={() => setMood(item.key)}
-                    className={`flex flex-col items-center gap-1.5 rounded-2xl py-3 transition-all active:scale-[0.96] ${
-                      mood === item.key ? `${item.bg} ring-2 ${item.ring}` : "bg-secondary"
-                    }`}
-                  >
-                    <span className="text-2xl">{item.emoji}</span>
-                    <span className={`text-[11px] font-semibold ${mood === item.key ? item.text : "text-muted-foreground"}`}>
-                      {item.label}
-                    </span>
-                  </button>
-                ))}
+                  { key: "positive" as const, color: "#10b981", mouth: "smile" },
+                  { key: "neutral" as const, color: "#f59e0b", mouth: "flat" },
+                  { key: "negative" as const, color: "#ef4444", mouth: "frown" },
+                ]).map((item) => {
+                  const active = mood === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      onClick={() => setMood(item.key)}
+                      className={`flex items-center justify-center rounded-2xl py-4 transition-all active:scale-[0.96] ${
+                        active ? "ring-2 ring-white/30 bg-white/5" : "bg-secondary"
+                      }`}
+                      style={active ? { boxShadow: `0 0 0 2px ${item.color}` } : undefined}
+                      aria-label={item.key}
+                    >
+                      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="18" fill={item.color} />
+                        <circle cx="14" cy="16" r="2" fill="#0b0b0b" />
+                        <circle cx="26" cy="16" r="2" fill="#0b0b0b" />
+                        {item.mouth === "smile" && (
+                          <path d="M13 24 Q20 30 27 24" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+                        )}
+                        {item.mouth === "flat" && (
+                          <path d="M13 25 L27 25" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" />
+                        )}
+                        {item.mouth === "frown" && (
+                          <path d="M13 27 Q20 21 27 27" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+                        )}
+                      </svg>
+                    </button>
+                  );
+                })}
               </div>
             </div>
+
           </div>
 
 
