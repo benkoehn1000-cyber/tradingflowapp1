@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { grantProSubscription } from "@/lib/subscription.functions";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -22,6 +23,7 @@ type Props = {
 
 export function HardPaywall({ onSubscribed, showSignOut = true, completeOnboardingOnSubscribe = false }: Props) {
   const queryClient = useQueryClient();
+  const grantPro = useServerFn(grantProSubscription);
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
   const [loading, setLoading] = useState(false);
 
@@ -38,16 +40,7 @@ export function HardPaywall({ onSubscribed, showSignOut = true, completeOnboardi
     if (loading) return;
     setLoading(true);
     try {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) throw new Error("Not authenticated");
-      const { error } = await supabase
-        .from("profiles")
-        .upsert({
-          id: u.user.id,
-          subscription_tier: "pro",
-          ...(completeOnboardingOnSubscribe ? { onboarding_completed: true } : {}),
-        }, { onConflict: "id" });
-      if (error) throw error;
+      await grantPro({ data: { completeOnboarding: completeOnboardingOnSubscribe } });
       await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Trading Flow Pro");
       await onSubscribed?.();
@@ -59,6 +52,7 @@ export function HardPaywall({ onSubscribed, showSignOut = true, completeOnboardi
   };
 
   const signOut = async () => {
+    const { supabase } = await import("@/integrations/supabase/client");
     await supabase.auth.signOut();
     window.location.href = "/login";
   };
