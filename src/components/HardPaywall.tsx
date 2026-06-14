@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { grantProSubscription } from "@/lib/subscription.functions";
 import { toast } from "sonner";
 import {
   ArrowRight,
