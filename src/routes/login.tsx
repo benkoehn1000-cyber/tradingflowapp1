@@ -1,8 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { resolveAuthOtpCode } from "@/lib/auth-otp.functions";
 import { toast } from "sonner";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -68,6 +70,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const resolveOtp = useServerFn(resolveAuthOtpCode);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -137,9 +140,10 @@ function LoginPage() {
   const verify2fa = async () => {
     if (otpCode.length !== 6 || !twoFaEmail) return;
     setOtpLoading(true);
+    const resolved = await resolveOtp({ data: { email: twoFaEmail, token: otpCode } });
     const { error } = await supabase.auth.verifyOtp({
       email: twoFaEmail,
-      token: otpCode,
+      token: resolved.token,
       type: "email",
     });
     setOtpLoading(false);
