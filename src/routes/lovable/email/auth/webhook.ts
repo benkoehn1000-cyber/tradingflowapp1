@@ -131,10 +131,42 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           )
         }
 
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+        const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+        if (!supabaseUrl || !supabaseServiceKey) {
+          console.error('Missing Supabase environment variables')
+          return Response.json(
+            { error: 'Server configuration error' },
+            { status: 500 }
+          )
+        }
+
+        const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+        // The user-facing email code must always be 6 digits. If the auth
+        // provider generated a longer numeric token, store a temporary alias
+        // so the app can verify the real token while the user only enters 6 digits.
+        const rawToken = payload.data.token ? String(payload.data.token).trim() : undefined
+        let token = rawToken
+        if (rawToken && /^\d+$/.test(rawToken) && rawToken.length !== 6) {
+          token = crypto.getRandomValues(new Uint32Array(1))[0].toString().padStart(10, '0').slice(0, 6)
+          const { error: aliasError } = await supabase.from('auth_otp_aliases').insert({
+            recipient_email: String(payload.data.email).trim().toLowerCase(),
+            action_type: emailType,
+            alias_token: token,
+            provider_token: rawToken,
+          })
+          if (aliasError) {
+            console.error('Failed to store auth OTP alias', { error: aliasError, run_id, emailType })
+            return Response.json(
+              { error: 'Server configuration error' },
+              { status: 500 }
+            )
+          }
+        }
+
         // Build template props from payload.data (HookData structure)
-        // IMPORTANT: do NOT truncate the token — Supabase validates the FULL value.
-        const rawToken = payload.data.token
-        const token = rawToken ? String(rawToken) : undefined
         const templateProps = {
           siteName: SITE_NAME,
           siteUrl: `https://${ROOT_DOMAIN}`,
@@ -152,18 +184,6 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         const text = await render(element, { plainText: true })
 
         // Enqueue email for async processing by the dispatcher (process-email-queue).
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-        const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-
-        if (!supabaseUrl || !supabaseServiceKey) {
-          console.error('Missing Supabase environment variables')
-          return Response.json(
-            { error: 'Server configuration error' },
-            { status: 500 }
-          )
-        }
-
-        const supabase = createClient(supabaseUrl, supabaseServiceKey)
         const messageId = crypto.randomUUID()
 
         // Log pending BEFORE enqueue so we have a record even if enqueue crashes

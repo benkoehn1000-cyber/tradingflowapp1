@@ -1,8 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAuthOtpCode } from "@/lib/auth-otp.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,6 +43,7 @@ type OtpPurpose = "verify_email" | "enable_2fa" | "change_password";
 function SettingsPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const resolveOtp = useServerFn(resolveAuthOtpCode);
   const qc = useQueryClient();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
@@ -248,9 +251,17 @@ function SettingsPage() {
   const verifyOtp = async () => {
     if (otpCode.length !== 6 || !profile?.email || !otpPurpose) return;
     setOtpLoading(true);
+    let resolvedToken = otpCode;
+    try {
+      const resolved = await resolveOtp({ data: { email: profile.email, token: otpCode } });
+      resolvedToken = resolved.token;
+    } catch {
+      setOtpLoading(false);
+      return toast.error("Invalid code");
+    }
     const { error } = await supabase.auth.verifyOtp({
       email: profile.email,
-      token: otpCode,
+      token: resolvedToken,
       type: "email",
     });
     if (error) {
@@ -325,9 +336,17 @@ function SettingsPage() {
   const confirmDelete = async () => {
     if (deleteOtp.length !== 6 || !profile?.email) return;
     setDeleteOtpVerifying(true);
+    let resolvedToken = deleteOtp;
+    try {
+      const resolved = await resolveOtp({ data: { email: profile.email, token: deleteOtp } });
+      resolvedToken = resolved.token;
+    } catch {
+      setDeleteOtpVerifying(false);
+      return toast.error("Invalid code");
+    }
     const { error: otpError } = await supabase.auth.verifyOtp({
       email: profile.email,
-      token: deleteOtp,
+      token: resolvedToken,
       type: "email",
     });
     if (otpError) {
