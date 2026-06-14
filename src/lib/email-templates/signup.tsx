@@ -10,18 +10,20 @@ interface SignupEmailProps {
   token?: string;
 }
 
-export const SignupEmail = ({ recipient, token }: SignupEmailProps) => (
+export const SignupEmail = ({ token }: SignupEmailProps) => (
   <BrandedEmail preview="Bestätige deine E-Mail-Adresse für Trading Flow">
     <Text style={styles.heading}>Willkommen bei Trading Flow</Text>
     <Text style={styles.paragraph}>
-      Bestätige deine E-Mail-Adresse <strong style={{ color: "#fff" }}>{recipient}</strong>,
-      um dein Konto zu aktivieren. Gib dazu den folgenden 6-stelligen Code in
-      der App ein:
+      Gib diesen 6-stelligen Code in der App ein, um dein Konto zu aktivieren.
     </Text>
-    {token ? <Text style={styles.codeBox}>{token}</Text> : null}
+    {token ? (
+      <>
+        <Text style={styles.codeLabel}>Code</Text>
+        <Text style={styles.codeBox}>{token}</Text>
+      </>
+    ) : null}
     <Text style={styles.small}>
-      Wenn du dich nicht registriert hast, kannst du diese Nachricht
-      ignorieren.
+      Wenn du dich nicht registriert hast, kannst du diese Nachricht ignorieren.
     </Text>
   </BrandedEmail>
 );
