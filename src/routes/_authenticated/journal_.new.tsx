@@ -241,7 +241,7 @@ function NewTradePage() {
         notes_audio_url: notesAudioUrl,
         emotion,
         emotion_audio_url: emotionAudioUrl,
-        mood,
+        mood: mood as any,
         outcome,
         rr: rr ? Number(rr) : null,
         pnl: Number(pnl),
@@ -255,7 +255,7 @@ function NewTradePage() {
         strategy,
         tags: tags.length ? tags : null,
         ai_analysis: analysis,
-      });
+      } as any);
       if (error) throw error;
       toast.success("Trade saved");
       navigate({ to: "/journal" });
