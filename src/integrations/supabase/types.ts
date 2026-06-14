@@ -47,6 +47,39 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_otp_aliases: {
+        Row: {
+          action_type: string
+          alias_token: string
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          provider_token: string
+          recipient_email: string
+        }
+        Insert: {
+          action_type: string
+          alias_token: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          provider_token: string
+          recipient_email: string
+        }
+        Update: {
+          action_type?: string
+          alias_token?: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          provider_token?: string
+          recipient_email?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string
