@@ -1,0 +1,1 @@
+ALTER TABLE public.trades ADD COLUMN IF NOT EXISTS mood text CHECK (mood IN ('positive', 'neutral', 'negative'));
