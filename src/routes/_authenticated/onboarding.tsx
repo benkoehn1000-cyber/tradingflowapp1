@@ -598,33 +598,46 @@ function OnboardingPage() {
               })}
             </p>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <img
-                src={appPreview1}
-                alt="Trading Flow Journal"
-                loading="lazy"
-                width={512}
-                height={768}
-                className="w-full rounded-2xl border border-border/60 object-cover shadow-lg shadow-primary/10"
-              />
-              <img
-                src={appPreview2}
-                alt="Trading Flow AI Analyse"
-                loading="lazy"
-                width={512}
-                height={768}
-                className="w-full rounded-2xl border border-border/60 object-cover shadow-lg shadow-primary/10"
-              />
-            </div>
-
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs">
+            <div className="mt-5 flex items-center justify-center gap-2 text-xs">
               <div className="flex gap-0.5">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+                  <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                 ))}
               </div>
               <span className="font-semibold">4.9</span>
               <span className="text-muted-foreground">· 12.480+ Trader</span>
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-border/60 bg-secondary/30 p-4 text-center">
+              <p className="text-[12px] font-medium text-muted-foreground">
+                {t("onboarding.rate.tapStars", {
+                  defaultValue: "Wie viele Sterne würdest du uns geben?",
+                })}
+              </p>
+              <div className="mt-3 flex items-center justify-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((i) => {
+                  const active = i <= (rateHover || rateStars);
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onMouseEnter={() => setRateHover(i)}
+                      onMouseLeave={() => setRateHover(0)}
+                      onClick={() => setRateStars(i)}
+                      className="p-1 transition-transform active:scale-90"
+                      aria-label={`${i} Stern${i > 1 ? "e" : ""}`}
+                    >
+                      <Star
+                        className={`h-8 w-8 transition-colors ${
+                          active
+                            ? "fill-yellow-400 text-yellow-400"
+                            : "text-muted-foreground/40"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="mt-3 space-y-2">
@@ -643,14 +656,6 @@ function OnboardingPage() {
                   stars: 5,
                   q: t("onboarding.rate.t2", {
                     defaultValue: "Win-Rate in 6 Wochen um 18% verbessert.",
-                  }),
-                },
-                {
-                  name: "Leon B.",
-                  role: "Crypto",
-                  stars: 4,
-                  q: t("onboarding.rate.t3", {
-                    defaultValue: "Clean, schnell, die Community ist Gold wert.",
                   }),
                 },
               ].map((tt, i) => (
@@ -680,6 +685,7 @@ function OnboardingPage() {
               ))}
             </div>
           </>
+
 
 
 
