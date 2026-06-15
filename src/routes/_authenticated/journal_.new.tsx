@@ -25,7 +25,7 @@ type Analysis = {
   reasoning?: string;
 };
 
-type Stage = "capture" | "uploading" | "analyzing" | "no_data" | "done";
+type Stage = "capture" | "uploading" | "mark" | "analyzing" | "no_data" | "done";
 
 const readBlobAsDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
