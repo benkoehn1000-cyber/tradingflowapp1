@@ -592,3 +592,81 @@ function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
     </div>
   );
 }
+
+function SwipeDeleteBar({ onConfirm }: { onConfirm: () => void }) {
+  const [dx, setDx] = useState(0);
+  const [confirmed, setConfirmed] = useState(false);
+  const startX = useRef<number | null>(null);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const widthRef = useRef(0);
+  const THRESHOLD = 0.7;
+
+  useEffect(() => { if (ref.current) widthRef.current = ref.current.offsetWidth; }, []);
+
+  const onDown = (x: number) => {
+    startX.current = x;
+    if (ref.current) widthRef.current = ref.current.offsetWidth;
+  };
+  const onMove = (x: number) => {
+    if (startX.current === null) return;
+    setDx(Math.max(0, Math.min(widthRef.current, x - startX.current)));
+  };
+  const onUp = () => {
+    if (startX.current === null) return;
+    const p = dx / Math.max(1, widthRef.current);
+    if (p >= THRESHOLD) {
+      setConfirmed(true);
+      setDx(widthRef.current);
+      setTimeout(() => onConfirm(), 350);
+    } else {
+      setDx(0);
+    }
+    startX.current = null;
+  };
+
+  const pct = widthRef.current ? dx / widthRef.current : 0;
+  const reached = pct >= THRESHOLD;
+  const knob = 56;
+
+  return (
+    <div
+      ref={ref}
+      className={`relative h-14 overflow-hidden rounded-2xl border border-destructive/30 bg-gradient-to-r from-destructive/10 to-destructive/20 transition-transform ${confirmed ? "scale-105 shadow-[0_0_60px_-5px_rgb(239_68_68/0.6)]" : ""}`}
+      style={{ touchAction: "none" }}
+      onTouchStart={(e) => onDown(e.touches[0].clientX)}
+      onTouchMove={(e) => onMove(e.touches[0].clientX)}
+      onTouchEnd={onUp}
+      onMouseDown={(e) => onDown(e.clientX)}
+      onMouseMove={(e) => { if (startX.current !== null) onMove(e.clientX); }}
+      onMouseUp={onUp}
+      onMouseLeave={() => { if (startX.current !== null) onUp(); }}
+    >
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-destructive/50 to-destructive/80"
+        style={{ width: `${pct * 100}%`, transition: startX.current === null ? "width 350ms ease-out" : "none" }}
+      />
+      <div className="relative flex h-full items-center justify-center select-none text-destructive">
+        {reached ? (
+          <div className="flex items-center gap-2">
+            <Trash2 className="h-5 w-5 animate-scale-in" strokeWidth={2.5} />
+            <p className="text-sm font-bold uppercase tracking-wider">Gelöscht!</p>
+          </div>
+        ) : (
+          <p className="text-sm font-bold uppercase tracking-wider">Swipe to delete →</p>
+        )}
+      </div>
+      <div
+        className="absolute top-1 bottom-1 flex items-center justify-center rounded-xl bg-destructive text-destructive-foreground shadow-lg"
+        style={{
+          width: knob,
+          left: 4,
+          transform: `translateX(${dx}px)`,
+          transition: startX.current === null ? "transform 350ms ease-out" : "none",
+          maxWidth: `calc(100% - 8px)`,
+        }}
+      >
+        <Trash2 className="h-5 w-5" strokeWidth={2.5} />
+      </div>
+    </div>
+  );
+}
