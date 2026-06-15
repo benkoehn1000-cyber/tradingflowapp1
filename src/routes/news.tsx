@@ -287,7 +287,7 @@ function NewsPage() {
     });
   }
 
-  const calendarTimeZone = deviceTimeZone();
+  const calendarTimeZone = useMemo(deviceTimeZone, []);
   const [selectedDay, setSelectedDay] = useState<number>(() => todayEpochDay(calendarTimeZone));
   const selectedDate = useMemo(() => {
     return epochDayToCalendarDate(selectedDay);
@@ -774,7 +774,7 @@ function NewsPage() {
         {selectedDay !== todayDay && (
           <button
             onClick={() => {
-              setSelectedDay(todayEpochDay(calendarTimeZone));
+              setSelectedDay(todayDay);
             }}
 
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
