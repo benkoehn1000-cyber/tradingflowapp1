@@ -46,20 +46,34 @@ export const analyzeChart = createServerFn({ method: "POST" })
       .object({
         imageUrl: z.string().url().optional(),
         imageDataUrl: z.string().min(1).max(8_000_000).optional(),
+        // Optional normalized line positions (0..1 from top of the image)
+        entryY: z.number().min(0).max(1).optional(),
+        stopLossY: z.number().min(0).max(1).optional(),
+        takeProfitYs: z.array(z.number().min(0).max(1)).max(10).optional(),
       })
       .refine((value) => value.imageUrl || value.imageDataUrl, "Image required")
       .parse(d),
   )
   .handler(async ({ data }) => {
     const imageSource = data.imageDataUrl ?? data.imageUrl;
-    const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, etc.). Your job is to identify the traded ASSET and DIRECTION from the chart.
+    const hasMarks = data.entryY != null || data.stopLossY != null || (data.takeProfitYs && data.takeProfitYs.length > 0);
+
+    const marksBlock = hasMarks
+      ? `\n\nUSER-DRAWN LINES (normalized y from top of image, 0=top, 1=bottom):
+${data.entryY != null ? `- entry line at y=${data.entryY.toFixed(4)}` : ""}
+${data.stopLossY != null ? `- stop_loss line at y=${data.stopLossY.toFixed(4)}` : ""}
+${(data.takeProfitYs ?? []).map((y, i) => `- take_profit_${i + 1} line at y=${y.toFixed(4)}`).join("\n")}
+
+For each user-drawn line: read the chart's visible y-axis (price scale on the right or left). Find the two nearest labeled price ticks above and below the line's y-position, then linearly interpolate to estimate the price at that line. Return numeric prices in the JSON. If the y-axis is not readable at all, omit that field.`
+      : "";
+
+    const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, etc.).
 
 Be LENIENT about chart detection: most screenshots from any trading platform ARE valid charts even if compressed, dark-themed, or partially cropped. Only mark chart_detected=false if the image clearly contains no price chart at all (e.g. a selfie, a meme, plain text).
 
 RULES:
 - "asset" must be copied verbatim from the symbol shown in the platform UI (top-left ticker, tab title). Do not invent. Omit if not visible.
-- "direction" only when clearly indicated by a colored position box, "Long/Short" label, or SL above/below entry on the chart. Otherwise omit.
-- DO NOT return entry, stop_loss, take_profit, or rr — the user provides these manually by drawing lines. Never include those fields.
+- "direction" infer from user-drawn lines if provided (stop_loss below entry = long; stop_loss above entry = short) or from a colored position box / "Long/Short" label on the chart. Otherwise omit.${marksBlock}
 
 Reply with valid JSON:
 {
@@ -67,10 +81,13 @@ Reply with valid JSON:
   "unreadable_reason": string,     // only if chart_detected=false: "no_chart" | "blurry"
   "asset": string,
   "direction": "long" | "short",
+  "entry": number,                 // price at user's entry line, if readable
+  "stop_loss": number,             // price at user's SL line, if readable
+  "take_profits": number[],        // prices at each user TP line, in order
   "confidence": number,
   "reasoning": string
 }
-Omit any field you cannot read with certainty.`;
+Omit any field you cannot read with confidence.`;
     let raw: string;
     try {
       raw = await callLovableAI({
@@ -97,6 +114,7 @@ Omit any field you cannot read with certainty.`;
       return { chart_detected: false, unreadable_reason: "parse_error", reasoning: raw, asset: null, direction: null };
     }
   });
+
 
 export const chatAssistant = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
