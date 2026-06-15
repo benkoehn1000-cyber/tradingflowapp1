@@ -794,28 +794,29 @@ function ChartMarker(props: ChartMarkerProps) {
   };
 
   return (
-    <div className="mt-6 space-y-4">
-      {/* Step indicator */}
-      <div className="flex items-center justify-center gap-2">
-        {stepOrder.map((s, i) => (
-          <div
-            key={s}
-            className={`h-1.5 rounded-full transition-all ${i <= currentIdx ? "w-8" : "w-4 opacity-30"}`}
-            style={{ background: STEP_META[s].color }}
-          />
-        ))}
-      </div>
-
-      <div className="text-center">
-        <h2 className="text-lg font-bold" style={{ color: meta.color }}>{meta.title}</h2>
-        <p className="mt-1 text-xs text-muted-foreground">{meta.hint}</p>
+    <div className="mt-3 space-y-2.5">
+      {/* Step indicator + title in one row */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="truncate text-sm font-bold" style={{ color: meta.color }}>{meta.title}</h2>
+          <p className="truncate text-[11px] text-muted-foreground">{meta.hint}</p>
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          {stepOrder.map((s, i) => (
+            <div
+              key={s}
+              className={`h-1.5 rounded-full transition-all ${i <= currentIdx ? "w-6" : "w-3 opacity-30"}`}
+              style={{ background: STEP_META[s].color }}
+            />
+          ))}
+        </div>
       </div>
 
       <div
         ref={containerRef}
-        className="relative overflow-hidden rounded-3xl glass border border-border touch-none select-none bg-black/40"
+        className="relative overflow-hidden rounded-2xl glass border border-border touch-none select-none bg-black/40"
       >
-        <img src={props.imageUrl} alt="" className="block w-full h-auto max-h-[60vh] object-contain mx-auto" draggable={false} />
+        <img src={props.imageUrl} alt="" className="block w-full h-auto max-h-[46vh] object-contain mx-auto" draggable={false} />
         {visible.map((l) => (
           <div
             key={l.key}
@@ -856,16 +857,16 @@ function ChartMarker(props: ChartMarkerProps) {
         <div className="flex items-center justify-center gap-2">
           <button
             onClick={() => props.onTpPctsChange((prev) => [...prev, Math.max(2, Math.min(98, (prev[prev.length - 1] ?? 25) - 8))])}
-            className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold active:scale-95"
+            className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold active:scale-95"
           >
-            <Plus className="h-3.5 w-3.5" /> Take Profit hinzufügen
+            <Plus className="h-3 w-3" /> TP
           </button>
           {props.tpPcts.length > 1 && (
             <button
               onClick={() => props.onTpPctsChange((prev) => prev.slice(0, -1))}
-              className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold active:scale-95"
+              className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold active:scale-95"
             >
-              <X className="h-3.5 w-3.5" /> Letzten TP entfernen
+              <X className="h-3 w-3" /> TP entfernen
             </button>
           )}
         </div>
@@ -874,13 +875,13 @@ function ChartMarker(props: ChartMarkerProps) {
       <div className="grid grid-cols-[auto_1fr] gap-2">
         <button
           onClick={props.step === "entry" ? props.onRetake : back}
-          className="flex items-center justify-center gap-2 rounded-2xl glass px-4 py-4 text-sm font-semibold active:scale-[0.98]"
+          className="flex items-center justify-center gap-2 rounded-xl glass px-4 py-2.5 text-sm font-semibold active:scale-[0.98]"
         >
           {props.step === "entry" ? <RotateCcw className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />}
         </button>
         <button
           onClick={next}
-          className="flex items-center justify-center gap-2 rounded-2xl py-4 font-semibold text-primary-foreground glow active:scale-[0.98]"
+          className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-primary-foreground glow active:scale-[0.98]"
           style={{ background: meta.color }}
         >
           {props.step === "tp" ? <><Sparkles className="h-4 w-4" /> Scan starten</> : <>Weiter</>}
