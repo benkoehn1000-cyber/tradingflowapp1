@@ -24,32 +24,49 @@ type CalendarEvent = {
   impact: string;
 };
 
+type FeedItem = {
+  id: string;
+  title: string;
+  link: string;
+  source: string;
+  pubDate: string;
+};
+
 type NewsPrefs = {
   impactFilter?: string[];
   selectedCurrencies?: string[];
   customCurrencies?: string[];
 };
 
-const I18N: Record<string, { title: (impact: string) => string; body: (ev: CalendarEvent) => string }> = {
+const I18N: Record<string, {
+  calTitle: (impact: string) => string;
+  calBody: (ev: CalendarEvent) => string;
+  feedTitle: (source: string) => string;
+}> = {
   en: {
-    title: (impact) => (impact === "High" ? "⚠️ High-impact news now" : "📰 News release now"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ High-impact news now" : "📰 News release now"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
   de: {
-    title: (impact) => (impact === "High" ? "⚠️ Wichtige News jetzt" : "📰 News-Veröffentlichung jetzt"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ Wichtige News jetzt" : "📰 News-Veröffentlichung jetzt"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
   es: {
-    title: (impact) => (impact === "High" ? "⚠️ Noticias de alto impacto ahora" : "📰 Publicación de noticias ahora"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ Noticias de alto impacto ahora" : "📰 Publicación de noticias ahora"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
   fr: {
-    title: (impact) => (impact === "High" ? "⚠️ Actu à fort impact maintenant" : "📰 Publication d'actualité"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ Actu à fort impact maintenant" : "📰 Publication d'actualité"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
   it: {
-    title: (impact) => (impact === "High" ? "⚠️ Notizie ad alto impatto ora" : "📰 Pubblicazione di notizie"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ Notizie ad alto impatto ora" : "📰 Pubblicazione di notizie"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
 };
 
@@ -57,6 +74,7 @@ function tForLang(lang: string) {
   const key = (lang || "en").slice(0, 2).toLowerCase();
   return I18N[key] || I18N.en;
 }
+
 
 async function run(request: Request) {
   const url = new URL(request.url);
