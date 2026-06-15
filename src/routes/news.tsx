@@ -764,7 +764,10 @@ function NewsPage() {
           <button
             onClick={() => {
               setSelectedDayIndex(todayDayIndex());
-              void queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] });
+              void Promise.all([
+                queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] }),
+                queryClient.invalidateQueries({ queryKey: ["news-feed-cache"] }),
+              ]);
             }}
 
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
