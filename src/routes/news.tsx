@@ -287,7 +287,8 @@ function NewsPage() {
     });
   }
 
-  const [selectedDay, setSelectedDay] = useState<number>(todayEpochDay);
+  const calendarTimeZone = deviceTimeZone();
+  const [selectedDay, setSelectedDay] = useState<number>(() => todayEpochDay(calendarTimeZone));
   const selectedDate = useMemo(() => {
     return epochDayToCalendarDate(selectedDay);
   }, [selectedDay]);
@@ -448,15 +449,15 @@ function NewsPage() {
     const selectedKey = epochDayToKey(selectedDay);
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const day = eventEpochDay(e.date);
+      const day = eventEpochDay(e.date, calendarTimeZone);
       if (day !== selectedDay) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedDay]);
+  }, [filtered, selectedDay, calendarTimeZone]);
 
-  const todayDay = todayEpochDay();
+  const todayDay = todayEpochDay(calendarTimeZone);
 
   function shiftDay(delta: number) {
     setSelectedDay((current) => current + delta);
@@ -751,7 +752,7 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    setSelectedDay(epochDayFromLocalDate(d));
+                    setSelectedDay(epochDayForTimeZone(d, calendarTimeZone));
                     setPickerOpen(false);
                   }
                 }}
@@ -773,7 +774,7 @@ function NewsPage() {
         {selectedDay !== todayDay && (
           <button
             onClick={() => {
-              setSelectedDay(todayEpochDay());
+              setSelectedDay(todayEpochDay(calendarTimeZone));
             }}
 
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
