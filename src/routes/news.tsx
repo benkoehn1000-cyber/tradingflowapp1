@@ -223,13 +223,20 @@ function NewsPage() {
     });
   }
 
-  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+  const [selectedKey, setSelectedKey] = useState<string>(() => {
     const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
   });
+  const selectedDate = useMemo(() => {
+    const [y, m, d] = selectedKey.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }, [selectedKey]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
+
   const feedQ = useQuery({ ...feedQueryOptions, initialData: readStoredFeed });
 
   useEffect(() => {
