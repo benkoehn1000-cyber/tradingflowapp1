@@ -714,7 +714,7 @@ function NewsPage() {
             <PopoverTrigger asChild>
               <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                {selectedDate.toLocaleDateString("en-US", {
+                {formatDateKey(selectedKey, {
                   weekday: "short",
                   month: "short",
                   day: "numeric",
@@ -791,8 +791,7 @@ function NewsPage() {
 
       {!isLoading && !error && (() => {
         const day = dayBucket;
-        const d = selectedDate;
-        const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
+        const weekday = formatDateKey(selectedKey, { weekday: "long" });
         const empty = day.items.length === 0 && day.holidays.length === 0;
         return (
           <section>
