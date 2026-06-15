@@ -443,6 +443,13 @@ function NewTradePage() {
 
       {stage === "done" && (
         <>
+          {/* Chart image stays visible at top */}
+          {(imageUrl || previewUrl) && (
+            <div className="mt-6 overflow-hidden rounded-3xl glass border border-border bg-black/40">
+              <img src={imageUrl || previewUrl || undefined} alt="" className="block w-full h-auto max-h-[35vh] object-contain mx-auto" draggable={false} />
+            </div>
+          )}
+
           {/* AI-extracted data */}
           <div className="mt-4 glass rounded-3xl p-4">
             <div className="mb-3 flex items-center justify-between">
