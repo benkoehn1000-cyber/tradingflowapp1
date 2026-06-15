@@ -207,13 +207,6 @@ function eventDateKey(event: CalendarEvent): string | null {
   return isoKey ?? null;
 }
 
-function eventDayIndex(event: CalendarEvent): number | null {
-  const key = eventDateKey(event);
-  if (!key) return null;
-  const index = dayIndexFromDateKey(key);
-  return Number.isFinite(index) ? index : null;
-}
-
 function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
   const dayIndex = dayIndexFromDateKey(key);
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
