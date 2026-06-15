@@ -164,12 +164,28 @@ function padDatePart(value: number): string {
   return String(value).padStart(2, "0");
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const UTC_NOON_MS = 12 * 60 * 60 * 1000;
+
+function dayIndexFromLocalDate(date: Date): number {
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
+}
+
+function todayDayIndex(): number {
+  return dayIndexFromLocalDate(new Date());
+}
+
+function dateKeyFromDayIndex(dayIndex: number): string {
+  const date = new Date(dayIndex * DAY_MS + UTC_NOON_MS);
+  return `${date.getUTCFullYear()}-${padDatePart(date.getUTCMonth() + 1)}-${padDatePart(date.getUTCDate())}`;
+}
+
 function dateKeyFromLocalDate(date: Date): string {
-  return `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
+  return dateKeyFromDayIndex(dayIndexFromLocalDate(date));
 }
 
 function todayDateKey(): string {
-  return dateKeyFromLocalDate(new Date());
+  return dateKeyFromDayIndex(todayDayIndex());
 }
 
 function parseDateKey(key: string): { year: number; month: number; day: number } {
@@ -183,16 +199,15 @@ function dateKeyToCalendarDate(key: string): Date {
   return new Date(year, month - 1, day, 12);
 }
 
-function addDaysToDateKey(key: string, delta: number): string {
+function dayIndexFromDateKey(key: string): number {
   const { year, month, day } = parseDateKey(key);
-  const next = new Date(Date.UTC(year, month - 1, day + delta, 12));
-  return `${next.getUTCFullYear()}-${padDatePart(next.getUTCMonth() + 1)}-${padDatePart(next.getUTCDate())}`;
+  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
 }
 
 function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
-  const { year, month, day } = parseDateKey(key);
+  const dayIndex = dayIndexFromDateKey(key);
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
-    new Date(Date.UTC(year, month - 1, day, 12)),
+    new Date(dayIndex * DAY_MS + UTC_NOON_MS),
   );
 }
 
