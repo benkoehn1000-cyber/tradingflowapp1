@@ -160,6 +160,48 @@ function liveUrlFor(title: string): string | null {
   return hit?.url ?? "https://www.youtube.com/results?search_query=" + encodeURIComponent(title + " live");
 }
 
+function padDatePart(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+function dateKeyFromLocalDate(date: Date): string {
+  return `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
+}
+
+function todayDateKey(): string {
+  return dateKeyFromLocalDate(new Date());
+}
+
+function parseDateKey(key: string): { year: number; month: number; day: number } {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  if (!match) return { year: 1970, month: 1, day: 1 };
+  return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+}
+
+function dateKeyToCalendarDate(key: string): Date {
+  const { year, month, day } = parseDateKey(key);
+  return new Date(year, month - 1, day, 12);
+}
+
+function addDaysToDateKey(key: string, delta: number): string {
+  const { year, month, day } = parseDateKey(key);
+  const next = new Date(Date.UTC(year, month - 1, day + delta, 12));
+  return `${next.getUTCFullYear()}-${padDatePart(next.getUTCMonth() + 1)}-${padDatePart(next.getUTCDate())}`;
+}
+
+function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
+  const { year, month, day } = parseDateKey(key);
+  return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
+    new Date(Date.UTC(year, month - 1, day, 12)),
+  );
+}
+
+function eventDateKey(iso: string): string | null {
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return null;
+  return dateKeyFromLocalDate(date);
+}
+
 function NewsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -223,16 +265,9 @@ function NewsPage() {
     });
   }
 
-  const [selectedKey, setSelectedKey] = useState<string>(() => {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  });
+  const [selectedKey, setSelectedKey] = useState<string>(todayDateKey);
   const selectedDate = useMemo(() => {
-    const [y, m, d] = selectedKey.split("-").map(Number);
-    return new Date(y, m - 1, d);
+    return dateKeyToCalendarDate(selectedKey);
   }, [selectedKey]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
@@ -387,17 +422,10 @@ function NewsPage() {
 
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
-  const toKey = (d: Date) => {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  };
-
   const dayBucket: DayBucket = useMemo(() => {
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const k = toKey(new Date(e.date));
+      const k = eventDateKey(e.date);
       if (k !== selectedKey) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
@@ -405,12 +433,10 @@ function NewsPage() {
     return bucket;
   }, [filtered, selectedKey]);
 
-  const todayKey = toKey(new Date());
+  const todayKey = todayDateKey();
 
   function shiftDay(delta: number) {
-    const [y, m, d] = selectedKey.split("-").map(Number);
-    const nd = new Date(y, m - 1, d + delta);
-    setSelectedKey(toKey(nd));
+    setSelectedKey((current) => addDaysToDateKey(current, delta));
   }
 
 
