@@ -673,7 +673,10 @@ function ChartMarker(props: ChartMarkerProps) {
   const applyPct = (target: DragTarget, pct: number) => {
     if (target.kind === "entry") props.onEntryPctChange(pct);
     else if (target.kind === "sl") props.onSlPctChange(pct);
-    else props.onTpPctsChange((prev) => prev.map((p, i) => (i === target.index ? pct : p)));
+    else {
+      const idx = target.index;
+      props.onTpPctsChange((prev) => prev.map((p, i) => (i === idx ? pct : p)));
+    }
   };
 
   const updateFromClientY = (clientY: number) => {
