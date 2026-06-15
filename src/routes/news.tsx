@@ -280,7 +280,8 @@ function NewsPage() {
     });
   }
 
-  const [selectedKey, setSelectedKey] = useState<string>(todayDateKey);
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(todayDayIndex);
+  const selectedKey = useMemo(() => dateKeyFromDayIndex(selectedDayIndex), [selectedDayIndex]);
   const selectedDate = useMemo(() => {
     return dateKeyToCalendarDate(selectedKey);
   }, [selectedKey]);
@@ -448,10 +449,11 @@ function NewsPage() {
     return bucket;
   }, [filtered, selectedKey]);
 
-  const todayKey = todayDateKey();
+  const todayIndex = todayDayIndex();
+  const todayKey = dateKeyFromDayIndex(todayIndex);
 
   function shiftDay(delta: number) {
-    setSelectedKey((current) => addDaysToDateKey(current, delta));
+    setSelectedDayIndex((current) => current + delta);
   }
 
 
