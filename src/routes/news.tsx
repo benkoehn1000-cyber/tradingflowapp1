@@ -164,64 +164,42 @@ function padDatePart(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function epochDayFromParts(year: number, month: number, day: number): number {
-  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
+function dateKeyFromLocalDate(date: Date): string {
+  return `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
 }
 
-function deviceTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+function todayDateKey(): string {
+  return dateKeyFromLocalDate(new Date());
 }
 
-function epochDayForTimeZone(date: Date, timeZone: string): number {
-  try {
-    const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).formatToParts(date);
-    const year = Number(parts.find((part) => part.type === "year")?.value);
-    const month = Number(parts.find((part) => part.type === "month")?.value);
-    const day = Number(parts.find((part) => part.type === "day")?.value);
-    if (Number.isFinite(year) && Number.isFinite(month) && Number.isFinite(day)) {
-      return epochDayFromParts(year, month, day);
-    }
-  } catch {}
-  return epochDayFromParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
+function parseDateKey(key: string): { year: number; month: number; day: number } {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  if (!match) return { year: 1970, month: 1, day: 1 };
+  return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
 }
 
-function todayEpochDay(timeZone: string): number {
-  return epochDayForTimeZone(new Date(), timeZone);
-}
-
-function epochDayToParts(epochDay: number): { year: number; month: number; day: number } {
-  const date = new Date(epochDay * DAY_MS);
-  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
-}
-
-function epochDayToKey(epochDay: number): string {
-  const { year, month, day } = epochDayToParts(epochDay);
-  return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
-}
-
-function epochDayToCalendarDate(epochDay: number): Date {
-  const { year, month, day } = epochDayToParts(epochDay);
+function dateKeyToCalendarDate(key: string): Date {
+  const { year, month, day } = parseDateKey(key);
   return new Date(year, month - 1, day, 12);
 }
 
-function formatEpochDay(epochDay: number, options: Intl.DateTimeFormatOptions): string {
-  const { year, month, day } = epochDayToParts(epochDay);
+function addDaysToDateKey(key: string, delta: number): string {
+  const { year, month, day } = parseDateKey(key);
+  const next = new Date(Date.UTC(year, month - 1, day + delta, 12));
+  return `${next.getUTCFullYear()}-${padDatePart(next.getUTCMonth() + 1)}-${padDatePart(next.getUTCDate())}`;
+}
+
+function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
+  const { year, month, day } = parseDateKey(key);
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
     new Date(Date.UTC(year, month - 1, day, 12)),
   );
 }
 
-function eventEpochDay(iso: string, timeZone: string): number | null {
+function eventDateKey(iso: string): string | null {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return null;
-  return epochDayForTimeZone(date, timeZone);
+  return dateKeyFromLocalDate(date);
 }
 
 function NewsPage() {
@@ -287,11 +265,10 @@ function NewsPage() {
     });
   }
 
-  const calendarTimeZone = useMemo(deviceTimeZone, []);
-  const [selectedDay, setSelectedDay] = useState<number>(() => todayEpochDay(calendarTimeZone));
+  const [selectedKey, setSelectedKey] = useState<string>(todayDateKey);
   const selectedDate = useMemo(() => {
-    return epochDayToCalendarDate(selectedDay);
-  }, [selectedDay]);
+    return dateKeyToCalendarDate(selectedKey);
+  }, [selectedKey]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
 
@@ -446,21 +423,20 @@ function NewsPage() {
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
   const dayBucket: DayBucket = useMemo(() => {
-    const selectedKey = epochDayToKey(selectedDay);
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const day = eventEpochDay(e.date, calendarTimeZone);
-      if (day !== selectedDay) return;
+      const k = eventDateKey(e.date);
+      if (k !== selectedKey) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedDay, calendarTimeZone]);
+  }, [filtered, selectedKey]);
 
-  const todayDay = todayEpochDay(calendarTimeZone);
+  const todayKey = todayDateKey();
 
   function shiftDay(delta: number) {
-    setSelectedDay((current) => current + delta);
+    setSelectedKey((current) => addDaysToDateKey(current, delta));
   }
 
 
@@ -720,7 +696,7 @@ function NewsPage() {
       {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
-        {selectedDay === todayDay && (
+        {selectedKey === todayKey && (
           <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
             Today
           </p>
@@ -738,7 +714,7 @@ function NewsPage() {
             <PopoverTrigger asChild>
               <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                {formatEpochDay(selectedDay, {
+                {formatDateKey(selectedKey, {
                   weekday: "short",
                   month: "short",
                   day: "numeric",
@@ -752,7 +728,7 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    setSelectedDay(epochDayForTimeZone(d, calendarTimeZone));
+                    setSelectedKey(dateKeyFromLocalDate(d));
                     setPickerOpen(false);
                   }
                 }}
@@ -771,10 +747,10 @@ function NewsPage() {
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        {selectedDay !== todayDay && (
+        {selectedKey !== todayKey && (
           <button
             onClick={() => {
-              setSelectedDay(todayDay);
+              setSelectedKey(todayDateKey());
             }}
 
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
@@ -815,7 +791,7 @@ function NewsPage() {
 
       {!isLoading && !error && (() => {
         const day = dayBucket;
-        const weekday = formatEpochDay(selectedDay, { weekday: "long" });
+        const weekday = formatDateKey(selectedKey, { weekday: "long" });
         const empty = day.items.length === 0 && day.holidays.length === 0;
         return (
           <section>
@@ -834,7 +810,7 @@ function NewsPage() {
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-                {selectedDay === todayDay ? "No news today." : "No scheduled events."}
+                {selectedKey === todayKey ? "No news today." : "No scheduled events."}
               </div>
             )}
           </section>
