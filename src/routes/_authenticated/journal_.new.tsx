@@ -25,7 +25,7 @@ type Analysis = {
   reasoning?: string;
 };
 
-type Stage = "capture" | "uploading" | "analyzing" | "no_data" | "done";
+type Stage = "capture" | "uploading" | "mark" | "analyzing" | "no_data" | "done";
 
 const readBlobAsDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -82,9 +82,15 @@ function NewTradePage() {
   const [stage, setStage] = useState<Stage>("capture");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [pendingDataUrl, setPendingDataUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [saving, setSaving] = useState(false);
   const [noDataReason, setNoDataReason] = useState<string | null>(null);
+
+  // Marker line positions (0..100 % from top of image)
+  const [entryPct, setEntryPct] = useState(50);
+  const [slPct, setSlPct] = useState(75);
+  const [tpPct, setTpPct] = useState(25);
 
   // editable AI fields
   const [asset, setAsset] = useState("");
@@ -126,48 +132,64 @@ function NewTradePage() {
       const analysisDataUrl = await fileToAnalysisDataUrl(f);
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
-      const uploadPromise = uploadTradeChart(f, userData.user.id).catch((uploadError) => {
+      const uploadedImageUrl = await uploadTradeChart(f, userData.user.id).catch((uploadError) => {
         console.error("trade-charts upload failed", uploadError);
         return null;
       });
-      setStage("analyzing");
-      const result = (await analyze({ data: { imageDataUrl: analysisDataUrl } })) as Analysis;
-      const uploadedImageUrl = await uploadPromise;
       if (uploadedImageUrl) setImageUrl(uploadedImageUrl);
-
-      // No chart detected or image unreadable → ask user for a new image
-      const hasUsableData =
-        result.asset || result.direction || result.entry != null || result.stop_loss != null || result.take_profit != null;
-      if (result.chart_detected === false || !hasUsableData) {
-        const reason = result.unreadable_reason ?? "";
-        const msg =
-          reason === "blurry" || reason === "low_quality" || reason === "numbers_unreadable"
-            ? "Bild zu unscharf — Zahlen nicht lesbar."
-            : "Keine Trade-Informationen erkannt.";
-        setNoDataReason(msg);
-        setAnalysis(result);
-        setStage("no_data");
-        return;
-      }
-
-      setAnalysis(result);
-      setAsset(result.asset ?? "");
-      if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
-      setEntry(result.entry != null ? String(result.entry) : "");
-      setStopLoss(result.stop_loss != null ? String(result.stop_loss) : "");
-      setTakeProfits(result.take_profit != null ? [String(result.take_profit)] : [""]);
-      setRr(result.rr != null ? String(result.rr) : "");
-      const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-      const dir = (result.direction ?? "").charAt(0).toUpperCase() + (result.direction ?? "").slice(1);
-      setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
-      setStage("done");
+      setPendingDataUrl(analysisDataUrl);
+      // Reset marker positions
+      setEntryPct(50);
+      setSlPct(75);
+      setTpPct(25);
+      setEntry("");
+      setStopLoss("");
+      setTakeProfits([""]);
+      setStage("mark");
     } catch (err) {
-      console.error("Chart scan failed", err);
-      toast.error("Bild konnte nicht gescannt werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.");
+      console.error("Chart prep failed", err);
+      toast.error("Bild konnte nicht vorbereitet werden. Bitte versuch es erneut.");
       setStage("capture");
       setPreviewUrl(null);
     }
   };
+
+  const confirmMarks = async () => {
+    const e = Number(entry);
+    const s = Number(stopLoss);
+    const t = Number(takeProfits[0]);
+    if (!entry || !stopLoss || !takeProfits[0] || isNaN(e) || isNaN(s) || isNaN(t)) {
+      toast.error("Bitte Entry, Stop Loss und Take Profit eintragen.");
+      return;
+    }
+    // Auto direction + RR from marks
+    const autoDirection: "long" | "short" = t > e ? "long" : "short";
+    setDirection(autoDirection);
+    const risk = Math.abs(e - s);
+    const reward = Math.abs(t - e);
+    if (risk > 0) setRr((reward / risk).toFixed(2));
+
+    if (!pendingDataUrl) {
+      setStage("done");
+      return;
+    }
+    setStage("analyzing");
+    try {
+      const result = (await analyze({ data: { imageDataUrl: pendingDataUrl } })) as Analysis;
+      setAnalysis(result);
+      if (result.asset) setAsset(result.asset);
+      if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
+      const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const dir = (result.direction ?? autoDirection ?? "").charAt(0).toUpperCase() + (result.direction ?? autoDirection ?? "").slice(1);
+      setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
+      setStage("done");
+    } catch (err) {
+      console.error("Chart scan failed", err);
+      toast.error("AI-Analyse fehlgeschlagen. Du kannst die Daten manuell ergänzen.");
+      setStage("done");
+    }
+  };
+
 
   const updateTp = (i: number, v: string) => setTakeProfits((p) => p.map((x, idx) => (idx === i ? v : x)));
   const addTp = () => setTakeProfits((p) => [...p, ""]);
@@ -270,6 +292,7 @@ function NewTradePage() {
     setStage("capture");
     setPreviewUrl(null);
     setImageUrl(null);
+    setPendingDataUrl(null);
     setAnalysis(null);
     setNoDataReason(null);
   };
@@ -299,6 +322,7 @@ function NewTradePage() {
       <p className="mt-1 text-sm text-muted-foreground">
         {stage === "capture" && "Take a photo — AI extracts the trade data"}
         {stage === "uploading" && "Uploading image…"}
+        {stage === "mark" && "Zeichne Entry, Stop Loss & Take Profit ein"}
         {stage === "analyzing" && "AI is analyzing your chart…"}
         {stage === "no_data" && "Keine Daten erkannt — bitte wählen"}
         {stage === "done" && "Review data, add tags & strategy"}
@@ -307,37 +331,57 @@ function NewTradePage() {
       <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
       <input ref={galleryInputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
 
-      <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
-        {previewUrl ? (
-          <img src={previewUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="text-center">
-            <Camera className="mx-auto h-7 w-7 text-primary" />
-            <p className="mt-2 text-sm font-medium">Scan chart</p>
-            <p className="text-xs text-muted-foreground">Camera opens automatically</p>
-          </div>
-        )}
-        {(stage === "uploading" || stage === "analyzing") && (
-          <>
-            {/* Scanning bar over the image */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="scan-glow" />
-              <div className="scan-bar" />
+      {stage !== "mark" && stage !== "done" && (
+        <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
+          {previewUrl ? (
+            <img src={previewUrl} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="text-center">
+              <Camera className="mx-auto h-7 w-7 text-primary" />
+              <p className="mt-2 text-sm font-medium">Scan chart</p>
+              <p className="text-xs text-muted-foreground">Camera opens automatically</p>
             </div>
-            {/* Compact status pill */}
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1.5 backdrop-blur-md border border-border/40">
-              {stage === "uploading" ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
-              )}
-              <p className="text-[11px] font-semibold tracking-wide">
-                {stage === "uploading" ? "Uploading…" : "AI is analyzing…"}
-              </p>
-            </div>
-          </>
-        )}
-      </div>
+          )}
+          {(stage === "uploading" || stage === "analyzing") && (
+            <>
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="scan-glow" />
+                <div className="scan-bar" />
+              </div>
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1.5 backdrop-blur-md border border-border/40">
+                {stage === "uploading" ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
+                )}
+                <p className="text-[11px] font-semibold tracking-wide">
+                  {stage === "uploading" ? "Uploading…" : "AI is analyzing…"}
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {stage === "mark" && previewUrl && (
+        <ChartMarker
+          imageUrl={previewUrl}
+          entry={entry}
+          stopLoss={stopLoss}
+          takeProfit={takeProfits[0] ?? ""}
+          entryPct={entryPct}
+          slPct={slPct}
+          tpPct={tpPct}
+          onEntryChange={setEntry}
+          onStopLossChange={setStopLoss}
+          onTakeProfitChange={(v) => setTakeProfits([v])}
+          onEntryPctChange={setEntryPct}
+          onSlPctChange={setSlPct}
+          onTpPctChange={setTpPct}
+          onContinue={confirmMarks}
+          onRetake={retakePhoto}
+        />
+      )}
 
       {stage === "capture" && (
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -574,6 +618,128 @@ function Field({
           className="mt-2 w-full rounded-2xl bg-secondary p-3.5 text-sm outline-none ring-primary/40 focus:ring-2"
         />
       )}
+    </div>
+  );
+}
+
+type ChartMarkerProps = {
+  imageUrl: string;
+  entry: string;
+  stopLoss: string;
+  takeProfit: string;
+  entryPct: number;
+  slPct: number;
+  tpPct: number;
+  onEntryChange: (v: string) => void;
+  onStopLossChange: (v: string) => void;
+  onTakeProfitChange: (v: string) => void;
+  onEntryPctChange: (v: number) => void;
+  onSlPctChange: (v: number) => void;
+  onTpPctChange: (v: number) => void;
+  onContinue: () => void;
+  onRetake: () => void;
+};
+
+function ChartMarker(props: ChartMarkerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef<null | "entry" | "sl" | "tp">(null);
+
+  const setterFor = (kind: "entry" | "sl" | "tp") =>
+    kind === "entry" ? props.onEntryPctChange : kind === "sl" ? props.onSlPctChange : props.onTpPctChange;
+
+  const updateFromClientY = (clientY: number) => {
+    const el = containerRef.current;
+    if (!el || !draggingRef.current) return;
+    const rect = el.getBoundingClientRect();
+    const pct = Math.max(2, Math.min(98, ((clientY - rect.top) / rect.height) * 100));
+    setterFor(draggingRef.current)(pct);
+  };
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => updateFromClientY(e.clientY);
+    const onUp = () => { draggingRef.current = null; };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, []);
+
+  const lines: Array<{ kind: "entry" | "sl" | "tp"; label: string; color: string; pct: number }> = [
+    { kind: "entry", label: "Entry", color: "#3b82f6", pct: props.entryPct },
+    { kind: "sl", label: "SL", color: "#ef4444", pct: props.slPct },
+    { kind: "tp", label: "TP", color: "#10b981", pct: props.tpPct },
+  ];
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div
+        ref={containerRef}
+        className="relative aspect-video overflow-hidden rounded-3xl glass border border-border touch-none select-none"
+      >
+        <img src={props.imageUrl} alt="" className="h-full w-full object-cover" draggable={false} />
+        {lines.map((l) => (
+          <div
+            key={l.kind}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              draggingRef.current = l.kind;
+              updateFromClientY(e.clientY);
+            }}
+            className="absolute left-0 right-0 cursor-ns-resize"
+            style={{ top: `${l.pct}%`, transform: "translateY(-50%)" }}
+          >
+            <div className="h-[2px] w-full" style={{ background: l.color, boxShadow: `0 0 6px ${l.color}` }} />
+            <span
+              className="absolute left-2 -top-2.5 rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
+              style={{ background: l.color }}
+            >
+              {l.label}
+            </span>
+            <div
+              className="absolute right-2 -top-2 h-4 w-4 rounded-full border-2 border-white"
+              style={{ background: l.color }}
+            />
+          </div>
+        ))}
+      </div>
+
+      <p className="text-center text-xs text-muted-foreground">
+        Linien per Drag verschieben & Preise eintragen
+      </p>
+
+      <div className="space-y-2">
+        <MarkInput color="#3b82f6" label="Entry" value={props.entry} onChange={props.onEntryChange} />
+        <MarkInput color="#ef4444" label="Stop Loss" value={props.stopLoss} onChange={props.onStopLossChange} />
+        <MarkInput color="#10b981" label="Take Profit" value={props.takeProfit} onChange={props.onTakeProfitChange} />
+      </div>
+
+      <div className="grid grid-cols-[auto_1fr] gap-2">
+        <button onClick={props.onRetake} className="flex items-center justify-center gap-2 rounded-2xl glass px-4 py-4 text-sm font-semibold active:scale-[0.98]">
+          <RotateCcw className="h-4 w-4" />
+        </button>
+        <button onClick={props.onContinue} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98]">
+          <Sparkles className="h-4 w-4" /> Weiter
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function MarkInput({ color, label, value, onChange }: { color: string; label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-secondary px-3 py-2.5">
+      <span className="h-3 w-3 rounded-full" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
+      <span className="w-24 text-xs font-semibold text-muted-foreground">{label}</span>
+      <input
+        type="number"
+        inputMode="decimal"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="0.00"
+        className="flex-1 bg-transparent text-sm outline-none"
+      />
     </div>
   );
 }

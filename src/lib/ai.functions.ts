@@ -52,18 +52,14 @@ export const analyzeChart = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const imageSource = data.imageDataUrl ?? data.imageUrl;
-    const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, etc.). Your job is to extract trade setup data from the chart.
+    const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, etc.). Your job is to identify the traded ASSET and DIRECTION from the chart.
 
 Be LENIENT about chart detection: most screenshots from any trading platform ARE valid charts even if compressed, dark-themed, or partially cropped. Only mark chart_detected=false if the image clearly contains no price chart at all (e.g. a selfie, a meme, plain text).
 
-CRITICAL RULES FOR PRICE FIELDS (entry, stop_loss, take_profit):
-- ONLY return a price if you can read the exact number from a position/order line label, an order box, a price tag on the y-axis pointer, or text shown directly on the chart.
-- NEVER estimate, interpolate, round, or guess a price from the chart's y-axis scale or candle position. If no explicit numeric label is visible for a level, OMIT that field entirely.
-- The "entry" is the price labeled on the entry/position line (often a horizontal line with a price tag). "stop_loss" is labeled on the SL line (usually red). "take_profit" is labeled on the TP line (usually green).
-- If there is no position/order overlay on the chart, omit entry, stop_loss, take_profit, and rr.
-- Only compute "rr" if you have all three exact prices from labels; otherwise omit it.
-- "asset" must be copied verbatim from the symbol shown in the platform UI (top-left ticker, tab title). Do not invent.
-- "direction" only when clearly indicated by a colored position box, "Long/Short" label, or SL above/below entry.
+RULES:
+- "asset" must be copied verbatim from the symbol shown in the platform UI (top-left ticker, tab title). Do not invent. Omit if not visible.
+- "direction" only when clearly indicated by a colored position box, "Long/Short" label, or SL above/below entry on the chart. Otherwise omit.
+- DO NOT return entry, stop_loss, take_profit, or rr — the user provides these manually by drawing lines. Never include those fields.
 
 Reply with valid JSON:
 {
@@ -71,14 +67,10 @@ Reply with valid JSON:
   "unreadable_reason": string,     // only if chart_detected=false: "no_chart" | "blurry"
   "asset": string,
   "direction": "long" | "short",
-  "entry": number,
-  "stop_loss": number,
-  "take_profit": number,
-  "rr": number,
-  "confidence": number,            // 0..1 — lower it sharply if any price was inferred rather than read
-  "reasoning": string              // briefly cite where each number came from (e.g. "entry from blue line tag 19245.5")
+  "confidence": number,
+  "reasoning": string
 }
-Omit any field you cannot read with certainty. Do NOT guess outcome, strategy, emotion, notes, or tags.`;
+Omit any field you cannot read with certainty.`;
     let raw: string;
     try {
       raw = await callLovableAI({
