@@ -382,7 +382,9 @@ function GoalCard({
       {expanded && !completing && (
         <div className="animate-fade-in border-t border-border/40 p-4">
           <div className="mb-3">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Add more days</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              {expired ? "Extend deadline" : "Add more days"}
+            </p>
             <div className="flex flex-wrap gap-1.5">
               {[7, 14, 30, 60].map((d) => (
                 <button
@@ -395,16 +397,22 @@ function GoalCard({
               ))}
             </div>
           </div>
-          <SwipeCompleteBar onConfirm={onComplete} />
-          <div className="mt-3 flex justify-end">
-            <button
-              onClick={() => setConfirmDelete(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-2xl bg-destructive/15 text-destructive transition-all hover:bg-destructive/25 active:scale-90"
-              aria-label="Delete goal"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
+          {expired ? (
+            <SwipeDeleteBar onConfirm={onDelete} />
+          ) : (
+            <>
+              <SwipeCompleteBar onConfirm={onComplete} />
+              <div className="mt-3 flex justify-end">
+                <button
+                  onClick={() => setConfirmDelete(true)}
+                  className="flex h-9 w-9 items-center justify-center rounded-2xl bg-destructive/15 text-destructive transition-all hover:bg-destructive/25 active:scale-90"
+                  aria-label="Delete goal"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
 
