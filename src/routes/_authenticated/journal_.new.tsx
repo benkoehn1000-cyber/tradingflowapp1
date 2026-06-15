@@ -82,9 +82,15 @@ function NewTradePage() {
   const [stage, setStage] = useState<Stage>("capture");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [pendingDataUrl, setPendingDataUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [saving, setSaving] = useState(false);
   const [noDataReason, setNoDataReason] = useState<string | null>(null);
+
+  // Marker line positions (0..100 % from top of image)
+  const [entryPct, setEntryPct] = useState(50);
+  const [slPct, setSlPct] = useState(75);
+  const [tpPct, setTpPct] = useState(25);
 
   // editable AI fields
   const [asset, setAsset] = useState("");
