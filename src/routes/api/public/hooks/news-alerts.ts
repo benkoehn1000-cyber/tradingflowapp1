@@ -24,32 +24,49 @@ type CalendarEvent = {
   impact: string;
 };
 
+type FeedItem = {
+  id: string;
+  title: string;
+  link: string;
+  source: string;
+  pubDate: string;
+};
+
 type NewsPrefs = {
   impactFilter?: string[];
   selectedCurrencies?: string[];
   customCurrencies?: string[];
 };
 
-const I18N: Record<string, { title: (impact: string) => string; body: (ev: CalendarEvent) => string }> = {
+const I18N: Record<string, {
+  calTitle: (impact: string) => string;
+  calBody: (ev: CalendarEvent) => string;
+  feedTitle: (source: string) => string;
+}> = {
   en: {
-    title: (impact) => (impact === "High" ? "⚠️ High-impact news now" : "📰 News release now"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ High-impact news now" : "📰 News release now"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
   de: {
-    title: (impact) => (impact === "High" ? "⚠️ Wichtige News jetzt" : "📰 News-Veröffentlichung jetzt"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ Wichtige News jetzt" : "📰 News-Veröffentlichung jetzt"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
   es: {
-    title: (impact) => (impact === "High" ? "⚠️ Noticias de alto impacto ahora" : "📰 Publicación de noticias ahora"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ Noticias de alto impacto ahora" : "📰 Publicación de noticias ahora"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
   fr: {
-    title: (impact) => (impact === "High" ? "⚠️ Actu à fort impact maintenant" : "📰 Publication d'actualité"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ Actu à fort impact maintenant" : "📰 Publication d'actualité"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
   it: {
-    title: (impact) => (impact === "High" ? "⚠️ Notizie ad alto impatto ora" : "📰 Pubblicazione di notizie"),
-    body: (e) => `${e.country} — ${e.title}`,
+    calTitle: (impact) => (impact === "High" ? "⚠️ Notizie ad alto impatto ora" : "📰 Pubblicazione di notizie"),
+    calBody: (e) => `${e.country} — ${e.title}`,
+    feedTitle: (s) => `📰 ${s}`,
   },
 };
 
@@ -57,6 +74,7 @@ function tForLang(lang: string) {
   const key = (lang || "en").slice(0, 2).toLowerCase();
   return I18N[key] || I18N.en;
 }
+
 
 async function run(request: Request) {
   const url = new URL(request.url);
@@ -75,28 +93,45 @@ async function run(request: Request) {
     }
     const vapid = { publicKey, privateKey, subject };
 
-    // Load calendar from news_cache (kept fresh by refresh-news cron)
-    const { data: cacheRow } = await supabaseAdmin
+    // Load calendar + feed from news_cache (kept fresh by refresh-news cron)
+    const { data: cacheRows } = await supabaseAdmin
       .from("news_cache")
-      .select("data")
-      .eq("key", "calendar")
-      .maybeSingle();
+      .select("key, data")
+      .in("key", ["calendar", "feed"]);
 
-    const events: CalendarEvent[] =
-      ((cacheRow?.data as { events?: CalendarEvent[] } | null)?.events ?? []).filter(
-        (e) => e && e.date && e.impact && e.impact !== "Low" && e.impact !== "Holiday",
-      );
+    const calData = cacheRows?.find((r) => r.key === "calendar")?.data as
+      | { events?: CalendarEvent[] }
+      | null
+      | undefined;
+    const feedData = cacheRows?.find((r) => r.key === "feed")?.data as
+      | { items?: FeedItem[] }
+      | null
+      | undefined;
+
+    const events: CalendarEvent[] = (calData?.events ?? []).filter(
+      (e) => e && e.date && e.impact && e.impact !== "Low" && e.impact !== "Holiday",
+    );
 
     const now = Date.now();
-    const lo = now - 60_000; // up to 1 min ago
-    const hi = now + windowMin * 60_000;
+    const calLo = now - 60_000; // up to 1 min ago
+    const calHi = now + windowMin * 60_000;
     const dueEvents = events.filter((e) => {
       const t = new Date(e.date).getTime();
-      return Number.isFinite(t) && t >= lo && t <= hi;
+      return Number.isFinite(t) && t >= calLo && t <= calHi;
     });
 
-    if (dueEvents.length === 0) {
-      return Response.json({ ok: true, due: 0, sent: 0 });
+    // Feed: news items published in the last ~(windowMin+1) minutes
+    const feedWindowMs = (windowMin + 1) * 60_000;
+    const recentFeed: FeedItem[] = (feedData?.items ?? [])
+      .filter((it) => {
+        if (!it || !it.id || !it.pubDate) return false;
+        const t = new Date(it.pubDate).getTime();
+        return Number.isFinite(t) && now - t <= feedWindowMs && t <= now + 60_000;
+      })
+      .slice(0, 20); // safety cap per run
+
+    if (dueEvents.length === 0 && recentFeed.length === 0) {
+      return Response.json({ ok: true, due: 0, feed: 0, sent: 0 });
     }
 
     // Load all subscriptions with news alerts enabled + their profiles' news_prefs
@@ -106,7 +141,7 @@ async function run(request: Request) {
       .eq("news_alerts_enabled", true);
     if (subsErr) throw subsErr;
     if (!subs || subs.length === 0) {
-      return Response.json({ ok: true, due: dueEvents.length, sent: 0 });
+      return Response.json({ ok: true, due: dueEvents.length, feed: recentFeed.length, sent: 0 });
     }
 
     const userIds = Array.from(new Set(subs.map((s) => s.user_id)));
@@ -119,8 +154,12 @@ async function run(request: Request) {
       prefsByUser.set(p.id as string, (p.news_prefs as NewsPrefs) ?? {});
     }
 
-    // Load existing log entries for these events so we don't double-send
-    const eventIds = dueEvents.map((e) => e.id);
+    // Load existing log entries for these events so we don't double-send.
+    // Calendar event_id = ev.id ; Feed event_id = "feed:" + item.id
+    const eventIds = [
+      ...dueEvents.map((e) => e.id),
+      ...recentFeed.map((it) => `feed:${it.id}`),
+    ];
     const { data: existingLogs } = await supabaseAdmin
       .from("news_event_push_log")
       .select("endpoint, event_id")
@@ -140,7 +179,9 @@ async function run(request: Request) {
         ...(prefs.customCurrencies ?? []),
       ]);
       const t = tForLang(s.language || "en");
+      let subDead = false;
 
+      // 1) Economic-calendar events fired right now
       for (const ev of dueEvents) {
         if (!impactFilter.includes(ev.impact)) continue;
         if (selectedCurrencies.size > 0 && !selectedCurrencies.has(ev.country)) continue;
@@ -151,14 +192,41 @@ async function run(request: Request) {
           vapid,
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           JSON.stringify({
-            title: t.title(ev.impact),
-            body: t.body(ev),
+            title: t.calTitle(ev.impact),
+            body: t.calBody(ev),
             url: "/news",
           }),
         );
         if (res.ok) {
           sent++;
           logRows.push({ endpoint: s.endpoint, event_id: ev.id });
+          alreadySent.add(key);
+        } else if (res.status === 404 || res.status === 410) {
+          await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+          subDead = true;
+          break;
+        }
+      }
+      if (subDead) continue;
+
+      // 2) New feed items (RSS) — no impact/currency filter
+      for (const it of recentFeed) {
+        const evId = `feed:${it.id}`;
+        const key = `${s.endpoint}|${evId}`;
+        if (alreadySent.has(key)) continue;
+
+        const res = await sendWebPush(
+          vapid,
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          JSON.stringify({
+            title: t.feedTitle(it.source || "News"),
+            body: it.title,
+            url: "/news",
+          }),
+        );
+        if (res.ok) {
+          sent++;
+          logRows.push({ endpoint: s.endpoint, event_id: evId });
           alreadySent.add(key);
         } else if (res.status === 404 || res.status === 410) {
           await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
@@ -177,7 +245,8 @@ async function run(request: Request) {
       .delete()
       .lt("sent_at", new Date(now - 7 * 86400000).toISOString());
 
-    return Response.json({ ok: true, due: dueEvents.length, sent, subs: subs.length });
+    return Response.json({ ok: true, due: dueEvents.length, feed: recentFeed.length, sent, subs: subs.length });
+
   } catch (err: unknown) {
     console.error("news-alerts error", err);
     return new Response(
