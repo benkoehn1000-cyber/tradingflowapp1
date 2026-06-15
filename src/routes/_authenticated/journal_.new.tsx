@@ -511,7 +511,7 @@ function NewTradePage() {
               </div>
               {typeof analysis?.confidence === "number" && (
                 <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
-                  {Math.round((analysis.confidence ?? 0) * 100)}%
+                  {Math.min(99, Math.round((analysis.confidence ?? 0) * 100))}%
                 </span>
               )}
             </div>
