@@ -523,6 +523,8 @@ export type Database = {
           last_news_at: string | null
           last_weekly_at: string | null
           news_alerts_enabled: boolean
+          news_calendar_enabled: boolean
+          news_feed_enabled: boolean
           p256dh: string
           timezone: string
           updated_at: string
@@ -541,6 +543,8 @@ export type Database = {
           last_news_at?: string | null
           last_weekly_at?: string | null
           news_alerts_enabled?: boolean
+          news_calendar_enabled?: boolean
+          news_feed_enabled?: boolean
           p256dh: string
           timezone?: string
           updated_at?: string
@@ -559,6 +563,8 @@ export type Database = {
           last_news_at?: string | null
           last_weekly_at?: string | null
           news_alerts_enabled?: boolean
+          news_calendar_enabled?: boolean
+          news_feed_enabled?: boolean
           p256dh?: string
           timezone?: string
           updated_at?: string
