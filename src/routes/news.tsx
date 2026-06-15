@@ -200,17 +200,25 @@ function dayIndexFromDateKey(key: string): number {
   return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
 }
 
+function eventDateKey(event: CalendarEvent): string | null {
+  const sourceKey = /^(\d{4}-\d{2}-\d{2})/.exec(event.id)?.[1];
+  if (sourceKey) return sourceKey;
+  const isoKey = /^(\d{4}-\d{2}-\d{2})/.exec(event.date)?.[1];
+  return isoKey ?? null;
+}
+
+function eventDayIndex(event: CalendarEvent): number | null {
+  const key = eventDateKey(event);
+  if (!key) return null;
+  const index = dayIndexFromDateKey(key);
+  return Number.isFinite(index) ? index : null;
+}
+
 function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
   const dayIndex = dayIndexFromDateKey(key);
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
     new Date(dayIndex * DAY_MS + UTC_NOON_MS),
   );
-}
-
-function eventDateKey(iso: string): string | null {
-  const date = new Date(iso);
-  if (!Number.isFinite(date.getTime())) return null;
-  return dateKeyFromLocalDate(date);
 }
 
 function NewsPage() {
