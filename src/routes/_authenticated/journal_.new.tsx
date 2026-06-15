@@ -142,7 +142,8 @@ function NewTradePage() {
       // Reset marker positions
       setEntryPct(50);
       setSlPct(75);
-      setTpPct(25);
+      setTpPcts([25]);
+      setMarkStep("entry");
       setEntry("");
       setStopLoss("");
       setTakeProfits([""]);
