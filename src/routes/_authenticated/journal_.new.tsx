@@ -322,6 +322,7 @@ function NewTradePage() {
       <p className="mt-1 text-sm text-muted-foreground">
         {stage === "capture" && "Take a photo — AI extracts the trade data"}
         {stage === "uploading" && "Uploading image…"}
+        {stage === "mark" && "Zeichne Entry, Stop Loss & Take Profit ein"}
         {stage === "analyzing" && "AI is analyzing your chart…"}
         {stage === "no_data" && "Keine Daten erkannt — bitte wählen"}
         {stage === "done" && "Review data, add tags & strategy"}
