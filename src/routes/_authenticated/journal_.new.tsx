@@ -55,6 +55,53 @@ async function fileToAnalysisDataUrl(file: File) {
   }
 }
 
+async function createMarkedAnalysisDataUrl(
+  imageDataUrl: string,
+  lines: Array<{ pct: number; color: string; label: string }>,
+) {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Bild-Markierungen konnten nicht erstellt werden"));
+    image.src = imageDataUrl;
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = img.naturalWidth || img.width;
+  canvas.height = img.naturalHeight || img.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return imageDataUrl;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  const fontSize = Math.max(18, Math.round(canvas.width * 0.018));
+  ctx.font = `700 ${fontSize}px sans-serif`;
+  ctx.textBaseline = "middle";
+
+  lines.forEach((line) => {
+    const y = Math.max(2, Math.min(canvas.height - 2, (line.pct / 100) * canvas.height));
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.strokeStyle = line.color;
+    ctx.lineWidth = Math.max(3, Math.round(canvas.height * 0.004));
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+
+    const padding = Math.round(fontSize * 0.5);
+    const labelWidth = Math.ceil(ctx.measureText(line.label).width + padding * 2);
+    const labelHeight = Math.round(fontSize * 1.45);
+    const labelX = Math.max(8, Math.round((canvas.width - labelWidth) / 2));
+    const labelY = y > labelHeight + 10 ? y - labelHeight - 5 : y + 5;
+    ctx.fillStyle = line.color;
+    ctx.fillRect(labelX, labelY, labelWidth, labelHeight);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(line.label, labelX + padding, labelY + labelHeight / 2);
+    ctx.restore();
+  });
+
+  return canvas.toDataURL("image/jpeg", 0.84);
+}
+
 async function uploadTradeChart(file: File, userId: string) {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
@@ -163,9 +210,14 @@ function NewTradePage() {
     }
     setStage("analyzing");
     try {
+      const markedDataUrl = await createMarkedAnalysisDataUrl(pendingDataUrl, [
+        { pct: entryPct, color: "#3b82f6", label: "ENTRY" },
+        { pct: slPct, color: "#ef4444", label: "STOP LOSS" },
+        ...tpPcts.map((pct, index) => ({ pct, color: "#10b981", label: tpPcts.length > 1 ? `TP ${index + 1}` : "TAKE PROFIT" })),
+      ]);
       const result = (await analyze({
         data: {
-          imageDataUrl: pendingDataUrl,
+          imageDataUrl: markedDataUrl,
           entryY: entryPct / 100,
           stopLossY: slPct / 100,
           takeProfitYs: tpPcts.map((p) => p / 100),
