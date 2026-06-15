@@ -724,10 +724,9 @@ function NewsPage() {
         {selectedKey !== todayKey && (
           <button
             onClick={() => {
-              const d = new Date();
-              d.setHours(0, 0, 0, 0);
-              setSelectedDate(d);
+              setSelectedKey(toKey(new Date()));
             }}
+
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
           >
             Back to today
