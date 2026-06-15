@@ -616,7 +616,23 @@ function NewsPage() {
                   </button>
                 )}
               </div>
+              <label className="glass flex cursor-pointer items-center justify-between rounded-2xl px-4 py-3">
+                <span className="text-sm font-semibold">Push: Feed updates</span>
+                <input
+                  type="checkbox"
+                  checked={pushFeedEnabled}
+                  onChange={(e) => {
+                    setPushFeedEnabled(e.target.checked);
+                    void updatePushPrefs({ newsFeed: e.target.checked });
+                  }}
+                  className="h-5 w-5 accent-primary"
+                />
+              </label>
+              <p className="-mt-3 px-1 text-[10px] text-muted-foreground">
+                Notifications only from your selected sources above.
+              </p>
               <button
+
                 onClick={() => setFeedSettingsOpen(false)}
                 className="w-full rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
               >
