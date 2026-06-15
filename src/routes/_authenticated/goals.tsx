@@ -177,7 +177,7 @@ function GoalsPage() {
         </div>
       )}
 
-      {activeGoals.length === 0 && !missionText && completedGoals.length === 0 ? (
+      {activeGoals.length === 0 && !missionText && historyGoals.length === 0 ? (
         <div className="glass mt-10 rounded-3xl p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
             <Target className="h-7 w-7 text-primary" />
@@ -202,26 +202,26 @@ function GoalsPage() {
         </div>
       )}
 
-      {completedGoals.length > 0 && (
+      {historyGoals.length > 0 && (
         <div className="mt-8">
           <div className="mb-3 flex items-end justify-between">
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-success/80">Erledigt</p>
-              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Completed</h2>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">History</p>
+              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Verlauf</h2>
             </div>
-            <span className="text-xs text-muted-foreground">{completedGoals.length}</span>
+            <span className="text-xs text-muted-foreground">{historyGoals.length}</span>
           </div>
           <div className="space-y-2">
-            {visibleCompleted.map((g) => (
-              <CompletedGoalRow key={g.id} goal={g} onDelete={() => deleteGoal(g.id)} />
+            {visibleHistory.map((g) => (
+              <HistoryGoalRow key={g.id} goal={g} />
             ))}
           </div>
-          {completedGoals.length > 1 && (
+          {historyGoals.length > 3 && (
             <button
               onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
               className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
             >
-              {showAllCompleted ? "Show less" : `Show more (${completedGoals.length - 1})`}
+              {showAllCompleted ? "Show less" : `Show more (${historyGoals.length - 3})`}
             </button>
           )}
         </div>
