@@ -702,12 +702,11 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    const nd = new Date(d);
-                    nd.setHours(0, 0, 0, 0);
-                    setSelectedDate(nd);
+                    setSelectedKey(toKey(d));
                     setPickerOpen(false);
                   }
                 }}
+
                 initialFocus
                 className={cn("p-3 pointer-events-auto")}
               />
