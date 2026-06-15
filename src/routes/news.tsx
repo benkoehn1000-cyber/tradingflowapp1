@@ -184,10 +184,6 @@ function dateKeyFromLocalDate(date: Date): string {
   return dateKeyFromDayIndex(dayIndexFromLocalDate(date));
 }
 
-function todayDateKey(): string {
-  return dateKeyFromDayIndex(todayDayIndex());
-}
-
 function parseDateKey(key: string): { year: number; month: number; day: number } {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
   if (!match) return { year: 1970, month: 1, day: 1 };
