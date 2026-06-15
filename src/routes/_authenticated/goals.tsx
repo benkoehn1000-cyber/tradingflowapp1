@@ -87,6 +87,7 @@ function GoalsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showAllCompleted, setShowAllCompleted] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
     const open = () => setAddOpen(true);
