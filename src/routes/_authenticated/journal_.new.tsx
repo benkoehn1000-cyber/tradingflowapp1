@@ -331,37 +331,57 @@ function NewTradePage() {
       <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
       <input ref={galleryInputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
 
-      <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
-        {previewUrl ? (
-          <img src={previewUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="text-center">
-            <Camera className="mx-auto h-7 w-7 text-primary" />
-            <p className="mt-2 text-sm font-medium">Scan chart</p>
-            <p className="text-xs text-muted-foreground">Camera opens automatically</p>
-          </div>
-        )}
-        {(stage === "uploading" || stage === "analyzing") && (
-          <>
-            {/* Scanning bar over the image */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="scan-glow" />
-              <div className="scan-bar" />
+      {stage !== "mark" && stage !== "done" && (
+        <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
+          {previewUrl ? (
+            <img src={previewUrl} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="text-center">
+              <Camera className="mx-auto h-7 w-7 text-primary" />
+              <p className="mt-2 text-sm font-medium">Scan chart</p>
+              <p className="text-xs text-muted-foreground">Camera opens automatically</p>
             </div>
-            {/* Compact status pill */}
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1.5 backdrop-blur-md border border-border/40">
-              {stage === "uploading" ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
-              )}
-              <p className="text-[11px] font-semibold tracking-wide">
-                {stage === "uploading" ? "Uploading…" : "AI is analyzing…"}
-              </p>
-            </div>
-          </>
-        )}
-      </div>
+          )}
+          {(stage === "uploading" || stage === "analyzing") && (
+            <>
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="scan-glow" />
+                <div className="scan-bar" />
+              </div>
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1.5 backdrop-blur-md border border-border/40">
+                {stage === "uploading" ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
+                )}
+                <p className="text-[11px] font-semibold tracking-wide">
+                  {stage === "uploading" ? "Uploading…" : "AI is analyzing…"}
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {stage === "mark" && previewUrl && (
+        <ChartMarker
+          imageUrl={previewUrl}
+          entry={entry}
+          stopLoss={stopLoss}
+          takeProfit={takeProfits[0] ?? ""}
+          entryPct={entryPct}
+          slPct={slPct}
+          tpPct={tpPct}
+          onEntryChange={setEntry}
+          onStopLossChange={setStopLoss}
+          onTakeProfitChange={(v) => setTakeProfits([v])}
+          onEntryPctChange={setEntryPct}
+          onSlPctChange={setSlPct}
+          onTpPctChange={setTpPct}
+          onContinue={confirmMarks}
+          onRetake={retakePhoto}
+        />
+      )}
 
       {stage === "capture" && (
         <div className="mt-3 grid grid-cols-2 gap-2">
