@@ -523,7 +523,23 @@ function NewsPage() {
                 </div>
 
               </div>
+              <label className="glass flex cursor-pointer items-center justify-between rounded-2xl px-4 py-3">
+                <span className="text-sm font-semibold">Push: Calendar alerts</span>
+                <input
+                  type="checkbox"
+                  checked={pushCalendarEnabled}
+                  onChange={(e) => {
+                    setPushCalendarEnabled(e.target.checked);
+                    void updatePushPrefs({ newsCalendar: e.target.checked });
+                  }}
+                  className="h-5 w-5 accent-primary"
+                />
+              </label>
+              <p className="-mt-3 px-1 text-[10px] text-muted-foreground">
+                Get a heads-up 5 min before, and again right when news is released.
+              </p>
               <button
+
                 onClick={() => setSettingsOpen(false)}
                 className="w-full rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
               >
