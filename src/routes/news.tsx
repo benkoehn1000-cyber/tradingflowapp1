@@ -745,7 +745,7 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    setSelectedKey(dateKeyFromLocalDate(d));
+                    setSelectedDayIndex(dayIndexFromLocalDate(d));
                     setPickerOpen(false);
                   }
                 }}
@@ -767,7 +767,8 @@ function NewsPage() {
         {selectedKey !== todayKey && (
           <button
             onClick={() => {
-              setSelectedKey(todayDateKey());
+              setSelectedDayIndex(todayDayIndex());
+              void queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] });
             }}
 
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
