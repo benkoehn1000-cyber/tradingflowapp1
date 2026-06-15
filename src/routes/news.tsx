@@ -193,6 +193,9 @@ function NewsPage() {
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedSettingsOpen, setFeedSettingsOpen] = useState(false);
+  const [pushCalendarEnabled, setPushCalendarEnabled] = useState(true);
+  const [pushFeedEnabled, setPushFeedEnabled] = useState(true);
+
   const FEED_SOURCES = ["ForexLive", "ForexLive · CB", "ForexLive · Crypto"] as const;
   const [feedSources, setFeedSources] = useState<Set<string>>(() => {
     if (typeof window === "undefined") return new Set(FEED_SOURCES);
