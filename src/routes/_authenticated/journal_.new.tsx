@@ -497,7 +497,7 @@ function NewTradePage() {
         <>
           {/* Chart image stays visible at top */}
           {(imageUrl || previewUrl) && (
-            <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
+            <div className="relative mt-4 flex h-48 items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border sm:h-52">
               <img src={imageUrl || previewUrl || undefined} alt="Chart" className="h-full w-full object-cover" draggable={false} />
             </div>
           )}
