@@ -223,13 +223,20 @@ function NewsPage() {
     });
   }
 
-  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+  const [selectedKey, setSelectedKey] = useState<string>(() => {
     const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
   });
+  const selectedDate = useMemo(() => {
+    const [y, m, d] = selectedKey.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }, [selectedKey]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
+
   const feedQ = useQuery({ ...feedQueryOptions, initialData: readStoredFeed });
 
   useEffect(() => {
@@ -386,7 +393,6 @@ function NewsPage() {
     const day = String(d.getDate()).padStart(2, "0");
     return `${y}-${m}-${day}`;
   };
-  const selectedKey = toKey(selectedDate);
 
   const dayBucket: DayBucket = useMemo(() => {
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
@@ -402,11 +408,11 @@ function NewsPage() {
   const todayKey = toKey(new Date());
 
   function shiftDay(delta: number) {
-    const d = new Date(selectedDate);
-    d.setDate(d.getDate() + delta);
-    d.setHours(0, 0, 0, 0);
-    setSelectedDate(d);
+    const [y, m, d] = selectedKey.split("-").map(Number);
+    const nd = new Date(y, m - 1, d + delta);
+    setSelectedKey(toKey(nd));
   }
+
 
   return (
     <div className="min-h-screen-safe pb-28 md:pb-8 md:pl-64">
@@ -696,12 +702,11 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    const nd = new Date(d);
-                    nd.setHours(0, 0, 0, 0);
-                    setSelectedDate(nd);
+                    setSelectedKey(toKey(d));
                     setPickerOpen(false);
                   }
                 }}
+
                 initialFocus
                 className={cn("p-3 pointer-events-auto")}
               />
@@ -719,10 +724,9 @@ function NewsPage() {
         {selectedKey !== todayKey && (
           <button
             onClick={() => {
-              const d = new Date();
-              d.setHours(0, 0, 0, 0);
-              setSelectedDate(d);
+              setSelectedKey(toKey(new Date()));
             }}
+
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
           >
             Back to today
