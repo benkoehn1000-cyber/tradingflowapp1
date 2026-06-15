@@ -445,7 +445,7 @@ function NewsPage() {
   const dayBucket: DayBucket = useMemo(() => {
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const k = eventDateKey(e.date);
+      const k = eventDateKey(e);
       if (k !== selectedKey) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
