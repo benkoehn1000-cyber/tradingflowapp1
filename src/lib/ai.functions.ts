@@ -64,12 +64,12 @@ ${data.entryY != null ? `- entry line at y=${data.entryY.toFixed(4)}` : ""}
 ${data.stopLossY != null ? `- stop_loss line at y=${data.stopLossY.toFixed(4)}` : ""}
 ${(data.takeProfitYs ?? []).map((y, i) => `- take_profit_${i + 1} line at y=${y.toFixed(4)}`).join("\n")}
 
-PRICE READING — for each user-drawn line:
-1. Look at the PRICE LABELS on the chart's y-axis (usually the right edge, sometimes left).
-2. Find the labeled price tick VISUALLY CLOSEST to the line's y-position and return that exact number.
-3. If no tick is very close, pick the nearest visible labeled price on the y-axis.
-4. Only if zero price labels are readable at all, omit the field.
-Do NOT invent decimals. Always copy a number that is actually printed on the y-axis.`
+PRICE READING — the user's colored horizontal overlay lines are the source of truth:
+1. BLUE line = entry, RED line = stop_loss, GREEN line(s) = take_profit values.
+2. Ignore old platform position boxes, random labels, candles, or trade tool values if they are not on the colored overlay line.
+3. For each colored line, read the price number exactly where that line crosses the chart's visible price scale/y-axis (right edge or left edge).
+4. If the line is between two visible price labels, estimate the value from those neighboring y-axis labels at the line's exact height.
+5. If there are no neighboring labels, use the nearest visible y-axis price label to that line. Only omit the field if no price labels are readable at all.`
       : "";
 
     const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, etc.).
@@ -78,7 +78,7 @@ Be LENIENT about chart detection: most screenshots from any trading platform ARE
 
 RULES:
 - "asset" must be copied verbatim from the symbol shown in the platform UI (top-left ticker, tab title). Do not invent. Omit if not visible.
-- "direction" infer from user-drawn lines if provided (stop_loss below entry = long; stop_loss above entry = short) or from a colored position box / "Long/Short" label on the chart. Otherwise omit.${marksBlock}
+- "direction" infer from the user's colored lines if provided (stop_loss below entry = long; stop_loss above entry = short) or from a visible "Long/Short" label. Otherwise omit.${marksBlock}
 
 Reply with valid JSON:
 {
