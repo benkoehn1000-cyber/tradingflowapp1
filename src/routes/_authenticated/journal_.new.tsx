@@ -497,8 +497,8 @@ function NewTradePage() {
         <>
           {/* Chart image stays visible at top */}
           {(imageUrl || previewUrl) && (
-            <div className="mt-3 overflow-hidden rounded-2xl border border-white/5 bg-black/20">
-              <img src={imageUrl || previewUrl || undefined} alt="Chart" className="block w-full h-auto object-contain" draggable={false} />
+            <div className="mt-2 overflow-hidden rounded-3xl">
+              <img src={imageUrl || previewUrl || undefined} alt="Chart" className="block w-full h-auto" draggable={false} />
             </div>
           )}
 
