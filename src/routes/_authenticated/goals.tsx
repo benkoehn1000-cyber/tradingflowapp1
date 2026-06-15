@@ -150,11 +150,11 @@ function GoalsPage() {
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
-  const activeGoals = userGoals.filter((g) => !g.completed_at);
-  const completedGoals = userGoals
-    .filter((g) => g.completed_at)
-    .sort((a, b) => new Date(b.completed_at!).getTime() - new Date(a.completed_at!).getTime());
-  const visibleCompleted = showAllCompleted ? completedGoals : completedGoals.slice(0, 1);
+  const activeGoals = userGoals.filter((g) => !g.archived_at);
+  const historyGoals = userGoals
+    .filter((g) => g.archived_at)
+    .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
+  const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
   return (
     <div className="px-5 pt-14 pb-32">
