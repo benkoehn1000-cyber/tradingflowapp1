@@ -667,7 +667,7 @@ const STEP_META: Record<MarkStep, { title: string; hint: string; color: string }
 
 function ChartMarker(props: ChartMarkerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  type DragTarget = { kind: "entry" | "sl" } | { kind: "tp"; index: number };
+  type DragTarget = { kind: "entry" } | { kind: "sl" } | { kind: "tp"; index: number };
   const draggingRef = useRef<DragTarget | null>(null);
 
   const applyPct = (target: DragTarget, pct: number) => {
