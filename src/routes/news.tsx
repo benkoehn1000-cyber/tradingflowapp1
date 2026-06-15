@@ -721,7 +721,12 @@ function NewsPage() {
         )}
         <div className="glass flex items-center justify-between rounded-full p-1.5">
           <button
-            onClick={() => shiftDay(-1)}
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              shiftDay(-1);
+            }}
             className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground active:scale-95 transition"
             aria-label="Previous day"
           >
@@ -753,7 +758,12 @@ function NewsPage() {
           </Popover>
 
           <button
-            onClick={() => shiftDay(1)}
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              shiftDay(1);
+            }}
             className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground active:scale-95 transition"
             aria-label="Next day"
           >
