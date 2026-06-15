@@ -14,6 +14,8 @@ import type { NewsTweet } from "@/lib/news-feed.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileButton } from "@/components/ProfileButton";
+import { updatePushPrefs } from "@/lib/push";
+
 
 // Zentraler Cache: alle Nutzer lesen dieselben Daten direkt aus der DB.
 // Der Server lädt sie per Cronjob alle paar Minuten und Realtime pusht
