@@ -283,10 +283,10 @@ function NewsPage() {
     });
   }
 
-  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(todayDayIndex);
+  const [selectedDateKey, setSelectedDateKey] = useState<string>(todayDateKey);
   const selectedDate = useMemo(() => {
-    return dateKeyToCalendarDate(dateKeyFromDayIndex(selectedDayIndex));
-  }, [selectedDayIndex]);
+    return dateKeyToCalendarDate(selectedDateKey);
+  }, [selectedDateKey]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
 
@@ -441,20 +441,20 @@ function NewsPage() {
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
   const dayBucket: DayBucket = useMemo(() => {
-    const bucket: DayBucket = { key: dateKeyFromDayIndex(selectedDayIndex), holidays: [], items: [] };
+    const bucket: DayBucket = { key: selectedDateKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const eventIndex = eventDayIndex(e);
-      if (eventIndex !== selectedDayIndex) return;
+      const key = eventDateKey(e);
+      if (key !== selectedDateKey) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedDayIndex]);
+  }, [filtered, selectedDateKey]);
 
-  const todayIndex = todayDayIndex();
+  const todayKey = todayDateKey();
 
   function shiftDay(delta: number) {
-    setSelectedDayIndex((current) => current + delta);
+    setSelectedDateKey((current) => addDaysToDateKey(current, delta));
   }
 
 
