@@ -754,9 +754,9 @@ function ChartMarker(props: ChartMarkerProps) {
 
       <div
         ref={containerRef}
-        className="relative aspect-video overflow-hidden rounded-3xl glass border border-border touch-none select-none"
+        className="relative overflow-hidden rounded-3xl glass border border-border touch-none select-none bg-black/40"
       >
-        <img src={props.imageUrl} alt="" className="h-full w-full object-cover" draggable={false} />
+        <img src={props.imageUrl} alt="" className="block w-full h-auto max-h-[60vh] object-contain mx-auto" draggable={false} />
         {visible.map((l) => (
           <div
             key={l.key}
