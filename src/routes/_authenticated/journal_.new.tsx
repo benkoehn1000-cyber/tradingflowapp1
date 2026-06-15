@@ -90,7 +90,8 @@ function NewTradePage() {
   // Marker line positions (0..100 % from top of image)
   const [entryPct, setEntryPct] = useState(50);
   const [slPct, setSlPct] = useState(75);
-  const [tpPct, setTpPct] = useState(25);
+  const [tpPcts, setTpPcts] = useState<number[]>([25]);
+  const [markStep, setMarkStep] = useState<"entry" | "sl" | "tp">("entry");
 
   // editable AI fields
   const [asset, setAsset] = useState("");
@@ -141,7 +142,8 @@ function NewTradePage() {
       // Reset marker positions
       setEntryPct(50);
       setSlPct(75);
-      setTpPct(25);
+      setTpPcts([25]);
+      setMarkStep("entry");
       setEntry("");
       setStopLoss("");
       setTakeProfits([""]);
@@ -155,33 +157,56 @@ function NewTradePage() {
   };
 
   const confirmMarks = async () => {
-    const e = Number(entry);
-    const s = Number(stopLoss);
-    const t = Number(takeProfits[0]);
-    if (!entry || !stopLoss || !takeProfits[0] || isNaN(e) || isNaN(s) || isNaN(t)) {
-      toast.error("Bitte Entry, Stop Loss und Take Profit eintragen.");
-      return;
-    }
-    // Auto direction + RR from marks
-    const autoDirection: "long" | "short" = t > e ? "long" : "short";
-    setDirection(autoDirection);
-    const risk = Math.abs(e - s);
-    const reward = Math.abs(t - e);
-    if (risk > 0) setRr((reward / risk).toFixed(2));
-
     if (!pendingDataUrl) {
       setStage("done");
       return;
     }
     setStage("analyzing");
     try {
-      const result = (await analyze({ data: { imageDataUrl: pendingDataUrl } })) as Analysis;
+      const result = (await analyze({
+        data: {
+          imageDataUrl: pendingDataUrl,
+          entryY: entryPct / 100,
+          stopLossY: slPct / 100,
+          takeProfitYs: tpPcts.map((p) => p / 100),
+        },
+      })) as Analysis & { take_profits?: number[] };
       setAnalysis(result);
       if (result.asset) setAsset(result.asset);
-      if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
+
+      // Prefer AI-read prices; fall back to manual values already in state.
+      const readEntry = result.entry;
+      const readSl = result.stop_loss;
+      const readTps = Array.isArray(result.take_profits)
+        ? result.take_profits
+        : result.take_profit != null
+        ? [result.take_profit]
+        : [];
+      if (readEntry != null) setEntry(String(readEntry));
+      if (readSl != null) setStopLoss(String(readSl));
+      if (readTps.length) setTakeProfits(readTps.map((n) => String(n)));
+
+      // Direction: AI > derived from prices
+      let dir: "long" | "short" = direction;
+      if (result.direction === "long" || result.direction === "short") {
+        dir = result.direction;
+      } else if (readEntry != null && readTps[0] != null) {
+        dir = readTps[0] > readEntry ? "long" : "short";
+      } else if (readEntry != null && readSl != null) {
+        dir = readSl < readEntry ? "long" : "short";
+      }
+      setDirection(dir);
+
+      // RR from AI-read prices
+      if (readEntry != null && readSl != null && readTps[0] != null) {
+        const risk = Math.abs(readEntry - readSl);
+        const reward = Math.abs(readTps[0] - readEntry);
+        if (risk > 0) setRr((reward / risk).toFixed(2));
+      }
+
       const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-      const dir = (result.direction ?? autoDirection ?? "").charAt(0).toUpperCase() + (result.direction ?? autoDirection ?? "").slice(1);
-      setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
+      const dirCap = dir.charAt(0).toUpperCase() + dir.slice(1);
+      setTitle(`${result.asset ?? "Trade"} ${dirCap} ${dateStr}`.trim().replace(/\s+/g, " "));
       setStage("done");
     } catch (err) {
       console.error("Chart scan failed", err);
@@ -366,18 +391,14 @@ function NewTradePage() {
       {stage === "mark" && previewUrl && (
         <ChartMarker
           imageUrl={previewUrl}
-          entry={entry}
-          stopLoss={stopLoss}
-          takeProfit={takeProfits[0] ?? ""}
+          step={markStep}
           entryPct={entryPct}
           slPct={slPct}
-          tpPct={tpPct}
-          onEntryChange={setEntry}
-          onStopLossChange={setStopLoss}
-          onTakeProfitChange={(v) => setTakeProfits([v])}
+          tpPcts={tpPcts}
           onEntryPctChange={setEntryPct}
           onSlPctChange={setSlPct}
-          onTpPctChange={setTpPct}
+          onTpPctsChange={setTpPcts}
+          onStepChange={setMarkStep}
           onContinue={confirmMarks}
           onRetake={retakePhoto}
         />
@@ -622,37 +643,49 @@ function Field({
   );
 }
 
+type MarkStep = "entry" | "sl" | "tp";
+
 type ChartMarkerProps = {
   imageUrl: string;
-  entry: string;
-  stopLoss: string;
-  takeProfit: string;
+  step: MarkStep;
   entryPct: number;
   slPct: number;
-  tpPct: number;
-  onEntryChange: (v: string) => void;
-  onStopLossChange: (v: string) => void;
-  onTakeProfitChange: (v: string) => void;
+  tpPcts: number[];
   onEntryPctChange: (v: number) => void;
   onSlPctChange: (v: number) => void;
-  onTpPctChange: (v: number) => void;
+  onTpPctsChange: (v: number[] | ((p: number[]) => number[])) => void;
+  onStepChange: (s: MarkStep) => void;
   onContinue: () => void;
   onRetake: () => void;
 };
 
+const STEP_META: Record<MarkStep, { title: string; hint: string; color: string }> = {
+  entry: { title: "Zeichne deinen Entry ein", hint: "Verschiebe die blaue Linie auf den Einstiegspunkt", color: "#3b82f6" },
+  sl: { title: "Zeichne deinen Stop Loss ein", hint: "Verschiebe die rote Linie auf deinen Stop Loss", color: "#ef4444" },
+  tp: { title: "Zeichne deinen Take Profit ein", hint: "Du kannst mehrere Take Profits hinzufügen", color: "#10b981" },
+};
+
 function ChartMarker(props: ChartMarkerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const draggingRef = useRef<null | "entry" | "sl" | "tp">(null);
+  type DragTarget = { kind: "entry" } | { kind: "sl" } | { kind: "tp"; index: number };
+  const draggingRef = useRef<DragTarget | null>(null);
 
-  const setterFor = (kind: "entry" | "sl" | "tp") =>
-    kind === "entry" ? props.onEntryPctChange : kind === "sl" ? props.onSlPctChange : props.onTpPctChange;
+  const applyPct = (target: DragTarget, pct: number) => {
+    if (target.kind === "entry") props.onEntryPctChange(pct);
+    else if (target.kind === "sl") props.onSlPctChange(pct);
+    else {
+      const idx = target.index;
+      props.onTpPctsChange((prev) => prev.map((p, i) => (i === idx ? pct : p)));
+    }
+  };
 
   const updateFromClientY = (clientY: number) => {
     const el = containerRef.current;
-    if (!el || !draggingRef.current) return;
+    const target = draggingRef.current;
+    if (!el || !target) return;
     const rect = el.getBoundingClientRect();
     const pct = Math.max(2, Math.min(98, ((clientY - rect.top) / rect.height) * 100));
-    setterFor(draggingRef.current)(pct);
+    applyPct(target, pct);
   };
 
   useEffect(() => {
@@ -666,80 +699,134 @@ function ChartMarker(props: ChartMarkerProps) {
     };
   }, []);
 
-  const lines: Array<{ kind: "entry" | "sl" | "tp"; label: string; color: string; pct: number }> = [
-    { kind: "entry", label: "Entry", color: "#3b82f6", pct: props.entryPct },
-    { kind: "sl", label: "SL", color: "#ef4444", pct: props.slPct },
-    { kind: "tp", label: "TP", color: "#10b981", pct: props.tpPct },
-  ];
+  // Show only lines for steps already completed or current
+  const visible: Array<{ key: string; label: string; color: string; pct: number; target: DragTarget; active: boolean }> = [];
+  const stepOrder: MarkStep[] = ["entry", "sl", "tp"];
+  const currentIdx = stepOrder.indexOf(props.step);
+  if (currentIdx >= 0) {
+    visible.push({ key: "entry", label: "Entry", color: "#3b82f6", pct: props.entryPct, target: { kind: "entry" }, active: props.step === "entry" });
+  }
+  if (currentIdx >= 1) {
+    visible.push({ key: "sl", label: "SL", color: "#ef4444", pct: props.slPct, target: { kind: "sl" }, active: props.step === "sl" });
+  }
+  if (currentIdx >= 2) {
+    props.tpPcts.forEach((pct, i) => {
+      visible.push({
+        key: `tp-${i}`,
+        label: props.tpPcts.length > 1 ? `TP${i + 1}` : "TP",
+        color: "#10b981",
+        pct,
+        target: { kind: "tp", index: i },
+        active: props.step === "tp",
+      });
+    });
+  }
+
+  const meta = STEP_META[props.step];
+
+  const next = () => {
+    if (props.step === "entry") props.onStepChange("sl");
+    else if (props.step === "sl") props.onStepChange("tp");
+    else props.onContinue();
+  };
+  const back = () => {
+    if (props.step === "sl") props.onStepChange("entry");
+    else if (props.step === "tp") props.onStepChange("sl");
+  };
 
   return (
     <div className="mt-6 space-y-4">
+      {/* Step indicator */}
+      <div className="flex items-center justify-center gap-2">
+        {stepOrder.map((s, i) => (
+          <div
+            key={s}
+            className={`h-1.5 rounded-full transition-all ${i <= currentIdx ? "w-8" : "w-4 opacity-30"}`}
+            style={{ background: STEP_META[s].color }}
+          />
+        ))}
+      </div>
+
+      <div className="text-center">
+        <h2 className="text-lg font-bold" style={{ color: meta.color }}>{meta.title}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">{meta.hint}</p>
+      </div>
+
       <div
         ref={containerRef}
         className="relative aspect-video overflow-hidden rounded-3xl glass border border-border touch-none select-none"
       >
         <img src={props.imageUrl} alt="" className="h-full w-full object-cover" draggable={false} />
-        {lines.map((l) => (
+        {visible.map((l) => (
           <div
-            key={l.kind}
+            key={l.key}
             onPointerDown={(e) => {
+              if (!l.active) return;
               e.preventDefault();
-              draggingRef.current = l.kind;
+              draggingRef.current = l.target;
               updateFromClientY(e.clientY);
             }}
-            className="absolute left-0 right-0 cursor-ns-resize"
-            style={{ top: `${l.pct}%`, transform: "translateY(-50%)" }}
+            className={`absolute left-0 right-0 ${l.active ? "cursor-ns-resize" : "pointer-events-none"}`}
+            style={{ top: `${l.pct}%`, transform: "translateY(-50%)", opacity: l.active ? 1 : 0.55 }}
           >
-            <div className="h-[2px] w-full" style={{ background: l.color, boxShadow: `0 0 6px ${l.color}` }} />
+            <div
+              className="w-full"
+              style={{
+                height: l.active ? 3 : 2,
+                background: l.color,
+                boxShadow: l.active ? `0 0 10px ${l.color}` : `0 0 4px ${l.color}`,
+              }}
+            />
             <span
               className="absolute left-2 -top-2.5 rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
               style={{ background: l.color }}
             >
               {l.label}
             </span>
-            <div
-              className="absolute right-2 -top-2 h-4 w-4 rounded-full border-2 border-white"
-              style={{ background: l.color }}
-            />
+            {l.active && (
+              <div
+                className="absolute right-2 -top-2 h-4 w-4 rounded-full border-2 border-white"
+                style={{ background: l.color }}
+              />
+            )}
           </div>
         ))}
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">
-        Linien per Drag verschieben & Preise eintragen
-      </p>
-
-      <div className="space-y-2">
-        <MarkInput color="#3b82f6" label="Entry" value={props.entry} onChange={props.onEntryChange} />
-        <MarkInput color="#ef4444" label="Stop Loss" value={props.stopLoss} onChange={props.onStopLossChange} />
-        <MarkInput color="#10b981" label="Take Profit" value={props.takeProfit} onChange={props.onTakeProfitChange} />
-      </div>
+      {props.step === "tp" && (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={() => props.onTpPctsChange((prev) => [...prev, Math.max(2, Math.min(98, (prev[prev.length - 1] ?? 25) - 8))])}
+            className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold active:scale-95"
+          >
+            <Plus className="h-3.5 w-3.5" /> Take Profit hinzufügen
+          </button>
+          {props.tpPcts.length > 1 && (
+            <button
+              onClick={() => props.onTpPctsChange((prev) => prev.slice(0, -1))}
+              className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold active:scale-95"
+            >
+              <X className="h-3.5 w-3.5" /> Letzten TP entfernen
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-[auto_1fr] gap-2">
-        <button onClick={props.onRetake} className="flex items-center justify-center gap-2 rounded-2xl glass px-4 py-4 text-sm font-semibold active:scale-[0.98]">
-          <RotateCcw className="h-4 w-4" />
+        <button
+          onClick={props.step === "entry" ? props.onRetake : back}
+          className="flex items-center justify-center gap-2 rounded-2xl glass px-4 py-4 text-sm font-semibold active:scale-[0.98]"
+        >
+          {props.step === "entry" ? <RotateCcw className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />}
         </button>
-        <button onClick={props.onContinue} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98]">
-          <Sparkles className="h-4 w-4" /> Weiter
+        <button
+          onClick={next}
+          className="flex items-center justify-center gap-2 rounded-2xl py-4 font-semibold text-primary-foreground glow active:scale-[0.98]"
+          style={{ background: meta.color }}
+        >
+          {props.step === "tp" ? <><Sparkles className="h-4 w-4" /> Scan starten</> : <>Weiter</>}
         </button>
       </div>
-    </div>
-  );
-}
-
-function MarkInput({ color, label, value, onChange }: { color: string; label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl bg-secondary px-3 py-2.5">
-      <span className="h-3 w-3 rounded-full" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
-      <span className="w-24 text-xs font-semibold text-muted-foreground">{label}</span>
-      <input
-        type="number"
-        inputMode="decimal"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="0.00"
-        className="flex-1 bg-transparent text-sm outline-none"
-      />
     </div>
   );
 }
