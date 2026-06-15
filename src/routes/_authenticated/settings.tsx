@@ -47,7 +47,7 @@ function SettingsPage() {
   const qc = useQueryClient();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
-  const [tab, setTab] = useState<"account" | "security" | "notifications">("account");
+  const [tab, setTab] = useState<"account" | "security">("account");
 
   // Notification preferences (stored locally per device)
   type NotifPrefs = {
