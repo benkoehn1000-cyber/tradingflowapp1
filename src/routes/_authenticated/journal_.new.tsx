@@ -90,7 +90,8 @@ function NewTradePage() {
   // Marker line positions (0..100 % from top of image)
   const [entryPct, setEntryPct] = useState(50);
   const [slPct, setSlPct] = useState(75);
-  const [tpPct, setTpPct] = useState(25);
+  const [tpPcts, setTpPcts] = useState<number[]>([25]);
+  const [markStep, setMarkStep] = useState<"entry" | "sl" | "tp">("entry");
 
   // editable AI fields
   const [asset, setAsset] = useState("");
