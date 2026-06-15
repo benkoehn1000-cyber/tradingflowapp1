@@ -157,33 +157,56 @@ function NewTradePage() {
   };
 
   const confirmMarks = async () => {
-    const e = Number(entry);
-    const s = Number(stopLoss);
-    const t = Number(takeProfits[0]);
-    if (!entry || !stopLoss || !takeProfits[0] || isNaN(e) || isNaN(s) || isNaN(t)) {
-      toast.error("Bitte Entry, Stop Loss und Take Profit eintragen.");
-      return;
-    }
-    // Auto direction + RR from marks
-    const autoDirection: "long" | "short" = t > e ? "long" : "short";
-    setDirection(autoDirection);
-    const risk = Math.abs(e - s);
-    const reward = Math.abs(t - e);
-    if (risk > 0) setRr((reward / risk).toFixed(2));
-
     if (!pendingDataUrl) {
       setStage("done");
       return;
     }
     setStage("analyzing");
     try {
-      const result = (await analyze({ data: { imageDataUrl: pendingDataUrl } })) as Analysis;
+      const result = (await analyze({
+        data: {
+          imageDataUrl: pendingDataUrl,
+          entryY: entryPct / 100,
+          stopLossY: slPct / 100,
+          takeProfitYs: tpPcts.map((p) => p / 100),
+        },
+      })) as Analysis & { take_profits?: number[] };
       setAnalysis(result);
       if (result.asset) setAsset(result.asset);
-      if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
+
+      // Prefer AI-read prices; fall back to manual values already in state.
+      const readEntry = result.entry;
+      const readSl = result.stop_loss;
+      const readTps = Array.isArray(result.take_profits)
+        ? result.take_profits
+        : result.take_profit != null
+        ? [result.take_profit]
+        : [];
+      if (readEntry != null) setEntry(String(readEntry));
+      if (readSl != null) setStopLoss(String(readSl));
+      if (readTps.length) setTakeProfits(readTps.map((n) => String(n)));
+
+      // Direction: AI > derived from prices
+      let dir: "long" | "short" = direction;
+      if (result.direction === "long" || result.direction === "short") {
+        dir = result.direction;
+      } else if (readEntry != null && readTps[0] != null) {
+        dir = readTps[0] > readEntry ? "long" : "short";
+      } else if (readEntry != null && readSl != null) {
+        dir = readSl < readEntry ? "long" : "short";
+      }
+      setDirection(dir);
+
+      // RR from AI-read prices
+      if (readEntry != null && readSl != null && readTps[0] != null) {
+        const risk = Math.abs(readEntry - readSl);
+        const reward = Math.abs(readTps[0] - readEntry);
+        if (risk > 0) setRr((reward / risk).toFixed(2));
+      }
+
       const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-      const dir = (result.direction ?? autoDirection ?? "").charAt(0).toUpperCase() + (result.direction ?? autoDirection ?? "").slice(1);
-      setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
+      const dirCap = dir.charAt(0).toUpperCase() + dir.slice(1);
+      setTitle(`${result.asset ?? "Trade"} ${dirCap} ${dateStr}`.trim().replace(/\s+/g, " "));
       setStage("done");
     } catch (err) {
       console.error("Chart scan failed", err);
