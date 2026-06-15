@@ -391,18 +391,14 @@ function NewTradePage() {
       {stage === "mark" && previewUrl && (
         <ChartMarker
           imageUrl={previewUrl}
-          entry={entry}
-          stopLoss={stopLoss}
-          takeProfit={takeProfits[0] ?? ""}
+          step={markStep}
           entryPct={entryPct}
           slPct={slPct}
-          tpPct={tpPct}
-          onEntryChange={setEntry}
-          onStopLossChange={setStopLoss}
-          onTakeProfitChange={(v) => setTakeProfits([v])}
+          tpPcts={tpPcts}
           onEntryPctChange={setEntryPct}
           onSlPctChange={setSlPct}
-          onTpPctChange={setTpPct}
+          onTpPctsChange={setTpPcts}
+          onStepChange={setMarkStep}
           onContinue={confirmMarks}
           onRetake={retakePhoto}
         />
