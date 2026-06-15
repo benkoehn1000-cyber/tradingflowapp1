@@ -121,7 +121,14 @@ function AuthSync() {
   const router = useRouter();
   const qc = useQueryClient();
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      // Only react to real auth transitions. TOKEN_REFRESHED / INITIAL_SESSION
+      // fire on every tab focus and would otherwise re-run loaders + nuke
+      // in-progress UI state (e.g. the New Trade flow when returning from
+      // the camera).
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") {
+        return;
+      }
       router.invalidate();
       qc.invalidateQueries();
     });
