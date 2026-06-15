@@ -269,10 +269,10 @@ function NewsPage() {
     });
   }
 
-  const [selectedKey, setSelectedKey] = useState<string>(todayDateKey);
+  const [selectedDay, setSelectedDay] = useState<number>(todayEpochDay);
   const selectedDate = useMemo(() => {
-    return dateKeyToCalendarDate(selectedKey);
-  }, [selectedKey]);
+    return epochDayToCalendarDate(selectedDay);
+  }, [selectedDay]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
 
@@ -427,20 +427,21 @@ function NewsPage() {
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
   const dayBucket: DayBucket = useMemo(() => {
+    const selectedKey = epochDayToKey(selectedDay);
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const k = eventDateKey(e.date);
-      if (k !== selectedKey) return;
+      const day = eventEpochDay(e.date);
+      if (day !== selectedDay) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedKey]);
+  }, [filtered, selectedDay]);
 
-  const todayKey = todayDateKey();
+  const todayDay = todayEpochDay();
 
   function shiftDay(delta: number) {
-    setSelectedKey((current) => addDaysToDateKey(current, delta));
+    setSelectedDay((current) => current + delta);
   }
 
 
