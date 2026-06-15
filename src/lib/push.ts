@@ -112,7 +112,7 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
   return reg;
 }
 
-export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean; goalReminders?: boolean; newsAlerts?: boolean; language?: string }) {
+export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean; goalReminders?: boolean; newsAlerts?: boolean; newsCalendar?: boolean; newsFeed?: boolean; language?: string }) {
   if (!isPushSupported()) return;
   try {
     const reg = await navigator.serviceWorker.getRegistration("/");
@@ -127,11 +127,14 @@ export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean
         ...(prefs.weekly !== undefined ? { weekly_enabled: prefs.weekly } : {}),
         ...(prefs.goalReminders !== undefined ? { goal_reminders_enabled: prefs.goalReminders } : {}),
         ...(prefs.newsAlerts !== undefined ? { news_alerts_enabled: prefs.newsAlerts } : {}),
+        ...(prefs.newsCalendar !== undefined ? { news_calendar_enabled: prefs.newsCalendar } : {}),
+        ...(prefs.newsFeed !== undefined ? { news_feed_enabled: prefs.newsFeed } : {}),
         ...(prefs.language !== undefined ? { language: prefs.language } : {}),
       })
       .eq("endpoint", sub.endpoint);
   } catch {}
 }
+
 
 
 

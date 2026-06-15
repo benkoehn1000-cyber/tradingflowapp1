@@ -14,6 +14,8 @@ import type { NewsTweet } from "@/lib/news-feed.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileButton } from "@/components/ProfileButton";
+import { updatePushPrefs } from "@/lib/push";
+
 
 // Zentraler Cache: alle Nutzer lesen dieselben Daten direkt aus der DB.
 // Der Server lädt sie per Cronjob alle paar Minuten und Realtime pusht
@@ -191,6 +193,9 @@ function NewsPage() {
   const [autoApplied, setAutoApplied] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedSettingsOpen, setFeedSettingsOpen] = useState(false);
+  const [pushCalendarEnabled, setPushCalendarEnabled] = useState(true);
+  const [pushFeedEnabled, setPushFeedEnabled] = useState(true);
+
   const FEED_SOURCES = ["ForexLive", "ForexLive · CB", "ForexLive · Crypto"] as const;
   const [feedSources, setFeedSources] = useState<Set<string>>(() => {
     if (typeof window === "undefined") return new Set(FEED_SOURCES);
@@ -256,6 +261,7 @@ function NewsPage() {
         impactFilter?: string[];
         selectedCurrencies?: string[];
         customCurrencies?: string[];
+        feedSources?: string[];
       } | null) ?? {};
       const saved = !!(prefs.impactFilter?.length || prefs.selectedCurrencies?.length || prefs.customCurrencies?.length);
       if (saved) {
@@ -269,6 +275,27 @@ function NewsPage() {
           setAutoApplied(true);
         }
       }
+      if (prefs.feedSources && prefs.feedSources.length > 0) {
+        setFeedSources(new Set(prefs.feedSources));
+      }
+
+      // Load push toggle state (per-device subscription)
+      try {
+        const reg = await navigator.serviceWorker?.getRegistration?.("/");
+        const sub = await reg?.pushManager.getSubscription();
+        if (sub) {
+          const { data: ps } = await supabase
+            .from("push_subscriptions")
+            .select("news_calendar_enabled, news_feed_enabled")
+            .eq("endpoint", sub.endpoint)
+            .maybeSingle();
+          if (ps) {
+            setPushCalendarEnabled(ps.news_calendar_enabled !== false);
+            setPushFeedEnabled(ps.news_feed_enabled !== false);
+          }
+        }
+      } catch {}
+
       setPrefsLoaded(true);
     })();
   }, []);
@@ -286,11 +313,13 @@ function NewsPage() {
             impactFilter: Array.from(impactFilter),
             selectedCurrencies: Array.from(selectedCurrencies),
             customCurrencies: Array.from(customCurrencies),
+            feedSources: Array.from(feedSources),
           },
         })
         .eq("id", u.user.id);
     })();
-  }, [prefsLoaded, impactFilter, selectedCurrencies, customCurrencies]);
+  }, [prefsLoaded, impactFilter, selectedCurrencies, customCurrencies, feedSources]);
+
 
   const events: CalendarEvent[] = data?.events ?? [];
 
@@ -494,7 +523,23 @@ function NewsPage() {
                 </div>
 
               </div>
+              <label className="glass flex cursor-pointer items-center justify-between rounded-2xl px-4 py-3">
+                <span className="text-sm font-semibold">Push: Calendar alerts</span>
+                <input
+                  type="checkbox"
+                  checked={pushCalendarEnabled}
+                  onChange={(e) => {
+                    setPushCalendarEnabled(e.target.checked);
+                    void updatePushPrefs({ newsCalendar: e.target.checked });
+                  }}
+                  className="h-5 w-5 accent-primary"
+                />
+              </label>
+              <p className="-mt-3 px-1 text-[10px] text-muted-foreground">
+                Get a heads-up 5 min before, and again right when news is released.
+              </p>
               <button
+
                 onClick={() => setSettingsOpen(false)}
                 className="w-full rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
               >
@@ -571,7 +616,23 @@ function NewsPage() {
                   </button>
                 )}
               </div>
+              <label className="glass flex cursor-pointer items-center justify-between rounded-2xl px-4 py-3">
+                <span className="text-sm font-semibold">Push: Feed updates</span>
+                <input
+                  type="checkbox"
+                  checked={pushFeedEnabled}
+                  onChange={(e) => {
+                    setPushFeedEnabled(e.target.checked);
+                    void updatePushPrefs({ newsFeed: e.target.checked });
+                  }}
+                  className="h-5 w-5 accent-primary"
+                />
+              </label>
+              <p className="-mt-3 px-1 text-[10px] text-muted-foreground">
+                Notifications only from your selected sources above.
+              </p>
               <button
+
                 onClick={() => setFeedSettingsOpen(false)}
                 className="w-full rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
               >
