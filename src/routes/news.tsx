@@ -445,13 +445,13 @@ function NewsPage() {
   const dayBucket: DayBucket = useMemo(() => {
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const k = eventDateKey(e);
-      if (k !== selectedKey) return;
+      const eventIndex = eventDayIndex(e);
+      if (eventIndex !== selectedDayIndex) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedKey]);
+  }, [filtered, selectedDayIndex, selectedKey]);
 
   const todayIndex = todayDayIndex();
   const todayKey = dateKeyFromDayIndex(todayIndex);
