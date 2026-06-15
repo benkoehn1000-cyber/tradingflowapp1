@@ -165,23 +165,20 @@ function padDatePart(value: number): string {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const UTC_NOON_MS = 12 * 60 * 60 * 1000;
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAY_SHORT_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAY_LONG_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function dayIndexFromLocalDate(date: Date): number {
-  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
-}
-
-function todayDayIndex(): number {
-  return dayIndexFromLocalDate(new Date());
-}
-
-function dateKeyFromDayIndex(dayIndex: number): string {
-  const date = new Date(dayIndex * DAY_MS + UTC_NOON_MS);
-  return `${date.getUTCFullYear()}-${padDatePart(date.getUTCMonth() + 1)}-${padDatePart(date.getUTCDate())}`;
+function dateKeyFromParts(year: number, month: number, day: number): string {
+  return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
 }
 
 function dateKeyFromLocalDate(date: Date): string {
-  return dateKeyFromDayIndex(dayIndexFromLocalDate(date));
+  return dateKeyFromParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+function todayDateKey(): string {
+  return dateKeyFromLocalDate(new Date());
 }
 
 function parseDateKey(key: string): { year: number; month: number; day: number } {
@@ -195,30 +192,32 @@ function dateKeyToCalendarDate(key: string): Date {
   return new Date(year, month - 1, day, 12);
 }
 
-function dayIndexFromDateKey(key: string): number {
+function addDaysToDateKey(key: string, delta: number): string {
   const { year, month, day } = parseDateKey(key);
-  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
+  const shifted = new Date(Date.UTC(year, month - 1, day + delta));
+  return dateKeyFromParts(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate());
 }
 
-function eventDayIndex(event: CalendarEvent): number | null {
+function eventDateKey(event: CalendarEvent): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{3})?Z$/.exec(event.date);
   if (!match) return null;
   const instant = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6]));
   if (!Number.isFinite(instant.getTime())) return null;
-  return dayIndexFromLocalDate(instant);
+  return dateKeyFromLocalDate(instant);
 }
 
-function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
-  const dayIndex = dayIndexFromDateKey(key);
-  return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
-    new Date(dayIndex * DAY_MS + UTC_NOON_MS),
-  );
+function weekdayIndexFromDateKey(key: string): number {
+  const { year, month, day } = parseDateKey(key);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-function formatDayIndex(dayIndex: number, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
-    new Date(dayIndex * DAY_MS + UTC_NOON_MS),
-  );
+function formatDateKeyShort(key: string): string {
+  const { year, month, day } = parseDateKey(key);
+  return `${WEEKDAY_SHORT_LABELS[weekdayIndexFromDateKey(key)]}, ${MONTH_LABELS[month - 1]} ${day}, ${year}`;
+}
+
+function formatDateKeyLongWeekday(key: string): string {
+  return WEEKDAY_LONG_LABELS[weekdayIndexFromDateKey(key)];
 }
 
 function NewsPage() {
@@ -284,11 +283,10 @@ function NewsPage() {
     });
   }
 
-  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(todayDayIndex);
-  const selectedKey = useMemo(() => dateKeyFromDayIndex(selectedDayIndex), [selectedDayIndex]);
+  const [selectedDateKey, setSelectedDateKey] = useState<string>(todayDateKey);
   const selectedDate = useMemo(() => {
-    return dateKeyToCalendarDate(selectedKey);
-  }, [selectedKey]);
+    return dateKeyToCalendarDate(selectedDateKey);
+  }, [selectedDateKey]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
 
@@ -443,21 +441,20 @@ function NewsPage() {
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
   const dayBucket: DayBucket = useMemo(() => {
-    const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
+    const bucket: DayBucket = { key: selectedDateKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const eventIndex = eventDayIndex(e);
-      if (eventIndex !== selectedDayIndex) return;
+      const key = eventDateKey(e);
+      if (key !== selectedDateKey) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedDayIndex, selectedKey]);
+  }, [filtered, selectedDateKey]);
 
-  const todayIndex = todayDayIndex();
-  const todayKey = dateKeyFromDayIndex(todayIndex);
+  const todayKey = todayDateKey();
 
   function shiftDay(delta: number) {
-    setSelectedDayIndex((current) => current + delta);
+    setSelectedDateKey((current) => addDaysToDateKey(current, delta));
   }
 
 
@@ -717,14 +714,19 @@ function NewsPage() {
       {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
-        {selectedKey === todayKey && (
+        {selectedDateKey === todayKey && (
           <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
             Today
           </p>
         )}
         <div className="glass flex items-center justify-between rounded-full p-1.5">
           <button
-            onClick={() => shiftDay(-1)}
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              shiftDay(-1);
+            }}
             className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground active:scale-95 transition"
             aria-label="Previous day"
           >
@@ -735,12 +737,7 @@ function NewsPage() {
             <PopoverTrigger asChild>
               <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                {formatDateKey(selectedKey, {
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
+                {formatDateKeyShort(selectedDateKey)}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="center">
@@ -749,7 +746,7 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    setSelectedDayIndex(dayIndexFromLocalDate(d));
+                    setSelectedDateKey(dateKeyFromLocalDate(d));
                     setPickerOpen(false);
                   }
                 }}
@@ -761,17 +758,22 @@ function NewsPage() {
           </Popover>
 
           <button
-            onClick={() => shiftDay(1)}
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              shiftDay(1);
+            }}
             className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground active:scale-95 transition"
             aria-label="Next day"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        {selectedKey !== todayKey && (
+        {selectedDateKey !== todayKey && (
           <button
             onClick={() => {
-              setSelectedDayIndex(todayDayIndex());
+              setSelectedDateKey(todayDateKey());
               void Promise.all([
                 queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] }),
                 queryClient.invalidateQueries({ queryKey: ["news-feed-cache"] }),
@@ -816,7 +818,7 @@ function NewsPage() {
 
       {!isLoading && !error && (() => {
         const day = dayBucket;
-        const weekday = formatDateKey(selectedKey, { weekday: "long" });
+        const weekday = formatDateKeyLongWeekday(selectedDateKey);
         const empty = day.items.length === 0 && day.holidays.length === 0;
         return (
           <section>
@@ -835,7 +837,7 @@ function NewsPage() {
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-                {selectedKey === todayKey ? "No news today." : "No scheduled events."}
+                {selectedDateKey === todayKey ? "No news today." : "No scheduled events."}
               </div>
             )}
           </section>
