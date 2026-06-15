@@ -64,7 +64,12 @@ ${data.entryY != null ? `- entry line at y=${data.entryY.toFixed(4)}` : ""}
 ${data.stopLossY != null ? `- stop_loss line at y=${data.stopLossY.toFixed(4)}` : ""}
 ${(data.takeProfitYs ?? []).map((y, i) => `- take_profit_${i + 1} line at y=${y.toFixed(4)}`).join("\n")}
 
-For each user-drawn line: read the chart's visible y-axis (price scale on the right or left). Find the two nearest labeled price ticks above and below the line's y-position, then linearly interpolate to estimate the price at that line. Return numeric prices in the JSON. If the y-axis is not readable at all, omit that field.`
+PRICE READING — for each user-drawn line:
+1. Look at the PRICE LABELS on the chart's y-axis (usually the right edge, sometimes left).
+2. Find the labeled price tick VISUALLY CLOSEST to the line's y-position and return that exact number.
+3. If no tick is very close, pick the nearest visible labeled price on the y-axis.
+4. Only if zero price labels are readable at all, omit the field.
+Do NOT invent decimals. Always copy a number that is actually printed on the y-axis.`
       : "";
 
     const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, etc.).
@@ -78,20 +83,20 @@ RULES:
 Reply with valid JSON:
 {
   "chart_detected": boolean,
-  "unreadable_reason": string,     // only if chart_detected=false: "no_chart" | "blurry"
+  "unreadable_reason": string,
   "asset": string,
   "direction": "long" | "short",
-  "entry": number,                 // price at user's entry line, if readable
-  "stop_loss": number,             // price at user's SL line, if readable
-  "take_profits": number[],        // prices at each user TP line, in order
+  "entry": number,
+  "stop_loss": number,
+  "take_profits": number[],
   "confidence": number,
   "reasoning": string
 }
-Omit any field you cannot read with confidence.`;
+Omit any field you cannot read.`;
     let raw: string;
     try {
       raw = await callLovableAI({
-        model: "google/gemini-2.5-pro",
+        model: "google/gemini-2.5-flash",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
