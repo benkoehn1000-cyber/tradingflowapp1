@@ -261,6 +261,7 @@ function NewsPage() {
         impactFilter?: string[];
         selectedCurrencies?: string[];
         customCurrencies?: string[];
+        feedSources?: string[];
       } | null) ?? {};
       const saved = !!(prefs.impactFilter?.length || prefs.selectedCurrencies?.length || prefs.customCurrencies?.length);
       if (saved) {
@@ -274,6 +275,27 @@ function NewsPage() {
           setAutoApplied(true);
         }
       }
+      if (prefs.feedSources && prefs.feedSources.length > 0) {
+        setFeedSources(new Set(prefs.feedSources));
+      }
+
+      // Load push toggle state (per-device subscription)
+      try {
+        const reg = await navigator.serviceWorker?.getRegistration?.("/");
+        const sub = await reg?.pushManager.getSubscription();
+        if (sub) {
+          const { data: ps } = await supabase
+            .from("push_subscriptions")
+            .select("news_calendar_enabled, news_feed_enabled")
+            .eq("endpoint", sub.endpoint)
+            .maybeSingle();
+          if (ps) {
+            setPushCalendarEnabled(ps.news_calendar_enabled !== false);
+            setPushFeedEnabled(ps.news_feed_enabled !== false);
+          }
+        }
+      } catch {}
+
       setPrefsLoaded(true);
     })();
   }, []);
@@ -291,11 +313,13 @@ function NewsPage() {
             impactFilter: Array.from(impactFilter),
             selectedCurrencies: Array.from(selectedCurrencies),
             customCurrencies: Array.from(customCurrencies),
+            feedSources: Array.from(feedSources),
           },
         })
         .eq("id", u.user.id);
     })();
-  }, [prefsLoaded, impactFilter, selectedCurrencies, customCurrencies]);
+  }, [prefsLoaded, impactFilter, selectedCurrencies, customCurrencies, feedSources]);
+
 
   const events: CalendarEvent[] = data?.events ?? [];
 
