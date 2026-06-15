@@ -26,6 +26,7 @@ type UserGoal = {
   title: string;
   target_days: number;
   completed_at: string | null;
+  archived_at: string | null;
   created_at: string;
 };
 
@@ -113,13 +114,10 @@ function GoalsPage() {
     setExpandedId(null);
     const goal = userGoals.find((g) => g.id === id);
 
-    // Fire backend push immediately (don't wait for the animation)
     notifyGoalCompleted({ data: { goalId: id } }).catch((e) => {
       console.warn("notifyGoalCompleted failed", e);
     });
 
-    // Local instant feedback via SW so the user sees a notification within seconds,
-    // even if the remote push round-trips slowly.
     if (typeof window !== "undefined" && "serviceWorker" in navigator && "Notification" in window && Notification.permission === "granted" && goal) {
       try {
         const reg = await navigator.serviceWorker.getRegistration("/");
@@ -133,17 +131,15 @@ function GoalsPage() {
       } catch {}
     }
 
-    // Let the animation play before persisting + refetching
     setTimeout(async () => {
-      await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
+      await supabase.from("user_goals").update({ completed_at: new Date().toISOString(), archived_at: new Date().toISOString() }).eq("id", id);
       await qc.invalidateQueries({ queryKey: ["user_goals"] });
       setCompletingId(null);
     }, 900);
   };
 
-
   const deleteGoal = async (id: string) => {
-    await supabase.from("user_goals").delete().eq("id", id);
+    await supabase.from("user_goals").update({ archived_at: new Date().toISOString() }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
@@ -154,11 +150,11 @@ function GoalsPage() {
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
-  const activeGoals = userGoals.filter((g) => !g.completed_at);
-  const completedGoals = userGoals
-    .filter((g) => g.completed_at)
-    .sort((a, b) => new Date(b.completed_at!).getTime() - new Date(a.completed_at!).getTime());
-  const visibleCompleted = showAllCompleted ? completedGoals : completedGoals.slice(0, 1);
+  const activeGoals = userGoals.filter((g) => !g.archived_at);
+  const historyGoals = userGoals
+    .filter((g) => g.archived_at)
+    .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
+  const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
   return (
     <div className="px-5 pt-14 pb-32">
@@ -181,7 +177,7 @@ function GoalsPage() {
         </div>
       )}
 
-      {activeGoals.length === 0 && !missionText && completedGoals.length === 0 ? (
+      {activeGoals.length === 0 && !missionText && historyGoals.length === 0 ? (
         <div className="glass mt-10 rounded-3xl p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
             <Target className="h-7 w-7 text-primary" />
@@ -206,26 +202,26 @@ function GoalsPage() {
         </div>
       )}
 
-      {completedGoals.length > 0 && (
+      {historyGoals.length > 0 && (
         <div className="mt-8">
           <div className="mb-3 flex items-end justify-between">
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-success/80">Erledigt</p>
-              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Completed</h2>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">History</p>
+              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Verlauf</h2>
             </div>
-            <span className="text-xs text-muted-foreground">{completedGoals.length}</span>
+            <span className="text-xs text-muted-foreground">{historyGoals.length}</span>
           </div>
           <div className="space-y-2">
-            {visibleCompleted.map((g) => (
-              <CompletedGoalRow key={g.id} goal={g} onDelete={() => deleteGoal(g.id)} />
+            {visibleHistory.map((g) => (
+              <HistoryGoalRow key={g.id} goal={g} />
             ))}
           </div>
-          {completedGoals.length > 1 && (
+          {historyGoals.length > 3 && (
             <button
               onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
               className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
             >
-              {showAllCompleted ? "Show less" : `Show more (${completedGoals.length - 1})`}
+              {showAllCompleted ? "Show less" : `Show more (${historyGoals.length - 3})`}
             </button>
           )}
         </div>
@@ -436,30 +432,36 @@ function GoalCard({
   );
 }
 
-function CompletedGoalRow({ goal, onDelete }: { goal: UserGoal; onDelete: () => void }) {
-  const completedAt = goal.completed_at ? new Date(goal.completed_at) : null;
+function HistoryGoalRow({ goal }: { goal: UserGoal }) {
+  const isSuccess = !!goal.completed_at;
+  const archivedAt = goal.archived_at ? new Date(goal.archived_at) : null;
   const createdAt = new Date(goal.created_at);
-  const elapsedDays = completedAt
-    ? Math.max(1, Math.ceil((completedAt.getTime() - createdAt.getTime()) / 86400000))
+  const elapsedDays = archivedAt
+    ? Math.max(1, Math.ceil((archivedAt.getTime() - createdAt.getTime()) / 86400000))
     : 0;
   return (
-    <div className="animate-fade-in group flex items-center gap-3 rounded-2xl border border-success/20 bg-gradient-to-r from-success/10 to-transparent px-4 py-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-success/20 text-success ring-1 ring-success/30">
-        <Check className="h-4 w-4" strokeWidth={3} />
+    <div className={`animate-fade-in group flex items-center gap-3 rounded-2xl border px-4 py-3 ${
+      isSuccess
+        ? "border-success/20 bg-gradient-to-r from-success/10 to-transparent"
+        : "border-destructive/20 bg-gradient-to-r from-destructive/10 to-transparent"
+    }`}>
+      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ring-1 ${
+        isSuccess
+          ? "bg-success/20 text-success ring-success/30"
+          : "bg-destructive/20 text-destructive ring-destructive/30"
+      }`}>
+        {isSuccess ? (
+          <Check className="h-4 w-4" strokeWidth={3} />
+        ) : (
+          <Trash2 className="h-4 w-4" strokeWidth={2.5} />
+        )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold line-through decoration-success/40">{goal.title}</p>
+        <p className={`truncate text-sm font-semibold ${isSuccess ? "line-through decoration-success/40" : ""}`}>{goal.title}</p>
         <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-          Completed in {elapsedDays}/{goal.target_days} days
+          {isSuccess ? `Completed in ${elapsedDays}/${goal.target_days} days` : `Expired — ${elapsedDays}/${goal.target_days} days`}
         </p>
       </div>
-      <button
-        onClick={onDelete}
-        className="opacity-0 group-hover:opacity-100 flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/15 hover:text-destructive transition-all"
-        aria-label="Remove"
-      >
-        <Trash2 className="h-3.5 w-3.5" />
-      </button>
     </div>
   );
 }
