@@ -87,6 +87,7 @@ function GoalsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showAllCompleted, setShowAllCompleted] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
     const open = () => setAddOpen(true);
@@ -204,25 +205,39 @@ function GoalsPage() {
 
       {historyGoals.length > 0 && (
         <div className="mt-8">
-          <div className="mb-3 flex items-end justify-between">
-            <div>
+          <button
+            onClick={() => { haptic("selection"); setHistoryOpen((v) => !v); }}
+            className="mb-3 flex w-full items-end justify-between"
+          >
+            <div className="text-left">
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">History</p>
               <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Verlauf</h2>
             </div>
-            <span className="text-xs text-muted-foreground">{historyGoals.length}</span>
-          </div>
-          <div className="space-y-2">
-            {visibleHistory.map((g) => (
-              <HistoryGoalRow key={g.id} goal={g} />
-            ))}
-          </div>
-          {historyGoals.length > 3 && (
-            <button
-              onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
-              className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
-            >
-              {showAllCompleted ? "Show less" : `Show more (${historyGoals.length - 3})`}
-            </button>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">{historyGoals.length}</span>
+              {historyOpen ? (
+                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              )}
+            </div>
+          </button>
+          {historyOpen && (
+            <>
+              <div className="space-y-2">
+                {visibleHistory.map((g) => (
+                  <HistoryGoalRow key={g.id} goal={g} />
+                ))}
+              </div>
+              {historyGoals.length > 3 && (
+                <button
+                  onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
+                  className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
+                >
+                  {showAllCompleted ? "Show less" : `Show more (${historyGoals.length - 3})`}
+                </button>
+              )}
+            </>
           )}
         </div>
       )}
