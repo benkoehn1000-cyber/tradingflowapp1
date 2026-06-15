@@ -93,13 +93,16 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
       p256dh,
       auth,
       timezone,
+      language: (localStorage.getItem("app.language") || (navigator.language || "en").slice(0, 2) || "en").toLowerCase(),
       daily_enabled: prefs.daily,
       weekly_enabled: prefs.weekly,
       goal_reminders_enabled: prefs.goalReminders ?? true,
+      news_alerts_enabled: true,
     },
     { onConflict: "endpoint" },
   );
   if (error) throw error;
+
 
   if (previousEndpoint && previousEndpoint !== endpoint) {
     await supabase.from("push_subscriptions").delete().eq("endpoint", previousEndpoint);
