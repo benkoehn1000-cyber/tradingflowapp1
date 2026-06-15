@@ -132,48 +132,64 @@ function NewTradePage() {
       const analysisDataUrl = await fileToAnalysisDataUrl(f);
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
-      const uploadPromise = uploadTradeChart(f, userData.user.id).catch((uploadError) => {
+      const uploadedImageUrl = await uploadTradeChart(f, userData.user.id).catch((uploadError) => {
         console.error("trade-charts upload failed", uploadError);
         return null;
       });
-      setStage("analyzing");
-      const result = (await analyze({ data: { imageDataUrl: analysisDataUrl } })) as Analysis;
-      const uploadedImageUrl = await uploadPromise;
       if (uploadedImageUrl) setImageUrl(uploadedImageUrl);
-
-      // No chart detected or image unreadable → ask user for a new image
-      const hasUsableData =
-        result.asset || result.direction || result.entry != null || result.stop_loss != null || result.take_profit != null;
-      if (result.chart_detected === false || !hasUsableData) {
-        const reason = result.unreadable_reason ?? "";
-        const msg =
-          reason === "blurry" || reason === "low_quality" || reason === "numbers_unreadable"
-            ? "Bild zu unscharf — Zahlen nicht lesbar."
-            : "Keine Trade-Informationen erkannt.";
-        setNoDataReason(msg);
-        setAnalysis(result);
-        setStage("no_data");
-        return;
-      }
-
-      setAnalysis(result);
-      setAsset(result.asset ?? "");
-      if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
-      setEntry(result.entry != null ? String(result.entry) : "");
-      setStopLoss(result.stop_loss != null ? String(result.stop_loss) : "");
-      setTakeProfits(result.take_profit != null ? [String(result.take_profit)] : [""]);
-      setRr(result.rr != null ? String(result.rr) : "");
-      const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-      const dir = (result.direction ?? "").charAt(0).toUpperCase() + (result.direction ?? "").slice(1);
-      setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
-      setStage("done");
+      setPendingDataUrl(analysisDataUrl);
+      // Reset marker positions
+      setEntryPct(50);
+      setSlPct(75);
+      setTpPct(25);
+      setEntry("");
+      setStopLoss("");
+      setTakeProfits([""]);
+      setStage("mark");
     } catch (err) {
-      console.error("Chart scan failed", err);
-      toast.error("Bild konnte nicht gescannt werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.");
+      console.error("Chart prep failed", err);
+      toast.error("Bild konnte nicht vorbereitet werden. Bitte versuch es erneut.");
       setStage("capture");
       setPreviewUrl(null);
     }
   };
+
+  const confirmMarks = async () => {
+    const e = Number(entry);
+    const s = Number(stopLoss);
+    const t = Number(takeProfits[0]);
+    if (!entry || !stopLoss || !takeProfits[0] || isNaN(e) || isNaN(s) || isNaN(t)) {
+      toast.error("Bitte Entry, Stop Loss und Take Profit eintragen.");
+      return;
+    }
+    // Auto direction + RR from marks
+    const autoDirection: "long" | "short" = t > e ? "long" : "short";
+    setDirection(autoDirection);
+    const risk = Math.abs(e - s);
+    const reward = Math.abs(t - e);
+    if (risk > 0) setRr((reward / risk).toFixed(2));
+
+    if (!pendingDataUrl) {
+      setStage("done");
+      return;
+    }
+    setStage("analyzing");
+    try {
+      const result = (await analyze({ data: { imageDataUrl: pendingDataUrl } })) as Analysis;
+      setAnalysis(result);
+      if (result.asset) setAsset(result.asset);
+      if (result.direction === "long" || result.direction === "short") setDirection(result.direction);
+      const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const dir = (result.direction ?? autoDirection ?? "").charAt(0).toUpperCase() + (result.direction ?? autoDirection ?? "").slice(1);
+      setTitle(`${result.asset ?? "Trade"} ${dir} ${dateStr}`.trim().replace(/\s+/g, " "));
+      setStage("done");
+    } catch (err) {
+      console.error("Chart scan failed", err);
+      toast.error("AI-Analyse fehlgeschlagen. Du kannst die Daten manuell ergänzen.");
+      setStage("done");
+    }
+  };
+
 
   const updateTp = (i: number, v: string) => setTakeProfits((p) => p.map((x, idx) => (idx === i ? v : x)));
   const addTp = () => setTakeProfits((p) => [...p, ""]);
