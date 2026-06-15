@@ -27,13 +27,9 @@ import {
   CheckCircle2,
   ChevronRight,
   Pencil,
-  Bell,
   Camera,
 } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
-import { subscribeForPush, updatePushPrefs } from "@/lib/push";
 import { useResendCooldown } from "@/hooks/use-resend-cooldown";
-import { useEffect } from "react";
 
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
@@ -49,71 +45,6 @@ function SettingsPage() {
   const [langOpen, setLangOpen] = useState(false);
   const [tab, setTab] = useState<"account" | "security">("account");
 
-  // Notification preferences (stored locally per device)
-  type NotifPrefs = {
-    newDay: boolean;
-    feedNews: boolean;
-    highImpact: boolean;
-    chatMessages: boolean;
-    dailySummary: boolean;
-    weeklySummary: boolean;
-    goalReminders: boolean;
-  };
-  const DEFAULT_NOTIFS: NotifPrefs = {
-    newDay: true,
-    feedNews: true,
-    highImpact: true,
-    chatMessages: true,
-    dailySummary: true,
-    weeklySummary: true,
-    goalReminders: true,
-  };
-
-  const [notifs, setNotifs] = useState<NotifPrefs>(() => {
-    if (typeof window === "undefined") return DEFAULT_NOTIFS;
-    try {
-      const raw = localStorage.getItem("notifPrefs");
-      if (raw) return { ...DEFAULT_NOTIFS, ...JSON.parse(raw) };
-    } catch {}
-    return DEFAULT_NOTIFS;
-  });
-  const [notifPermission, setNotifPermission] = useState<NotificationPermission | "unsupported">(
-    typeof window === "undefined" || !("Notification" in window)
-      ? "unsupported"
-      : Notification.permission,
-  );
-  useEffect(() => {
-    try { localStorage.setItem("notifPrefs", JSON.stringify(notifs)); } catch {}
-  }, [notifs]);
-  function setNotif<K extends keyof NotifPrefs>(k: K, v: boolean) {
-    setNotifs((p) => ({ ...p, [k]: v }));
-  }
-  async function enableDeviceNotifications() {
-    if (!("Notification" in window)) {
-      toast.error("Notifications are not supported on this device.");
-      return;
-    }
-    try {
-      const reg = await subscribeForPush({
-        daily: notifs.dailySummary,
-        weekly: notifs.weeklySummary,
-        goalReminders: notifs.goalReminders,
-      });
-      setNotifPermission(Notification.permission);
-      if (Notification.permission === "granted") {
-        await reg.showNotification("Notifications enabled", {
-          body: "You'll get updates from TradingFlow.",
-          icon: "/icon-192.png",
-          badge: "/icon-192.png",
-          data: { url: "/settings" },
-        });
-        toast.success("Notifications enabled");
-      }
-    } catch (e) {
-      setNotifPermission("Notification" in window ? Notification.permission : "unsupported");
-      toast.error(e instanceof Error ? e.message : "Could not enable notifications.");
-    }
-  }
 
 
   const { data: profile } = useQuery({
