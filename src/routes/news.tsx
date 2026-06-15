@@ -393,7 +393,6 @@ function NewsPage() {
     const day = String(d.getDate()).padStart(2, "0");
     return `${y}-${m}-${day}`;
   };
-  const selectedKey = toKey(selectedDate);
 
   const dayBucket: DayBucket = useMemo(() => {
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
@@ -409,11 +408,11 @@ function NewsPage() {
   const todayKey = toKey(new Date());
 
   function shiftDay(delta: number) {
-    const d = new Date(selectedDate);
-    d.setDate(d.getDate() + delta);
-    d.setHours(0, 0, 0, 0);
-    setSelectedDate(d);
+    const [y, m, d] = selectedKey.split("-").map(Number);
+    const nd = new Date(y, m - 1, d + delta);
+    setSelectedKey(toKey(nd));
   }
+
 
   return (
     <div className="min-h-screen-safe pb-28 md:pb-8 md:pl-64">
