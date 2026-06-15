@@ -52,31 +52,37 @@ export const analyzeChart = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const imageSource = data.imageDataUrl ?? data.imageUrl;
-    const system = `You are an experienced trading analyst. First decide whether the uploaded image is a readable trading chart. Reply with valid JSON in exactly this shape:
+    const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, etc.). Your job is to extract trade setup data from the chart.
+
+Be LENIENT: most screenshots from any trading platform ARE valid charts even if compressed, dark-themed, or partially cropped. Only mark chart_detected=false if the image clearly contains no price chart at all (e.g. a selfie, a meme, plain text). Compression artifacts, small text, or unusual themes are NOT reasons to reject.
+
+Extract whatever you can see, even partial data. If only the asset and direction are visible, return those and omit the price fields. Read price levels from the y-axis, position lines, order boxes, or visible labels.
+
+Reply with valid JSON:
 {
-  "chart_detected": boolean,       // true ONLY if the image clearly shows a trading chart with readable price data
-  "unreadable_reason": string,     // if chart_detected is false: short reason ("no_chart" | "blurry" | "low_quality" | "numbers_unreadable")
-  "asset": string,                 // e.g. "NASDAQ", "BTCUSD", "EURUSD"
-  "direction": "long" | "short",
+  "chart_detected": boolean,
+  "unreadable_reason": string,     // only if chart_detected=false: "no_chart" | "blurry"
+  "asset": string,                 // ticker as shown, e.g. "NAS100", "BTCUSDT", "EURUSD", "XAUUSD"
+  "direction": "long" | "short",   // infer from position color (green/blue=long, red=short) or SL/TP placement
   "entry": number,
   "stop_loss": number,
-  "take_profit": number,           // the first/main TP
-  "rr": number,                    // Risk/Reward to the main TP
-  "confidence": number,            // 0-1
-  "reasoning": string              // 1-2 sentence rationale
+  "take_profit": number,
+  "rr": number,
+  "confidence": number,
+  "reasoning": string
 }
-If the image is not a trading chart, or is too blurry / low quality to read the numbers reliably, set chart_detected=false, fill unreadable_reason, and omit asset/direction/entry/stop_loss/take_profit/rr. If a single value is not clearly visible, omit just that field. Do NOT guess outcome (Win/Loss), strategy, emotion, notes or tags — the user does that themselves.`;
+Omit individual fields you cannot read confidently. Do NOT guess outcome, strategy, emotion, notes, or tags.`;
     let raw: string;
     try {
       raw = await callLovableAI({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-2.5-pro",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
           {
             role: "user",
             content: [
-              { type: "text", text: "Analyze this chart." },
+              { type: "text", text: "Read this trading chart screenshot and extract the trade setup. Be generous — assume it IS a chart unless obviously something else." },
               { type: "image_url", image_url: { url: imageSource } },
             ],
           },
