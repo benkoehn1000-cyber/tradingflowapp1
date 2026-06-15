@@ -432,30 +432,36 @@ function GoalCard({
   );
 }
 
-function CompletedGoalRow({ goal, onDelete }: { goal: UserGoal; onDelete: () => void }) {
-  const completedAt = goal.completed_at ? new Date(goal.completed_at) : null;
+function HistoryGoalRow({ goal }: { goal: UserGoal }) {
+  const isSuccess = !!goal.completed_at;
+  const archivedAt = goal.archived_at ? new Date(goal.archived_at) : null;
   const createdAt = new Date(goal.created_at);
-  const elapsedDays = completedAt
-    ? Math.max(1, Math.ceil((completedAt.getTime() - createdAt.getTime()) / 86400000))
+  const elapsedDays = archivedAt
+    ? Math.max(1, Math.ceil((archivedAt.getTime() - createdAt.getTime()) / 86400000))
     : 0;
   return (
-    <div className="animate-fade-in group flex items-center gap-3 rounded-2xl border border-success/20 bg-gradient-to-r from-success/10 to-transparent px-4 py-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-success/20 text-success ring-1 ring-success/30">
-        <Check className="h-4 w-4" strokeWidth={3} />
+    <div className={`animate-fade-in group flex items-center gap-3 rounded-2xl border px-4 py-3 ${
+      isSuccess
+        ? "border-success/20 bg-gradient-to-r from-success/10 to-transparent"
+        : "border-destructive/20 bg-gradient-to-r from-destructive/10 to-transparent"
+    }`}>
+      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ring-1 ${
+        isSuccess
+          ? "bg-success/20 text-success ring-success/30"
+          : "bg-destructive/20 text-destructive ring-destructive/30"
+      }`}>
+        {isSuccess ? (
+          <Check className="h-4 w-4" strokeWidth={3} />
+        ) : (
+          <Trash2 className="h-4 w-4" strokeWidth={2.5} />
+        )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold line-through decoration-success/40">{goal.title}</p>
+        <p className={`truncate text-sm font-semibold ${isSuccess ? "line-through decoration-success/40" : ""}`}>{goal.title}</p>
         <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-          Completed in {elapsedDays}/{goal.target_days} days
+          {isSuccess ? `Completed in ${elapsedDays}/${goal.target_days} days` : `Expired — ${elapsedDays}/${goal.target_days} days`}
         </p>
       </div>
-      <button
-        onClick={onDelete}
-        className="opacity-0 group-hover:opacity-100 flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/15 hover:text-destructive transition-all"
-        aria-label="Remove"
-      >
-        <Trash2 className="h-3.5 w-3.5" />
-      </button>
     </div>
   );
 }
