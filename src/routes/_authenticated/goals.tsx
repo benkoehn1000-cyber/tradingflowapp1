@@ -26,6 +26,7 @@ type UserGoal = {
   title: string;
   target_days: number;
   completed_at: string | null;
+  archived_at: string | null;
   created_at: string;
 };
 
