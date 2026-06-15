@@ -208,13 +208,6 @@ function eventDayIndex(event: CalendarEvent): number | null {
   return dayIndexFromLocalDate(instant);
 }
 
-function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
-  const dayIndex = dayIndexFromDateKey(key);
-  return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
-    new Date(dayIndex * DAY_MS + UTC_NOON_MS),
-  );
-}
-
 function formatDayIndex(dayIndex: number, options: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
     new Date(dayIndex * DAY_MS + UTC_NOON_MS),
