@@ -714,7 +714,7 @@ function NewsPage() {
       {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
-        {selectedDayIndex === todayIndex && (
+        {selectedDateKey === todayKey && (
           <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
             Today
           </p>
@@ -732,12 +732,7 @@ function NewsPage() {
             <PopoverTrigger asChild>
               <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                {formatDayIndex(selectedDayIndex, {
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
+                {formatDateKeyShort(selectedDateKey)}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="center">
@@ -746,7 +741,7 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    setSelectedDayIndex(dayIndexFromLocalDate(d));
+                    setSelectedDateKey(dateKeyFromLocalDate(d));
                     setPickerOpen(false);
                   }
                 }}
@@ -765,10 +760,10 @@ function NewsPage() {
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        {selectedDayIndex !== todayIndex && (
+        {selectedDateKey !== todayKey && (
           <button
             onClick={() => {
-              setSelectedDayIndex(todayDayIndex());
+              setSelectedDateKey(todayDateKey());
               void Promise.all([
                 queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] }),
                 queryClient.invalidateQueries({ queryKey: ["news-feed-cache"] }),
@@ -813,7 +808,7 @@ function NewsPage() {
 
       {!isLoading && !error && (() => {
         const day = dayBucket;
-        const weekday = formatDayIndex(selectedDayIndex, { weekday: "long" });
+        const weekday = formatDateKeyLongWeekday(selectedDateKey);
         const empty = day.items.length === 0 && day.holidays.length === 0;
         return (
           <section>
@@ -832,7 +827,7 @@ function NewsPage() {
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-                {selectedDayIndex === todayIndex ? "No news today." : "No scheduled events."}
+                {selectedDateKey === todayKey ? "No news today." : "No scheduled events."}
               </div>
             )}
           </section>
