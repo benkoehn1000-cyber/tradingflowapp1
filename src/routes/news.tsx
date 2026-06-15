@@ -200,6 +200,14 @@ function dayIndexFromDateKey(key: string): number {
   return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
 }
 
+function eventDayIndex(event: CalendarEvent): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{3})?Z$/.exec(event.date);
+  if (!match) return null;
+  const instant = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6]));
+  if (!Number.isFinite(instant.getTime())) return null;
+  return dayIndexFromLocalDate(instant);
+}
+
 function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
   const dayIndex = dayIndexFromDateKey(key);
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
@@ -207,10 +215,10 @@ function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string
   );
 }
 
-function eventDateKey(iso: string): string | null {
-  const date = new Date(iso);
-  if (!Number.isFinite(date.getTime())) return null;
-  return dateKeyFromLocalDate(date);
+function formatDayIndex(dayIndex: number, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
+    new Date(dayIndex * DAY_MS + UTC_NOON_MS),
+  );
 }
 
 function NewsPage() {
@@ -437,13 +445,13 @@ function NewsPage() {
   const dayBucket: DayBucket = useMemo(() => {
     const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
     filtered.forEach((e) => {
-      const k = eventDateKey(e.date);
-      if (k !== selectedKey) return;
+      const eventIndex = eventDayIndex(e);
+      if (eventIndex !== selectedDayIndex) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedKey]);
+  }, [filtered, selectedDayIndex, selectedKey]);
 
   const todayIndex = todayDayIndex();
   const todayKey = dateKeyFromDayIndex(todayIndex);
