@@ -285,10 +285,9 @@ function NewsPage() {
   }
 
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(todayDayIndex);
-  const selectedKey = useMemo(() => dateKeyFromDayIndex(selectedDayIndex), [selectedDayIndex]);
   const selectedDate = useMemo(() => {
-    return dateKeyToCalendarDate(selectedKey);
-  }, [selectedKey]);
+    return dateKeyToCalendarDate(dateKeyFromDayIndex(selectedDayIndex));
+  }, [selectedDayIndex]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
 
@@ -443,7 +442,7 @@ function NewsPage() {
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
   const dayBucket: DayBucket = useMemo(() => {
-    const bucket: DayBucket = { key: selectedKey, holidays: [], items: [] };
+    const bucket: DayBucket = { key: dateKeyFromDayIndex(selectedDayIndex), holidays: [], items: [] };
     filtered.forEach((e) => {
       const eventIndex = eventDayIndex(e);
       if (eventIndex !== selectedDayIndex) return;
@@ -451,10 +450,9 @@ function NewsPage() {
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedDayIndex, selectedKey]);
+  }, [filtered, selectedDayIndex]);
 
   const todayIndex = todayDayIndex();
-  const todayKey = dateKeyFromDayIndex(todayIndex);
 
   function shiftDay(delta: number) {
     setSelectedDayIndex((current) => current + delta);
@@ -717,7 +715,7 @@ function NewsPage() {
       {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
-        {selectedKey === todayKey && (
+        {selectedDayIndex === todayIndex && (
           <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
             Today
           </p>
@@ -735,7 +733,7 @@ function NewsPage() {
             <PopoverTrigger asChild>
               <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                {formatDateKey(selectedKey, {
+                {formatDayIndex(selectedDayIndex, {
                   weekday: "short",
                   month: "short",
                   day: "numeric",
@@ -768,7 +766,7 @@ function NewsPage() {
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        {selectedKey !== todayKey && (
+        {selectedDayIndex !== todayIndex && (
           <button
             onClick={() => {
               setSelectedDayIndex(todayDayIndex());
@@ -816,7 +814,7 @@ function NewsPage() {
 
       {!isLoading && !error && (() => {
         const day = dayBucket;
-        const weekday = formatDateKey(selectedKey, { weekday: "long" });
+        const weekday = formatDayIndex(selectedDayIndex, { weekday: "long" });
         const empty = day.items.length === 0 && day.holidays.length === 0;
         return (
           <section>
@@ -835,7 +833,7 @@ function NewsPage() {
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-                {selectedKey === todayKey ? "No news today." : "No scheduled events."}
+                {selectedDayIndex === todayIndex ? "No news today." : "No scheduled events."}
               </div>
             )}
           </section>
