@@ -292,6 +292,7 @@ function NewTradePage() {
     setStage("capture");
     setPreviewUrl(null);
     setImageUrl(null);
+    setPendingDataUrl(null);
     setAnalysis(null);
     setNoDataReason(null);
   };
