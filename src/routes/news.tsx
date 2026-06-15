@@ -165,23 +165,20 @@ function padDatePart(value: number): string {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const UTC_NOON_MS = 12 * 60 * 60 * 1000;
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAY_SHORT_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAY_LONG_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function dayIndexFromLocalDate(date: Date): number {
-  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
-}
-
-function todayDayIndex(): number {
-  return dayIndexFromLocalDate(new Date());
-}
-
-function dateKeyFromDayIndex(dayIndex: number): string {
-  const date = new Date(dayIndex * DAY_MS + UTC_NOON_MS);
-  return `${date.getUTCFullYear()}-${padDatePart(date.getUTCMonth() + 1)}-${padDatePart(date.getUTCDate())}`;
+function dateKeyFromParts(year: number, month: number, day: number): string {
+  return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
 }
 
 function dateKeyFromLocalDate(date: Date): string {
-  return dateKeyFromDayIndex(dayIndexFromLocalDate(date));
+  return dateKeyFromParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+function todayDateKey(): string {
+  return dateKeyFromLocalDate(new Date());
 }
 
 function parseDateKey(key: string): { year: number; month: number; day: number } {
@@ -195,23 +192,32 @@ function dateKeyToCalendarDate(key: string): Date {
   return new Date(year, month - 1, day, 12);
 }
 
-function dayIndexFromDateKey(key: string): number {
+function addDaysToDateKey(key: string, delta: number): string {
   const { year, month, day } = parseDateKey(key);
-  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
+  const shifted = new Date(Date.UTC(year, month - 1, day + delta));
+  return dateKeyFromParts(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate());
 }
 
-function eventDayIndex(event: CalendarEvent): number | null {
+function eventDateKey(event: CalendarEvent): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{3})?Z$/.exec(event.date);
   if (!match) return null;
   const instant = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6]));
   if (!Number.isFinite(instant.getTime())) return null;
-  return dayIndexFromLocalDate(instant);
+  return dateKeyFromLocalDate(instant);
 }
 
-function formatDayIndex(dayIndex: number, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
-    new Date(dayIndex * DAY_MS + UTC_NOON_MS),
-  );
+function weekdayIndexFromDateKey(key: string): number {
+  const { year, month, day } = parseDateKey(key);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+function formatDateKeyShort(key: string): string {
+  const { year, month, day } = parseDateKey(key);
+  return `${WEEKDAY_SHORT_LABELS[weekdayIndexFromDateKey(key)]}, ${MONTH_LABELS[month - 1]} ${day}, ${year}`;
+}
+
+function formatDateKeyLongWeekday(key: string): string {
+  return WEEKDAY_LONG_LABELS[weekdayIndexFromDateKey(key)];
 }
 
 function NewsPage() {
