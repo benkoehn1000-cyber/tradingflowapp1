@@ -164,12 +164,24 @@ function padDatePart(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-function dateKeyFromLocalDate(date: Date): string {
-  return `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const UTC_NOON_MS = 12 * 60 * 60 * 1000;
+
+function dayIndexFromLocalDate(date: Date): number {
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
 }
 
-function todayDateKey(): string {
-  return dateKeyFromLocalDate(new Date());
+function todayDayIndex(): number {
+  return dayIndexFromLocalDate(new Date());
+}
+
+function dateKeyFromDayIndex(dayIndex: number): string {
+  const date = new Date(dayIndex * DAY_MS + UTC_NOON_MS);
+  return `${date.getUTCFullYear()}-${padDatePart(date.getUTCMonth() + 1)}-${padDatePart(date.getUTCDate())}`;
+}
+
+function dateKeyFromLocalDate(date: Date): string {
+  return dateKeyFromDayIndex(dayIndexFromLocalDate(date));
 }
 
 function parseDateKey(key: string): { year: number; month: number; day: number } {
@@ -183,16 +195,15 @@ function dateKeyToCalendarDate(key: string): Date {
   return new Date(year, month - 1, day, 12);
 }
 
-function addDaysToDateKey(key: string, delta: number): string {
+function dayIndexFromDateKey(key: string): number {
   const { year, month, day } = parseDateKey(key);
-  const next = new Date(Date.UTC(year, month - 1, day + delta, 12));
-  return `${next.getUTCFullYear()}-${padDatePart(next.getUTCMonth() + 1)}-${padDatePart(next.getUTCDate())}`;
+  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
 }
 
 function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
-  const { year, month, day } = parseDateKey(key);
+  const dayIndex = dayIndexFromDateKey(key);
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
-    new Date(Date.UTC(year, month - 1, day, 12)),
+    new Date(dayIndex * DAY_MS + UTC_NOON_MS),
   );
 }
 
@@ -265,7 +276,8 @@ function NewsPage() {
     });
   }
 
-  const [selectedKey, setSelectedKey] = useState<string>(todayDateKey);
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(todayDayIndex);
+  const selectedKey = useMemo(() => dateKeyFromDayIndex(selectedDayIndex), [selectedDayIndex]);
   const selectedDate = useMemo(() => {
     return dateKeyToCalendarDate(selectedKey);
   }, [selectedKey]);
@@ -433,10 +445,11 @@ function NewsPage() {
     return bucket;
   }, [filtered, selectedKey]);
 
-  const todayKey = todayDateKey();
+  const todayIndex = todayDayIndex();
+  const todayKey = dateKeyFromDayIndex(todayIndex);
 
   function shiftDay(delta: number) {
-    setSelectedKey((current) => addDaysToDateKey(current, delta));
+    setSelectedDayIndex((current) => current + delta);
   }
 
 
@@ -728,7 +741,7 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    setSelectedKey(dateKeyFromLocalDate(d));
+                    setSelectedDayIndex(dayIndexFromLocalDate(d));
                     setPickerOpen(false);
                   }
                 }}
@@ -750,7 +763,11 @@ function NewsPage() {
         {selectedKey !== todayKey && (
           <button
             onClick={() => {
-              setSelectedKey(todayDateKey());
+              setSelectedDayIndex(todayDayIndex());
+              void Promise.all([
+                queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] }),
+                queryClient.invalidateQueries({ queryKey: ["news-feed-cache"] }),
+              ]);
             }}
 
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
