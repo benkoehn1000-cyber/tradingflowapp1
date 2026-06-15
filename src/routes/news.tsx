@@ -164,42 +164,46 @@ function padDatePart(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-function dateKeyFromLocalDate(date: Date): string {
-  return `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function epochDayFromParts(year: number, month: number, day: number): number {
+  return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
 }
 
-function todayDateKey(): string {
-  return dateKeyFromLocalDate(new Date());
+function epochDayFromLocalDate(date: Date): number {
+  return epochDayFromParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
-function parseDateKey(key: string): { year: number; month: number; day: number } {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
-  if (!match) return { year: 1970, month: 1, day: 1 };
-  return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+function todayEpochDay(): number {
+  return epochDayFromLocalDate(new Date());
 }
 
-function dateKeyToCalendarDate(key: string): Date {
-  const { year, month, day } = parseDateKey(key);
+function epochDayToParts(epochDay: number): { year: number; month: number; day: number } {
+  const date = new Date(epochDay * DAY_MS);
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
+}
+
+function epochDayToKey(epochDay: number): string {
+  const { year, month, day } = epochDayToParts(epochDay);
+  return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
+}
+
+function epochDayToCalendarDate(epochDay: number): Date {
+  const { year, month, day } = epochDayToParts(epochDay);
   return new Date(year, month - 1, day, 12);
 }
 
-function addDaysToDateKey(key: string, delta: number): string {
-  const { year, month, day } = parseDateKey(key);
-  const next = new Date(Date.UTC(year, month - 1, day + delta, 12));
-  return `${next.getUTCFullYear()}-${padDatePart(next.getUTCMonth() + 1)}-${padDatePart(next.getUTCDate())}`;
-}
-
-function formatDateKey(key: string, options: Intl.DateTimeFormatOptions): string {
-  const { year, month, day } = parseDateKey(key);
+function formatEpochDay(epochDay: number, options: Intl.DateTimeFormatOptions): string {
+  const { year, month, day } = epochDayToParts(epochDay);
   return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(
     new Date(Date.UTC(year, month - 1, day, 12)),
   );
 }
 
-function eventDateKey(iso: string): string | null {
+function eventEpochDay(iso: string): number | null {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return null;
-  return dateKeyFromLocalDate(date);
+  return epochDayFromLocalDate(date);
 }
 
 function NewsPage() {
