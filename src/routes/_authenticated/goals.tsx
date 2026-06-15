@@ -114,13 +114,10 @@ function GoalsPage() {
     setExpandedId(null);
     const goal = userGoals.find((g) => g.id === id);
 
-    // Fire backend push immediately (don't wait for the animation)
     notifyGoalCompleted({ data: { goalId: id } }).catch((e) => {
       console.warn("notifyGoalCompleted failed", e);
     });
 
-    // Local instant feedback via SW so the user sees a notification within seconds,
-    // even if the remote push round-trips slowly.
     if (typeof window !== "undefined" && "serviceWorker" in navigator && "Notification" in window && Notification.permission === "granted" && goal) {
       try {
         const reg = await navigator.serviceWorker.getRegistration("/");
@@ -134,17 +131,15 @@ function GoalsPage() {
       } catch {}
     }
 
-    // Let the animation play before persisting + refetching
     setTimeout(async () => {
-      await supabase.from("user_goals").update({ completed_at: new Date().toISOString() }).eq("id", id);
+      await supabase.from("user_goals").update({ completed_at: new Date().toISOString(), archived_at: new Date().toISOString() }).eq("id", id);
       await qc.invalidateQueries({ queryKey: ["user_goals"] });
       setCompletingId(null);
     }, 900);
   };
 
-
   const deleteGoal = async (id: string) => {
-    await supabase.from("user_goals").delete().eq("id", id);
+    await supabase.from("user_goals").update({ archived_at: new Date().toISOString() }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
