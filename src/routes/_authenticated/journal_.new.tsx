@@ -621,3 +621,125 @@ function Field({
     </div>
   );
 }
+
+type ChartMarkerProps = {
+  imageUrl: string;
+  entry: string;
+  stopLoss: string;
+  takeProfit: string;
+  entryPct: number;
+  slPct: number;
+  tpPct: number;
+  onEntryChange: (v: string) => void;
+  onStopLossChange: (v: string) => void;
+  onTakeProfitChange: (v: string) => void;
+  onEntryPctChange: (v: number) => void;
+  onSlPctChange: (v: number) => void;
+  onTpPctChange: (v: number) => void;
+  onContinue: () => void;
+  onRetake: () => void;
+};
+
+function ChartMarker(props: ChartMarkerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef<null | "entry" | "sl" | "tp">(null);
+
+  const setterFor = (kind: "entry" | "sl" | "tp") =>
+    kind === "entry" ? props.onEntryPctChange : kind === "sl" ? props.onSlPctChange : props.onTpPctChange;
+
+  const updateFromClientY = (clientY: number) => {
+    const el = containerRef.current;
+    if (!el || !draggingRef.current) return;
+    const rect = el.getBoundingClientRect();
+    const pct = Math.max(2, Math.min(98, ((clientY - rect.top) / rect.height) * 100));
+    setterFor(draggingRef.current)(pct);
+  };
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => updateFromClientY(e.clientY);
+    const onUp = () => { draggingRef.current = null; };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, []);
+
+  const lines: Array<{ kind: "entry" | "sl" | "tp"; label: string; color: string; pct: number }> = [
+    { kind: "entry", label: "Entry", color: "#3b82f6", pct: props.entryPct },
+    { kind: "sl", label: "SL", color: "#ef4444", pct: props.slPct },
+    { kind: "tp", label: "TP", color: "#10b981", pct: props.tpPct },
+  ];
+
+  return (
+    <div className="mt-6 space-y-4">
+      <div
+        ref={containerRef}
+        className="relative aspect-video overflow-hidden rounded-3xl glass border border-border touch-none select-none"
+      >
+        <img src={props.imageUrl} alt="" className="h-full w-full object-cover" draggable={false} />
+        {lines.map((l) => (
+          <div
+            key={l.kind}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              draggingRef.current = l.kind;
+              updateFromClientY(e.clientY);
+            }}
+            className="absolute left-0 right-0 cursor-ns-resize"
+            style={{ top: `${l.pct}%`, transform: "translateY(-50%)" }}
+          >
+            <div className="h-[2px] w-full" style={{ background: l.color, boxShadow: `0 0 6px ${l.color}` }} />
+            <span
+              className="absolute left-2 -top-2.5 rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
+              style={{ background: l.color }}
+            >
+              {l.label}
+            </span>
+            <div
+              className="absolute right-2 -top-2 h-4 w-4 rounded-full border-2 border-white"
+              style={{ background: l.color }}
+            />
+          </div>
+        ))}
+      </div>
+
+      <p className="text-center text-xs text-muted-foreground">
+        Linien per Drag verschieben & Preise eintragen
+      </p>
+
+      <div className="space-y-2">
+        <MarkInput color="#3b82f6" label="Entry" value={props.entry} onChange={props.onEntryChange} />
+        <MarkInput color="#ef4444" label="Stop Loss" value={props.stopLoss} onChange={props.onStopLossChange} />
+        <MarkInput color="#10b981" label="Take Profit" value={props.takeProfit} onChange={props.onTakeProfitChange} />
+      </div>
+
+      <div className="grid grid-cols-[auto_1fr] gap-2">
+        <button onClick={props.onRetake} className="flex items-center justify-center gap-2 rounded-2xl glass px-4 py-4 text-sm font-semibold active:scale-[0.98]">
+          <RotateCcw className="h-4 w-4" />
+        </button>
+        <button onClick={props.onContinue} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98]">
+          <Sparkles className="h-4 w-4" /> Weiter
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function MarkInput({ color, label, value, onChange }: { color: string; label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-secondary px-3 py-2.5">
+      <span className="h-3 w-3 rounded-full" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
+      <span className="w-24 text-xs font-semibold text-muted-foreground">{label}</span>
+      <input
+        type="number"
+        inputMode="decimal"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="0.00"
+        className="flex-1 bg-transparent text-sm outline-none"
+      />
+    </div>
+  );
+}
