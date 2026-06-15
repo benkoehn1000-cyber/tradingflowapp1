@@ -93,13 +93,16 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
       p256dh,
       auth,
       timezone,
+      language: (localStorage.getItem("app.language") || (navigator.language || "en").slice(0, 2) || "en").toLowerCase(),
       daily_enabled: prefs.daily,
       weekly_enabled: prefs.weekly,
       goal_reminders_enabled: prefs.goalReminders ?? true,
+      news_alerts_enabled: true,
     },
     { onConflict: "endpoint" },
   );
   if (error) throw error;
+
 
   if (previousEndpoint && previousEndpoint !== endpoint) {
     await supabase.from("push_subscriptions").delete().eq("endpoint", previousEndpoint);
@@ -109,7 +112,7 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
   return reg;
 }
 
-export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean; goalReminders?: boolean }) {
+export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean; goalReminders?: boolean; newsAlerts?: boolean; language?: string }) {
   if (!isPushSupported()) return;
   try {
     const reg = await navigator.serviceWorker.getRegistration("/");
@@ -123,10 +126,13 @@ export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean
         ...(prefs.daily !== undefined ? { daily_enabled: prefs.daily } : {}),
         ...(prefs.weekly !== undefined ? { weekly_enabled: prefs.weekly } : {}),
         ...(prefs.goalReminders !== undefined ? { goal_reminders_enabled: prefs.goalReminders } : {}),
+        ...(prefs.newsAlerts !== undefined ? { news_alerts_enabled: prefs.newsAlerts } : {}),
+        ...(prefs.language !== undefined ? { language: prefs.language } : {}),
       })
       .eq("endpoint", sub.endpoint);
   } catch {}
 }
+
 
 
 export async function unsubscribePush() {

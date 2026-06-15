@@ -417,6 +417,24 @@ export type Database = {
         }
         Relationships: []
       }
+      news_event_push_log: {
+        Row: {
+          endpoint: string
+          event_id: string
+          sent_at: string
+        }
+        Insert: {
+          endpoint: string
+          event_id: string
+          sent_at?: string
+        }
+        Update: {
+          endpoint?: string
+          event_id?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_limit: number
@@ -500,9 +518,11 @@ export type Database = {
           endpoint: string
           goal_reminders_enabled: boolean
           id: string
+          language: string
           last_daily_at: string | null
           last_news_at: string | null
           last_weekly_at: string | null
+          news_alerts_enabled: boolean
           p256dh: string
           timezone: string
           updated_at: string
@@ -516,9 +536,11 @@ export type Database = {
           endpoint: string
           goal_reminders_enabled?: boolean
           id?: string
+          language?: string
           last_daily_at?: string | null
           last_news_at?: string | null
           last_weekly_at?: string | null
+          news_alerts_enabled?: boolean
           p256dh: string
           timezone?: string
           updated_at?: string
@@ -532,9 +554,11 @@ export type Database = {
           endpoint?: string
           goal_reminders_enabled?: boolean
           id?: string
+          language?: string
           last_daily_at?: string | null
           last_news_at?: string | null
           last_weekly_at?: string | null
+          news_alerts_enabled?: boolean
           p256dh?: string
           timezone?: string
           updated_at?: string
