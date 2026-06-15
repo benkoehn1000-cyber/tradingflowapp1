@@ -194,8 +194,34 @@ function dateKeyToCalendarDate(key: string): Date {
 
 function addDaysToDateKey(key: string, delta: number): string {
   const { year, month, day } = parseDateKey(key);
-  const shifted = new Date(Date.UTC(year, month - 1, day + delta));
-  return dateKeyFromParts(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate());
+  const monthLengths = [31, isLeapYear(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let nextYear = year;
+  let nextMonth = month;
+  let nextDay = day + delta;
+
+  while (nextDay > monthLengths[nextMonth - 1]) {
+    nextDay -= monthLengths[nextMonth - 1];
+    nextMonth += 1;
+    if (nextMonth > 12) {
+      nextMonth = 1;
+      nextYear += 1;
+    }
+  }
+
+  while (nextDay < 1) {
+    nextMonth -= 1;
+    if (nextMonth < 1) {
+      nextMonth = 12;
+      nextYear -= 1;
+    }
+    nextDay += monthLengths[nextMonth - 1];
+  }
+
+  return dateKeyFromParts(nextYear, nextMonth, nextDay);
+}
+
+function isLeapYear(year: number): boolean {
+  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }
 
 function eventDateKey(event: CalendarEvent): string | null {
