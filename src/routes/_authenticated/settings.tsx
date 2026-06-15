@@ -390,7 +390,6 @@ function SettingsPage() {
         {([
           { id: "account", label: t("settings.account") || "Account" },
           { id: "security", label: t("settings.security") || "Security" },
-          { id: "notifications", label: "Notifications" },
         ] as const).map((it) => (
           <button
             key={it.id}
@@ -626,131 +625,6 @@ function SettingsPage() {
       </section>
       )}
 
-      {/* Notifications */}
-      {tab === "notifications" && (
-      <section className="space-y-3">
-
-        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Notifications
-        </h2>
-        <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
-          <NotifRow
-            icon={<Bell className="h-4 w-4 text-primary" />}
-            title="New day & today's news"
-            description="Get notified when a new trading day starts with fresh news."
-            checked={notifs.newDay}
-            onChange={(v) => setNotif("newDay", v)}
-          />
-          <NotifRow
-            icon={<Bell className="h-4 w-4 text-primary" />}
-            title="New feed articles"
-            description="Notify me when new articles arrive in the news feed."
-            checked={notifs.feedNews}
-            onChange={(v) => setNotif("feedNews", v)}
-          />
-          <NotifRow
-            icon={<Bell className="h-4 w-4 text-primary" />}
-            title="High-impact events"
-            description="Alert me before high-impact economic events go live."
-            checked={notifs.highImpact}
-            onChange={(v) => setNotif("highImpact", v)}
-          />
-          <NotifRow
-            icon={<Bell className="h-4 w-4 text-primary" />}
-            title="Chat messages"
-            description="Notify me about new messages in chats I'm part of."
-            checked={notifs.chatMessages}
-            onChange={(v) => setNotif("chatMessages", v)}
-          />
-          <NotifRow
-            icon={<Bell className="h-4 w-4 text-primary" />}
-            title="Daily summary"
-            description="Push at your local midnight: yesterday's trades & P&L."
-            checked={notifs.dailySummary}
-            onChange={async (v) => {
-              setNotif("dailySummary", v);
-              try {
-                if (v) {
-                  await subscribeForPush({ daily: true, weekly: notifs.weeklySummary, goalReminders: notifs.goalReminders });
-                  toast.success("Daily summary enabled");
-                } else {
-                  await updatePushPrefs({ daily: false });
-                }
-              } catch (e) {
-                setNotif("dailySummary", !v);
-                toast.error(e instanceof Error ? e.message : "Could not enable");
-              }
-            }}
-          />
-          <NotifRow
-            icon={<Bell className="h-4 w-4 text-primary" />}
-            title="Weekly summary"
-            description="Push every Sunday at midnight: week's trades, win rate & P&L."
-            checked={notifs.weeklySummary}
-            onChange={async (v) => {
-              setNotif("weeklySummary", v);
-              try {
-                if (v) {
-                  await subscribeForPush({ daily: notifs.dailySummary, weekly: true, goalReminders: notifs.goalReminders });
-                  toast.success("Weekly summary enabled");
-                } else {
-                  await updatePushPrefs({ weekly: false });
-                }
-              } catch (e) {
-                setNotif("weeklySummary", !v);
-                toast.error(e instanceof Error ? e.message : "Could not enable");
-              }
-            }}
-          />
-          <NotifRow
-            icon={<Bell className="h-4 w-4 text-primary" />}
-            title="Goal deadline reminders"
-            description="Push when a goal has only its final 10% of time left (rounded up)."
-            checked={notifs.goalReminders}
-            onChange={async (v) => {
-              setNotif("goalReminders", v);
-              try {
-                if (v) {
-                  await subscribeForPush({
-                    daily: notifs.dailySummary,
-                    weekly: notifs.weeklySummary,
-                    goalReminders: true,
-                  });
-                  toast.success("Goal reminders enabled");
-                } else {
-                  await updatePushPrefs({ goalReminders: false });
-                }
-              } catch (e) {
-                setNotif("goalReminders", !v);
-                toast.error(e instanceof Error ? e.message : "Could not enable");
-              }
-            }}
-          />
-
-        </div>
-
-        <div className="rounded-2xl border border-border/40 bg-card/40 p-4">
-          {notifPermission === "granted" ? (
-            <p className="flex items-center gap-2 text-xs text-success">
-              <CheckCircle2 className="h-4 w-4" /> Device notifications are enabled.
-            </p>
-          ) : notifPermission === "unsupported" ? (
-            <p className="text-xs text-muted-foreground">
-              Device notifications aren't supported in this browser. On iOS, add the app to your Home Screen first, then enable notifications from there.
-            </p>
-          ) : (
-            <>
-              <p className="mb-3 text-xs text-muted-foreground">
-                Allow this device to show notifications. On iOS, add the app to your Home Screen first so notifications work like a native app.
-              </p>
-              <Button onClick={enableDeviceNotifications} className="w-full">
-                <Bell className="mr-2 h-4 w-4" /> Enable device notifications
-              </Button>
-            </>
-          )}
-        </div>
-      </section>
-      )}
 
       {/* Session */}
       {tab === "security" && (
