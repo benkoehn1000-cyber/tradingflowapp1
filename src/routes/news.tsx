@@ -728,7 +728,7 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    setSelectedKey(toKey(d));
+                    setSelectedKey(dateKeyFromLocalDate(d));
                     setPickerOpen(false);
                   }
                 }}
@@ -750,7 +750,7 @@ function NewsPage() {
         {selectedKey !== todayKey && (
           <button
             onClick={() => {
-              setSelectedKey(toKey(new Date()));
+              setSelectedKey(todayDateKey());
             }}
 
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
