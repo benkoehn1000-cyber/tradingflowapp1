@@ -701,7 +701,7 @@ function NewsPage() {
       {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
-        {selectedKey === todayKey && (
+        {selectedDay === todayDay && (
           <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
             Today
           </p>
@@ -719,7 +719,7 @@ function NewsPage() {
             <PopoverTrigger asChild>
               <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                {formatDateKey(selectedKey, {
+                {formatEpochDay(selectedDay, {
                   weekday: "short",
                   month: "short",
                   day: "numeric",
@@ -733,7 +733,7 @@ function NewsPage() {
                 selected={selectedDate}
                 onSelect={(d) => {
                   if (d) {
-                    setSelectedKey(dateKeyFromLocalDate(d));
+                    setSelectedDay(epochDayFromLocalDate(d));
                     setPickerOpen(false);
                   }
                 }}
@@ -752,10 +752,10 @@ function NewsPage() {
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        {selectedKey !== todayKey && (
+        {selectedDay !== todayDay && (
           <button
             onClick={() => {
-              setSelectedKey(todayDateKey());
+              setSelectedDay(todayEpochDay());
             }}
 
             className="mx-auto mt-2 block text-[11px] font-semibold uppercase tracking-wider text-primary"
@@ -796,7 +796,7 @@ function NewsPage() {
 
       {!isLoading && !error && (() => {
         const day = dayBucket;
-        const weekday = formatDateKey(selectedKey, { weekday: "long" });
+        const weekday = formatEpochDay(selectedDay, { weekday: "long" });
         const empty = day.items.length === 0 && day.holidays.length === 0;
         return (
           <section>
@@ -815,7 +815,7 @@ function NewsPage() {
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-                {selectedKey === todayKey ? "No news today." : "No scheduled events."}
+                {selectedDay === todayDay ? "No news today." : "No scheduled events."}
               </div>
             )}
           </section>
