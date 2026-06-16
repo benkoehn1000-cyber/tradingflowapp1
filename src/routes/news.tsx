@@ -753,7 +753,7 @@ function NewsPage() {
       {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
-        {selectedDay.key === todayKey && (
+        {selectedDay === todayKey && (
           <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
             Today
           </p>
@@ -776,25 +776,26 @@ function NewsPage() {
             <PopoverTrigger asChild>
               <button type="button" className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                {formatDateKeyShort(selectedDay.key)}
+                {formatDateKeyShort(selectedDay)}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="center">
               <Calendar
                 mode="single"
                 selected={selectedDate}
-                month={selectedDate}
+                month={pickerMonth}
                 defaultMonth={selectedDate}
+                onMonthChange={setPickerMonth}
                 onSelect={(date) => {
                   if (!date) return;
-                  const key = dateKeyFromLocalDate(date);
-                  setSelectedDay(calendarDayFromKey(key));
+                  const key = normalizeDateKey(dateKeyFromLocalDate(date));
+                  setSelectedDay(key);
                   setPickerOpen(false);
                 }}
                 onDayClick={(day) => {
                   if (!day) return;
-                  const key = dateKeyFromLocalDate(day);
-                  setSelectedDay(calendarDayFromKey(key));
+                  const key = normalizeDateKey(dateKeyFromLocalDate(day));
+                  setSelectedDay(key);
                   setPickerOpen(false);
                 }}
                 initialFocus
@@ -816,10 +817,10 @@ function NewsPage() {
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        {selectedDay.key !== todayKey && (
+        {selectedDay !== todayKey && (
           <button
             onClick={() => {
-              setSelectedDay(todayCalendarDay());
+              setSelectedDay(todayDateKey());
               void Promise.all([
                 queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] }),
                 queryClient.invalidateQueries({ queryKey: ["news-feed-cache"] }),
