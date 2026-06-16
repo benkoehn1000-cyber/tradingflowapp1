@@ -64,6 +64,8 @@ function readStoredCalendar(): { events: CalendarEvent[]; error: string | null; 
     const raw = localStorage.getItem("economicCalendarCache");
     if (!raw) return undefined;
     const parsed = JSON.parse(raw) as { events?: CalendarEvent[]; error?: string | null; fetchedAt?: string };
+    const fetchedAtMs = parsed.fetchedAt ? new Date(parsed.fetchedAt).getTime() : 0;
+    if (!Number.isFinite(fetchedAtMs) || Date.now() - fetchedAtMs > 30 * 60 * 1000) return undefined;
     return Array.isArray(parsed.events) && parsed.events.length > 0
       ? { events: parsed.events, error: parsed.error ?? null, fetchedAt: parsed.fetchedAt ?? new Date().toISOString() }
       : undefined;
@@ -168,8 +170,6 @@ const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "S
 const WEEKDAY_SHORT_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAY_LONG_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-type CalendarDay = { key: string; year: number; month: number; day: number };
-
 function dateKeyFromParts(year: number, month: number, day: number): string {
   return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
 }
@@ -188,13 +188,9 @@ function parseDateKey(key: string): { year: number; month: number; day: number }
   return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
 }
 
-function calendarDayFromKey(key: string): CalendarDay {
+function normalizeDateKey(key: string): string {
   const { year, month, day } = parseDateKey(key);
-  return { key: dateKeyFromParts(year, month, day), year, month, day };
-}
-
-function todayCalendarDay(): CalendarDay {
-  return calendarDayFromKey(todayDateKey());
+  return dateKeyFromParts(year, month, day);
 }
 
 function dateKeyToCalendarDate(key: string): Date {
@@ -235,11 +231,13 @@ function isLeapYear(year: number): boolean {
 }
 
 function eventDateKey(event: CalendarEvent): string | null {
+  const sourceDateKey = /^(\d{4}-\d{2}-\d{2})T/.exec(event.id)?.[1];
+  if (sourceDateKey) return sourceDateKey;
+
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{3})?Z$/.exec(event.date);
-  if (!match) return null;
-  const instant = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6]));
-  if (!Number.isFinite(instant.getTime())) return null;
-  return dateKeyFromLocalDate(instant);
+  if (match) return dateKeyFromParts(+match[1], +match[2], +match[3]);
+
+  return null;
 }
 
 function weekdayIndexFromDateKey(key: string): number {
@@ -319,12 +317,17 @@ function NewsPage() {
     });
   }
 
-  const [selectedDay, setSelectedDay] = useState<CalendarDay>(todayCalendarDay);
+  const [selectedDay, setSelectedDay] = useState<string>(todayDateKey);
   const selectedDate = useMemo(() => {
-    return dateKeyToCalendarDate(selectedDay.key);
-  }, [selectedDay.key]);
+    return dateKeyToCalendarDate(selectedDay);
+  }, [selectedDay]);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerMonth, setPickerMonth] = useState<Date>(selectedDate);
   const [activeTab, setActiveTab] = useState<"calendar" | "feed">("calendar");
+
+  useEffect(() => {
+    if (pickerOpen) setPickerMonth(selectedDate);
+  }, [pickerOpen, selectedDate]);
 
   const feedQ = useQuery({ ...feedQueryOptions, initialData: readStoredFeed });
 
@@ -477,21 +480,20 @@ function NewsPage() {
   type DayBucket = { key: string; holidays: CalendarEvent[]; items: CalendarEvent[] };
 
   const dayBucket: DayBucket = useMemo(() => {
-    const bucket: DayBucket = { key: selectedDay.key, holidays: [], items: [] };
+    const bucket: DayBucket = { key: selectedDay, holidays: [], items: [] };
     filtered.forEach((e) => {
       const key = eventDateKey(e);
-      if (key !== selectedDay.key) return;
+      if (key !== selectedDay) return;
       if (e.impact === "Holiday") bucket.holidays.push(e);
       else bucket.items.push(e);
     });
     return bucket;
-  }, [filtered, selectedDay.key]);
+  }, [filtered, selectedDay]);
 
-  const todayDay = todayCalendarDay();
-  const todayKey = todayDay.key;
+  const todayKey = todayDateKey();
 
   function shiftDay(delta: number) {
-    setSelectedDay((current) => calendarDayFromKey(addDaysToDateKey(current.key, delta)));
+    setSelectedDay((current) => addDaysToDateKey(current, delta));
   }
 
 
@@ -751,7 +753,7 @@ function NewsPage() {
       {activeTab === "calendar" && (<>
       {/* Day navigator */}
       <div className="mb-5">
-        {selectedDay.key === todayKey && (
+        {selectedDay === todayKey && (
           <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-success">
             Today
           </p>
@@ -774,25 +776,26 @@ function NewsPage() {
             <PopoverTrigger asChild>
               <button type="button" className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                {formatDateKeyShort(selectedDay.key)}
+                {formatDateKeyShort(selectedDay)}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="center">
               <Calendar
                 mode="single"
                 selected={selectedDate}
-                month={selectedDate}
+                month={pickerMonth}
                 defaultMonth={selectedDate}
+                onMonthChange={setPickerMonth}
                 onSelect={(date) => {
                   if (!date) return;
-                  const key = dateKeyFromLocalDate(date);
-                  setSelectedDay(calendarDayFromKey(key));
+                  const key = normalizeDateKey(dateKeyFromLocalDate(date));
+                  setSelectedDay(key);
                   setPickerOpen(false);
                 }}
                 onDayClick={(day) => {
                   if (!day) return;
-                  const key = dateKeyFromLocalDate(day);
-                  setSelectedDay(calendarDayFromKey(key));
+                  const key = normalizeDateKey(dateKeyFromLocalDate(day));
+                  setSelectedDay(key);
                   setPickerOpen(false);
                 }}
                 initialFocus
@@ -814,10 +817,10 @@ function NewsPage() {
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        {selectedDay.key !== todayKey && (
+        {selectedDay !== todayKey && (
           <button
             onClick={() => {
-              setSelectedDay(todayCalendarDay());
+              setSelectedDay(todayDateKey());
               void Promise.all([
                 queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] }),
                 queryClient.invalidateQueries({ queryKey: ["news-feed-cache"] }),
@@ -862,7 +865,7 @@ function NewsPage() {
 
       {!isLoading && !error && (() => {
         const day = dayBucket;
-        const weekday = formatDateKeyLongWeekday(selectedDay.key);
+        const weekday = formatDateKeyLongWeekday(selectedDay);
         const empty = day.items.length === 0 && day.holidays.length === 0;
         return (
           <section>
@@ -881,7 +884,7 @@ function NewsPage() {
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-                {selectedDay.key === todayKey ? "No news today." : "No scheduled events."}
+                {selectedDay === todayKey ? "No news today." : "No scheduled events."}
               </div>
             )}
           </section>
@@ -938,8 +941,11 @@ function impactBorderClass(impact: string): string {
   return "border-border/40";
 }
 
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+function formatEventTime(event: CalendarEvent): string {
+  const sourceTime = /^\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})/.exec(event.id);
+  if (sourceTime) return `${sourceTime[1]}:${sourceTime[2]}`;
+
+  return new Date(event.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 function EventItem({ e }: { e: CalendarEvent }) {
@@ -948,7 +954,7 @@ function EventItem({ e }: { e: CalendarEvent }) {
     <div className={`rounded-2xl border ${impactBorderClass(e.impact)} bg-card/40 backdrop-blur-xl px-4 py-3`}>
       <div className="flex items-start gap-3">
         <div className="w-14 shrink-0">
-          <p className="text-[11px] font-semibold tabular-nums text-foreground">{formatTime(e.date)}</p>
+          <p className="text-[11px] font-semibold tabular-nums text-foreground">{formatEventTime(e)}</p>
         </div>
         <div className="w-10 shrink-0">
           <span className="text-[11px] font-bold text-muted-foreground">{e.country}</span>
