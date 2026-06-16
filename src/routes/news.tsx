@@ -179,7 +179,8 @@ function dateKeyFromLocalDate(date: Date): string {
 }
 
 function todayDateKey(): string {
-  return dateKeyFromLocalDate(new Date());
+  const now = new Date();
+  return dateKeyFromParts(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
 }
 
 function parseDateKey(key: string): { year: number; month: number; day: number } {
