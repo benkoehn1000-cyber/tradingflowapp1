@@ -232,13 +232,23 @@ function OnboardingPage() {
 
       const { error: gErr } = await supabase
         .from("goals")
-        .update({
+        .upsert({
+          user_id: uid,
           custom_goal_text: goalText.trim(),
           custom_goal_days: goalDays,
           custom_goal_started_at: new Date().toISOString(),
-        })
-        .eq("user_id", uid);
+        }, { onConflict: "user_id" });
       if (gErr) throw gErr;
+
+      // Also surface the onboarding goal as a regular goal card on the Goals page
+      const { error: ugErr } = await supabase
+        .from("user_goals")
+        .insert({
+          user_id: uid,
+          title: goalText.trim(),
+          target_days: goalDays,
+        });
+      if (ugErr) console.warn("user_goals insert failed", ugErr);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");
     }
