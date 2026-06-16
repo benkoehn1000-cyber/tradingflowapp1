@@ -456,14 +456,19 @@ function NewTradePage() {
       )}
 
       {stage === "capture" && (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button onClick={() => cameraInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
-            <Camera className="h-4 w-4" /> Take photo
+        <>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button onClick={() => cameraInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
+              <Camera className="h-4 w-4" /> Take photo
+            </button>
+            <button onClick={() => galleryInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
+              <ImageIcon className="h-4 w-4" /> From gallery
+            </button>
+          </div>
+          <button onClick={continueWithoutData} className="mt-2 w-full rounded-2xl border border-border bg-transparent py-3 text-sm font-semibold text-muted-foreground active:scale-[0.98]">
+            Continue without a picture
           </button>
-          <button onClick={() => galleryInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
-            <ImageIcon className="h-4 w-4" /> From gallery
-          </button>
-        </div>
+        </>
       )}
 
       <Dialog open={stage === "no_data"} onOpenChange={(open) => { if (!open) reset(); }}>
