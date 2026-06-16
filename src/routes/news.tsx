@@ -941,8 +941,11 @@ function impactBorderClass(impact: string): string {
   return "border-border/40";
 }
 
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+function formatEventTime(event: CalendarEvent): string {
+  const sourceTime = /^\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})/.exec(event.id);
+  if (sourceTime) return `${sourceTime[1]}:${sourceTime[2]}`;
+
+  return new Date(event.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 function EventItem({ e }: { e: CalendarEvent }) {
@@ -951,7 +954,7 @@ function EventItem({ e }: { e: CalendarEvent }) {
     <div className={`rounded-2xl border ${impactBorderClass(e.impact)} bg-card/40 backdrop-blur-xl px-4 py-3`}>
       <div className="flex items-start gap-3">
         <div className="w-14 shrink-0">
-          <p className="text-[11px] font-semibold tabular-nums text-foreground">{formatTime(e.date)}</p>
+          <p className="text-[11px] font-semibold tabular-nums text-foreground">{formatEventTime(e)}</p>
         </div>
         <div className="w-10 shrink-0">
           <span className="text-[11px] font-bold text-muted-foreground">{e.country}</span>
