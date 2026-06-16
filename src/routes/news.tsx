@@ -64,6 +64,8 @@ function readStoredCalendar(): { events: CalendarEvent[]; error: string | null; 
     const raw = localStorage.getItem("economicCalendarCache");
     if (!raw) return undefined;
     const parsed = JSON.parse(raw) as { events?: CalendarEvent[]; error?: string | null; fetchedAt?: string };
+    const fetchedAtMs = parsed.fetchedAt ? new Date(parsed.fetchedAt).getTime() : 0;
+    if (!Number.isFinite(fetchedAtMs) || Date.now() - fetchedAtMs > 30 * 60 * 1000) return undefined;
     return Array.isArray(parsed.events) && parsed.events.length > 0
       ? { events: parsed.events, error: parsed.error ?? null, fetchedAt: parsed.fetchedAt ?? new Date().toISOString() }
       : undefined;
@@ -168,8 +170,6 @@ const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "S
 const WEEKDAY_SHORT_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAY_LONG_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-type CalendarDay = { key: string; year: number; month: number; day: number };
-
 function dateKeyFromParts(year: number, month: number, day: number): string {
   return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
 }
@@ -188,13 +188,9 @@ function parseDateKey(key: string): { year: number; month: number; day: number }
   return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
 }
 
-function calendarDayFromKey(key: string): CalendarDay {
+function normalizeDateKey(key: string): string {
   const { year, month, day } = parseDateKey(key);
-  return { key: dateKeyFromParts(year, month, day), year, month, day };
-}
-
-function todayCalendarDay(): CalendarDay {
-  return calendarDayFromKey(todayDateKey());
+  return dateKeyFromParts(year, month, day);
 }
 
 function dateKeyToCalendarDate(key: string): Date {
