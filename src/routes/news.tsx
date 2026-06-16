@@ -782,18 +782,12 @@ function NewsPage() {
                 mode="single"
                 selected={selectedDate}
                   onDayClick={(_, __, event) => {
-                    const key = (event.currentTarget as HTMLElement).dataset.dayKey;
+                    const key = (event.target as HTMLElement).closest<HTMLElement>("[data-day-key]")?.dataset.dayKey;
                     if (key) {
                       setSelectedDay(calendarDayFromKey(key));
                       setPickerOpen(false);
                     }
                   }}
-                onSelect={(d) => {
-                  if (d) {
-                    setSelectedDay(calendarDayFromKey(dateKeyFromLocalDate(d)));
-                    setPickerOpen(false);
-                  }
-                }}
 
                 initialFocus
                 className={cn("p-3 pointer-events-auto")}
