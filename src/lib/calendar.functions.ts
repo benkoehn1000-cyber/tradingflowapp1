@@ -171,9 +171,9 @@ export async function fetchEconomicCalendarData(): Promise<{
       if (score(e) > score(existing)) byId.set(e.id, e);
     }
 
-    // Window: -7 days .. +14 days
+    // Window: -14 days .. +14 days
     const now = Date.now();
-    const PAST = 7 * 24 * 60 * 60 * 1000;
+    const PAST = 14 * 24 * 60 * 60 * 1000;
     const FUTURE = 14 * 24 * 60 * 60 * 1000;
     const events = Array.from(byId.values())
       .filter((e) => {

@@ -493,8 +493,18 @@ function NewsPage() {
 
   const todayKey = todayDateKey();
 
+  function selectDayKey(key: string) {
+    const nextKey = normalizeDateKey(key);
+    setSelectedDay(nextKey);
+    setPickerMonth(dateKeyToCalendarDate(nextKey));
+  }
+
   function shiftDay(delta: number) {
-    setSelectedDay((current) => addDaysToDateKey(current, delta));
+    setSelectedDay((current) => {
+      const nextKey = addDaysToDateKey(current, delta);
+      setPickerMonth(dateKeyToCalendarDate(nextKey));
+      return nextKey;
+    });
   }
 
 
@@ -790,13 +800,13 @@ function NewsPage() {
                 onSelect={(date) => {
                   if (!date) return;
                   const key = normalizeDateKey(dateKeyFromLocalDate(date));
-                  setSelectedDay(key);
+                  selectDayKey(key);
                   setPickerOpen(false);
                 }}
                 onDayClick={(day) => {
                   if (!day) return;
                   const key = normalizeDateKey(dateKeyFromLocalDate(day));
-                  setSelectedDay(key);
+                  selectDayKey(key);
                   setPickerOpen(false);
                 }}
                 initialFocus
@@ -821,7 +831,7 @@ function NewsPage() {
         {selectedDay !== todayKey && (
           <button
             onClick={() => {
-              setSelectedDay(todayDateKey());
+              selectDayKey(todayDateKey());
               void Promise.all([
                 queryClient.invalidateQueries({ queryKey: ["economic-calendar-cache"] }),
                 queryClient.invalidateQueries({ queryKey: ["news-feed-cache"] }),
