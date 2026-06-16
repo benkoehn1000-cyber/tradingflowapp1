@@ -231,11 +231,13 @@ function isLeapYear(year: number): boolean {
 }
 
 function eventDateKey(event: CalendarEvent): string | null {
+  const sourceDateKey = /^(\d{4}-\d{2}-\d{2})T/.exec(event.id)?.[1];
+  if (sourceDateKey) return sourceDateKey;
+
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{3})?Z$/.exec(event.date);
-  if (!match) return null;
-  const instant = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6]));
-  if (!Number.isFinite(instant.getTime())) return null;
-  return dateKeyFromLocalDate(instant);
+  if (match) return dateKeyFromParts(+match[1], +match[2], +match[3]);
+
+  return null;
 }
 
 function weekdayIndexFromDateKey(key: string): number {
