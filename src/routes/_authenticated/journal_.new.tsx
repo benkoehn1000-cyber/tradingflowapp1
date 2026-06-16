@@ -584,7 +584,18 @@ function NewTradePage() {
                   {(["win", "loss", "breakeven"] as const).map((o) => (
                     <button
                       key={o}
-                      onClick={() => setOutcome(o)}
+                      onClick={() => {
+                        setOutcome(o);
+                        const n = Number(pnl);
+                        if (o === "breakeven") {
+                          setPnl("0");
+                        } else if (o === "loss") {
+                          if (!pnl.trim() || Number.isNaN(n)) setPnl("-");
+                          else if (n > 0) setPnl(String(-n));
+                        } else if (o === "win") {
+                          if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
+                        }
+                      }}
                       className={`rounded-xl py-2.5 text-xs font-semibold capitalize transition-all ${
                         outcome === o
                           ? o === "win"
