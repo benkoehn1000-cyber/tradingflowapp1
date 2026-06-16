@@ -865,7 +865,7 @@ function NewsPage() {
 
       {!isLoading && !error && (() => {
         const day = dayBucket;
-        const weekday = formatDateKeyLongWeekday(selectedDay.key);
+        const weekday = formatDateKeyLongWeekday(selectedDay);
         const empty = day.items.length === 0 && day.holidays.length === 0;
         return (
           <section>
@@ -884,7 +884,7 @@ function NewsPage() {
 
             {empty && (
               <div className="rounded-3xl border border-dashed border-white/5 bg-muted/10 px-4 py-8 text-center text-[12px] text-muted-foreground">
-                {selectedDay.key === todayKey ? "No news today." : "No scheduled events."}
+                {selectedDay === todayKey ? "No news today." : "No scheduled events."}
               </div>
             )}
           </section>
