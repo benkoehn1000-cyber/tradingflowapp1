@@ -772,7 +772,7 @@ function NewsPage() {
 
           <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
             <PopoverTrigger asChild>
-              <button className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
+              <button type="button" className="flex items-center gap-2 px-3 py-1 text-sm font-bold tracking-tight">
                 <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
                 {formatDateKeyShort(selectedDay.key)}
               </button>
@@ -781,12 +781,13 @@ function NewsPage() {
               <Calendar
                 mode="single"
                 selected={selectedDate}
-                onSelect={(d) => {
-                  if (d) {
-                    setSelectedDay(calendarDayFromKey(dateKeyFromLocalDate(d)));
-                    setPickerOpen(false);
-                  }
-                }}
+                  onDayClick={(_, __, event) => {
+                    const key = (event.target as HTMLElement).closest<HTMLElement>("[data-day-key]")?.dataset.dayKey;
+                    if (key) {
+                      setSelectedDay(calendarDayFromKey(key));
+                      setPickerOpen(false);
+                    }
+                  }}
 
                 initialFocus
                 className={cn("p-3 pointer-events-auto")}
