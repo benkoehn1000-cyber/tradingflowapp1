@@ -66,7 +66,6 @@ function IndexRedirect() {
     <main className="flex min-h-screen items-center justify-center px-6">
       <div className="flex flex-col items-center gap-4 text-center">
         <Loader2 className="h-7 w-7 animate-spin text-primary" />
-        <h1 className="text-xl font-bold">Trading Flow</h1>
       </div>
     </main>
   );
