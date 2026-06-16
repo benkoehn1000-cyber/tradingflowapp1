@@ -164,10 +164,11 @@ function padDatePart(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAY_SHORT_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAY_LONG_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+type CalendarDay = { key: string; year: number; month: number; day: number };
 
 function dateKeyFromParts(year: number, month: number, day: number): string {
   return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
@@ -185,6 +186,15 @@ function parseDateKey(key: string): { year: number; month: number; day: number }
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
   if (!match) return { year: 1970, month: 1, day: 1 };
   return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+}
+
+function calendarDayFromKey(key: string): CalendarDay {
+  const { year, month, day } = parseDateKey(key);
+  return { key: dateKeyFromParts(year, month, day), year, month, day };
+}
+
+function todayCalendarDay(): CalendarDay {
+  return calendarDayFromKey(todayDateKey());
 }
 
 function dateKeyToCalendarDate(key: string): Date {
