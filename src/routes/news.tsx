@@ -232,13 +232,18 @@ function isLeapYear(year: number): boolean {
 }
 
 function eventDateKey(event: CalendarEvent): string | null {
-  const sourceDateKey = /^(\d{4}-\d{2}-\d{2})T/.exec(event.id)?.[1];
-  if (sourceDateKey) return sourceDateKey;
-
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{3})?Z$/.exec(event.date);
-  if (match) return dateKeyFromParts(+match[1], +match[2], +match[3]);
-
-  return null;
+  // Bucket by the user's LOCAL calendar day, not UTC. Forex Factory publishes
+  // event timestamps in US Eastern time; converting to UTC and slicing the
+  // date can drop holidays onto the wrong weekday for users in other zones.
+  const t = new Date(event.date).getTime();
+  if (!Number.isFinite(t)) return null;
+  // "en-CA" formats as YYYY-MM-DD which matches our dateKey shape.
+  try {
+    return new Date(t).toLocaleDateString("en-CA");
+  } catch {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T/.exec(event.date);
+    return match ? dateKeyFromParts(+match[1], +match[2], +match[3]) : null;
+  }
 }
 
 function weekdayIndexFromDateKey(key: string): number {

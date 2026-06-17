@@ -119,6 +119,24 @@ async function uploadTradeChart(file: File, userId: string) {
   return signed.signedUrl;
 }
 
+function signedPnl(n: number, outcome: "win" | "loss" | "breakeven" | null): number {
+  if (!Number.isFinite(n)) return 0;
+  if (outcome === "loss") return -Math.abs(n);
+  if (outcome === "win") return Math.abs(n);
+  if (outcome === "breakeven") return 0;
+  return n;
+}
+
+function applyOutcomeSign(input: string, outcome: "win" | "loss" | "breakeven" | null): string {
+  if (outcome === "breakeven") return "0";
+  if (input === "" || input === "-") return input;
+  const n = Number(input);
+  if (Number.isNaN(n)) return input;
+  if (outcome === "loss") return n > 0 ? `-${input.replace(/^-/, "")}` : input;
+  if (outcome === "win") return n < 0 ? input.replace(/^-/, "") : input;
+  return input;
+}
+
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
@@ -352,7 +370,7 @@ function NewTradePage() {
         mood,
         outcome,
         rr: rr ? Number(rr) : null,
-        pnl: Number(pnl),
+        pnl: signedPnl(Number(pnl), outcome),
         image_url: imageUrl,
         asset: asset || null,
         direction,
@@ -583,7 +601,7 @@ function NewTradePage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <Field label="P&L" value={pnl} onChange={setPnl} type="number" placeholder="e.g. 125" />
+                <Field label="P&L" value={pnl} onChange={(v) => setPnl(applyOutcomeSign(v, outcome))} type="number" placeholder="e.g. 125" />
                 <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
               </div>
 
