@@ -601,7 +601,7 @@ function NewTradePage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <Field label="P&L" value={pnl} onChange={setPnl} type="number" placeholder="e.g. 125" />
+                <Field label="P&L" value={pnl} onChange={(v) => setPnl(applyOutcomeSign(v, outcome))} type="number" placeholder="e.g. 125" />
                 <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
               </div>
 
