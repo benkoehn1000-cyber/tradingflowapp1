@@ -960,66 +960,151 @@ function formatEventTime(event: CalendarEvent): string {
 }
 
 function EventItem({ e }: { e: CalendarEvent }) {
+  const [open, setOpen] = useState(false);
   const live = liveUrlFor(e.title);
+  const time = formatEventTime(e);
+  const dateLong = (() => {
+    const k = eventDateKey(e);
+    return k ? formatDateKeyShort(k) : "";
+  })();
   return (
-    <div className={`rounded-2xl border ${impactBorderClass(e.impact)} bg-card/40 backdrop-blur-xl px-4 py-3`}>
-      <div className="flex items-start gap-3">
-        <div className="w-14 shrink-0">
-          <p className="text-[11px] font-semibold tabular-nums text-foreground">{formatEventTime(e)}</p>
-        </div>
-        <div className="w-10 shrink-0">
-          <span className="text-[11px] font-bold text-muted-foreground">{e.country}</span>
-        </div>
-        <div className="shrink-0 pt-1">
-          <ImpactDot impact={e.impact} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium leading-snug text-foreground">{e.title}</p>
-          {live && (
-            <a
-              href={live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-destructive/15 px-2 py-0.5 text-[10px] font-semibold text-destructive transition-colors hover:bg-destructive/25"
-            >
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-destructive" />
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`w-full text-left rounded-2xl border ${impactBorderClass(e.impact)} bg-card/40 backdrop-blur-xl px-4 py-3 transition-colors hover:bg-card/60`}
+      >
+        <div className="flex items-start gap-3">
+          <div className="w-14 shrink-0">
+            <p className="text-[11px] font-semibold tabular-nums text-foreground">{time}</p>
+          </div>
+          <div className="w-10 shrink-0">
+            <span className="text-[11px] font-bold text-muted-foreground">{e.country}</span>
+          </div>
+          <div className="shrink-0 pt-1">
+            <ImpactDot impact={e.impact} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-medium leading-snug text-foreground">{e.title}</p>
+            {live && (
+              <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-destructive/15 px-2 py-0.5 text-[10px] font-semibold text-destructive">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-destructive" />
+                </span>
+                LIVE
+                <Youtube className="h-2.5 w-2.5" />
               </span>
-              LIVE
-              <Youtube className="h-2.5 w-2.5" />
-              Watch
-              <ExternalLink className="h-2.5 w-2.5" />
-            </a>
-          )}
+            )}
+            {(e.actual || e.forecast || e.previous) && (
+              <div className="mt-1.5 flex flex-wrap gap-3 text-[10px] tabular-nums">
+                {e.actual && (
+                  <span>
+                    <span className="text-muted-foreground">Actual </span>
+                    <span className="font-semibold text-success">{e.actual}</span>
+                  </span>
+                )}
+                {e.forecast && (
+                  <span>
+                    <span className="text-muted-foreground">Forecast </span>
+                    <span className="font-semibold text-foreground">{e.forecast}</span>
+                  </span>
+                )}
+                {e.previous && (
+                  <span>
+                    <span className="text-muted-foreground">Previous </span>
+                    <span className="font-semibold text-muted-foreground">{e.previous}</span>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </button>
+
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-3xl">
+          <SheetHeader>
+            <SheetTitle className="text-left text-base leading-snug">{e.title}</SheetTitle>
+          </SheetHeader>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+            <span className="font-semibold text-foreground">{e.country}</span>
+            <span>· {dateLong}</span>
+            <span>· {time}</span>
+            <span className="ml-1 inline-flex items-center gap-1">
+              <ImpactDot impact={e.impact} />
+              <span>{e.impact}</span>
+            </span>
+            {live && (
+              <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-0.5 text-[10px] font-semibold text-destructive">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />
+                LIVE
+              </span>
+            )}
+          </div>
+
           {(e.actual || e.forecast || e.previous) && (
-            <div className="mt-1.5 flex flex-wrap gap-3 text-[10px] tabular-nums">
-              {e.actual && (
-                <span>
-                  <span className="text-muted-foreground">Actual </span>
-                  <span className="font-semibold text-success">{e.actual}</span>
-                </span>
-              )}
-              {e.forecast && (
-                <span>
-                  <span className="text-muted-foreground">Forecast </span>
-                  <span className="font-semibold text-foreground">{e.forecast}</span>
-                </span>
-              )}
-              {e.previous && (
-                <span>
-                  <span className="text-muted-foreground">Previous </span>
-                  <span className="font-semibold text-muted-foreground">{e.previous}</span>
-                </span>
-              )}
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <div className="rounded-xl bg-muted/30 px-3 py-2">
+                <p className="text-[10px] text-muted-foreground">Actual</p>
+                <p className="text-sm font-semibold text-success">{e.actual || "—"}</p>
+              </div>
+              <div className="rounded-xl bg-muted/30 px-3 py-2">
+                <p className="text-[10px] text-muted-foreground">Forecast</p>
+                <p className="text-sm font-semibold text-foreground">{e.forecast || "—"}</p>
+              </div>
+              <div className="rounded-xl bg-muted/30 px-3 py-2">
+                <p className="text-[10px] text-muted-foreground">Previous</p>
+                <p className="text-sm font-semibold text-muted-foreground">{e.previous || "—"}</p>
+              </div>
             </div>
           )}
 
-        </div>
-      </div>
-    </div>
+          <p className="mt-4 text-[12px] leading-relaxed text-muted-foreground">
+            {eventDescription(e)}
+          </p>
+
+          <div className="mt-4 flex flex-col gap-2">
+            {live && (
+              <a
+                href={live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-destructive/15 px-4 py-3 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/25"
+              >
+                <Youtube className="h-4 w-4" />
+                Watch livestream
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+            <a
+              href={`https://www.forexfactory.com/calendar?search=${encodeURIComponent(e.title)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              More info
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
+
+function eventDescription(e: CalendarEvent): string {
+  const parts: string[] = [];
+  if (e.impact === "High") parts.push("High-impact event — expect elevated volatility around the release.");
+  else if (e.impact === "Medium") parts.push("Medium-impact event — may cause short-term moves in related instruments.");
+  else if (e.impact === "Low") parts.push("Low-impact event — usually limited market reaction.");
+  if (/Speaks|Press Conf|Testifies|Rate Statement|Monetary Policy Statement/i.test(e.title)) {
+    parts.push("Central bank speaker / statement — tap \"Watch livestream\" to follow live.");
+  }
+  if (e.country) parts.push(`Affects ${e.country} and related pairs.`);
+  return parts.join(" ");
+}
+
 
 function FeedView({
   q,
