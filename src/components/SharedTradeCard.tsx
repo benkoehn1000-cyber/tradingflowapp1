@@ -173,9 +173,9 @@ export function SharedTradeCard({
 
 
       {/* Main content */}
-      <div style={{ position: "relative", padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
-        {/* Asset + direction */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+      <div style={{ position: "relative", zIndex: 1, padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        {/* Asset + direction — above chart */}
+        <div style={{ position: "relative", zIndex: 3, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5 }}>{asset ?? "Trade"}</span>
           {direction && (
             <span
@@ -195,6 +195,7 @@ export function SharedTradeCard({
             </span>
           )}
         </div>
+
 
         {/* PnL */}
         {numericPnl != null && (
