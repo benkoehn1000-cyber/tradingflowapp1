@@ -147,10 +147,11 @@ export function SharedTradeCard({
 
 
 
-      {/* Top bar — site name left, @username right */}
+      {/* Top bar — logo + site name left, @username right */}
       <div
         style={{
           position: "relative",
+          zIndex: 3,
           padding: "14px 18px 0",
           display: "flex",
           alignItems: "center",
@@ -159,6 +160,11 @@ export function SharedTradeCard({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+          <img
+            src={logoSrc}
+            alt=""
+            style={{ width: 22, height: 22, objectFit: "contain", flexShrink: 0 }}
+          />
           <span style={{ fontSize: 15, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
             Trading
             <span style={{ marginLeft: 4, color: "#5eead4", textShadow: "0 0 6px rgba(94,234,212,0.35)" }}>
