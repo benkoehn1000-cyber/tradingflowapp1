@@ -254,7 +254,6 @@ export function SharedTradeCard({
               pointerEvents: "none",
               overflow: "hidden",
               borderRadius: 18,
-              opacity: 0.64,
             }}
           >
             <div
@@ -267,6 +266,8 @@ export function SharedTradeCard({
                 backgroundPosition: "center",
                 width: "100%",
                 height: "100%",
+                maskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
+                WebkitMaskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
               }}
             />
             <div
@@ -275,7 +276,8 @@ export function SharedTradeCard({
                 position: "absolute",
                 inset: 0,
                 background:
-                  "linear-gradient(90deg, #050505 0%, rgba(5,5,5,0.18) 34%, transparent 62%), linear-gradient(180deg, #050505 0%, rgba(5,5,5,0.08) 28%, transparent 58%), radial-gradient(ellipse at 48% 55%, transparent 45%, rgba(5,5,5,0.7) 86%, #050505 100%)",
+                  "linear-gradient(90deg, rgba(5,5,5,0.92) 0%, transparent 28%), linear-gradient(180deg, rgba(5,5,5,0.85) 0%, transparent 18%)",
+                pointerEvents: "none",
               }}
             />
           </div>
