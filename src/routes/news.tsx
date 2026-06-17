@@ -1030,6 +1030,8 @@ function FeedView({
   sources: Set<string>;
   keyword: string;
 }) {
+  const [selected, setSelected] = useState<NewsTweet | null>(null);
+
   if (q.isLoading) {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">
@@ -1058,16 +1060,82 @@ function FeedView({
     );
   }
   return (
-    <div className="space-y-2.5">
-      {items.map((t) => (
-        <TweetCard key={t.id} t={t} />
-      ))}
-    </div>
+    <>
+      <div className="space-y-2.5">
+        {items.map((t) => (
+          <TweetCard key={t.id} t={t} onOpen={() => setSelected(t)} />
+        ))}
+      </div>
+      <TweetDetailSheet item={selected} onClose={() => setSelected(null)} />
+    </>
   );
 }
 
-
-
+function TweetDetailSheet({ item, onClose }: { item: NewsTweet | null; onClose: () => void }) {
+  const live = item ? liveUrlFor(item.title) : null;
+  const isLive = !!item && /\b(live|livestream|live stream|press conf|speaks|testifies)\b/i.test(item.title);
+  return (
+    <Sheet open={!!item} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-3xl">
+        {item && (
+          <>
+            <SheetHeader>
+              <SheetTitle className="text-left text-base leading-snug">{item.title}</SheetTitle>
+            </SheetHeader>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="font-semibold text-foreground">{item.author}</span>
+              <span>· {item.source}</span>
+              <span>· {timeAgo(item.pubDate)}</span>
+              {isLive && (
+                <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold text-red-500">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
+                  LIVE
+                </span>
+              )}
+            </div>
+            {item.image && (
+              <img
+                src={item.image}
+                alt=""
+                className="mt-3 w-full rounded-xl object-cover"
+                onError={(e) => { e.currentTarget.style.display = "none"; }}
+              />
+            )}
+            {item.summary && (
+              <p className="mt-3 text-[13px] leading-relaxed text-foreground/90 whitespace-pre-line">
+                {item.summary}
+              </p>
+            )}
+            <div className="mt-4 flex flex-col gap-2">
+              {live && (
+                <a
+                  href={live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-500/15 px-4 py-3 text-sm font-semibold text-red-500 transition-colors hover:bg-red-500/25"
+                >
+                  <Youtube className="h-4 w-4" />
+                  Watch livestream
+                </a>
+              )}
+              {item.link && (
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  Open full article
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
 
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -1080,14 +1148,14 @@ function timeAgo(iso: string): string {
   return `${d}d`;
 }
 
-function TweetCard({ t }: { t: NewsTweet }) {
+function TweetCard({ t, onOpen }: { t: NewsTweet; onOpen: () => void }) {
   const initial = (t.author || t.source).charAt(0).toUpperCase();
+  const isLive = /\b(live|livestream|live stream|press conf|speaks|testifies)\b/i.test(t.title);
   return (
-    <a
-      href={t.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block overflow-hidden rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl transition-colors hover:bg-card/60"
+    <button
+      type="button"
+      onClick={onOpen}
+      className="block w-full text-left overflow-hidden rounded-2xl border border-border/40 bg-card/40 backdrop-blur-xl transition-colors hover:bg-card/60"
     >
       <div className="flex items-stretch gap-3">
         {t.image ? (
@@ -1115,17 +1183,24 @@ function TweetCard({ t }: { t: NewsTweet }) {
             <span className="font-semibold text-foreground truncate">{t.author}</span>
             <span className="text-muted-foreground">· {t.source}</span>
             <span className="text-muted-foreground">· {timeAgo(t.pubDate)}</span>
+            {isLive && (
+              <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-red-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-red-500">
+                <span className="h-1 w-1 animate-pulse rounded-full bg-red-500" />
+                LIVE
+              </span>
+            )}
           </div>
           <p className="mt-1 text-[13px] font-medium leading-snug text-foreground">{t.title}</p>
           {t.summary && t.summary !== t.title && (
             <p className="mt-1 line-clamp-3 text-[12px] leading-snug text-muted-foreground">{t.summary}</p>
           )}
           <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
-            Read <ExternalLink className="h-2.5 w-2.5" />
+            Tap for details
           </div>
         </div>
       </div>
-    </a>
+    </button>
   );
 }
+
 
