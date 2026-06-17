@@ -221,39 +221,56 @@ export function SharedTradeCard({
           </div>
         )}
 
-        {/* Entry / Exit — sits ABOVE the chart image */}
-        <div style={{ position: "relative", zIndex: 2, marginTop: 16, display: "flex", flexDirection: "column", gap: 12, maxWidth: "65%" }}>
-          {entry != null && Number.isFinite(Number(entry)) && (
-            <div>
-              <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7, textTransform: "none" }}>Entry Price</div>
-              <div style={{ marginTop: 3, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
-                {formatPrice(Number(entry))}
-              </div>
-            </div>
-          )}
-          {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
-            <div>
-              <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7 }}>Exit Price</div>
-              <div style={{ marginTop: 3, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
-                {formatPrice(Number(takeProfit))}
-              </div>
-            </div>
-          )}
-        </div>
+        {/* Spacer pushes price row + image to the bottom */}
+        <div style={{ flex: "1 1 auto" }} />
 
-        {/* User chart image — sharp, larger, edges feather into background */}
+        {/* Entry / Exit — sits ABOVE the user chart image */}
+        {(entry != null || takeProfit != null) && (
+          <div
+            style={{
+              position: "relative",
+              zIndex: 3,
+              marginBottom: 10,
+              display: "flex",
+              gap: 14,
+              padding: "10px 12px",
+              borderRadius: 12,
+              background: "rgba(5,5,5,0.55)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              border: "1px solid rgba(255,255,255,0.08)",
+            }}
+          >
+            {entry != null && Number.isFinite(Number(entry)) && (
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.7, textTransform: "uppercase" }}>Entry</div>
+                <div style={{ marginTop: 2, fontSize: 16, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                  {formatPrice(Number(entry))}
+                </div>
+              </div>
+            )}
+            {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.7, textTransform: "uppercase" }}>Exit</div>
+                <div style={{ marginTop: 2, fontSize: 16, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                  {formatPrice(Number(takeProfit))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* User chart image — sharp, sits BELOW the numbers */}
         {imageUrl && (
           <div
             style={{
-              position: "absolute",
-              right: -8,
-              bottom: -8,
-              width: "72%",
-              maxWidth: 280,
-              aspectRatio: "1 / 1",
-              pointerEvents: "none",
+              position: "relative",
+              zIndex: 1,
+              width: "100%",
+              aspectRatio: "16 / 10",
               overflow: "hidden",
-              borderRadius: 18,
+              borderRadius: 14,
+              border: "1px solid rgba(255,255,255,0.08)",
             }}
           >
             <div
@@ -264,25 +281,14 @@ export function SharedTradeCard({
                 backgroundImage: `url("${imageUrl}")`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
-                width: "100%",
-                height: "100%",
-                maskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
-                WebkitMaskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
-              }}
-            />
-            <div
-              aria-hidden
-              style={{
-                position: "absolute",
-                inset: 0,
-                background:
-                  "linear-gradient(90deg, rgba(5,5,5,0.92) 0%, transparent 28%), linear-gradient(180deg, rgba(5,5,5,0.85) 0%, transparent 18%)",
-                pointerEvents: "none",
+                maskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)",
+                WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)",
               }}
             />
           </div>
         )}
       </div>
+
 
       {/* Bottom CTA — Download now (single row) */}
       <div
