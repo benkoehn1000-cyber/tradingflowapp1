@@ -73,7 +73,7 @@ export function SharedTradeCard({
         flexDirection: "column",
       }}
     >
-      {/* Chart background — sharp image fills the card, text overlays on top */}
+      {/* Blurred chart background */}
       {imageUrl && (
         <div
           onClick={handleImageClick}
@@ -85,28 +85,39 @@ export function SharedTradeCard({
           }}
         >
           <div
-            data-export-bg="chart-sharp"
+            data-export-bg="chart-blur"
             style={{
               position: "absolute",
-              inset: 0,
+              inset: "-6%",
               backgroundImage: `url("${imageUrl}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
+              filter: "blur(14px) saturate(1.1) brightness(0.55)",
+              opacity: 0.55,
             }}
           />
-          {/* Soft dark overlay so text stays readable */}
+          {/* Vignette so edges blend into card */}
           <div
             style={{
               position: "absolute",
               inset: 0,
               background:
-                "linear-gradient(180deg, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.25) 35%, rgba(5,5,5,0.35) 60%, rgba(5,5,5,0.92) 100%)",
+                "radial-gradient(120% 80% at 50% 40%, transparent 0%, rgba(5,5,5,0.55) 60%, rgba(5,5,5,0.95) 100%)",
+            }}
+          />
+          {/* Bottom fade */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(180deg, rgba(5,5,5,0.4) 0%, rgba(5,5,5,0.1) 35%, rgba(5,5,5,0.85) 100%)",
             }}
           />
         </div>
       )}
 
-      {/* Watermark — site name, diagonal */}
+      {/* Watermark — site name, diagonal top-left to bottom-right */}
       <div
         aria-hidden
         style={{
@@ -125,7 +136,7 @@ export function SharedTradeCard({
             fontWeight: 900,
             letterSpacing: 2,
             textTransform: "uppercase",
-            color: "rgba(255,255,255,0.08)",
+            color: "rgba(255,255,255,0.09)",
             transform: "rotate(55deg)",
             whiteSpace: "nowrap",
           }}
@@ -154,16 +165,16 @@ export function SharedTradeCard({
             </span>
           </span>
         </div>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(250,250,250,0.9)" }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(250,250,250,0.85)" }}>
           @{handle}
         </span>
       </div>
 
-      {/* Main content — overlays the image */}
+      {/* Main content */}
       <div style={{ position: "relative", padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {/* Asset + direction */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5, textShadow: "0 2px 12px rgba(0,0,0,0.55)" }}>{asset ?? "Trade"}</span>
+          <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5 }}>{asset ?? "Trade"}</span>
           {direction && (
             <span
               style={{
@@ -186,7 +197,7 @@ export function SharedTradeCard({
         {/* PnL */}
         {numericPnl != null && (
           <div style={{ marginTop: 14 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.8, textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
               Profit
             </div>
             <div
@@ -199,10 +210,10 @@ export function SharedTradeCard({
                 fontVariantNumeric: "tabular-nums",
                 whiteSpace: "nowrap",
                 textShadow: positive
-                  ? "0 2px 12px rgba(0,0,0,0.6), 0 0 8px rgba(94,234,212,0.35)"
+                  ? "0 0 8px rgba(94,234,212,0.35)"
                   : positive === false
-                    ? "0 2px 12px rgba(0,0,0,0.6), 0 0 8px rgba(251,113,133,0.35)"
-                    : "0 2px 12px rgba(0,0,0,0.6)",
+                    ? "0 0 8px rgba(251,113,133,0.35)"
+                    : "none",
               }}
             >
               {`${positive ? "+" : ""}${numericPnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
@@ -210,45 +221,68 @@ export function SharedTradeCard({
           </div>
         )}
 
-        {/* Spacer pushes price row to the bottom */}
-        <div style={{ flex: "1 1 auto" }} />
+        {/* Entry / Exit — sits ABOVE the chart image */}
+        <div style={{ position: "relative", zIndex: 2, marginTop: 16, display: "flex", flexDirection: "column", gap: 12, maxWidth: "65%" }}>
+          {entry != null && Number.isFinite(Number(entry)) && (
+            <div>
+              <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7, textTransform: "none" }}>Entry Price</div>
+              <div style={{ marginTop: 3, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                {formatPrice(Number(entry))}
+              </div>
+            </div>
+          )}
+          {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
+            <div>
+              <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7 }}>Exit Price</div>
+              <div style={{ marginTop: 3, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                {formatPrice(Number(takeProfit))}
+              </div>
+            </div>
+          )}
+        </div>
 
-        {/* Entry / Exit — overlaid on the image */}
-        {(entry != null || takeProfit != null) && (
+        {/* User chart image — sharp, larger, edges feather into background */}
+        {imageUrl && (
           <div
             style={{
-              position: "relative",
-              marginBottom: 6,
-              display: "flex",
-              gap: 14,
-              padding: "10px 12px",
-              borderRadius: 12,
-              background: "rgba(5,5,5,0.45)",
-              backdropFilter: "blur(6px)",
-              WebkitBackdropFilter: "blur(6px)",
-              border: "1px solid rgba(255,255,255,0.08)",
+              position: "absolute",
+              right: -8,
+              bottom: -8,
+              width: "72%",
+              maxWidth: 280,
+              aspectRatio: "1 / 1",
+              pointerEvents: "none",
+              overflow: "hidden",
+              borderRadius: 18,
             }}
           >
-            {entry != null && Number.isFinite(Number(entry)) && (
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.75, textTransform: "uppercase" }}>Entry</div>
-                <div style={{ marginTop: 2, fontSize: 16, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
-                  {formatPrice(Number(entry))}
-                </div>
-              </div>
-            )}
-            {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 10, letterSpacing: 0.6, opacity: 0.75, textTransform: "uppercase" }}>Exit</div>
-                <div style={{ marginTop: 2, fontSize: 16, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
-                  {formatPrice(Number(takeProfit))}
-                </div>
-              </div>
-            )}
+            <div
+              data-export-bg="chart-sharp"
+              style={{
+                position: "absolute",
+                inset: 0,
+                backgroundImage: `url("${imageUrl}")`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                width: "100%",
+                height: "100%",
+                maskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
+                WebkitMaskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
+              }}
+            />
+            <div
+              aria-hidden
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(90deg, rgba(5,5,5,0.92) 0%, transparent 28%), linear-gradient(180deg, rgba(5,5,5,0.85) 0%, transparent 18%)",
+                pointerEvents: "none",
+              }}
+            />
           </div>
         )}
       </div>
-
 
       {/* Bottom CTA — Download now (single row) */}
       <div
