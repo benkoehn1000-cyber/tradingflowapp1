@@ -5,8 +5,12 @@ export function OrientationLock() {
 
   useEffect(() => {
     const checkOrientation = () => {
-      const angle = window.screen.orientation?.angle ?? 0;
-      const isLandscapeMode = window.innerWidth > window.innerHeight;
+      // Only lock orientation on actual touch/mobile devices.
+      // Desktop & tablet (>=900px shortest side, or no coarse pointer) is always allowed.
+      const hasCoarsePointer = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+      const shortSide = Math.min(window.innerWidth, window.innerHeight);
+      const isMobileDevice = hasCoarsePointer && shortSide < 600;
+      const isLandscapeMode = isMobileDevice && window.innerWidth > window.innerHeight;
       setIsLandscape(isLandscapeMode);
     };
 
