@@ -197,9 +197,9 @@ export function SharedTradeCard({
         </div>
 
 
-        {/* PnL */}
+        {/* PnL — above chart */}
         {numericPnl != null && (
-          <div style={{ marginTop: 14 }}>
+          <div style={{ position: "relative", zIndex: 3, marginTop: 14 }}>
             <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
               Profit
             </div>
@@ -223,6 +223,7 @@ export function SharedTradeCard({
             </div>
           </div>
         )}
+
 
         {/* Entry / Exit — sits ABOVE the chart image */}
         <div style={{ position: "relative", zIndex: 2, marginTop: 16, display: "flex", flexDirection: "column", gap: 12, maxWidth: "65%" }}>
