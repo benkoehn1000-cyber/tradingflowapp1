@@ -583,7 +583,22 @@ function NewTradePage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <Field label="P&L" value={pnl} onChange={setPnl} type="number" placeholder="e.g. 125" />
+                <Field
+                  label="P&L"
+                  value={pnl}
+                  onChange={(v) => {
+                    let next = v;
+                    const n = Number(v);
+                    if (v.trim() && !Number.isNaN(n)) {
+                      if (outcome === "loss" && n > 0) next = String(-n);
+                      else if (outcome === "win" && n < 0) next = String(Math.abs(n));
+                      else if (outcome === "breakeven") next = "0";
+                    }
+                    setPnl(next);
+                  }}
+                  type="number"
+                  placeholder="e.g. 125"
+                />
                 <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
               </div>
 
@@ -599,8 +614,7 @@ function NewTradePage() {
                         if (o === "breakeven") {
                           setPnl("0");
                         } else if (o === "loss") {
-                          if (!pnl.trim() || Number.isNaN(n)) setPnl("-");
-                          else if (n > 0) setPnl(String(-n));
+                          if (!Number.isNaN(n) && n > 0) setPnl(String(-n));
                         } else if (o === "win") {
                           if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
                         }
@@ -620,6 +634,7 @@ function NewTradePage() {
                   ))}
                 </div>
               </div>
+
             </div>
 
             {analysis?.reasoning && (
