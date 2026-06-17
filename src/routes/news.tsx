@@ -517,9 +517,7 @@ function NewsPage() {
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Market</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("news.title")}</h1>
-          {userMarkets.length > 0 && (
-            <p className="mt-2 text-xs text-muted-foreground">Tailored to {userMarkets.join(" · ")}</p>
-          )}
+          <p className="mt-2 text-xs text-muted-foreground">Stay ahead of the market</p>
         </div>
         {activeTab === "calendar" && (
         <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
@@ -1078,12 +1076,12 @@ function EventItem({ e }: { e: CalendarEvent }) {
               </a>
             )}
             <a
-              href={`https://www.forexfactory.com/calendar?search=${encodeURIComponent(e.title)}`}
+              href={`https://news.google.com/search?q=${encodeURIComponent(e.title + " " + (e.country || ""))}&hl=en-US`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              More info
+              Read latest news
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
