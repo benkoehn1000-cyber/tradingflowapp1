@@ -99,11 +99,13 @@ function AuthLayout() {
     );
   }
 
-  // Hard paywall: must subscribe to use the app. Onboarding still runs first
-  // (it ends with its own paywall step that flips the user to Pro).
-  if (!isOnboarding && !needsOnboarding && !isPro) {
+  // Hard paywall temporarily disabled (toggle via PAYWALL_ENABLED).
+  // To re-enable: set PAYWALL_ENABLED = true and also re-mount <PaywallModal /> below.
+  const PAYWALL_ENABLED = false;
+  if (PAYWALL_ENABLED && !isOnboarding && !needsOnboarding && !isPro) {
     return <HardPaywall onSubscribed={() => refresh()} />;
   }
+  void refresh;
 
   return (
     <div className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
@@ -112,8 +114,8 @@ function AuthLayout() {
       {!isOnboarding && !needsOnboarding && !isConversation && !isTradeDetail && <ProfileButton />}
       
       {!isOnboarding && !needsOnboarding && <MicPermissionPrompt />}
-      <PaywallModal />
-      <ProTeaserModal />
+      {PAYWALL_ENABLED && <PaywallModal />}
+      {PAYWALL_ENABLED && <ProTeaserModal />}
     </div>
   );
 }
