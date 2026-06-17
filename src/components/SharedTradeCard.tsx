@@ -117,7 +117,7 @@ export function SharedTradeCard({
         </div>
       )}
 
-      {/* Watermark — site name, diagonal top-left to bottom-right */}
+      {/* Watermark — transparent app logo, diagonal center */}
       <div
         aria-hidden
         style={{
@@ -130,20 +130,20 @@ export function SharedTradeCard({
           overflow: "hidden",
         }}
       >
-        <span
+        <img
+          src={logoSrc}
+          alt=""
           style={{
-            fontSize: 88,
-            fontWeight: 900,
-            letterSpacing: 2,
-            textTransform: "uppercase",
-            color: "rgba(255,255,255,0.09)",
-            transform: "rotate(55deg)",
-            whiteSpace: "nowrap",
+            width: 220,
+            height: 220,
+            objectFit: "contain",
+            opacity: 0.12,
+            transform: "rotate(45deg)",
+            filter: "grayscale(100%) brightness(2)",
           }}
-        >
-          {APP_NAME} · {APP_NAME}
-        </span>
+        />
       </div>
+
 
       {/* Top bar — site name left, @username right */}
       <div
@@ -157,8 +157,7 @@ export function SharedTradeCard({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          <img src={logoSrc} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
-          <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
+          <span style={{ fontSize: 15, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
             Trading
             <span style={{ marginLeft: 4, color: "#5eead4", textShadow: "0 0 6px rgba(94,234,212,0.35)" }}>
               Flow
@@ -169,6 +168,7 @@ export function SharedTradeCard({
           @{handle}
         </span>
       </div>
+
 
       {/* Main content */}
       <div style={{ position: "relative", padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
