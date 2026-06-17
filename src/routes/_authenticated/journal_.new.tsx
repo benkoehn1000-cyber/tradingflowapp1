@@ -122,7 +122,8 @@ async function uploadTradeChart(file: File, userId: string) {
 function normalizePnlForOutcome(value: string, selectedOutcome: "win" | "loss" | "breakeven" | null) {
   const raw = value.trim();
   if (selectedOutcome === "breakeven") return "0";
-  if (!selectedOutcome || raw === "") return raw;
+  if (!selectedOutcome) return raw;
+  if (raw === "") return selectedOutcome === "loss" ? "-" : "";
   const unsigned = raw.replace(/^[+-]+/, "");
   if (selectedOutcome === "loss") return unsigned ? `-${unsigned}` : "-";
   return unsigned;
