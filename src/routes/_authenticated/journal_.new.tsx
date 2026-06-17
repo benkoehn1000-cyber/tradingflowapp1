@@ -607,18 +607,11 @@ function NewTradePage() {
                 <Field
                   label="P&L"
                   value={pnl}
-                  onChange={(v) => {
-                    let next = v;
-                    const n = Number(v);
-                    if (v.trim() && !Number.isNaN(n)) {
-                      if (outcome === "loss" && n > 0) next = String(-n);
-                      else if (outcome === "win" && n < 0) next = String(Math.abs(n));
-                      else if (outcome === "breakeven") next = "0";
-                    }
-                    setPnl(next);
-                  }}
-                  type="number"
+                  onChange={(v) => setPnl(normalizePnlForOutcome(v, outcome))}
+                  type="text"
+                  inputMode="decimal"
                   placeholder="e.g. 125"
+                  className={pnlTone}
                 />
                 <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
               </div>
@@ -631,14 +624,7 @@ function NewTradePage() {
                       key={o}
                       onClick={() => {
                         setOutcome(o);
-                        const n = Number(pnl);
-                        if (o === "breakeven") {
-                          setPnl("0");
-                        } else if (o === "loss") {
-                          if (!Number.isNaN(n) && n > 0) setPnl(String(-n));
-                        } else if (o === "win") {
-                          if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
-                        }
+                        setPnl((current) => normalizePnlForOutcome(current, o));
                       }}
                       className={`rounded-xl py-2.5 text-xs font-semibold capitalize transition-all ${
                         outcome === o
