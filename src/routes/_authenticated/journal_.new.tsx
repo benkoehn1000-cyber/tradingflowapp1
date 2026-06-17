@@ -175,16 +175,26 @@ function NewTradePage() {
       return;
     }
     setPreviewUrl(URL.createObjectURL(f));
+    setImageUrl(null);
     setStage("uploading");
     try {
-      const analysisDataUrl = await fileToAnalysisDataUrl(f);
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not authenticated");
-      const uploadedImageUrl = await uploadTradeChart(f, userData.user.id).catch((uploadError) => {
+
+      // Upload the original file FIRST so the image is always saved with the trade,
+      // even if the AI analysis step later fails.
+      try {
+        const uploadedImageUrl = await uploadTradeChart(f, userData.user.id);
+        setImageUrl(uploadedImageUrl);
+      } catch (uploadError) {
         console.error("trade-charts upload failed", uploadError);
-        return null;
-      });
-      if (uploadedImageUrl) setImageUrl(uploadedImageUrl);
+        toast.error("Bild konnte nicht hochgeladen werden. Bitte erneut versuchen.");
+        setStage("capture");
+        setPreviewUrl(null);
+        return;
+      }
+
+      const analysisDataUrl = await fileToAnalysisDataUrl(f);
       setPendingDataUrl(analysisDataUrl);
       // Reset marker positions
       setEntryPct(50);
@@ -199,7 +209,6 @@ function NewTradePage() {
       console.error("Chart prep failed", err);
       toast.error("Bild konnte nicht vorbereitet werden. Bitte versuch es erneut.");
       setStage("capture");
-      setPreviewUrl(null);
     }
   };
 
