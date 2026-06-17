@@ -723,9 +723,9 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 
 function Field({
-  label, value, onChange, placeholder, textarea, type = "text",
+  label, value, onChange, placeholder, textarea, type = "text", inputMode, className = "",
 }: {
-  label: string; value: string; onChange: (v: string) => void; placeholder?: string; textarea?: boolean; type?: string;
+  label: string; value: string; onChange: (v: string) => void; placeholder?: string; textarea?: boolean; type?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"]; className?: string;
 }) {
   return (
     <div>
@@ -741,10 +741,11 @@ function Field({
       ) : (
         <input
           type={type}
+          inputMode={inputMode}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="mt-2 w-full rounded-2xl bg-secondary p-3.5 text-sm outline-none ring-primary/40 focus:ring-2"
+          className={`mt-2 w-full rounded-2xl bg-secondary p-3.5 text-sm outline-none ring-primary/40 focus:ring-2 ${className}`}
         />
       )}
     </div>
