@@ -332,6 +332,9 @@ function NewTradePage() {
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
     if (!pnl.trim()) return toast.error("P&L fehlt");
+    const normalizedPnl = normalizePnlForOutcome(pnl, outcome);
+    const numericPnl = parsePnlValue(normalizedPnl);
+    if (!Number.isFinite(numericPnl)) return toast.error("Bitte P&L eingeben");
     if (!canAddTrade) { openPaywall("trades"); return; }
     setSaving(true);
     try {
@@ -358,7 +361,6 @@ function NewTradePage() {
       if (!accountId) throw new Error("Bitte zuerst einen Account anlegen.");
 
       const tps = takeProfits.map((t) => Number(t)).filter((n) => !isNaN(n) && n !== 0);
-      const normalizedPnl = normalizePnlForOutcome(pnl, outcome);
       const [notesAudioUrl, emotionAudioUrl] = await Promise.all([
         notesAudio ? uploadAudio(notesAudio, userData.user.id, "notes") : Promise.resolve(null),
         emotionAudio ? uploadAudio(emotionAudio, userData.user.id, "emotion") : Promise.resolve(null),
@@ -374,7 +376,7 @@ function NewTradePage() {
         mood,
         outcome,
         rr: rr ? Number(rr) : null,
-        pnl: parsePnlValue(normalizedPnl),
+        pnl: numericPnl,
         image_url: imageUrl,
         asset: asset || null,
         direction,
