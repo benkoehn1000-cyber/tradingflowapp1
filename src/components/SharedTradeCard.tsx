@@ -157,8 +157,7 @@ export function SharedTradeCard({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          <img src={logoSrc} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
-          <span style={{ fontSize: 14, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
+          <span style={{ fontSize: 15, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
             Trading
             <span style={{ marginLeft: 4, color: "#5eead4", textShadow: "0 0 6px rgba(94,234,212,0.35)" }}>
               Flow
@@ -169,6 +168,7 @@ export function SharedTradeCard({
           @{handle}
         </span>
       </div>
+
 
       {/* Main content */}
       <div style={{ position: "relative", padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
