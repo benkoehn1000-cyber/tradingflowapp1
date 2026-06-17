@@ -119,6 +119,25 @@ async function uploadTradeChart(file: File, userId: string) {
   return signed.signedUrl;
 }
 
+function normalizePnlForOutcome(value: string, selectedOutcome: "win" | "loss" | "breakeven" | null) {
+  const raw = value.trim();
+  if (selectedOutcome === "breakeven") return "0";
+  if (!selectedOutcome || raw === "") return raw;
+  const unsigned = raw.replace(/^[+-]+/, "");
+  if (selectedOutcome === "loss") return unsigned ? `-${unsigned}` : "-";
+  return unsigned;
+}
+
+function parsePnlValue(value: string) {
+  return Number(value.replace(",", "."));
+}
+
+function getPnlTone(value: string, selectedOutcome: "win" | "loss" | "breakeven" | null) {
+  if (selectedOutcome === "loss" || value.trim().startsWith("-")) return "text-destructive";
+  if (selectedOutcome === "win" || parsePnlValue(value) > 0) return "text-success";
+  return "text-foreground";
+}
+
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
@@ -149,6 +168,7 @@ function NewTradePage() {
   const [rr, setRr] = useState("");
   const [pnl, setPnl] = useState("");
   const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven" | null>(null);
+  const pnlTone = getPnlTone(pnl, outcome);
 
   // user-only fields
   const [title, setTitle] = useState("");
