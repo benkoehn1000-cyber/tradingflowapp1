@@ -245,19 +245,20 @@ export function SharedTradeCard({
           )}
         </div>
 
-        {/* User chart image — sharp, larger, edges feather into background */}
+        {/* User chart image — vertical strip on the right, behind text */}
         {imageUrl && (
           <div
             style={{
               position: "absolute",
-              right: -8,
-              bottom: -8,
-              width: "72%",
-              maxWidth: 280,
-              aspectRatio: "1 / 1",
+              right: -6,
+              bottom: -6,
+              width: "58%",
+              maxWidth: 230,
+              aspectRatio: "3 / 4",
               pointerEvents: "none",
               overflow: "hidden",
-              borderRadius: 18,
+              borderRadius: 14,
+              zIndex: 0,
             }}
           >
             <div
@@ -270,8 +271,8 @@ export function SharedTradeCard({
                 backgroundPosition: "center",
                 width: "100%",
                 height: "100%",
-                maskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
-                WebkitMaskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
+                maskImage: "linear-gradient(90deg, transparent 0%, black 18%, black 100%)",
+                WebkitMaskImage: "linear-gradient(90deg, transparent 0%, black 18%, black 100%)",
               }}
             />
             <div
@@ -280,12 +281,13 @@ export function SharedTradeCard({
                 position: "absolute",
                 inset: 0,
                 background:
-                  "linear-gradient(90deg, rgba(5,5,5,0.92) 0%, transparent 28%), linear-gradient(180deg, rgba(5,5,5,0.85) 0%, transparent 18%)",
+                  "linear-gradient(90deg, rgba(5,5,5,0.85) 0%, transparent 22%), linear-gradient(180deg, rgba(5,5,5,0.55) 0%, transparent 14%)",
                 pointerEvents: "none",
               }}
             />
           </div>
         )}
+
       </div>
 
       {/* Bottom CTA — Download now (single row) */}
