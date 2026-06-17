@@ -119,6 +119,26 @@ async function uploadTradeChart(file: File, userId: string) {
   return signed.signedUrl;
 }
 
+function normalizePnlForOutcome(value: string, selectedOutcome: "win" | "loss" | "breakeven" | null) {
+  const raw = value.trim();
+  if (selectedOutcome === "breakeven") return "0";
+  if (!selectedOutcome) return raw;
+  if (raw === "") return selectedOutcome === "loss" ? "-" : "";
+  const unsigned = raw.replace(/^[+-]+/, "");
+  if (selectedOutcome === "loss") return unsigned ? `-${unsigned}` : "-";
+  return unsigned;
+}
+
+function parsePnlValue(value: string) {
+  return Number(value.replace(",", "."));
+}
+
+function getPnlTone(value: string, selectedOutcome: "win" | "loss" | "breakeven" | null) {
+  if (selectedOutcome === "loss" || value.trim().startsWith("-")) return "text-destructive";
+  if (selectedOutcome === "win" || parsePnlValue(value) > 0) return "text-success";
+  return "text-foreground";
+}
+
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
@@ -149,6 +169,7 @@ function NewTradePage() {
   const [rr, setRr] = useState("");
   const [pnl, setPnl] = useState("");
   const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven" | null>(null);
+  const pnlTone = getPnlTone(pnl, outcome);
 
   // user-only fields
   const [title, setTitle] = useState("");
@@ -311,6 +332,9 @@ function NewTradePage() {
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
     if (!pnl.trim()) return toast.error("P&L fehlt");
+    const normalizedPnl = normalizePnlForOutcome(pnl, outcome);
+    const numericPnl = parsePnlValue(normalizedPnl);
+    if (!Number.isFinite(numericPnl)) return toast.error("Bitte P&L eingeben");
     if (!canAddTrade) { openPaywall("trades"); return; }
     setSaving(true);
     try {
@@ -352,7 +376,7 @@ function NewTradePage() {
         mood,
         outcome,
         rr: rr ? Number(rr) : null,
-        pnl: Number(pnl),
+        pnl: numericPnl,
         image_url: imageUrl,
         asset: asset || null,
         direction,
@@ -586,18 +610,11 @@ function NewTradePage() {
                 <Field
                   label="P&L"
                   value={pnl}
-                  onChange={(v) => {
-                    let next = v;
-                    const n = Number(v);
-                    if (v.trim() && !Number.isNaN(n)) {
-                      if (outcome === "loss" && n > 0) next = String(-n);
-                      else if (outcome === "win" && n < 0) next = String(Math.abs(n));
-                      else if (outcome === "breakeven") next = "0";
-                    }
-                    setPnl(next);
-                  }}
-                  type="number"
+                  onChange={(v) => setPnl(normalizePnlForOutcome(v, outcome))}
+                  type="text"
+                  inputMode="decimal"
                   placeholder="e.g. 125"
+                  className={pnlTone}
                 />
                 <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
               </div>
@@ -610,14 +627,7 @@ function NewTradePage() {
                       key={o}
                       onClick={() => {
                         setOutcome(o);
-                        const n = Number(pnl);
-                        if (o === "breakeven") {
-                          setPnl("0");
-                        } else if (o === "loss") {
-                          if (!Number.isNaN(n) && n > 0) setPnl(String(-n));
-                        } else if (o === "win") {
-                          if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
-                        }
+                        setPnl((current) => normalizePnlForOutcome(current, o));
                       }}
                       className={`rounded-xl py-2.5 text-xs font-semibold capitalize transition-all ${
                         outcome === o
@@ -713,9 +723,9 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 
 function Field({
-  label, value, onChange, placeholder, textarea, type = "text",
+  label, value, onChange, placeholder, textarea, type = "text", inputMode, className = "",
 }: {
-  label: string; value: string; onChange: (v: string) => void; placeholder?: string; textarea?: boolean; type?: string;
+  label: string; value: string; onChange: (v: string) => void; placeholder?: string; textarea?: boolean; type?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"]; className?: string;
 }) {
   return (
     <div>
@@ -731,10 +741,11 @@ function Field({
       ) : (
         <input
           type={type}
+          inputMode={inputMode}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="mt-2 w-full rounded-2xl bg-secondary p-3.5 text-sm outline-none ring-primary/40 focus:ring-2"
+          className={`mt-2 w-full rounded-2xl bg-secondary p-3.5 text-sm outline-none ring-primary/40 focus:ring-2 ${className}`}
         />
       )}
     </div>
