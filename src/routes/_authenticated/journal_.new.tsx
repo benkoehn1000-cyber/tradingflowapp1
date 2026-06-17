@@ -352,7 +352,7 @@ function NewTradePage() {
         mood,
         outcome,
         rr: rr ? Number(rr) : null,
-        pnl: Number(pnl),
+        pnl: signedPnl(Number(pnl), outcome),
         image_url: imageUrl,
         asset: asset || null,
         direction,
