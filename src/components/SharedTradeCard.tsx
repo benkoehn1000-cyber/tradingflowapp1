@@ -117,7 +117,7 @@ export function SharedTradeCard({
         </div>
       )}
 
-      {/* Watermark — transparent app logo, diagonal center */}
+      {/* Watermark — transparent app logo, medium-sized, centered */}
       <div
         aria-hidden
         style={{
@@ -128,21 +128,23 @@ export function SharedTradeCard({
           justifyContent: "center",
           pointerEvents: "none",
           overflow: "hidden",
+          zIndex: 0,
         }}
       >
         <img
           src={logoSrc}
           alt=""
           style={{
-            width: 220,
-            height: 220,
+            width: 150,
+            height: 150,
             objectFit: "contain",
-            opacity: 0.12,
+            opacity: 0.10,
             transform: "rotate(45deg)",
             filter: "grayscale(100%) brightness(2)",
           }}
         />
       </div>
+
 
 
       {/* Top bar — site name left, @username right */}
