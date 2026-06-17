@@ -119,6 +119,24 @@ async function uploadTradeChart(file: File, userId: string) {
   return signed.signedUrl;
 }
 
+function signedPnl(n: number, outcome: "win" | "loss" | "breakeven" | null): number {
+  if (!Number.isFinite(n)) return 0;
+  if (outcome === "loss") return -Math.abs(n);
+  if (outcome === "win") return Math.abs(n);
+  if (outcome === "breakeven") return 0;
+  return n;
+}
+
+function applyOutcomeSign(input: string, outcome: "win" | "loss" | "breakeven" | null): string {
+  if (outcome === "breakeven") return "0";
+  if (input === "" || input === "-") return input;
+  const n = Number(input);
+  if (Number.isNaN(n)) return input;
+  if (outcome === "loss") return n > 0 ? `-${input.replace(/^-/, "")}` : input;
+  if (outcome === "win") return n < 0 ? input.replace(/^-/, "") : input;
+  return input;
+}
+
 function NewTradePage() {
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
