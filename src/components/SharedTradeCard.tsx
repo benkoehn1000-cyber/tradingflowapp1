@@ -117,7 +117,7 @@ export function SharedTradeCard({
         </div>
       )}
 
-      {/* Watermark — transparent app logo, diagonal center */}
+      {/* Watermark — transparent app logo, medium-sized, centered */}
       <div
         aria-hidden
         style={{
@@ -128,21 +128,23 @@ export function SharedTradeCard({
           justifyContent: "center",
           pointerEvents: "none",
           overflow: "hidden",
+          zIndex: 0,
         }}
       >
         <img
           src={logoSrc}
           alt=""
           style={{
-            width: 220,
-            height: 220,
+            width: 150,
+            height: 150,
             objectFit: "contain",
-            opacity: 0.12,
+            opacity: 0.10,
             transform: "rotate(45deg)",
             filter: "grayscale(100%) brightness(2)",
           }}
         />
       </div>
+
 
 
       {/* Top bar — site name left, @username right */}
@@ -171,9 +173,9 @@ export function SharedTradeCard({
 
 
       {/* Main content */}
-      <div style={{ position: "relative", padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
-        {/* Asset + direction */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+      <div style={{ position: "relative", zIndex: 1, padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        {/* Asset + direction — above chart */}
+        <div style={{ position: "relative", zIndex: 3, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5 }}>{asset ?? "Trade"}</span>
           {direction && (
             <span
@@ -194,9 +196,10 @@ export function SharedTradeCard({
           )}
         </div>
 
-        {/* PnL */}
+
+        {/* PnL — above chart */}
         {numericPnl != null && (
-          <div style={{ marginTop: 14 }}>
+          <div style={{ position: "relative", zIndex: 3, marginTop: 14 }}>
             <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
               Profit
             </div>
@@ -221,6 +224,7 @@ export function SharedTradeCard({
           </div>
         )}
 
+
         {/* Entry / Exit — sits ABOVE the chart image */}
         <div style={{ position: "relative", zIndex: 2, marginTop: 16, display: "flex", flexDirection: "column", gap: 12, maxWidth: "65%" }}>
           {entry != null && Number.isFinite(Number(entry)) && (
@@ -241,19 +245,20 @@ export function SharedTradeCard({
           )}
         </div>
 
-        {/* User chart image — sharp, larger, edges feather into background */}
+        {/* User chart image — vertical strip on the right, behind text */}
         {imageUrl && (
           <div
             style={{
               position: "absolute",
-              right: -8,
-              bottom: -8,
-              width: "72%",
-              maxWidth: 280,
-              aspectRatio: "1 / 1",
+              right: -6,
+              bottom: -6,
+              width: "58%",
+              maxWidth: 230,
+              aspectRatio: "3 / 4",
               pointerEvents: "none",
               overflow: "hidden",
-              borderRadius: 18,
+              borderRadius: 14,
+              zIndex: 0,
             }}
           >
             <div
@@ -266,8 +271,8 @@ export function SharedTradeCard({
                 backgroundPosition: "center",
                 width: "100%",
                 height: "100%",
-                maskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
-                WebkitMaskImage: "radial-gradient(ellipse at 65% 70%, black 0%, black 38%, transparent 78%)",
+                maskImage: "linear-gradient(90deg, transparent 0%, black 18%, black 100%)",
+                WebkitMaskImage: "linear-gradient(90deg, transparent 0%, black 18%, black 100%)",
               }}
             />
             <div
@@ -276,12 +281,13 @@ export function SharedTradeCard({
                 position: "absolute",
                 inset: 0,
                 background:
-                  "linear-gradient(90deg, rgba(5,5,5,0.92) 0%, transparent 28%), linear-gradient(180deg, rgba(5,5,5,0.85) 0%, transparent 18%)",
+                  "linear-gradient(90deg, rgba(5,5,5,0.85) 0%, transparent 22%), linear-gradient(180deg, rgba(5,5,5,0.55) 0%, transparent 14%)",
                 pointerEvents: "none",
               }}
             />
           </div>
         )}
+
       </div>
 
       {/* Bottom CTA — Download now (single row) */}
