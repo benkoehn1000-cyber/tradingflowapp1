@@ -400,12 +400,14 @@ function NewTradePage() {
     setPendingDataUrl(null);
     setAnalysis(null);
     setNoDataReason(null);
+    setSkipChart(false);
   };
 
   const continueWithoutData = () => {
     const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
     setTitle(`Trade ${dateStr}`);
     setNoDataReason(null);
+    setSkipChart(true);
     setStage("done");
   };
 
