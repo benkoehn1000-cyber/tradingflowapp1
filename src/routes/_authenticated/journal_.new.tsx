@@ -151,6 +151,7 @@ function NewTradePage() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [saving, setSaving] = useState(false);
   const [noDataReason, setNoDataReason] = useState<string | null>(null);
+  const [skipChart, setSkipChart] = useState(false);
 
   // Marker line positions (0..100 % from top of image)
   const [entryPct, setEntryPct] = useState(50);
@@ -399,12 +400,14 @@ function NewTradePage() {
     setPendingDataUrl(null);
     setAnalysis(null);
     setNoDataReason(null);
+    setSkipChart(false);
   };
 
   const continueWithoutData = () => {
     const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
     setTitle(`Trade ${dateStr}`);
     setNoDataReason(null);
+    setSkipChart(true);
     setStage("done");
   };
 
@@ -527,13 +530,14 @@ function NewTradePage() {
       {stage === "done" && (
         <>
           {/* Chart image stays visible at top */}
-          {(imageUrl || previewUrl) && (
+          {!skipChart && (imageUrl || previewUrl) && (
             <div className="relative mt-4 flex h-48 items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border sm:h-52">
               <img src={imageUrl || previewUrl || undefined} alt="Chart" className="h-full w-full object-cover" draggable={false} />
             </div>
           )}
 
-          {/* AI-extracted data */}
+          {/* AI-extracted data — hidden when continuing without a picture */}
+          {!skipChart && (
           <div className="mt-4 glass rounded-3xl p-4">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold">
@@ -646,6 +650,49 @@ function NewTradePage() {
               </p>
             )}
           </div>
+          )}
+
+          {/* Minimal P&L + outcome when continuing without a picture */}
+          {skipChart && (
+            <div className="mt-4 glass rounded-3xl p-4 space-y-3">
+              <Field label="Asset (optional)" value={asset} onChange={setAsset} placeholder="e.g. BTCUSD" />
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="P&L" value={pnl} onChange={(v) => setPnl(applyOutcomeSign(v, outcome))} type="number" placeholder="e.g. 125" />
+                <div>
+                  <Label>Outcome</Label>
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    {(["win", "loss", "breakeven"] as const).map((o) => (
+                      <button
+                        key={o}
+                        onClick={() => {
+                          setOutcome(o);
+                          const n = Number(pnl);
+                          if (o === "breakeven") setPnl("0");
+                          else if (o === "loss") {
+                            if (!pnl.trim() || Number.isNaN(n)) setPnl("-");
+                            else if (n > 0) setPnl(String(-n));
+                          } else if (o === "win") {
+                            if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
+                          }
+                        }}
+                        className={`rounded-xl py-2 text-[11px] font-semibold capitalize ${
+                          outcome === o
+                            ? o === "win"
+                              ? "bg-success text-success-foreground"
+                              : o === "loss"
+                              ? "bg-destructive text-destructive-foreground"
+                              : "bg-primary text-primary-foreground"
+                            : "bg-secondary text-muted-foreground"
+                        }`}
+                      >
+                        {o === "breakeven" ? "BE" : o}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* User-only fields */}
           <div className="mt-4 space-y-4">
