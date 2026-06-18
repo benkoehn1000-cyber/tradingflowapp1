@@ -151,6 +151,7 @@ function NewTradePage() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [saving, setSaving] = useState(false);
   const [noDataReason, setNoDataReason] = useState<string | null>(null);
+  const [skipChart, setSkipChart] = useState(false);
 
   // Marker line positions (0..100 % from top of image)
   const [entryPct, setEntryPct] = useState(50);
