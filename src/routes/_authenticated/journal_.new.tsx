@@ -652,48 +652,6 @@ function NewTradePage() {
           </div>
           )}
 
-          {/* Minimal P&L + outcome when continuing without a picture */}
-          {skipChart && (
-            <div className="mt-4 glass rounded-3xl p-4 space-y-3">
-              <Field label="Asset (optional)" value={asset} onChange={setAsset} placeholder="e.g. BTCUSD" />
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="P&L" value={pnl} onChange={(v) => setPnl(applyOutcomeSign(v, outcome))} type="number" placeholder="e.g. 125" />
-                <div>
-                  <Label>Outcome</Label>
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
-                    {(["win", "loss", "breakeven"] as const).map((o) => (
-                      <button
-                        key={o}
-                        onClick={() => {
-                          setOutcome(o);
-                          const n = Number(pnl);
-                          if (o === "breakeven") setPnl("0");
-                          else if (o === "loss") {
-                            if (!pnl.trim() || Number.isNaN(n)) setPnl("-");
-                            else if (n > 0) setPnl(String(-n));
-                          } else if (o === "win") {
-                            if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
-                          }
-                        }}
-                        className={`rounded-xl py-2 text-[11px] font-semibold capitalize ${
-                          outcome === o
-                            ? o === "win"
-                              ? "bg-success text-success-foreground"
-                              : o === "loss"
-                              ? "bg-destructive text-destructive-foreground"
-                              : "bg-primary text-primary-foreground"
-                            : "bg-secondary text-muted-foreground"
-                        }`}
-                      >
-                        {o === "breakeven" ? "BE" : o}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* User-only fields */}
           <div className="mt-4 space-y-4">
             <Field label="Title" value={title} onChange={setTitle} placeholder="e.g. BTC Long Breakout" />
