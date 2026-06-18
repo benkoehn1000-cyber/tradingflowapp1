@@ -47,14 +47,8 @@ function IndexRedirect() {
         return;
       }
 
-      const last = localStorage.getItem(LAST_ROUTE_KEY);
-      if (last && last.startsWith("/") && last !== "/" && !last.includes("[object Object]")) {
-        navigate({ href: last, replace: true });
-        return;
-      }
-      if (last?.includes("[object Object]")) {
-        localStorage.removeItem(LAST_ROUTE_KEY);
-      }
+      // Always land on the dashboard when opening the app.
+      try { localStorage.removeItem(LAST_ROUTE_KEY); } catch {}
       navigate({ to: "/dashboard", replace: true });
     })();
     return () => {
