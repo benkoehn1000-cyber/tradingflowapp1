@@ -329,7 +329,7 @@ function NewTradePage() {
 
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
-    if (!pnl.trim()) return toast.error("P&L fehlt");
+    if (!skipChart && !pnl.trim()) return toast.error("P&L fehlt");
     if (!canAddTrade) { openPaywall("trades"); return; }
     setSaving(true);
     try {
