@@ -178,13 +178,15 @@ function GoalsPage() {
         </div>
       )}
 
-      {activeGoals.length === 0 && !missionText && historyGoals.length === 0 ? (
-        <div className="glass mt-10 rounded-3xl p-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
-            <Target className="h-7 w-7 text-primary" />
+      {activeGoals.length === 0 && !missionText ? (
+        <div className="glass mt-4 rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/40 text-muted-foreground">
+            <Target className="h-7 w-7" />
           </div>
-          <p className="text-base font-semibold">{t("goals.empty")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">&nbsp;</p>
+          <p className="text-base font-semibold text-foreground/90">{t("goals.empty", { defaultValue: "No active goals" })}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("goals.emptyHint", { defaultValue: "Tap + to create your first goal." })}
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
