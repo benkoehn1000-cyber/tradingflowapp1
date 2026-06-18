@@ -519,7 +519,7 @@ function NewTradePage() {
                 <Camera className="h-4 w-4" /> Neues Foto
               </button>
               <button onClick={continueWithoutData} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
-                Weiter ohne Infos
+                Continue without a trade
               </button>
             </div>
           </div>
