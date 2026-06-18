@@ -329,7 +329,7 @@ function NewTradePage() {
 
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
-    if (!pnl.trim()) return toast.error("P&L fehlt");
+    if (!skipChart && !pnl.trim()) return toast.error("P&L fehlt");
     if (!canAddTrade) { openPaywall("trades"); return; }
     setSaving(true);
     try {
@@ -369,19 +369,19 @@ function NewTradePage() {
         emotion,
         emotion_audio_url: emotionAudioUrl,
         mood,
-        outcome,
-        rr: rr ? Number(rr) : null,
-        pnl: signedPnl(Number(pnl), outcome),
-        image_url: imageUrl,
-        asset: asset || null,
-        direction,
-        entry: entry ? Number(entry) : null,
-        stop_loss: stopLoss ? Number(stopLoss) : null,
-        take_profit: tps[0] ?? null,
-        take_profits: tps.length ? tps : null,
+        outcome: skipChart ? null : outcome,
+        rr: skipChart ? null : (rr ? Number(rr) : null),
+        pnl: skipChart ? null : signedPnl(Number(pnl), outcome),
+        image_url: skipChart ? null : imageUrl,
+        asset: skipChart ? null : (asset || null),
+        direction: skipChart ? null : direction,
+        entry: skipChart ? null : (entry ? Number(entry) : null),
+        stop_loss: skipChart ? null : (stopLoss ? Number(stopLoss) : null),
+        take_profit: skipChart ? null : (tps[0] ?? null),
+        take_profits: skipChart ? null : (tps.length ? tps : null),
         strategy,
         tags: tags.length ? tags : null,
-        ai_analysis: analysis,
+        ai_analysis: skipChart ? null : analysis,
       });
       if (error) throw error;
       toast.success("Trade saved");
@@ -496,7 +496,7 @@ function NewTradePage() {
             </button>
           </div>
           <button onClick={continueWithoutData} className="mt-2 w-full rounded-2xl border border-border bg-transparent py-3 text-sm font-semibold text-muted-foreground active:scale-[0.98]">
-            Continue without a picture
+            Continue without a trade
           </button>
         </>
       )}
@@ -519,7 +519,7 @@ function NewTradePage() {
                 <Camera className="h-4 w-4" /> Neues Foto
               </button>
               <button onClick={continueWithoutData} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
-                Weiter ohne Infos
+                Continue without a trade
               </button>
             </div>
           </div>
@@ -650,48 +650,6 @@ function NewTradePage() {
               </p>
             )}
           </div>
-          )}
-
-          {/* Minimal P&L + outcome when continuing without a picture */}
-          {skipChart && (
-            <div className="mt-4 glass rounded-3xl p-4 space-y-3">
-              <Field label="Asset (optional)" value={asset} onChange={setAsset} placeholder="e.g. BTCUSD" />
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="P&L" value={pnl} onChange={(v) => setPnl(applyOutcomeSign(v, outcome))} type="number" placeholder="e.g. 125" />
-                <div>
-                  <Label>Outcome</Label>
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
-                    {(["win", "loss", "breakeven"] as const).map((o) => (
-                      <button
-                        key={o}
-                        onClick={() => {
-                          setOutcome(o);
-                          const n = Number(pnl);
-                          if (o === "breakeven") setPnl("0");
-                          else if (o === "loss") {
-                            if (!pnl.trim() || Number.isNaN(n)) setPnl("-");
-                            else if (n > 0) setPnl(String(-n));
-                          } else if (o === "win") {
-                            if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
-                          }
-                        }}
-                        className={`rounded-xl py-2 text-[11px] font-semibold capitalize ${
-                          outcome === o
-                            ? o === "win"
-                              ? "bg-success text-success-foreground"
-                              : o === "loss"
-                              ? "bg-destructive text-destructive-foreground"
-                              : "bg-primary text-primary-foreground"
-                            : "bg-secondary text-muted-foreground"
-                        }`}
-                      >
-                        {o === "breakeven" ? "BE" : o}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
           )}
 
           {/* User-only fields */}
