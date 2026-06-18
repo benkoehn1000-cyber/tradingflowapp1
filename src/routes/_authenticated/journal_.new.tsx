@@ -496,7 +496,7 @@ function NewTradePage() {
             </button>
           </div>
           <button onClick={continueWithoutData} className="mt-2 w-full rounded-2xl border border-border bg-transparent py-3 text-sm font-semibold text-muted-foreground active:scale-[0.98]">
-            Continue without a picture
+            Continue without a trade
           </button>
         </>
       )}
