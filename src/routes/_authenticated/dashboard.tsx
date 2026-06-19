@@ -587,18 +587,12 @@ function DashboardPage() {
           dotClass="bg-orange-400"
           label="Streak"
           value={`${streak.count}`}
-          subClass={
-            streak.kind === "win"
-              ? "text-orange-400"
-              : streak.kind === "loss"
-              ? "text-destructive"
-              : ""
-          }
+          subClass={streak.kind === "active" ? "text-orange-400" : ""}
           sub={
-            streak.kind === "win"
-              ? "ON FIRE"
-              : streak.kind === "loss"
-              ? "RESET"
+            streak.kind === "active"
+              ? streak.count === 1
+                ? "1 DAY"
+                : `${streak.count} DAYS`
               : "—"
           }
         />
