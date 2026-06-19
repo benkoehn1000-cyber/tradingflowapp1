@@ -242,13 +242,13 @@ function DashboardPage() {
     .filter((t) => now - new Date(t.traded_at).getTime() <= 7 * 86400_000)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
-  const best = trades.reduce<Trade | null>(
+  const best = validTrades.reduce<Trade | null>(
     (a, t) => ((Number(t.pnl) || 0) > (Number(a?.pnl) || -Infinity) ? t : a),
     null,
   );
 
   const streak = useMemo(() => {
-    const sorted = [...trades].reverse();
+    const sorted = [...validTrades].reverse();
     if (sorted.length === 0) return { count: 0, kind: "none" as const };
     const kind = sorted[0].outcome;
     if (kind !== "win" && kind !== "loss") return { count: 0, kind: "none" as const };
@@ -258,7 +258,7 @@ function DashboardPage() {
       else break;
     }
     return { count: c, kind };
-  }, [trades]);
+  }, [validTrades]);
 
   const [barPeriod, setBarPeriod] = useState<"week" | "month" | "year">("week");
 
