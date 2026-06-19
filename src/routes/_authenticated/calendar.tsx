@@ -306,7 +306,7 @@ function CalendarPage() {
                     ? "border-success/30 bg-success/10"
                     : pnl < 0
                       ? "border-destructive/30 bg-destructive/10"
-                      : "border-white/10 bg-card/60";
+                      : "border-orange-500/30 bg-orange-500/10";
 
                 return (
                   <button
@@ -331,7 +331,7 @@ function CalendarPage() {
                               ? "text-success"
                               : pnl < 0
                                 ? "text-destructive"
-                                : "text-muted-foreground"
+                                : "text-orange-500"
                           }`}
                         >
                           {compactMoney(pnl, sym)}
@@ -355,7 +355,7 @@ function CalendarPage() {
                       ? "border-success/30 bg-success/10"
                       : weekPnl < 0
                         ? "border-destructive/30 bg-destructive/10"
-                        : "border-white/10 bg-card/40"
+                        : "border-orange-500/30 bg-orange-500/10"
                 }`}
               >
                 <span className="text-[8px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -367,7 +367,7 @@ function CalendarPage() {
                       ? "text-success"
                       : weekPnl < 0
                         ? "text-destructive"
-                        : "text-muted-foreground"
+                        : "text-orange-500"
                   }`}
                 >
                   {weekActive.size > 0 ? compactMoney(weekPnl, sym) : `${sym}0`}
@@ -382,12 +382,15 @@ function CalendarPage() {
       </div>
 
       {/* Legend */}
-      <div className="mt-5 flex items-center justify-center gap-4 text-[10px] text-muted-foreground">
+      <div className="mt-5 flex items-center justify-center gap-3 text-[10px] text-muted-foreground flex-wrap">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-sm bg-success/60" /> Gewinn
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-sm bg-destructive/60" /> Verlust
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-sm bg-orange-500/60" /> Breakeven
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-sm border border-white/20 bg-card/60" /> Kein Trade
@@ -411,7 +414,9 @@ function CalendarPage() {
                   ? "text-success"
                   : selectedPnl < 0
                     ? "text-destructive"
-                    : ""
+                    : selectedTrades.length > 0
+                      ? "text-orange-500"
+                      : ""
               }`}
             >
               {fmt(selectedPnl)}
@@ -419,8 +424,9 @@ function CalendarPage() {
           </div>
           <div className="mt-4 max-h-[55vh] space-y-2 overflow-y-auto pr-1">
             {selectedTrades.map((t) => {
-              const isWin = (Number(t.pnl) || 0) > 0;
-              const isLoss = (Number(t.pnl) || 0) < 0;
+              const isBe = t.outcome === "breakeven";
+              const isWin = !isBe && (Number(t.pnl) || 0) > 0;
+              const isLoss = !isBe && (Number(t.pnl) || 0) < 0;
               return (
                 <Link
                   key={t.id}
@@ -435,13 +441,17 @@ function CalendarPage() {
                         ? "bg-success/15 text-success"
                         : isLoss
                           ? "bg-destructive/15 text-destructive"
-                          : "bg-secondary text-muted-foreground"
+                          : isBe
+                            ? "bg-orange-500/15 text-orange-500"
+                            : "bg-secondary text-muted-foreground"
                     }`}
                   >
                     {isWin ? (
                       <TrendingUp className="h-4 w-4" />
-                    ) : (
+                    ) : isLoss ? (
                       <TrendingDown className="h-4 w-4" />
+                    ) : (
+                      <Minus className="h-4 w-4" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -452,7 +462,7 @@ function CalendarPage() {
                   </div>
                   <span
                     className={`shrink-0 text-sm font-bold tabular-nums ${
-                      isWin ? "text-success" : isLoss ? "text-destructive" : "text-muted-foreground"
+                      isWin ? "text-success" : isLoss ? "text-destructive" : isBe ? "text-orange-500" : "text-muted-foreground"
                     }`}
                   >
                     {fmt(Number(t.pnl) || 0)}
