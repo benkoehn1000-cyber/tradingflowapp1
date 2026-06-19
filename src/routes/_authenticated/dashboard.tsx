@@ -571,7 +571,7 @@ function DashboardPage() {
           dotClass="bg-blue-400"
           label="Avg RR"
           value={avgRR.toFixed(2)}
-          sub={`${trades.length} trades`}
+          sub={`${validTrades.length} trades`}
         />
         <StatTile
           dotClass="bg-orange-400"
