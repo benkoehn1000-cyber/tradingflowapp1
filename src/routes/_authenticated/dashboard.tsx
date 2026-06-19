@@ -248,17 +248,27 @@ function DashboardPage() {
   );
 
   const streak = useMemo(() => {
-    const sorted = [...validTrades].reverse();
-    if (sorted.length === 0) return { count: 0, kind: "none" as const };
-    const kind = sorted[0].outcome;
-    if (kind !== "win" && kind !== "loss") return { count: 0, kind: "none" as const };
-    let c = 0;
-    for (const t of sorted) {
-      if (t.outcome === kind) c++;
-      else break;
+    if (trades.length === 0) return { count: 0, kind: "none" as const };
+    const days = new Set<number>();
+    for (const t of trades) {
+      const d = new Date(t.traded_at);
+      d.setHours(0, 0, 0, 0);
+      days.add(d.getTime());
     }
-    return { count: c, kind };
-  }, [validTrades]);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const yesterday = today.getTime() - 86400_000;
+    if (!days.has(today.getTime()) && !days.has(yesterday)) {
+      return { count: 0, kind: "none" as const };
+    }
+    let cursor = days.has(today.getTime()) ? today.getTime() : yesterday;
+    let c = 0;
+    while (days.has(cursor)) {
+      c++;
+      cursor -= 86400_000;
+    }
+    return { count: c, kind: "active" as const };
+  }, [trades]);
 
   const [barPeriod, setBarPeriod] = useState<"week" | "month" | "year">("week");
 
