@@ -255,18 +255,62 @@ function DashboardPage() {
       d.setHours(0, 0, 0, 0);
       days.add(d.getTime());
     }
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const yesterday = today.getTime() - 86400_000;
-    if (!days.has(today.getTime()) && !days.has(yesterday)) {
-      return { count: 0, kind: "none" as const };
+    const yesterday = new Date(today.getTime() - 86400_000);
+
+    const hasToday = days.has(today.getTime());
+    const hasYesterday = days.has(yesterday.getTime());
+
+    // Is the streak alive?
+    let alive = false;
+    if (hasToday || hasYesterday) {
+      alive = true;
+    } else {
+      const dow = today.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+      if (dow === 1) { // Monday: check Friday (weekend bridge)
+        const friday = new Date(today.getTime() - 3 * 86400_000);
+        if (days.has(friday.getTime())) alive = true;
+      } else if (dow === 6) { // Saturday: check Friday
+        const friday = new Date(today.getTime() - 86400_000);
+        if (days.has(friday.getTime())) alive = true;
+      } else if (dow === 0) { // Sunday: check Saturday or Friday
+        const saturday = new Date(today.getTime() - 86400_000);
+        const friday = new Date(today.getTime() - 2 * 86400_000);
+        if (days.has(saturday.getTime()) || days.has(friday.getTime())) alive = true;
+      }
     }
-    let cursor = days.has(today.getTime()) ? today.getTime() : yesterday;
+
+    if (!alive) return { count: 0, kind: "none" as const };
+
+    // Count backwards from the most recent active day
+    let cursor = hasToday ? today.getTime() : yesterday.getTime();
+    if (!hasToday && !hasYesterday) {
+      // Weekend bridge: find the most recent day with a trade
+      let test = new Date(today.getTime() - 86400_000);
+      while (!days.has(test.getTime())) {
+        test = new Date(test.getTime() - 86400_000);
+      }
+      cursor = test.getTime();
+    }
+
     let c = 0;
-    while (days.has(cursor)) {
-      c++;
+    while (true) {
+      const date = new Date(cursor);
+      date.setHours(0, 0, 0, 0);
+      const dow = date.getDay();
+      const isWeekend = dow === 0 || dow === 6;
+
+      if (days.has(date.getTime())) {
+        c++;
+      } else if (!isWeekend) {
+        break;
+      }
+
       cursor -= 86400_000;
     }
+
     return { count: c, kind: "active" as const };
   }, [trades]);
 
