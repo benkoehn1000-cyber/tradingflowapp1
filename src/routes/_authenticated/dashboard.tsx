@@ -214,13 +214,18 @@ function DashboardPage() {
     return [{ date: new Date(baseTs).toISOString(), value: Number(startingBalance.toFixed(2)) }, ...points];
   }, [trades, range, startingBalance, resetAt]);
 
+  const validTrades = useMemo(
+    () => trades.filter((t) => t.outcome === "win" || t.outcome === "loss"),
+    [trades],
+  );
+
   const totalPnl = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
   const balance = startingBalance + totalPnl;
-  const wins = trades.filter((t) => t.outcome === "win").length;
-  const losses = trades.filter((t) => t.outcome === "loss").length;
-  const winrate = trades.length ? (wins / trades.length) * 100 : 0;
-  const avgRR = trades.length
-    ? trades.reduce((a, t) => a + (Number(t.rr) || 0), 0) / trades.length
+  const wins = validTrades.filter((t) => t.outcome === "win").length;
+  const losses = validTrades.filter((t) => t.outcome === "loss").length;
+  const winrate = validTrades.length ? (wins / validTrades.length) * 100 : 0;
+  const avgRR = validTrades.length
+    ? validTrades.reduce((a, t) => a + (Number(t.rr) || 0), 0) / validTrades.length
     : 0;
 
   const today = new Date();
