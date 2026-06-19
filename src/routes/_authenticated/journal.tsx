@@ -94,11 +94,12 @@ function JournalPage() {
 
 function TradeCard({ trade }: { trade: Trade }) {
   const pnl = trade.pnl ?? 0;
-  const isWin = pnl > 0 || trade.outcome === "win";
-  const isLoss = pnl < 0 || trade.outcome === "loss";
+  const isBreakeven = trade.outcome === "breakeven";
+  const isWin = !isBreakeven && (pnl > 0 || trade.outcome === "win");
+  const isLoss = !isBreakeven && (pnl < 0 || trade.outcome === "loss");
   const Icon = isWin ? TrendingUp : isLoss ? TrendingDown : Minus;
-  const color = isWin ? "text-success" : isLoss ? "text-destructive" : "text-muted-foreground";
-  const accent = isWin ? "bg-success/15" : isLoss ? "bg-destructive/15" : "bg-muted/30";
+  const color = isWin ? "text-success" : isLoss ? "text-destructive" : isBreakeven ? "text-orange-500" : "text-muted-foreground";
+  const accent = isWin ? "bg-success/15" : isLoss ? "bg-destructive/15" : isBreakeven ? "bg-orange-500/15" : "bg-muted/30";
   const headline = trade.asset
     ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
     : trade.title;
