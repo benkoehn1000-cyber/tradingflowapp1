@@ -320,7 +320,7 @@ export function TradingCalendar() {
                                 : "text-foreground"
                           }`}
                         >
-                          {compactMoney(pnl, sym)}
+                          {compactMoney(pnl, sym, false)}
                         </span>
                         <span className="text-[9px] leading-tight text-muted-foreground">
                           {realTrades.length}T · {winRate.toFixed(0)}%
