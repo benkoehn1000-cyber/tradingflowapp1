@@ -116,12 +116,12 @@ function TradeCard({ trade }: { trade: Trade }) {
         ? "bg-orange-500/20"
         : "bg-muted/40";
   const glow = isWin
-    ? "shadow-[0_0_24px_-2px_hsl(var(--success)/0.55)]"
+    ? "shadow-[0_0_24px_-2px_color-mix(in_oklab,var(--success)_60%,transparent)]"
     : isLoss
-      ? "shadow-[0_0_24px_-2px_hsl(var(--destructive)/0.55)]"
+      ? "shadow-[0_0_24px_-2px_color-mix(in_oklab,var(--destructive)_60%,transparent)]"
       : isBreakeven
         ? "shadow-[0_0_24px_-2px_rgba(249,115,22,0.55)]"
-        : "shadow-[0_0_18px_-4px_rgba(255,255,255,0.15)]";
+        : "shadow-[0_0_18px_-4px_rgba(255,255,255,0.18)]";
   const outcomeLabel = isWin ? "Win" : isLoss ? "Loss" : isBreakeven ? "Breakeven" : "No Trade";
   const outcomeChip = isWin
     ? "bg-success/20 text-success"
