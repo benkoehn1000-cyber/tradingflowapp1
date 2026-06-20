@@ -1,9 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
+import { TradingCalendar } from "@/components/TradingCalendar";
 
 export const Route = createFileRoute("/_authenticated/journal")({ component: JournalPage });
 
@@ -20,10 +22,14 @@ type Trade = {
   traded_at: string;
 };
 
+const INITIAL_VISIBLE = 4;
+
 function JournalPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { canAddTrade } = useSubscription();
+  const [tab, setTab] = useState<"trades" | "calendar">("trades");
+  const [expanded, setExpanded] = useState(false);
   const handleNew = () => (canAddTrade ? navigate({ to: "/journal/new" }) : openPaywall("trades"));
 
   const { data: activeAccountId } = useQuery({
@@ -54,6 +60,9 @@ function JournalPage() {
     },
   });
 
+  const visibleTrades = expanded ? trades : trades.slice(0, INITIAL_VISIBLE);
+  const hiddenCount = Math.max(0, trades.length - INITIAL_VISIBLE);
+
   return (
     <div className="px-5 pt-14 pb-32">
       <div className="mb-6">
@@ -61,7 +70,25 @@ function JournalPage() {
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("journal.title")}</h1>
       </div>
 
-      {isLoading ? (
+      {/* Tabs */}
+      <div className="mb-5 glass flex rounded-full p-1">
+        <button
+          onClick={() => setTab("trades")}
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${tab === "trades" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+        >
+          Trades
+        </button>
+        <button
+          onClick={() => setTab("calendar")}
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${tab === "calendar" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+        >
+          Kalender
+        </button>
+      </div>
+
+      {tab === "calendar" ? (
+        <TradingCalendar />
+      ) : isLoading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="h-28 rounded-3xl glass shimmer" />
@@ -82,11 +109,24 @@ function JournalPage() {
           </button>
         </div>
       ) : (
-        <div className="space-y-3">
-          {trades.map((t) => (
-            <TradeCard key={t.id} trade={t} />
-          ))}
-        </div>
+        <>
+          <div className="space-y-3">
+            {visibleTrades.map((t) => (
+              <TradeCard key={t.id} trade={t} />
+            ))}
+          </div>
+          {hiddenCount > 0 && (
+            <button
+              onClick={() => setExpanded((e) => !e)}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-card/60 px-5 py-3 text-xs font-semibold text-muted-foreground transition active:scale-[0.98] hover:text-foreground"
+            >
+              {expanded ? "Weniger anzeigen" : `${hiddenCount} weitere anzeigen`}
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+              />
+            </button>
+          )}
+        </>
       )}
     </div>
   );
@@ -115,7 +155,6 @@ function TradeCard({ trade }: { trade: Trade }) {
       : isBreakeven
         ? "bg-orange-500/25"
         : "bg-white/10";
-  // Full card background tint (no glow)
   const cardBg = isWin
     ? "border-success/30 bg-success/15"
     : isLoss
@@ -131,7 +170,6 @@ function TradeCard({ trade }: { trade: Trade }) {
       : isBreakeven
         ? "bg-orange-500/25 text-orange-500"
         : "bg-white/10 text-muted-foreground";
-
 
   const headline = trade.asset
     ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
@@ -185,6 +223,5 @@ function TradeCard({ trade }: { trade: Trade }) {
         <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </div>
     </Link>
-
   );
 }
