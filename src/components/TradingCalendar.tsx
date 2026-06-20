@@ -354,7 +354,7 @@ export function TradingCalendar() {
                         : "text-foreground"
                   }`}
                 >
-                  {weekActive.size > 0 ? compactMoney(weekPnl, sym) : `${sym}0`}
+                  {weekActive.size > 0 ? compactMoney(weekPnl, sym, false) : "0"}
                 </span>
                 <span className="text-[9px] leading-tight text-muted-foreground">
                   {weekActive.size}d
