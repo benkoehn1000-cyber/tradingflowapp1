@@ -108,28 +108,30 @@ function TradeCard({ trade }: { trade: Trade }) {
       : isBreakeven
         ? "text-orange-500"
         : "text-muted-foreground";
-  const accent = isWin
-    ? "bg-success/20"
+  const iconBg = isWin
+    ? "bg-success/25"
     : isLoss
-      ? "bg-destructive/20"
+      ? "bg-destructive/25"
       : isBreakeven
-        ? "bg-orange-500/20"
-        : "bg-muted/40";
-  const glow = isWin
-    ? "shadow-[0_0_24px_-2px_color-mix(in_oklab,var(--success)_60%,transparent)]"
+        ? "bg-orange-500/25"
+        : "bg-white/10";
+  // Full card background tint (no glow)
+  const cardBg = isWin
+    ? "border-success/30 bg-success/15"
     : isLoss
-      ? "shadow-[0_0_24px_-2px_color-mix(in_oklab,var(--destructive)_60%,transparent)]"
+      ? "border-destructive/30 bg-destructive/15"
       : isBreakeven
-        ? "shadow-[0_0_24px_-2px_rgba(249,115,22,0.55)]"
-        : "shadow-[0_0_18px_-4px_rgba(255,255,255,0.18)]";
+        ? "border-orange-500/30 bg-orange-500/15"
+        : "border-white/10 bg-muted/30";
   const outcomeLabel = isWin ? "Win" : isLoss ? "Loss" : isBreakeven ? "Breakeven" : "No Trade";
   const outcomeChip = isWin
-    ? "bg-success/20 text-success"
+    ? "bg-success/25 text-success"
     : isLoss
-      ? "bg-destructive/20 text-destructive"
+      ? "bg-destructive/25 text-destructive"
       : isBreakeven
-        ? "bg-orange-500/20 text-orange-500"
-        : "bg-muted/40 text-muted-foreground";
+        ? "bg-orange-500/25 text-orange-500"
+        : "bg-white/10 text-muted-foreground";
+
 
   const headline = trade.asset
     ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
@@ -139,14 +141,14 @@ function TradeCard({ trade }: { trade: Trade }) {
     <Link
       to="/journal/$tradeId"
       params={{ tradeId: trade.id }}
-      className="group block overflow-hidden rounded-3xl glass active:scale-[0.99] transition-transform"
+      className={`group block overflow-hidden rounded-3xl border ${cardBg} backdrop-blur-xl active:scale-[0.99] transition-transform`}
     >
       <div className="flex items-center gap-4 p-4">
         {trade.image_url ? (
           <img src={trade.image_url} alt="" className="h-16 w-16 flex-shrink-0 rounded-2xl object-cover" />
         ) : (
           <div
-            className={`flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl ${accent} ${glow}`}
+            className={`flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl ${iconBg}`}
           >
             <Icon className={`h-6 w-6 ${color}`} />
           </div>
@@ -157,7 +159,7 @@ function TradeCard({ trade }: { trade: Trade }) {
             {trade.direction && (
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                  trade.direction === "long" ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+                  trade.direction === "long" ? "bg-success/25 text-success" : "bg-destructive/25 text-destructive"
                 }`}
               >
                 {trade.direction}
@@ -169,9 +171,11 @@ function TradeCard({ trade }: { trade: Trade }) {
               {outcomeLabel}
             </span>
           </div>
-          <p className={`mt-1 text-xl font-extrabold tabular-nums ${color}`}>
-            {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
-          </p>
+          {!isNoTrade && (
+            <p className={`mt-1 text-xl font-extrabold tabular-nums ${color}`}>
+              {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
+            </p>
+          )}
           <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
             {trade.rr != null && <span>RR {trade.rr}</span>}
             {trade.rr != null && <span>·</span>}
@@ -181,5 +185,6 @@ function TradeCard({ trade }: { trade: Trade }) {
         <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </div>
     </Link>
+
   );
 }
