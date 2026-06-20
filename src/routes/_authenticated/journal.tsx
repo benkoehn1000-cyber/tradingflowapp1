@@ -181,8 +181,8 @@ function JournalPage() {
       ) : (
         <>
           {/* Filter bar */}
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div className="relative min-w-0 flex-1 max-w-[150px]">
+          <div className="mb-4 flex items-center gap-2">
+            <div className="relative min-w-0 max-w-[150px]">
               <CalendarIcon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               {!dateFilter && (
                 <span className="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -208,38 +208,40 @@ function JournalPage() {
                 </button>
               )}
             </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition active:scale-95 ${
-                    sort !== "newest"
-                      ? "border-primary/40 bg-primary/15 text-primary"
-                      : "border-white/10 bg-card/60 text-muted-foreground"
-                  }`}
-                >
-                  <ArrowDownUp className="h-3.5 w-3.5" />
-                  <span className="max-w-[80px] truncate">{sort === "newest" ? "Sortieren" : activeSortLabel}</span>
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Sortieren / Filtern
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {SORT_OPTIONS.map((opt) => (
-                  <DropdownMenuItem
-                    key={opt.key}
-                    onClick={() => {
-                      setSort(opt.key);
-                      setExpanded(false);
-                    }}
-                    className={sort === opt.key ? "font-semibold text-primary" : ""}
+            <div className="ml-auto">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition active:scale-95 ${
+                      sort !== "newest"
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-white/10 bg-card/60 text-muted-foreground"
+                    }`}
                   >
-                    {opt.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                    <ArrowDownUp className="h-3.5 w-3.5" />
+                    <span className="max-w-[80px] truncate">{sort === "newest" ? "Sortieren" : activeSortLabel}</span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Sortieren / Filtern
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {SORT_OPTIONS.map((opt) => (
+                    <DropdownMenuItem
+                      key={opt.key}
+                      onClick={() => {
+                        setSort(opt.key);
+                        setExpanded(false);
+                      }}
+                      className={sort === opt.key ? "font-semibold text-primary" : ""}
+                    >
+                      {opt.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
 
           {processed.length === 0 ? (
