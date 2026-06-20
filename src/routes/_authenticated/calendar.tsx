@@ -152,14 +152,19 @@ function CalendarPage() {
     for (const [k, arr] of byDay.entries()) {
       const d = new Date(k + "T00:00:00");
       if (d.getMonth() !== cursor.getMonth() || d.getFullYear() !== cursor.getFullYear()) continue;
+      const real = arr.filter(
+        (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
+      );
+      if (real.length === 0) continue;
       activeDays.add(k);
-      for (const t of arr) {
+      for (const t of real) {
         pnl += Number(t.pnl) || 0;
         count++;
       }
     }
     return { pnl, count, days: activeDays.size };
   }, [byDay, cursor]);
+
 
   const todayKey = ymd(new Date());
   const monthLabel = cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
