@@ -181,9 +181,14 @@ function JournalPage() {
       ) : (
         <>
           {/* Filter bar */}
-          <div className="mb-4 flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <div className="mb-4 flex items-stretch gap-2">
+            <div className="relative min-w-0 flex-1">
+              <CalendarIcon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              {!dateFilter && (
+                <span className="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Datum filtern
+                </span>
+              )}
               <input
                 type="date"
                 value={dateFilter}
@@ -191,7 +196,7 @@ function JournalPage() {
                   setDateFilter(e.target.value);
                   setExpanded(false);
                 }}
-                className="w-full rounded-full border border-white/10 bg-card/60 py-2 pl-9 pr-8 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="h-9 w-full rounded-full border border-white/10 bg-card/60 py-0 pl-9 pr-8 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
               {dateFilter && (
                 <button
