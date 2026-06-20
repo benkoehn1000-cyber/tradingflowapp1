@@ -414,9 +414,7 @@ function CalendarPage() {
                   ? "text-success"
                   : selectedPnl < 0
                     ? "text-destructive"
-                    : selectedTrades.length > 0
-                      ? "text-orange-500"
-                      : ""
+                    : "text-foreground"
               }`}
             >
               {fmt(selectedPnl)}
