@@ -51,8 +51,9 @@ const FloatingActionMenu = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.8, y: -10 }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="absolute right-0 bottom-full z-50 mb-3 min-w-[200px] overflow-hidden rounded-2xl border border-border/40 bg-card/95 p-2 shadow-2xl backdrop-blur-xl"
+              className="absolute right-0 top-full z-50 mt-3 min-w-[220px] overflow-hidden rounded-2xl border border-border/40 bg-card/95 p-2 shadow-2xl backdrop-blur-xl"
             >
+
 
               {options.map((option, index) => (
                 <motion.button
