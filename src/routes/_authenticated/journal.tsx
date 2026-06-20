@@ -181,12 +181,12 @@ function JournalPage() {
       ) : (
         <>
           {/* Filter bar */}
-          <div className="mb-4 flex items-stretch gap-2">
-            <div className="relative min-w-0 flex-1">
+          <div className="mb-4 flex items-center gap-2">
+            <div className="relative min-w-0 flex-1 max-w-[150px]">
               <CalendarIcon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               {!dateFilter && (
                 <span className="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                  Datum filtern
+                  Datum
                 </span>
               )}
               <input
@@ -218,7 +218,7 @@ function JournalPage() {
                   }`}
                 >
                   <ArrowDownUp className="h-3.5 w-3.5" />
-                  <span className="max-w-[90px] truncate">{sort === "newest" ? "Sortieren" : activeSortLabel}</span>
+                  <span className="max-w-[80px] truncate">{sort === "newest" ? "Sortieren" : activeSortLabel}</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
