@@ -211,14 +211,14 @@ function JournalPage() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition active:scale-95 ${
+                  className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition active:scale-95 ${
                     sort !== "newest"
                       ? "border-primary/40 bg-primary/15 text-primary"
                       : "border-white/10 bg-card/60 text-muted-foreground"
                   }`}
                 >
                   <ArrowDownUp className="h-3.5 w-3.5" />
-                  <span className="max-w-[110px] truncate">{activeSortLabel}</span>
+                  <span className="max-w-[90px] truncate">{sort === "newest" ? "Sortieren" : activeSortLabel}</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
