@@ -229,7 +229,7 @@ export function TradingCalendar() {
         </div>
       </div>
 
-      <div className="mb-1 grid grid-cols-[repeat(7,minmax(0,1fr))_42px] gap-1 px-0.5">
+      <div className="mb-1 grid grid-cols-[repeat(7,minmax(0,1fr))_36px] gap-1 px-0.5">
         {["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"].map((d) => (
           <div
             key={d}
@@ -262,13 +262,13 @@ export function TradingCalendar() {
           }
 
           return (
-            <div key={wi} className="grid grid-cols-[repeat(7,minmax(0,1fr))_42px] gap-1">
+            <div key={wi} className="grid grid-cols-[repeat(7,minmax(0,1fr))_36px] gap-1">
               {row.map((day) => {
                 const key = ymd(day);
                 const inMonth = day.getMonth() === cursor.getMonth();
 
                 if (!inMonth) {
-                  return <div key={key} className="aspect-square" />;
+                  return <div key={key} className="aspect-[5/6]" />;
                 }
 
                 const dayTrades = byDay.get(key) ?? [];
@@ -296,12 +296,12 @@ export function TradingCalendar() {
                   <button
                     key={key}
                     onClick={() => setSelectedDay(key)}
-                    className={`relative flex aspect-square flex-col rounded-lg border p-1 text-left transition active:scale-95 ${tone} ${
+                    className={`relative flex aspect-[5/6] flex-col rounded-lg border p-1 text-left transition active:scale-95 ${tone} ${
                       isToday ? "ring-1 ring-primary" : ""
                     }`}
                   >
                     <span
-                      className={`text-[9px] font-semibold leading-none tabular-nums ${
+                      className={`text-[11px] font-semibold leading-none tabular-nums ${
                         isToday ? "text-primary" : "text-muted-foreground"
                       }`}
                     >
@@ -310,7 +310,7 @@ export function TradingCalendar() {
                     {hasTrades && (
                       <div className="mt-auto flex flex-col gap-0">
                         <span
-                          className={`truncate text-[10px] font-bold leading-tight tabular-nums ${
+                          className={`truncate text-[11px] font-bold leading-tight tabular-nums ${
                             pnl > 0
                               ? "text-success"
                               : pnl < 0
@@ -320,7 +320,7 @@ export function TradingCalendar() {
                         >
                           {compactMoney(pnl, sym)}
                         </span>
-                        <span className="text-[8px] leading-tight text-muted-foreground">
+                        <span className="text-[9px] leading-tight text-muted-foreground">
                           {realTrades.length}T · {winRate.toFixed(0)}%
                         </span>
                       </div>
@@ -330,7 +330,7 @@ export function TradingCalendar() {
               })}
 
               <div
-                className={`flex aspect-square flex-col items-center justify-center rounded-lg border p-1 text-center ${
+                className={`flex aspect-[5/6] flex-col items-center justify-center rounded-lg border p-1 text-center ${
                   weekActive.size === 0
                     ? "border-white/5 bg-card/20"
                     : weekPnl > 0
@@ -344,7 +344,7 @@ export function TradingCalendar() {
                   W{wi + 1}
                 </span>
                 <span
-                  className={`text-[10px] font-bold leading-tight tabular-nums ${
+                  className={`text-[11px] font-bold leading-tight tabular-nums ${
                     weekPnl > 0
                       ? "text-success"
                       : weekPnl < 0
@@ -354,7 +354,7 @@ export function TradingCalendar() {
                 >
                   {weekActive.size > 0 ? compactMoney(weekPnl, sym) : `${sym}0`}
                 </span>
-                <span className="text-[8px] leading-tight text-muted-foreground">
+                <span className="text-[9px] leading-tight text-muted-foreground">
                   {weekActive.size}d
                 </span>
               </div>
