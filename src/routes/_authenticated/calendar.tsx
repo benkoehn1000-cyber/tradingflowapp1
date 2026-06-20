@@ -152,14 +152,19 @@ function CalendarPage() {
     for (const [k, arr] of byDay.entries()) {
       const d = new Date(k + "T00:00:00");
       if (d.getMonth() !== cursor.getMonth() || d.getFullYear() !== cursor.getFullYear()) continue;
+      const real = arr.filter(
+        (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
+      );
+      if (real.length === 0) continue;
       activeDays.add(k);
-      for (const t of arr) {
+      for (const t of real) {
         pnl += Number(t.pnl) || 0;
         count++;
       }
     }
     return { pnl, count, days: activeDays.size };
   }, [byDay, cursor]);
+
 
   const todayKey = ymd(new Date());
   const monthLabel = cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
@@ -278,10 +283,15 @@ function CalendarPage() {
             const k = ymd(d);
             const arr = byDay.get(k);
             if (arr && arr.length) {
+              const real = arr.filter(
+                (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
+              );
+              if (real.length === 0) continue;
               weekActive.add(k);
-              for (const t of arr) weekPnl += Number(t.pnl) || 0;
+              for (const t of real) weekPnl += Number(t.pnl) || 0;
             }
           }
+
 
           return (
             <div key={wi} className="grid grid-cols-[repeat(7,minmax(0,1fr))_42px] gap-1">
@@ -294,14 +304,20 @@ function CalendarPage() {
                 }
 
                 const dayTrades = byDay.get(key) ?? [];
-                const pnl = dayTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
-                const wins = dayTrades.filter((t) => (Number(t.pnl) || 0) > 0).length;
-                const winRate = dayTrades.length ? (wins / dayTrades.length) * 100 : 0;
+                const realTrades = dayTrades.filter(
+                  (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
+                );
+                const pnl = realTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+                const wins = realTrades.filter((t) => (Number(t.pnl) || 0) > 0).length;
+                const winRate = realTrades.length ? (wins / realTrades.length) * 100 : 0;
                 const isToday = key === todayKey;
-                const hasTrades = dayTrades.length > 0;
+                const hasTrades = realTrades.length > 0;
+                const hasOnlyNoTrade = !hasTrades && dayTrades.length > 0;
 
                 const tone = !hasTrades
-                  ? "border-white/5 bg-card/30"
+                  ? hasOnlyNoTrade
+                    ? "border-white/10 bg-muted/30"
+                    : "border-white/5 bg-card/30"
                   : pnl > 0
                     ? "border-success/30 bg-success/10"
                     : pnl < 0
@@ -337,12 +353,13 @@ function CalendarPage() {
                           {compactMoney(pnl, sym)}
                         </span>
                         <span className="text-[8px] leading-tight text-muted-foreground">
-                          {dayTrades.length}T · {winRate.toFixed(0)}%
+                          {realTrades.length}T · {winRate.toFixed(0)}%
                         </span>
                       </div>
                     )}
                   </button>
                 );
+
               })}
 
 
@@ -458,13 +475,16 @@ function CalendarPage() {
                       {[t.asset, t.direction].filter(Boolean).join(" · ") || "—"}
                     </p>
                   </div>
-                  <span
-                    className={`shrink-0 text-sm font-bold tabular-nums ${
-                      isWin ? "text-success" : isLoss ? "text-destructive" : isBe ? "text-orange-500" : "text-muted-foreground"
-                    }`}
-                  >
-                    {fmt(Number(t.pnl) || 0)}
-                  </span>
+                  {t.pnl != null && (
+                    <span
+                      className={`shrink-0 text-sm font-bold tabular-nums ${
+                        isWin ? "text-success" : isLoss ? "text-destructive" : isBe ? "text-orange-500" : "text-muted-foreground"
+                      }`}
+                    >
+                      {fmt(Number(t.pnl) || 0)}
+                    </span>
+                  )}
+
                 </Link>
               );
             })}
