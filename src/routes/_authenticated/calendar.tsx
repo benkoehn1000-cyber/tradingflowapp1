@@ -294,14 +294,20 @@ function CalendarPage() {
                 }
 
                 const dayTrades = byDay.get(key) ?? [];
-                const pnl = dayTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
-                const wins = dayTrades.filter((t) => (Number(t.pnl) || 0) > 0).length;
-                const winRate = dayTrades.length ? (wins / dayTrades.length) * 100 : 0;
+                const realTrades = dayTrades.filter(
+                  (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
+                );
+                const pnl = realTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+                const wins = realTrades.filter((t) => (Number(t.pnl) || 0) > 0).length;
+                const winRate = realTrades.length ? (wins / realTrades.length) * 100 : 0;
                 const isToday = key === todayKey;
-                const hasTrades = dayTrades.length > 0;
+                const hasTrades = realTrades.length > 0;
+                const hasOnlyNoTrade = !hasTrades && dayTrades.length > 0;
 
                 const tone = !hasTrades
-                  ? "border-white/5 bg-card/30"
+                  ? hasOnlyNoTrade
+                    ? "border-white/10 bg-muted/30"
+                    : "border-white/5 bg-card/30"
                   : pnl > 0
                     ? "border-success/30 bg-success/10"
                     : pnl < 0
@@ -337,12 +343,13 @@ function CalendarPage() {
                           {compactMoney(pnl, sym)}
                         </span>
                         <span className="text-[8px] leading-tight text-muted-foreground">
-                          {dayTrades.length}T · {winRate.toFixed(0)}%
+                          {realTrades.length}T · {winRate.toFixed(0)}%
                         </span>
                       </div>
                     )}
                   </button>
                 );
+
               })}
 
 
