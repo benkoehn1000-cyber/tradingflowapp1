@@ -475,13 +475,16 @@ function CalendarPage() {
                       {[t.asset, t.direction].filter(Boolean).join(" · ") || "—"}
                     </p>
                   </div>
-                  <span
-                    className={`shrink-0 text-sm font-bold tabular-nums ${
-                      isWin ? "text-success" : isLoss ? "text-destructive" : isBe ? "text-orange-500" : "text-muted-foreground"
-                    }`}
-                  >
-                    {fmt(Number(t.pnl) || 0)}
-                  </span>
+                  {t.pnl != null && (
+                    <span
+                      className={`shrink-0 text-sm font-bold tabular-nums ${
+                        isWin ? "text-success" : isLoss ? "text-destructive" : isBe ? "text-orange-500" : "text-muted-foreground"
+                      }`}
+                    >
+                      {fmt(Number(t.pnl) || 0)}
+                    </span>
+                  )}
+
                 </Link>
               );
             })}
