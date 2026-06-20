@@ -146,6 +146,9 @@ export function TradingCalendar() {
   const monthStats = useMemo(() => {
     let pnl = 0;
     let count = 0;
+    let wins = 0;
+    let losses = 0;
+    let breakevens = 0;
     const activeDays = new Set<string>();
     for (const [k, arr] of byDay.entries()) {
       const d = new Date(k + "T00:00:00");
@@ -156,11 +159,20 @@ export function TradingCalendar() {
       if (real.length === 0) continue;
       activeDays.add(k);
       for (const t of real) {
-        pnl += Number(t.pnl) || 0;
+        const p = Number(t.pnl) || 0;
+        pnl += p;
         count++;
+        if (t.outcome === "breakeven" || p === 0) {
+          breakevens++;
+        } else if (p > 0) {
+          wins++;
+        } else {
+          losses++;
+        }
       }
     }
-    return { pnl, count, days: activeDays.size };
+    const totalDays = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+    return { pnl, count, days: activeDays.size, wins, losses, breakevens, totalDays };
   }, [byDay, cursor]);
 
   const todayKey = ymd(new Date());
