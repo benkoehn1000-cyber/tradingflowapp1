@@ -94,12 +94,43 @@ function JournalPage() {
 
 function TradeCard({ trade }: { trade: Trade }) {
   const pnl = trade.pnl ?? 0;
-  const isBreakeven = trade.outcome === "breakeven";
-  const isWin = !isBreakeven && (pnl > 0 || trade.outcome === "win");
-  const isLoss = !isBreakeven && (pnl < 0 || trade.outcome === "loss");
+  const isNoTrade =
+    !trade.asset && !trade.direction && trade.outcome == null && trade.pnl == null;
+  const isBreakeven = !isNoTrade && trade.outcome === "breakeven";
+  const isWin = !isNoTrade && !isBreakeven && (pnl > 0 || trade.outcome === "win");
+  const isLoss = !isNoTrade && !isBreakeven && (pnl < 0 || trade.outcome === "loss");
+
   const Icon = isWin ? TrendingUp : isLoss ? TrendingDown : Minus;
-  const color = isWin ? "text-success" : isLoss ? "text-destructive" : isBreakeven ? "text-orange-500" : "text-muted-foreground";
-  const accent = isWin ? "bg-success/15" : isLoss ? "bg-destructive/15" : isBreakeven ? "bg-orange-500/15" : "bg-muted/30";
+  const color = isWin
+    ? "text-success"
+    : isLoss
+      ? "text-destructive"
+      : isBreakeven
+        ? "text-orange-500"
+        : "text-muted-foreground";
+  const accent = isWin
+    ? "bg-success/20"
+    : isLoss
+      ? "bg-destructive/20"
+      : isBreakeven
+        ? "bg-orange-500/20"
+        : "bg-muted/40";
+  const glow = isWin
+    ? "shadow-[0_0_24px_-2px_hsl(var(--success)/0.55)]"
+    : isLoss
+      ? "shadow-[0_0_24px_-2px_hsl(var(--destructive)/0.55)]"
+      : isBreakeven
+        ? "shadow-[0_0_24px_-2px_rgba(249,115,22,0.55)]"
+        : "shadow-[0_0_18px_-4px_rgba(255,255,255,0.15)]";
+  const outcomeLabel = isWin ? "Win" : isLoss ? "Loss" : isBreakeven ? "Breakeven" : "No Trade";
+  const outcomeChip = isWin
+    ? "bg-success/20 text-success"
+    : isLoss
+      ? "bg-destructive/20 text-destructive"
+      : isBreakeven
+        ? "bg-orange-500/20 text-orange-500"
+        : "bg-muted/40 text-muted-foreground";
+
   const headline = trade.asset
     ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
     : trade.title;
@@ -114,7 +145,9 @@ function TradeCard({ trade }: { trade: Trade }) {
         {trade.image_url ? (
           <img src={trade.image_url} alt="" className="h-16 w-16 flex-shrink-0 rounded-2xl object-cover" />
         ) : (
-          <div className={`flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl ${accent}`}>
+          <div
+            className={`flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl ${accent} ${glow}`}
+          >
             <Icon className={`h-6 w-6 ${color}`} />
           </div>
         )}
@@ -130,6 +163,11 @@ function TradeCard({ trade }: { trade: Trade }) {
                 {trade.direction}
               </span>
             )}
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${outcomeChip}`}
+            >
+              {outcomeLabel}
+            </span>
           </div>
           <p className={`mt-1 text-xl font-extrabold tabular-nums ${color}`}>
             {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
