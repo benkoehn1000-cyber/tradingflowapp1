@@ -331,7 +331,7 @@ function CalendarPage() {
                               ? "text-success"
                               : pnl < 0
                                 ? "text-destructive"
-                                : "text-orange-500"
+                                : "text-foreground"
                           }`}
                         >
                           {compactMoney(pnl, sym)}
@@ -367,7 +367,7 @@ function CalendarPage() {
                       ? "text-success"
                       : weekPnl < 0
                         ? "text-destructive"
-                        : "text-orange-500"
+                        : "text-foreground"
                   }`}
                 >
                   {weekActive.size > 0 ? compactMoney(weekPnl, sym) : `${sym}0`}
@@ -414,9 +414,7 @@ function CalendarPage() {
                   ? "text-success"
                   : selectedPnl < 0
                     ? "text-destructive"
-                    : selectedTrades.length > 0
-                      ? "text-orange-500"
-                      : ""
+                    : "text-foreground"
               }`}
             >
               {fmt(selectedPnl)}
