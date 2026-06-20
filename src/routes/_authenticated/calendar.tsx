@@ -283,10 +283,15 @@ function CalendarPage() {
             const k = ymd(d);
             const arr = byDay.get(k);
             if (arr && arr.length) {
+              const real = arr.filter(
+                (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
+              );
+              if (real.length === 0) continue;
               weekActive.add(k);
-              for (const t of arr) weekPnl += Number(t.pnl) || 0;
+              for (const t of real) weekPnl += Number(t.pnl) || 0;
             }
           }
+
 
           return (
             <div key={wi} className="grid grid-cols-[repeat(7,minmax(0,1fr))_42px] gap-1">
