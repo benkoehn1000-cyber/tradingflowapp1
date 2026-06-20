@@ -43,8 +43,9 @@ function compactMoney(n: number, sym: string, withSym = true) {
 }
 
 function ultraCompact(n: number) {
+  if (n === 0) return "0";
   const abs = Math.abs(n);
-  const sign = n < 0 ? "−" : n > 0 ? "+" : "";
+  const sign = n < 0 ? "−" : "+";
   if (abs >= 1_000_000) return sign + (abs / 1_000_000).toFixed(1);
   if (abs >= 1000) return sign + (abs / 1000).toFixed(1);
   if (abs >= 100) return sign + abs.toFixed(0);
