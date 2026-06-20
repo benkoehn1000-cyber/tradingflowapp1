@@ -32,7 +32,12 @@ import {
 import { useResendCooldown } from "@/hooks/use-resend-cooldown";
 
 
-export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
+export const Route = createFileRoute("/_authenticated/settings")({
+  component: SettingsPage,
+  validateSearch: (search: Record<string, unknown>) => ({
+    tab: (search.tab === "security" ? "security" : "account") as "account" | "security",
+  }),
+});
 
 type OtpPurpose = "verify_email" | "enable_2fa" | "change_password";
 
@@ -41,9 +46,11 @@ function SettingsPage() {
   const navigate = useNavigate();
   const resolveOtp = useServerFn(resolveAuthOtpCode);
   const qc = useQueryClient();
+  const { tab: tabParam } = Route.useSearch();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
-  const [tab, setTab] = useState<"account" | "security">("account");
+  const [tab, setTab] = useState<"account" | "security">(tabParam);
+
 
 
 
