@@ -1,11 +1,19 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown, Search, X, ArrowDownUp } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/_authenticated/journal")({ component: JournalPage });
 
@@ -22,7 +30,28 @@ type Trade = {
   traded_at: string;
 };
 
-const INITIAL_VISIBLE = 4;
+type SortKey =
+  | "newest"
+  | "oldest"
+  | "biggest_win"
+  | "biggest_loss"
+  | "wins_only"
+  | "losses_only"
+  | "breakeven_only"
+  | "no_trade_only";
+
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: "newest", label: "Neueste zuerst" },
+  { key: "oldest", label: "Älteste zuerst" },
+  { key: "biggest_win", label: "Größter Win" },
+  { key: "biggest_loss", label: "Größter Loss" },
+  { key: "wins_only", label: "Nur Wins" },
+  { key: "losses_only", label: "Nur Losses" },
+  { key: "breakeven_only", label: "Nur Breakeven" },
+  { key: "no_trade_only", label: "Nur No Trade" },
+];
+
+const INITIAL_VISIBLE = 3;
 
 function JournalPage() {
   const { t } = useTranslation();
@@ -30,6 +59,8 @@ function JournalPage() {
   const { canAddTrade } = useSubscription();
   const [tab, setTab] = useState<"trades" | "calendar">("trades");
   const [expanded, setExpanded] = useState(false);
+  const [dateFilter, setDateFilter] = useState<string>("");
+  const [sort, setSort] = useState<SortKey>("newest");
   const handleNew = () => (canAddTrade ? navigate({ to: "/journal/new" }) : openPaywall("trades"));
 
   const { data: activeAccountId } = useQuery({
@@ -60,8 +91,47 @@ function JournalPage() {
     },
   });
 
-  const visibleTrades = expanded ? trades : trades.slice(0, INITIAL_VISIBLE);
-  const hiddenCount = Math.max(0, trades.length - INITIAL_VISIBLE);
+  const processed = useMemo(() => {
+    let arr = [...trades];
+    if (dateFilter) {
+      arr = arr.filter((t) => t.traded_at.slice(0, 10) === dateFilter);
+    }
+    const isNoTrade = (t: Trade) =>
+      !t.asset && !t.direction && t.outcome == null && t.pnl == null;
+    switch (sort) {
+      case "oldest":
+        arr.sort((a, b) => +new Date(a.traded_at) - +new Date(b.traded_at));
+        break;
+      case "biggest_win":
+        arr.sort((a, b) => (b.pnl ?? -Infinity) - (a.pnl ?? -Infinity));
+        break;
+      case "biggest_loss":
+        arr.sort((a, b) => (a.pnl ?? Infinity) - (b.pnl ?? Infinity));
+        break;
+      case "wins_only":
+        arr = arr.filter((t) => t.outcome === "win" || (t.pnl ?? 0) > 0);
+        break;
+      case "losses_only":
+        arr = arr.filter((t) => t.outcome === "loss" || (t.pnl ?? 0) < 0);
+        break;
+      case "breakeven_only":
+        arr = arr.filter((t) => t.outcome === "breakeven");
+        break;
+      case "no_trade_only":
+        arr = arr.filter(isNoTrade);
+        break;
+      case "newest":
+      default:
+        arr.sort((a, b) => +new Date(b.traded_at) - +new Date(a.traded_at));
+        break;
+    }
+    return arr;
+  }, [trades, dateFilter, sort]);
+
+  const visibleTrades = expanded ? processed : processed.slice(0, INITIAL_VISIBLE);
+  const hiddenCount = Math.max(0, processed.length - INITIAL_VISIBLE);
+  const activeSortLabel = SORT_OPTIONS.find((s) => s.key === sort)?.label ?? "Sortieren";
+  const hasFilters = !!dateFilter || sort !== "newest";
 
   return (
     <div className="px-5 pt-14 pb-32">
@@ -110,21 +180,100 @@ function JournalPage() {
         </div>
       ) : (
         <>
-          <div className="space-y-3">
-            {visibleTrades.map((t) => (
-              <TradeCard key={t.id} trade={t} />
-            ))}
-          </div>
-          {hiddenCount > 0 && (
-            <button
-              onClick={() => setExpanded((e) => !e)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-card/60 px-5 py-3 text-xs font-semibold text-muted-foreground transition active:scale-[0.98] hover:text-foreground"
-            >
-              {expanded ? "Weniger anzeigen" : `${hiddenCount} weitere anzeigen`}
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+          {/* Filter bar */}
+          <div className="mb-4 flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="date"
+                value={dateFilter}
+                onChange={(e) => {
+                  setDateFilter(e.target.value);
+                  setExpanded(false);
+                }}
+                className="w-full rounded-full border border-white/10 bg-card/60 py-2 pl-9 pr-8 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               />
-            </button>
+              {dateFilter && (
+                <button
+                  onClick={() => setDateFilter("")}
+                  aria-label="Datum löschen"
+                  className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition active:scale-95 ${
+                    sort !== "newest"
+                      ? "border-primary/40 bg-primary/15 text-primary"
+                      : "border-white/10 bg-card/60 text-muted-foreground"
+                  }`}
+                >
+                  <ArrowDownUp className="h-3.5 w-3.5" />
+                  <span className="max-w-[110px] truncate">{activeSortLabel}</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Sortieren / Filtern
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {SORT_OPTIONS.map((opt) => (
+                  <DropdownMenuItem
+                    key={opt.key}
+                    onClick={() => {
+                      setSort(opt.key);
+                      setExpanded(false);
+                    }}
+                    className={sort === opt.key ? "font-semibold text-primary" : ""}
+                  >
+                    {opt.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          {processed.length === 0 ? (
+            <div className="glass mt-4 rounded-3xl p-8 text-center">
+              <p className="text-sm font-medium">Keine Trades gefunden</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Passe Datum oder Sortierung an.
+              </p>
+              {hasFilters && (
+                <button
+                  onClick={() => {
+                    setDateFilter("");
+                    setSort("newest");
+                  }}
+                  className="mt-4 inline-block rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+                >
+                  Filter zurücksetzen
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="space-y-3">
+                {visibleTrades.map((t) => (
+                  <TradeCard key={t.id} trade={t} />
+                ))}
+              </div>
+              {hiddenCount > 0 && (
+                <button
+                  onClick={() => setExpanded((e) => !e)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-card/60 px-5 py-3 text-xs font-semibold text-muted-foreground transition active:scale-[0.98] hover:text-foreground"
+                >
+                  {expanded ? "Weniger anzeigen" : `${hiddenCount} weitere anzeigen`}
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+                  />
+                </button>
+              )}
+            </>
           )}
         </>
       )}
