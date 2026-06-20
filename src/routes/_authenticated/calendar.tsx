@@ -331,7 +331,7 @@ function CalendarPage() {
                               ? "text-success"
                               : pnl < 0
                                 ? "text-destructive"
-                                : "text-orange-500"
+                                : "text-foreground"
                           }`}
                         >
                           {compactMoney(pnl, sym)}
