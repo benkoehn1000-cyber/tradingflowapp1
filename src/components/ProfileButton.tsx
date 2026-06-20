@@ -31,9 +31,14 @@ export function ProfileButton() {
     window.location.reload();
   };
 
-  const handleSettings = () => {
+  const handleAccount = () => {
     haptic("selection");
-    navigate({ to: "/settings" });
+    navigate({ to: "/settings", search: { tab: "account" } });
+  };
+
+  const handleSecurity = () => {
+    haptic("selection");
+    navigate({ to: "/settings", search: { tab: "security" } });
   };
 
   return (
@@ -51,12 +56,12 @@ export function ProfileButton() {
         {
           label: "Account",
           Icon: <User className="h-4 w-4" />,
-          onClick: handleSettings,
+          onClick: handleAccount,
         },
         {
           label: "Settings",
           Icon: <Settings className="h-4 w-4" />,
-          onClick: handleSettings,
+          onClick: handleSecurity,
         },
         {
           label: "Logout",
@@ -67,3 +72,4 @@ export function ProfileButton() {
     />
   );
 }
+
