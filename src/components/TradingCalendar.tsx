@@ -146,6 +146,9 @@ export function TradingCalendar() {
   const monthStats = useMemo(() => {
     let pnl = 0;
     let count = 0;
+    let wins = 0;
+    let losses = 0;
+    let breakevens = 0;
     const activeDays = new Set<string>();
     for (const [k, arr] of byDay.entries()) {
       const d = new Date(k + "T00:00:00");
@@ -156,11 +159,20 @@ export function TradingCalendar() {
       if (real.length === 0) continue;
       activeDays.add(k);
       for (const t of real) {
-        pnl += Number(t.pnl) || 0;
+        const p = Number(t.pnl) || 0;
+        pnl += p;
         count++;
+        if (t.outcome === "breakeven" || p === 0) {
+          breakevens++;
+        } else if (p > 0) {
+          wins++;
+        } else {
+          losses++;
+        }
       }
     }
-    return { pnl, count, days: activeDays.size };
+    const totalDays = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+    return { pnl, count, days: activeDays.size, wins, losses, breakevens, totalDays };
   }, [byDay, cursor]);
 
   const todayKey = ymd(new Date());
@@ -235,10 +247,16 @@ export function TradingCalendar() {
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Aktive Tage</p>
-          <p className="text-lg font-bold tabular-nums">
-            {monthStats.days}
-            <span className="ml-1 text-xs font-medium text-muted-foreground">/ {monthStats.count}T</span>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Trading Days</p>
+          <p className="text-base font-bold tabular-nums">{monthStats.totalDays} Tage</p>
+          <p className="text-[10px] font-semibold tabular-nums">
+            <span className="text-muted-foreground">{monthStats.count}T</span>
+            {" · "}
+            <span className="text-success">{monthStats.wins}W</span>
+            {" · "}
+            <span className="text-destructive">{monthStats.losses}L</span>
+            {" · "}
+            <span className="text-orange-500">{monthStats.breakevens}BE</span>
           </p>
         </div>
       </div>
