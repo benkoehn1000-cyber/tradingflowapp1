@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown, Search, X, ArrowDownUp } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown, Calendar as CalendarIcon, X, ArrowDownUp } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
 import {
@@ -181,9 +181,14 @@ function JournalPage() {
       ) : (
         <>
           {/* Filter bar */}
-          <div className="mb-4 flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <div className="mb-4 flex items-stretch gap-2">
+            <div className="relative min-w-0 flex-1">
+              <CalendarIcon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              {!dateFilter && (
+                <span className="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Datum filtern
+                </span>
+              )}
               <input
                 type="date"
                 value={dateFilter}
@@ -191,7 +196,7 @@ function JournalPage() {
                   setDateFilter(e.target.value);
                   setExpanded(false);
                 }}
-                className="w-full rounded-full border border-white/10 bg-card/60 py-2 pl-9 pr-8 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="h-9 w-full rounded-full border border-white/10 bg-card/60 py-0 pl-9 pr-8 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
               {dateFilter && (
                 <button
@@ -206,14 +211,14 @@ function JournalPage() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition active:scale-95 ${
+                  className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition active:scale-95 ${
                     sort !== "newest"
                       ? "border-primary/40 bg-primary/15 text-primary"
                       : "border-white/10 bg-card/60 text-muted-foreground"
                   }`}
                 >
                   <ArrowDownUp className="h-3.5 w-3.5" />
-                  <span className="max-w-[110px] truncate">{activeSortLabel}</span>
+                  <span className="max-w-[90px] truncate">{sort === "newest" ? "Sortieren" : activeSortLabel}</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">

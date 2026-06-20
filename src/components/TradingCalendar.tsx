@@ -33,11 +33,13 @@ function ymd(d: Date) {
   return `${y}-${m}-${day}`;
 }
 
-function compactMoney(n: number, sym: string) {
+function compactMoney(n: number, sym: string, withSym = true) {
   const abs = Math.abs(n);
   const sign = n < 0 ? "−" : n > 0 ? "+" : "";
-  if (abs >= 1000) return `${sign}${sym}${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}K`;
-  return `${sign}${sym}${abs.toFixed(0)}`;
+  const s = withSym ? sym : "";
+  if (abs >= 1_000_000) return `${sign}${s}${(abs / 1_000_000).toFixed(1)}M`;
+  if (abs >= 1000) return `${sign}${s}${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}k`;
+  return `${sign}${s}${abs.toFixed(0)}`;
 }
 
 export function TradingCalendar() {
@@ -318,7 +320,7 @@ export function TradingCalendar() {
                                 : "text-foreground"
                           }`}
                         >
-                          {compactMoney(pnl, sym)}
+                          {compactMoney(pnl, sym, false)}
                         </span>
                         <span className="text-[9px] leading-tight text-muted-foreground">
                           {realTrades.length}T · {winRate.toFixed(0)}%
@@ -352,7 +354,7 @@ export function TradingCalendar() {
                         : "text-foreground"
                   }`}
                 >
-                  {weekActive.size > 0 ? compactMoney(weekPnl, sym) : `${sym}0`}
+                  {weekActive.size > 0 ? compactMoney(weekPnl, sym, false) : "0"}
                 </span>
                 <span className="text-[9px] leading-tight text-muted-foreground">
                   {weekActive.size}d
