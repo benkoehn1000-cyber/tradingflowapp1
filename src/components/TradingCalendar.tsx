@@ -42,6 +42,15 @@ function compactMoney(n: number, sym: string, withSym = true) {
   return `${sign}${s}${abs.toFixed(0)}`;
 }
 
+function ultraCompact(n: number) {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? "−" : n > 0 ? "+" : "";
+  if (abs >= 1_000_000) return sign + (abs / 1_000_000).toFixed(1);
+  if (abs >= 1000) return sign + (abs / 1000).toFixed(1);
+  if (abs >= 100) return sign + abs.toFixed(0);
+  return sign + abs.toFixed(1);
+}
+
 export function TradingCalendar() {
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
@@ -320,7 +329,7 @@ export function TradingCalendar() {
                                 : "text-foreground"
                           }`}
                         >
-                          {compactMoney(pnl, sym, false)}
+                          {ultraCompact(pnl)}
                         </span>
                         <span className="text-[9px] leading-tight text-muted-foreground">
                           {realTrades.length}T · {winRate.toFixed(0)}%
@@ -354,7 +363,7 @@ export function TradingCalendar() {
                         : "text-foreground"
                   }`}
                 >
-                  {weekActive.size > 0 ? compactMoney(weekPnl, sym, false) : "0"}
+                  {weekActive.size > 0 ? ultraCompact(weekPnl) : "0"}
                 </span>
                 <span className="text-[9px] leading-tight text-muted-foreground">
                   {weekActive.size}d
