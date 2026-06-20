@@ -247,10 +247,16 @@ export function TradingCalendar() {
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Aktive Tage</p>
-          <p className="text-lg font-bold tabular-nums">
-            {monthStats.days}
-            <span className="ml-1 text-xs font-medium text-muted-foreground">/ {monthStats.count}T</span>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Trading Days</p>
+          <p className="text-base font-bold tabular-nums">{monthStats.totalDays} Tage</p>
+          <p className="text-[10px] font-semibold tabular-nums">
+            <span className="text-muted-foreground">{monthStats.count}T</span>
+            {" · "}
+            <span className="text-success">{monthStats.wins}W</span>
+            {" · "}
+            <span className="text-destructive">{monthStats.losses}L</span>
+            {" · "}
+            <span className="text-orange-500">{monthStats.breakevens}BE</span>
           </p>
         </div>
       </div>
