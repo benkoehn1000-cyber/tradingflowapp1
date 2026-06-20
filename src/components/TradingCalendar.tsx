@@ -185,8 +185,10 @@ export function TradingCalendar() {
       })
     : "";
 
-  const fmt = (n: number) =>
-    `${n >= 0 ? "+" : "−"}${sym}${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  const fmt = (n: number) => {
+    if (n === 0) return "0";
+    return `${n >= 0 ? "+" : "−"}${sym}${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  };
 
   return (
     <div>
