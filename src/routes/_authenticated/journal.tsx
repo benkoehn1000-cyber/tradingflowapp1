@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown, Search, X, ArrowDownUp } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown, Calendar as CalendarIcon, X, ArrowDownUp } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
 import {
