@@ -123,7 +123,37 @@
       "identity.opt3": "Il calmo gestore del rischio",
       "identity.opt4": "Il costante",
       "identity.opt5": "Il trader full-time"
-    }
+    },
+    "username": {
+      "section": "Il tuo profilo",
+      "title": "Scegli il tuo username",
+      "subtitle": "3–20 caratteri, solo a–z, 0–9 e _. Gli altri trader ti vedranno con questo nome.",
+      "rules": "3–20 caratteri, solo a–z, 0–9, _",
+      "checking": "Verifica disponibilità…",
+      "taken": "Questo username è già in uso. Scegline un altro.",
+      "available": "Username disponibile"
+    },
+    "rate": {
+      "section": "Amato dai trader",
+      "title": "Vuoi supportarci?",
+      "subtitle": "Una recensione aiuta altri trader a trovarci — bastano 5 secondi.",
+      "tapStars": "Quante stelle ci daresti?",
+      "t1": "Finalmente un journal che capisce la mia psicologia.",
+      "t2": "Win rate migliorato del 18% in 6 settimane.",
+      "vote": "Vota"
+    },
+    "chart": {
+      "section": "Analizzatore di trade",
+      "title": "Prova il tuo journal",
+      "disclaimer": "Nota: questa vista non contiene dati di mercato reali. L'analisi AI è solo un'anteprima e non sostituisce un consiglio professionale.",
+      "cta": "Scegli screenshot",
+      "hint": "PNG, JPG · max. 10 MB",
+      "changeImage": "Scegli un'altra immagine"
+    },
+    "less": "Mostra meno",
+    "more": "Mostra di più",
+    "customPlaceholder": "Aggiungi la tua risposta…",
+    "noThanks": "No, grazie"
   },
   "login": {
     "welcome": "Bentornato",
@@ -206,7 +236,8 @@
     "completed": "Completato",
     "expired": "Tempo scaduto",
     "daysLeft": "{{count}} giorni rimasti",
-    "dayLeft": "1 giorno rimasto"
+    "dayLeft": "1 giorno rimasto",
+    "emptyHint": "Tocca + per creare il tuo primo obiettivo."
   },
   "chat": {
     "title": "Coach IA",

@@ -123,7 +123,37 @@
       "identity.opt3": "El gestor de riesgo tranquilo",
       "identity.opt4": "El constante incansable",
       "identity.opt5": "El trader a tiempo completo"
-    }
+    },
+    "username": {
+      "section": "Tu perfil",
+      "title": "Elige tu nombre de usuario",
+      "subtitle": "3–20 caracteres, sólo a–z, 0–9 y _. Otros traders te verán con este nombre.",
+      "rules": "3–20 caracteres, sólo a–z, 0–9, _",
+      "checking": "Comprobando disponibilidad…",
+      "taken": "Este nombre ya está en uso. Por favor elige otro.",
+      "available": "El nombre está disponible"
+    },
+    "rate": {
+      "section": "Amado por traders",
+      "title": "¿Quieres apoyarnos?",
+      "subtitle": "Una reseña ayuda a otros traders a encontrarnos — sólo toma 5 segundos.",
+      "tapStars": "¿Cuántas estrellas nos darías?",
+      "t1": "Por fin un diario que entiende mi psicología.",
+      "t2": "Tasa de aciertos mejorada un 18% en 6 semanas.",
+      "vote": "Votar"
+    },
+    "chart": {
+      "section": "Analizador de trades",
+      "title": "Prueba tu diario",
+      "disclaimer": "Nota: esta vista no contiene datos reales de mercado. El análisis de IA es sólo una vista previa y no sustituye el asesoramiento profesional.",
+      "cta": "Elegir captura",
+      "hint": "PNG, JPG · máx. 10 MB",
+      "changeImage": "Elegir otra imagen"
+    },
+    "less": "Mostrar menos",
+    "more": "Mostrar más",
+    "customPlaceholder": "Añadir tu propia respuesta…",
+    "noThanks": "No, gracias"
   },
   "login": {
     "welcome": "Bienvenido de nuevo",
@@ -206,7 +236,8 @@
     "completed": "Completado",
     "expired": "Tiempo agotado",
     "daysLeft": "{{count}} días restantes",
-    "dayLeft": "1 día restante"
+    "dayLeft": "1 día restante",
+    "emptyHint": "Toca + para crear tu primer objetivo."
   },
   "chat": {
     "title": "Coach IA",

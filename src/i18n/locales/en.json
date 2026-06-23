@@ -123,7 +123,37 @@
       "identity.opt3": "The calm risk-manager",
       "identity.opt4": "The consistent grinder",
       "identity.opt5": "The full-time trader"
-    }
+    },
+    "username": {
+      "section": "Your profile",
+      "title": "Choose your username",
+      "subtitle": "3–20 characters, only a–z, 0–9 and _. Other traders will see you under this name.",
+      "rules": "3–20 characters, only a–z, 0–9, _",
+      "checking": "Checking availability…",
+      "taken": "This username is already taken. Please choose another.",
+      "available": "Username is available"
+    },
+    "rate": {
+      "section": "Loved by traders",
+      "title": "Want to support us?",
+      "subtitle": "A review helps other traders find us — takes only 5 seconds.",
+      "tapStars": "How many stars would you give us?",
+      "t1": "Finally a journal that understands my psychology.",
+      "t2": "Win rate improved by 18% in 6 weeks.",
+      "vote": "Vote"
+    },
+    "chart": {
+      "section": "Trade Analyzer",
+      "title": "Test your journal",
+      "disclaimer": "Note: this view contains no real market data. The AI analysis is a preview only and does not replace professional advice.",
+      "cta": "Choose screenshot",
+      "hint": "PNG, JPG · max. 10 MB",
+      "changeImage": "Choose another image"
+    },
+    "less": "Show less",
+    "more": "Show more",
+    "customPlaceholder": "Add your own answer…",
+    "noThanks": "No, thanks"
   },
   "login": {
     "welcome": "Welcome back",
@@ -206,7 +236,8 @@
     "completed": "Completed",
     "expired": "Time's up",
     "daysLeft": "{{count}} days left",
-    "dayLeft": "1 day left"
+    "dayLeft": "1 day left",
+    "emptyHint": "Tap + to create your first goal."
   },
   "chat": {
     "title": "AI Coach",
