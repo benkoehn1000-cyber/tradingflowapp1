@@ -182,10 +182,10 @@ function JournalPage() {
         <>
           {/* Filter bar */}
           <div className="mb-4 flex items-center gap-2">
-            <div className="relative min-w-0 max-w-[150px]">
-              <CalendarIcon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <div className="relative min-w-0 max-w-[190px]">
+              <CalendarIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               {!dateFilter && (
-                <span className="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Datum
                 </span>
               )}
@@ -196,13 +196,13 @@ function JournalPage() {
                   setDateFilter(e.target.value);
                   setExpanded(false);
                 }}
-                className="h-9 w-full rounded-full border border-white/10 bg-card/60 py-0 pl-9 pr-8 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary [&::-webkit-calendar-picker-indicator]:opacity-0"
+                className="h-11 w-full rounded-full border border-white/10 bg-card/60 py-0 pl-10 pr-8 text-sm font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
               {dateFilter && (
                 <button
                   onClick={() => setDateFilter("")}
                   aria-label="Datum löschen"
-                  className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-muted-foreground hover:text-foreground"
+                  className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3 w-3" />
                 </button>
