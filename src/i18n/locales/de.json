@@ -123,7 +123,37 @@
       "identity.opt3": "Der ruhige Risiko-Manager",
       "identity.opt4": "Der konstante Grinder",
       "identity.opt5": "Der Vollzeit-Trader"
-    }
+    },
+    "username": {
+      "section": "Dein Profil",
+      "title": "Wähle deinen Username",
+      "subtitle": "3–20 Zeichen, nur a–z, 0–9 und _. Andere Trader sehen dich darunter.",
+      "rules": "3–20 Zeichen, nur a–z, 0–9, _",
+      "checking": "Verfügbarkeit wird geprüft…",
+      "taken": "Dieser Username ist bereits vergeben. Bitte wähle einen anderen.",
+      "available": "Username ist verfügbar"
+    },
+    "rate": {
+      "section": "Geliebt von Tradern",
+      "title": "Möchtest du uns unterstützen?",
+      "subtitle": "Eine Bewertung hilft anderen Tradern, uns zu finden — dauert nur 5 Sekunden.",
+      "tapStars": "Wie viele Sterne würdest du uns geben?",
+      "t1": "Endlich ein Journal, das meine Psyche versteht.",
+      "t2": "Win-Rate in 6 Wochen um 18% verbessert.",
+      "vote": "Abstimmen"
+    },
+    "chart": {
+      "section": "Trade-Analyse",
+      "title": "Teste dein Journal",
+      "disclaimer": "Hinweis: Diese Ansicht enthält keine echten Marktdaten. Die KI-Analyse dient nur als Vorschau und ersetzt keine professionelle Beratung.",
+      "cta": "Screenshot auswählen",
+      "hint": "PNG, JPG · max. 10 MB",
+      "changeImage": "Anderes Bild wählen"
+    },
+    "less": "Weniger anzeigen",
+    "more": "Mehr anzeigen",
+    "customPlaceholder": "Eigene Antwort hinzufügen…",
+    "noThanks": "Nein, danke"
   },
   "login": {
     "welcome": "Willkommen zurück",
@@ -206,7 +236,8 @@
     "completed": "Abgeschlossen",
     "expired": "Zeit abgelaufen",
     "daysLeft": "Noch {{count}} Tage",
-    "dayLeft": "Noch 1 Tag"
+    "dayLeft": "Noch 1 Tag",
+    "emptyHint": "Tippe + um dein erstes Ziel zu erstellen."
   },
   "chat": {
     "title": "KI-Coach",

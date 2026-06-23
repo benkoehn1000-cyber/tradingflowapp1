@@ -123,7 +123,37 @@
       "identity.opt3": "Le gestionnaire de risque calme",
       "identity.opt4": "Le bûcheron constant",
       "identity.opt5": "Le trader à temps plein"
-    }
+    },
+    "username": {
+      "section": "Ton profil",
+      "title": "Choisis ton nom d'utilisateur",
+      "subtitle": "3 à 20 caractères, uniquement a–z, 0–9 et _. Les autres traders te verront sous ce nom.",
+      "rules": "3–20 caractères, uniquement a–z, 0–9, _",
+      "checking": "Vérification de la disponibilité…",
+      "taken": "Ce nom est déjà pris. Choisis-en un autre.",
+      "available": "Nom d'utilisateur disponible"
+    },
+    "rate": {
+      "section": "Adoré par les traders",
+      "title": "Envie de nous soutenir ?",
+      "subtitle": "Un avis aide d'autres traders à nous trouver — cela ne prend que 5 secondes.",
+      "tapStars": "Combien d'étoiles nous donnerais-tu ?",
+      "t1": "Enfin un journal qui comprend ma psychologie.",
+      "t2": "Taux de réussite amélioré de 18 % en 6 semaines.",
+      "vote": "Voter"
+    },
+    "chart": {
+      "section": "Analyseur de trades",
+      "title": "Teste ton journal",
+      "disclaimer": "Note : cette vue ne contient pas de données de marché réelles. L'analyse IA n'est qu'un aperçu et ne remplace pas un conseil professionnel.",
+      "cta": "Choisir une capture",
+      "hint": "PNG, JPG · max. 10 Mo",
+      "changeImage": "Choisir une autre image"
+    },
+    "less": "Voir moins",
+    "more": "Voir plus",
+    "customPlaceholder": "Ajouter ta propre réponse…",
+    "noThanks": "Non, merci"
   },
   "login": {
     "welcome": "Bon retour",
@@ -206,7 +236,8 @@
     "completed": "Terminé",
     "expired": "Temps écoulé",
     "daysLeft": "{{count}} jours restants",
-    "dayLeft": "1 jour restant"
+    "dayLeft": "1 jour restant",
+    "emptyHint": "Appuie sur + pour créer ton premier objectif."
   },
   "chat": {
     "title": "Coach IA",
