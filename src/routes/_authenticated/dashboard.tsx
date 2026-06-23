@@ -883,6 +883,7 @@ function StatTile({
   sub,
   valueClass = "",
   subClass = "text-muted-foreground",
+  tileClass = "border-white/5 bg-card/40",
 }: {
   dotClass: string;
   label: string;
@@ -890,9 +891,10 @@ function StatTile({
   sub: string;
   valueClass?: string;
   subClass?: string;
+  tileClass?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/5 bg-card/40 p-4">
+    <div className={`rounded-2xl border p-4 ${tileClass}`}>
       <div className="mb-2 flex items-center gap-2">
         <div className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
         <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
