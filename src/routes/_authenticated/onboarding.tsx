@@ -254,7 +254,7 @@ function OnboardingPage() {
     }
 
     await new Promise((r) => setTimeout(r, 800));
-    setShowPaywall(true);
+    navigate({ to: "/dashboard" });
   };
 
   const next = async () => {
