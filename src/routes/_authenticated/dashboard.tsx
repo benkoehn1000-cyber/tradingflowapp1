@@ -624,13 +624,22 @@ function DashboardPage() {
               : "—"
           }
         />
-        <StatTile
-          dotClass="bg-purple-400"
-          label="Best trade"
-          value={best ? `+${currencySymbol}${(Number(best.pnl) || 0).toFixed(0)}` : "—"}
-          sub={best?.asset ?? "No trades"}
-          valueClass={best ? "text-success" : ""}
-        />
+        {(() => {
+          const bestPnl = Number(best?.pnl) || 0;
+          const isNeg = !!best && bestPnl < 0;
+          const isPos = !!best && bestPnl > 0;
+          const sign = isPos ? "+" : isNeg ? "-" : "";
+          return (
+            <StatTile
+              dotClass={isNeg ? "bg-destructive" : "bg-purple-400"}
+              label="Best trade"
+              value={best ? `${sign}${currencySymbol}${Math.abs(bestPnl).toFixed(0)}` : "—"}
+              sub={best?.asset ?? "No trades"}
+              valueClass={isNeg ? "text-destructive" : isPos ? "text-success" : ""}
+              tileClass={isNeg ? "border-destructive/30 bg-destructive/15" : ""}
+            />
+          );
+        })()}
       </section>
 
       {/* Performance bars */}
