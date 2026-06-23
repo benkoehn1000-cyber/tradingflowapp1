@@ -305,14 +305,6 @@ function OnboardingPage() {
     const prevStep = step - 1 === RATE_STEP ? step - 2 : step - 1;
     setStep(prevStep);
   };
-    setFinalizing(true);
-    runBuild();
-  };
-
-  const back = () => {
-    if (step === 0) return;
-    setStep(step - 1);
-  };
 
   useEffect(() => {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
