@@ -624,13 +624,22 @@ function DashboardPage() {
               : "—"
           }
         />
-        <StatTile
-          dotClass="bg-purple-400"
-          label="Best trade"
-          value={best ? `+${currencySymbol}${(Number(best.pnl) || 0).toFixed(0)}` : "—"}
-          sub={best?.asset ?? "No trades"}
-          valueClass={best ? "text-success" : ""}
-        />
+        {(() => {
+          const bestPnl = Number(best?.pnl) || 0;
+          const isNeg = !!best && bestPnl < 0;
+          const isPos = !!best && bestPnl > 0;
+          const sign = isPos ? "+" : isNeg ? "-" : "";
+          return (
+            <StatTile
+              dotClass={isNeg ? "bg-destructive" : "bg-purple-400"}
+              label="Best trade"
+              value={best ? `${sign}${currencySymbol}${Math.abs(bestPnl).toFixed(0)}` : "—"}
+              sub={best?.asset ?? "No trades"}
+              valueClass={isNeg ? "text-destructive" : isPos ? "text-success" : ""}
+              tileClass={isNeg ? "border-destructive/30 bg-destructive/15" : ""}
+            />
+          );
+        })()}
       </section>
 
       {/* Performance bars */}
@@ -874,6 +883,7 @@ function StatTile({
   sub,
   valueClass = "",
   subClass = "text-muted-foreground",
+  tileClass = "border-white/5 bg-card/40",
 }: {
   dotClass: string;
   label: string;
@@ -881,9 +891,10 @@ function StatTile({
   sub: string;
   valueClass?: string;
   subClass?: string;
+  tileClass?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/5 bg-card/40 p-4">
+    <div className={`rounded-2xl border p-4 ${tileClass}`}>
       <div className="mb-2 flex items-center gap-2">
         <div className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
         <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
