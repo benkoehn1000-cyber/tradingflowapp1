@@ -794,6 +794,78 @@ function DashboardPage() {
         </AlertDialogContent>
       </AlertDialog>
 
+      <AlertDialog open={changeBalanceOpen} onOpenChange={setChangeBalanceOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Change starting balance</AlertDialogTitle>
+            <AlertDialogDescription>
+              Set a new starting balance for "{activeAccount?.name}". Your existing trades stay and their P&amp;L keeps applying on top.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="relative mt-2">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              {currencySymbol}
+            </span>
+            <Input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.01"
+              autoFocus
+              value={changeBalanceValue}
+              onChange={(e) => setChangeBalanceValue(e.target.value)}
+              placeholder="100000"
+              className="pl-8"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); handleChangeStartingBalance(); }} disabled={busy}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={removeBalanceOpen} onOpenChange={setRemoveBalanceOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove balance (payout)</AlertDialogTitle>
+            <AlertDialogDescription>
+              Record a payout from "{activeAccount?.name}". The amount is subtracted from your balance and shown in your journal as "Payout".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="relative mt-2">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              −{currencySymbol}
+            </span>
+            <Input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.01"
+              autoFocus
+              value={removeBalanceValue}
+              onChange={(e) => setRemoveBalanceValue(e.target.value)}
+              placeholder="2000"
+              className="pl-10"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleRemoveBalance(); }}
+              disabled={busy}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Remove"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+
+
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-md p-0">
           <AccountSetup
