@@ -23,6 +23,7 @@ import {
   Settings2,
   Pencil,
   Trash2,
+  Banknote,
   
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -99,6 +100,11 @@ function DashboardPage() {
   const [manageOpen, setManageOpen] = useState(false);
   const [deleteAccountId, setDeleteAccountId] = useState<string | null>(null);
   const [confirmDeleteJournal, setConfirmDeleteJournal] = useState(false);
+  const [changeBalanceOpen, setChangeBalanceOpen] = useState(false);
+  const [changeBalanceValue, setChangeBalanceValue] = useState("");
+  const [removeBalanceOpen, setRemoveBalanceOpen] = useState(false);
+  const [removeBalanceValue, setRemoveBalanceValue] = useState("");
+  const [busy, setBusy] = useState(false);
   const { isPro } = useSubscription();
 
 
@@ -190,6 +196,59 @@ function DashboardPage() {
     toast.success("Account reset — your trades are kept.");
     queryClient.invalidateQueries({ queryKey: ["accounts"] });
   };
+
+  const handleChangeStartingBalance = async () => {
+    if (!activeAccount) return;
+    const v = Number(changeBalanceValue.replace(",", "."));
+    if (!isFinite(v) || v < 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase
+      .from("accounts")
+      .update({ starting_balance: v })
+      .eq("id", activeAccount.id);
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Starting balance updated");
+    setChangeBalanceOpen(false);
+    setChangeBalanceValue("");
+    queryClient.invalidateQueries({ queryKey: ["accounts"] });
+  };
+
+  const handleRemoveBalance = async () => {
+    if (!activeAccount) return;
+    const v = Number(removeBalanceValue.replace(",", "."));
+    if (!isFinite(v) || v <= 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    setBusy(true);
+    const { error } = await supabase.from("trades").insert({
+      user_id: u.user.id,
+      account_id: activeAccount.id,
+      title: "Payout",
+      pnl: -Math.abs(v),
+      traded_at: new Date().toISOString(),
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(`Removed ${currencySymbol}${Math.abs(v).toFixed(0)} from balance`);
+    setRemoveBalanceOpen(false);
+    setRemoveBalanceValue("");
+    queryClient.invalidateQueries({ queryKey: ["trades"] });
+  };
+
+
 
   const now = Date.now();
   const ms: Record<Range, number> = {
@@ -475,7 +534,28 @@ function DashboardPage() {
                 <MoreVertical className="h-4 w-4" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setChangeBalanceValue(String(startingBalance || ""));
+                  setChangeBalanceOpen(true);
+                }}
+              >
+                <Pencil className="mr-2 h-4 w-4" />
+                Change starting balance
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setRemoveBalanceValue("");
+                  setRemoveBalanceOpen(true);
+                }}
+              >
+                <Banknote className="mr-2 h-4 w-4" />
+                Remove balance (payout)
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => setConfirmReset(true)}
                 className="text-destructive focus:text-destructive"
@@ -713,6 +793,78 @@ function DashboardPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={changeBalanceOpen} onOpenChange={setChangeBalanceOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Change starting balance</AlertDialogTitle>
+            <AlertDialogDescription>
+              Set a new starting balance for "{activeAccount?.name}". Your existing trades stay and their P&amp;L keeps applying on top.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="relative mt-2">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              {currencySymbol}
+            </span>
+            <Input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.01"
+              autoFocus
+              value={changeBalanceValue}
+              onChange={(e) => setChangeBalanceValue(e.target.value)}
+              placeholder="100000"
+              className="pl-8"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); handleChangeStartingBalance(); }} disabled={busy}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={removeBalanceOpen} onOpenChange={setRemoveBalanceOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove balance (payout)</AlertDialogTitle>
+            <AlertDialogDescription>
+              Record a payout from "{activeAccount?.name}". The amount is subtracted from your balance and shown in your journal as "Payout".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="relative mt-2">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              −{currencySymbol}
+            </span>
+            <Input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.01"
+              autoFocus
+              value={removeBalanceValue}
+              onChange={(e) => setRemoveBalanceValue(e.target.value)}
+              placeholder="2000"
+              className="pl-10"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleRemoveBalance(); }}
+              disabled={busy}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Remove"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-md p-0">
