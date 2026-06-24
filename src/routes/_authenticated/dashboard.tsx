@@ -534,7 +534,28 @@ function DashboardPage() {
                 <MoreVertical className="h-4 w-4" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setChangeBalanceValue(String(startingBalance || ""));
+                  setChangeBalanceOpen(true);
+                }}
+              >
+                <Pencil className="mr-2 h-4 w-4" />
+                Change starting balance
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setRemoveBalanceValue("");
+                  setRemoveBalanceOpen(true);
+                }}
+              >
+                <Banknote className="mr-2 h-4 w-4" />
+                Remove balance (payout)
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => setConfirmReset(true)}
                 className="text-destructive focus:text-destructive"
