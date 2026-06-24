@@ -23,6 +23,7 @@ import {
   Settings2,
   Pencil,
   Trash2,
+  Banknote,
   
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
