@@ -197,6 +197,59 @@ function DashboardPage() {
     queryClient.invalidateQueries({ queryKey: ["accounts"] });
   };
 
+  const handleChangeStartingBalance = async () => {
+    if (!activeAccount) return;
+    const v = Number(changeBalanceValue.replace(",", "."));
+    if (!isFinite(v) || v < 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase
+      .from("accounts")
+      .update({ starting_balance: v })
+      .eq("id", activeAccount.id);
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Starting balance updated");
+    setChangeBalanceOpen(false);
+    setChangeBalanceValue("");
+    queryClient.invalidateQueries({ queryKey: ["accounts"] });
+  };
+
+  const handleRemoveBalance = async () => {
+    if (!activeAccount) return;
+    const v = Number(removeBalanceValue.replace(",", "."));
+    if (!isFinite(v) || v <= 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    setBusy(true);
+    const { error } = await supabase.from("trades").insert({
+      user_id: u.user.id,
+      account_id: activeAccount.id,
+      title: "Payout",
+      pnl: -Math.abs(v),
+      traded_at: new Date().toISOString(),
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(`Removed ${currencySymbol}${Math.abs(v).toFixed(0)} from balance`);
+    setRemoveBalanceOpen(false);
+    setRemoveBalanceValue("");
+    queryClient.invalidateQueries({ queryKey: ["trades"] });
+  };
+
+
+
   const now = Date.now();
   const ms: Record<Range, number> = {
     "1W": 7 * 86400_000,
