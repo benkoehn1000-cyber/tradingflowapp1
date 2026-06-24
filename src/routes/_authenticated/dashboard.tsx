@@ -100,6 +100,11 @@ function DashboardPage() {
   const [manageOpen, setManageOpen] = useState(false);
   const [deleteAccountId, setDeleteAccountId] = useState<string | null>(null);
   const [confirmDeleteJournal, setConfirmDeleteJournal] = useState(false);
+  const [changeBalanceOpen, setChangeBalanceOpen] = useState(false);
+  const [changeBalanceValue, setChangeBalanceValue] = useState("");
+  const [removeBalanceOpen, setRemoveBalanceOpen] = useState(false);
+  const [removeBalanceValue, setRemoveBalanceValue] = useState("");
+  const [busy, setBusy] = useState(false);
   const { isPro } = useSubscription();
 
 
