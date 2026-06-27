@@ -196,7 +196,7 @@ function GoalsPage() {
             tab === "daily" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
           }`}
         >
-          Daily
+          Checklist
         </button>
       </div>
 
