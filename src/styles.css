@@ -72,6 +72,10 @@
   --success: oklch(0.78 0.14 170);
   --success-foreground: oklch(0.16 0 0);
 
+  /* Warm amber for warnings / checklist highlights */
+  --warning: oklch(0.75 0.15 85);
+  --warning-foreground: oklch(0.16 0 0);
+
   --border: oklch(1 0 0 / 6%);
   --input: oklch(1 0 0 / 8%);
   --ring: oklch(0.78 0.14 170 / 45%);
