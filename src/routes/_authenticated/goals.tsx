@@ -106,9 +106,14 @@ function GoalsPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
-    const open = () => setAddOpen(true);
-    window.addEventListener("open-new-goal", open);
-    return () => window.removeEventListener("open-new-goal", open);
+    const openGoal = () => { setTab("goals"); setNewType("goal"); setAddOpen(true); };
+    const openChecklist = () => { setTab("daily"); setNewType("checklist"); setAddOpen(true); };
+    window.addEventListener("open-new-goal", openGoal);
+    window.addEventListener("open-new-checklist", openChecklist);
+    return () => {
+      window.removeEventListener("open-new-goal", openGoal);
+      window.removeEventListener("open-new-checklist", openChecklist);
+    };
   }, []);
 
   const addGoal = async () => {
