@@ -307,15 +307,33 @@ function GoalsPage() {
       )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-
-
         <DialogContent className="rounded-3xl">
           <DialogHeader>
-            <DialogTitle>{t("goals.newGoal")}</DialogTitle>
+            <DialogTitle>{newType === "checklist" ? "New Checklist" : t("goals.newGoal")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            <div className="glass flex rounded-full p-1">
+              <button
+                type="button"
+                onClick={() => { haptic("selection"); setNewType("goal"); }}
+                className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                  newType === "goal" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Goal
+              </button>
+              <button
+                type="button"
+                onClick={() => { haptic("selection"); setNewType("checklist"); }}
+                className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                  newType === "checklist" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Checklist
+              </button>
+            </div>
             <div>
-              <Label htmlFor="title">{t("goals.whatsYourGoal")}</Label>
+              <Label htmlFor="title">{newType === "checklist" ? "Task" : t("goals.whatsYourGoal")}</Label>
               <Input
                 id="title"
                 autoFocus
@@ -323,35 +341,39 @@ function GoalsPage() {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
-              <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
+              {newType === "goal" && (
+                <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
+              )}
             </div>
-            <div>
-              <Label htmlFor="days">{t("goals.targetDays")}</Label>
-              <Input
-                id="days"
-                type="number"
-                min={1}
-                max={365}
-                value={newDays}
-                onChange={(e) => setNewDays(e.target.value)}
-              />
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {["7", "30", "60", "90"].map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => { haptic("selection"); setNewDays(d); }}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                      newDays === d
-                        ? "border-primary/40 bg-primary/15 text-primary"
-                        : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                    }`}
-                  >
-                    {d} {t("common.days")}
-                  </button>
-                ))}
+            {newType === "goal" && (
+              <div>
+                <Label htmlFor="days">{t("goals.targetDays")}</Label>
+                <Input
+                  id="days"
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={newDays}
+                  onChange={(e) => setNewDays(e.target.value)}
+                />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {["7", "30", "60", "90"].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => { haptic("selection"); setNewDays(d); }}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                        newDays === d
+                          ? "border-primary/40 bg-primary/15 text-primary"
+                          : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      {d} {t("common.days")}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setAddOpen(false)}>{t("common.cancel")}</Button>
