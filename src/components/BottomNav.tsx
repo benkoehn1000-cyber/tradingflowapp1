@@ -47,6 +47,15 @@ export function BottomNav() {
     }, 50);
   };
 
+  const chooseChecklist = async () => {
+    setChooserOpen(false);
+    haptic("selection");
+    await navigate({ to: "/goals" });
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("open-new-checklist"));
+    }, 50);
+  };
+
   const renderTab = (tab: (typeof allTabs)[number]) => {
     const active = loc.pathname.startsWith(tab.to);
     const Icon = tab.icon;
