@@ -189,7 +189,7 @@ function GoalsPage() {
     .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
-  const [tab, setTab] = useState<"goals" | "daily">("goals");
+  const [tab, setTab] = useState<"goals" | "daily">("daily");
 
   return (
     <div className="px-5 pt-14 pb-32">
