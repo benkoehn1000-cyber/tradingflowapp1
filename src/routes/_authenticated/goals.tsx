@@ -98,6 +98,7 @@ function GoalsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState("30");
+  const [newType, setNewType] = useState<"goal" | "checklist">("goal");
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
@@ -112,14 +113,30 @@ function GoalsPage() {
 
   const addGoal = async () => {
     if (!newTitle.trim()) return;
-    const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
     setSaving(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setSaving(false); return; }
+
+    if (newType === "checklist") {
+      const { data: existing } = await supabase.from("daily_tasks").select("id").is("archived_at", null).eq("user_id", user.id);
+      const { error } = await supabase.from("daily_tasks").insert({
+        user_id: user.id,
+        title: newTitle.trim(),
+        sort_order: (existing?.length ?? 0),
+      });
+      setSaving(false);
+      if (error) return toast.error(error.message);
+      setNewTitle(""); setNewDays("30"); setNewType("goal"); setAddOpen(false);
+      haptic("success");
+      qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+      return;
+    }
+
+    const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
     const { error } = await supabase.from("user_goals").insert({ user_id: user.id, title: newTitle.trim(), target_days: days });
     setSaving(false);
     if (error) return toast.error(error.message);
-    setNewTitle(""); setNewDays("30"); setAddOpen(false);
+    setNewTitle(""); setNewDays("30"); setNewType("goal"); setAddOpen(false);
     haptic("success");
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
@@ -172,7 +189,7 @@ function GoalsPage() {
     .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
-  const [tab, setTab] = useState<"goals" | "daily">("goals");
+  const [tab, setTab] = useState<"goals" | "daily">("daily");
 
   return (
     <div className="px-5 pt-14 pb-32">
@@ -290,15 +307,33 @@ function GoalsPage() {
       )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-
-
         <DialogContent className="rounded-3xl">
           <DialogHeader>
-            <DialogTitle>{t("goals.newGoal")}</DialogTitle>
+            <DialogTitle>{newType === "checklist" ? "New Checklist" : t("goals.newGoal")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            <div className="glass flex rounded-full p-1">
+              <button
+                type="button"
+                onClick={() => { haptic("selection"); setNewType("goal"); }}
+                className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                  newType === "goal" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Goal
+              </button>
+              <button
+                type="button"
+                onClick={() => { haptic("selection"); setNewType("checklist"); }}
+                className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                  newType === "checklist" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Checklist
+              </button>
+            </div>
             <div>
-              <Label htmlFor="title">{t("goals.whatsYourGoal")}</Label>
+              <Label htmlFor="title">{newType === "checklist" ? "Task" : t("goals.whatsYourGoal")}</Label>
               <Input
                 id="title"
                 autoFocus
@@ -306,35 +341,39 @@ function GoalsPage() {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
-              <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
+              {newType === "goal" && (
+                <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
+              )}
             </div>
-            <div>
-              <Label htmlFor="days">{t("goals.targetDays")}</Label>
-              <Input
-                id="days"
-                type="number"
-                min={1}
-                max={365}
-                value={newDays}
-                onChange={(e) => setNewDays(e.target.value)}
-              />
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {["7", "30", "60", "90"].map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => { haptic("selection"); setNewDays(d); }}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                      newDays === d
-                        ? "border-primary/40 bg-primary/15 text-primary"
-                        : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                    }`}
-                  >
-                    {d} {t("common.days")}
-                  </button>
-                ))}
+            {newType === "goal" && (
+              <div>
+                <Label htmlFor="days">{t("goals.targetDays")}</Label>
+                <Input
+                  id="days"
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={newDays}
+                  onChange={(e) => setNewDays(e.target.value)}
+                />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {["7", "30", "60", "90"].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => { haptic("selection"); setNewDays(d); }}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                        newDays === d
+                          ? "border-primary/40 bg-primary/15 text-primary"
+                          : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      {d} {t("common.days")}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setAddOpen(false)}>{t("common.cancel")}</Button>
