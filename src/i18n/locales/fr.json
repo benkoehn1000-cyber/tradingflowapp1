@@ -39,7 +39,9 @@
     "newTrade": "Nouveau Trade",
     "newTradeDesc": "Enregistre un trade dans ton Journey",
     "newGoal": "Nouvel Objectif",
-    "newGoalDesc": "Définis un nouvel objectif de trading"
+    "newGoalDesc": "Définis un nouvel objectif de trading",
+    "newChecklist": "Ajouter Checklist",
+    "newChecklistDesc": "Ajoute une tâche à ta checklist quotidienne"
   },
   "onboarding": {
     "country": {
