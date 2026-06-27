@@ -29,6 +29,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -69,6 +71,10 @@
   /* Success = same emerald family */
   --success: oklch(0.78 0.14 170);
   --success-foreground: oklch(0.16 0 0);
+
+  /* Warm amber for warnings / checklist highlights */
+  --warning: oklch(0.75 0.15 85);
+  --warning-foreground: oklch(0.16 0 0);
 
   --border: oklch(1 0 0 / 6%);
   --input: oklch(1 0 0 / 8%);

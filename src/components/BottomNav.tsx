@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Newspaper, Target, LayoutDashboard, Plus, TrendingUp } from "lucide-react";
+import { BookOpen, Newspaper, Target, LayoutDashboard, Plus, TrendingUp, ListChecks } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { haptic } from "@/hooks/use-haptics";
@@ -44,6 +44,15 @@ export function BottomNav() {
     // Defer so the goals page mounts and its listener is attached.
     setTimeout(() => {
       window.dispatchEvent(new CustomEvent("open-new-goal"));
+    }, 50);
+  };
+
+  const chooseChecklist = async () => {
+    setChooserOpen(false);
+    haptic("selection");
+    await navigate({ to: "/goals" });
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("open-new-checklist"));
     }, 50);
   };
 
@@ -137,9 +146,8 @@ export function BottomNav() {
               <p className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">{t("addMenu.title")}</p>
             </div>
 
-            {/* Cards */}
             <div className="flex flex-col gap-3 px-6 pb-6">
-              {/* New Trade */}
+              {/* Big Trade Card */}
               <button
                 onClick={chooseTrade}
                 className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-primary/10 to-transparent p-5 text-left transition-all duration-300 hover:border-primary/30 active:scale-[0.98]"
@@ -159,25 +167,30 @@ export function BottomNav() {
                 </div>
               </button>
 
-              {/* New Goal */}
-              <button
-                onClick={chooseGoal}
-                className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-accent/10 to-transparent p-5 text-left transition-all duration-300 hover:border-accent/30 active:scale-[0.98]"
-              >
-                <div className="absolute inset-0 bg-accent/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent shadow-[0_0_20px_rgba(96,165,250,0.15)] ring-1 ring-accent/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-accent/25 group-hover:shadow-[0_0_30px_rgba(96,165,250,0.25)]">
-                  <Target className="h-7 w-7" strokeWidth={2.5} />
-                </div>
-                <div className="relative">
-                  <p className="text-[15px] font-semibold tracking-tight">{t("addMenu.newGoal")}</p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{t("addMenu.newGoalDesc")}</p>
-                </div>
-                <div className="relative ml-auto text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </div>
-              </button>
+              {/* Bottom row: Goal + Checklist */}
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={chooseGoal}
+                  className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-accent/10 to-transparent p-4 text-center transition-all duration-300 hover:border-accent/30 active:scale-[0.98]"
+                >
+                  <div className="absolute inset-0 bg-accent/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent shadow-[0_0_15px_rgba(96,165,250,0.15)] ring-1 ring-accent/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-accent/25">
+                    <Target className="h-5 w-5" strokeWidth={2.5} />
+                  </div>
+                  <p className="relative text-sm font-semibold tracking-tight">{t("addMenu.newGoal")}</p>
+                </button>
+
+                <button
+                  onClick={chooseChecklist}
+                  className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-warning/10 to-transparent p-4 text-center transition-all duration-300 hover:border-warning/30 active:scale-[0.98]"
+                >
+                  <div className="absolute inset-0 bg-warning/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-warning/15 text-warning shadow-[0_0_15px_rgba(251,191,36,0.15)] ring-1 ring-warning/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-warning/25">
+                    <ListChecks className="h-5 w-5" strokeWidth={2.5} />
+                  </div>
+                  <p className="relative text-sm font-semibold tracking-tight">{t("addMenu.newChecklist")}</p>
+                </button>
+              </div>
             </div>
           </div>
         </DialogContent>

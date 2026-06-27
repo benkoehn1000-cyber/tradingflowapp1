@@ -39,7 +39,9 @@
     "newTrade": "New Trade",
     "newTradeDesc": "Log a trade into your Journey",
     "newGoal": "New Goal",
-    "newGoalDesc": "Set a new trading goal"
+    "newGoalDesc": "Set a new trading goal",
+    "newChecklist": "Add Checklist",
+    "newChecklistDesc": "Add a task to your daily checklist"
   },
   "onboarding": {
     "country": {
