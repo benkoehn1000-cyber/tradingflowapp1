@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Check, Trash2, ChevronDown, ChevronUp, Target, Sparkles,
+  Check, Trash2, ChevronDown, ChevronUp, Target, Sparkles, Flame, Plus, X,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
@@ -20,6 +20,21 @@ import { notifyGoalCompleted } from "@/lib/goal-notify.functions";
 
 
 export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
+
+type DailyTask = {
+  id: string;
+  title: string;
+  sort_order: number;
+  archived_at: string | null;
+  created_at: string;
+};
+
+type DailyCompletion = {
+  id: string;
+  task_id: string;
+  completed_date: string;
+};
+
 
 type UserGoal = {
   id: string;
