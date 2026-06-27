@@ -172,6 +172,53 @@ function GoalsPage() {
     .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
+  const [tab, setTab] = useState<"goals" | "daily">("goals");
+
+  return (
+    <div className="px-5 pt-14 pb-32">
+      <div className="mb-5">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("goals.title")}</h1>
+      </div>
+
+      <div className="mb-5 inline-flex w-full rounded-2xl border border-border/40 bg-card/40 p-1">
+        <button
+          onClick={() => { haptic("selection"); setTab("goals"); }}
+          className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-all ${
+            tab === "goals" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground"
+          }`}
+        >
+          Goals
+        </button>
+        <button
+          onClick={() => { haptic("selection"); setTab("daily"); }}
+          className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-all ${
+            tab === "daily" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground"
+          }`}
+        >
+          Daily
+        </button>
+      </div>
+
+      {tab === "daily" ? (
+        <DailyTab />
+      ) : (
+      <>
+      {missionText && (
+        <div className="mb-3">
+          <MissionCard
+            title={missionText}
+            daysLeft={missionDaysLeft ?? missionDays ?? 0}
+            targetDays={missionDays ?? 0}
+            pct={missionPct}
+            expanded={expandedId === "__mission__"}
+            onToggle={() => { haptic("selection"); setExpandedId(expandedId === "__mission__" ? null : "__mission__"); }}
+            onComplete={completeMission}
+          />
+        </div>
+      )}
+
+
   return (
     <div className="px-5 pt-14 pb-32">
       <div className="mb-6">
