@@ -219,26 +219,6 @@ function GoalsPage() {
       )}
 
 
-  return (
-    <div className="px-5 pt-14 pb-32">
-      <div className="mb-6">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("goals.title")}</h1>
-      </div>
-
-      {missionText && (
-        <div className="mb-3">
-          <MissionCard
-            title={missionText}
-            daysLeft={missionDaysLeft ?? missionDays ?? 0}
-            targetDays={missionDays ?? 0}
-            pct={missionPct}
-            expanded={expandedId === "__mission__"}
-            onToggle={() => { haptic("selection"); setExpandedId(expandedId === "__mission__" ? null : "__mission__"); }}
-            onComplete={completeMission}
-          />
-        </div>
-      )}
 
       {activeGoals.length === 0 && !missionText ? (
         <div className="glass mt-4 rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
