@@ -287,6 +287,7 @@ function GoalsPage() {
       )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
+
         <DialogContent className="rounded-3xl">
           <DialogHeader>
             <DialogTitle>{t("goals.newGoal")}</DialogTitle>
