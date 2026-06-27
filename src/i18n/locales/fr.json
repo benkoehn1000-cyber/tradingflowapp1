@@ -36,11 +36,11 @@
   },
   "addMenu": {
     "title": "Que veux-tu créer ?",
-    "newTrade": "Nouveau Trade",
+    "newTrade": "Add a Trade",
     "newTradeDesc": "Enregistre un trade dans ton Journey",
-    "newGoal": "Nouvel Objectif",
+    "newGoal": "Add a Goal",
     "newGoalDesc": "Définis un nouvel objectif de trading",
-    "newChecklist": "Ajouter Checklist",
+    "newChecklist": "Add a Checklist",
     "newChecklistDesc": "Ajoute une tâche à ta checklist quotidienne"
   },
   "onboarding": {
