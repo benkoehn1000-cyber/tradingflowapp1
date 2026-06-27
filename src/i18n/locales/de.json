@@ -36,10 +36,12 @@
   },
   "addMenu": {
     "title": "Was möchtest du erstellen?",
-    "newTrade": "Neuer Trade",
+    "newTrade": "Trade hinzufügen",
     "newTradeDesc": "Trag einen Trade in deine Journey ein",
-    "newGoal": "Neues Ziel",
-    "newGoalDesc": "Setze ein neues Trading-Ziel"
+    "newGoal": "Goal hinzufügen",
+    "newGoalDesc": "Setze ein neues Trading-Ziel",
+    "newChecklist": "Checkliste hinzufügen",
+    "newChecklistDesc": "Füge eine Aufgabe zur Daily-Checkliste hinzu"
   },
   "onboarding": {
     "country": {
