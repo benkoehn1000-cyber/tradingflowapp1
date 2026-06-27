@@ -285,8 +285,11 @@ function GoalsPage() {
           )}
         </div>
       )}
+      </>
+      )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
+
 
         <DialogContent className="rounded-3xl">
           <DialogHeader>
