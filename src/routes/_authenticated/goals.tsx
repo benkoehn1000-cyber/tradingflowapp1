@@ -181,24 +181,25 @@ function GoalsPage() {
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("goals.title")}</h1>
       </div>
 
-      <div className="mb-5 inline-flex w-full rounded-2xl border border-border/40 bg-card/40 p-1">
+      <div className="mb-5 glass flex rounded-full p-1">
         <button
           onClick={() => { haptic("selection"); setTab("goals"); }}
-          className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-all ${
-            tab === "goals" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground"
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+            tab === "goals" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
           }`}
         >
           Goals
         </button>
         <button
           onClick={() => { haptic("selection"); setTab("daily"); }}
-          className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-all ${
-            tab === "daily" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground"
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+            tab === "daily" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
           }`}
         >
           Daily
         </button>
       </div>
+
 
       {tab === "daily" ? (
         <DailyTab />
