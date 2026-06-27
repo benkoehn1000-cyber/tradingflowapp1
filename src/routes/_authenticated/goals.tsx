@@ -113,14 +113,30 @@ function GoalsPage() {
 
   const addGoal = async () => {
     if (!newTitle.trim()) return;
-    const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
     setSaving(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setSaving(false); return; }
+
+    if (newType === "checklist") {
+      const { data: existing } = await supabase.from("daily_tasks").select("id").is("archived_at", null).eq("user_id", user.id);
+      const { error } = await supabase.from("daily_tasks").insert({
+        user_id: user.id,
+        title: newTitle.trim(),
+        sort_order: (existing?.length ?? 0),
+      });
+      setSaving(false);
+      if (error) return toast.error(error.message);
+      setNewTitle(""); setNewDays("30"); setNewType("goal"); setAddOpen(false);
+      haptic("success");
+      qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+      return;
+    }
+
+    const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
     const { error } = await supabase.from("user_goals").insert({ user_id: user.id, title: newTitle.trim(), target_days: days });
     setSaving(false);
     if (error) return toast.error(error.message);
-    setNewTitle(""); setNewDays("30"); setAddOpen(false);
+    setNewTitle(""); setNewDays("30"); setNewType("goal"); setAddOpen(false);
     haptic("success");
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
