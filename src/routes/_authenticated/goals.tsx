@@ -735,3 +735,294 @@ function SwipeDeleteBar({ onConfirm }: { onConfirm: () => void }) {
     </div>
   );
 }
+
+// ===================== Daily Tab =====================
+
+function todayKey(d = new Date()): string {
+  return d.toLocaleDateString("en-CA"); // YYYY-MM-DD local
+}
+function isWeekend(d: Date): boolean {
+  const day = d.getDay();
+  return day === 0 || day === 6;
+}
+
+/**
+ * Streak: counts consecutive weekdays (Mon-Fri) where the user has completed
+ * every active daily task. Weekends are skipped (don't break, don't add).
+ */
+function computeDailyStreak(
+  completionsByDate: Map<string, Set<string>>,
+  activeTaskIds: string[],
+): number {
+  if (activeTaskIds.length === 0) return 0;
+  let streak = 0;
+  const cursor = new Date();
+  // start from today; if today is weekend, walk back to last weekday
+  for (let i = 0; i < 400; i++) {
+    if (isWeekend(cursor)) {
+      cursor.setDate(cursor.getDate() - 1);
+      continue;
+    }
+    const key = todayKey(cursor);
+    const done = completionsByDate.get(key) ?? new Set<string>();
+    const allDone = activeTaskIds.every((id) => done.has(id));
+    if (allDone) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      // today not yet complete: don't break, just stop counting from today
+      if (i === 0) {
+        cursor.setDate(cursor.getDate() - 1);
+        continue;
+      }
+      break;
+    }
+  }
+  return streak;
+}
+
+function DailyTab() {
+  const qc = useQueryClient();
+  const [addOpen, setAddOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const today = todayKey();
+
+  const { data: tasks = [] } = useQuery({
+    queryKey: ["daily_tasks"],
+    queryFn: async (): Promise<DailyTask[]> => {
+      const { data } = await supabase
+        .from("daily_tasks")
+        .select("*")
+        .is("archived_at", null)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+      return (data ?? []) as DailyTask[];
+    },
+  });
+
+  const { data: completions = [] } = useQuery({
+    queryKey: ["daily_completions"],
+    queryFn: async (): Promise<DailyCompletion[]> => {
+      // last 120 days is plenty for streak display
+      const since = new Date();
+      since.setDate(since.getDate() - 120);
+      const { data } = await supabase
+        .from("daily_completions")
+        .select("id, task_id, completed_date")
+        .gte("completed_date", todayKey(since));
+      return (data ?? []) as DailyCompletion[];
+    },
+  });
+
+  const todayDone = new Set(
+    completions.filter((c) => c.completed_date === today).map((c) => c.task_id),
+  );
+  const byDate = new Map<string, Set<string>>();
+  for (const c of completions) {
+    if (!byDate.has(c.completed_date)) byDate.set(c.completed_date, new Set());
+    byDate.get(c.completed_date)!.add(c.task_id);
+  }
+  const streak = computeDailyStreak(
+    byDate,
+    tasks.map((t) => t.id),
+  );
+  const allDoneToday =
+    tasks.length > 0 && tasks.every((t) => todayDone.has(t.id));
+
+  const toggleTask = async (taskId: string, done: boolean) => {
+    haptic("selection");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    if (done) {
+      const row = completions.find(
+        (c) => c.task_id === taskId && c.completed_date === today,
+      );
+      if (row) await supabase.from("daily_completions").delete().eq("id", row.id);
+    } else {
+      await supabase.from("daily_completions").insert({
+        user_id: user.id,
+        task_id: taskId,
+        completed_date: today,
+      });
+    }
+    qc.invalidateQueries({ queryKey: ["daily_completions"] });
+  };
+
+  const addTask = async () => {
+    if (!newTitle.trim()) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await supabase.from("daily_tasks").insert({
+      user_id: user.id,
+      title: newTitle.trim(),
+      sort_order: tasks.length,
+    });
+    if (error) return toast.error(error.message);
+    setNewTitle("");
+    setAddOpen(false);
+    haptic("success");
+    qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+  };
+
+  const deleteTask = async (id: string) => {
+    haptic("selection");
+    await supabase
+      .from("daily_tasks")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", id);
+    qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+  };
+
+  const completeDay = async () => {
+    if (tasks.length === 0 || allDoneToday) return;
+    haptic("success");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const missing = tasks.filter((t) => !todayDone.has(t.id));
+    const rows = missing.map((t) => ({
+      user_id: user.id,
+      task_id: t.id,
+      completed_date: today,
+    }));
+    if (rows.length) await supabase.from("daily_completions").insert(rows);
+    qc.invalidateQueries({ queryKey: ["daily_completions"] });
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Streak header */}
+      <div className="flex items-center justify-between rounded-3xl border border-border/40 bg-gradient-to-br from-orange-500/15 via-orange-500/5 to-transparent p-5">
+        <div>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            Daily Streak
+          </p>
+          <p className="mt-1 text-3xl font-bold tabular-nums">{streak}</p>
+          <p className="text-xs text-muted-foreground">
+            {streak === 1 ? "day" : "days"} · weekdays only
+          </p>
+        </div>
+        <div
+          className={`flex h-16 w-16 items-center justify-center rounded-full ring-2 ${
+            streak > 0
+              ? "bg-orange-500/20 text-orange-400 ring-orange-500/40"
+              : "bg-muted/30 text-muted-foreground ring-border/40"
+          }`}
+        >
+          <Flame
+            className={`h-8 w-8 ${streak > 0 ? "animate-pulse" : ""}`}
+            strokeWidth={2.5}
+          />
+        </div>
+      </div>
+
+      {/* Task list */}
+      {tasks.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/40 text-muted-foreground">
+            <Check className="h-7 w-7" />
+          </div>
+          <p className="text-base font-semibold text-foreground/90">
+            No daily tasks yet
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Add items you want to do every day.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {tasks.map((t) => {
+            const done = todayDone.has(t.id);
+            return (
+              <div
+                key={t.id}
+                className={`group flex items-center gap-3 rounded-2xl border p-4 transition-all ${
+                  done
+                    ? "border-success/40 bg-success/10"
+                    : "border-border/40 bg-card/60"
+                }`}
+              >
+                <button
+                  onClick={() => toggleTask(t.id, done)}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
+                    done
+                      ? "border-success bg-success text-success-foreground"
+                      : "border-border/60 bg-transparent hover:border-primary/60"
+                  }`}
+                  aria-label={done ? "Mark undone" : "Mark done"}
+                >
+                  {done && <Check className="h-4 w-4" strokeWidth={3} />}
+                </button>
+                <p
+                  className={`min-w-0 flex-1 truncate text-sm font-medium ${
+                    done ? "text-muted-foreground line-through" : ""
+                  }`}
+                >
+                  {t.title}
+                </p>
+                <button
+                  onClick={() => deleteTask(t.id)}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                  aria-label="Delete task"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add task */}
+      <button
+        onClick={() => { haptic("selection"); setAddOpen(true); }}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border/50 bg-card/30 py-3 text-sm font-semibold text-muted-foreground transition-all hover:bg-card/60 hover:text-foreground active:scale-[0.98]"
+      >
+        <Plus className="h-4 w-4" /> Add task
+      </button>
+
+      {/* Swipe "Geschafft" */}
+      {tasks.length > 0 && (
+        <div className="pt-2">
+          {allDoneToday ? (
+            <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
+              <Flame className="h-5 w-5" />
+              <p className="text-sm font-bold uppercase tracking-wider">
+                Day complete!
+              </p>
+            </div>
+          ) : (
+            <SwipeCompleteBar onConfirm={completeDay} />
+          )}
+        </div>
+      )}
+
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>New daily task</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label htmlFor="daily-title">Task</Label>
+            <Input
+              id="daily-title"
+              autoFocus
+              placeholder="e.g. Review trades"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") addTask(); }}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setAddOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={addTask} disabled={!newTitle.trim()}>
+              Add
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
