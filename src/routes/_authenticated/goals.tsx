@@ -27,6 +27,8 @@ type DailyTask = {
   sort_order: number;
   archived_at: string | null;
   created_at: string;
+  list_id: string | null;
+  list_title: string | null;
 };
 
 type DailyCompletion = {
@@ -99,6 +101,7 @@ function GoalsPage() {
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState("30");
   const [newType, setNewType] = useState<"goal" | "checklist">("goal");
+  const [newItems, setNewItems] = useState<string[]>(["", ""]);
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
@@ -117,26 +120,34 @@ function GoalsPage() {
   }, []);
 
   const addGoal = async () => {
-    if (!newTitle.trim()) return;
     setSaving(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setSaving(false); return; }
 
     if (newType === "checklist") {
+      if (!newTitle.trim()) { setSaving(false); return; }
+      const items = newItems.map((i) => i.trim()).filter(Boolean);
+      if (items.length === 0) { setSaving(false); return toast.error("Add at least one item"); }
       const { data: existing } = await supabase.from("daily_tasks").select("id").is("archived_at", null).eq("user_id", user.id);
-      const { error } = await supabase.from("daily_tasks").insert({
+      const baseOrder = existing?.length ?? 0;
+      const listId = (typeof crypto !== "undefined" && "randomUUID" in crypto) ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+      const rows = items.map((title, idx) => ({
         user_id: user.id,
-        title: newTitle.trim(),
-        sort_order: (existing?.length ?? 0),
-      });
+        title,
+        sort_order: baseOrder + idx,
+        list_id: listId,
+        list_title: newTitle.trim(),
+      }));
+      const { error } = await supabase.from("daily_tasks").insert(rows);
       setSaving(false);
       if (error) return toast.error(error.message);
-      setNewTitle(""); setNewDays("30"); setNewType("goal"); setAddOpen(false);
+      setNewTitle(""); setNewDays("30"); setNewType("goal"); setNewItems(["", ""]); setAddOpen(false);
       haptic("success");
       qc.invalidateQueries({ queryKey: ["daily_tasks"] });
       return;
     }
 
+    if (!newTitle.trim()) { setSaving(false); return; }
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
     const { error } = await supabase.from("user_goals").insert({ user_id: user.id, title: newTitle.trim(), target_days: days });
     setSaving(false);
@@ -205,20 +216,20 @@ function GoalsPage() {
 
       <div className="mb-5 glass flex rounded-full p-1">
         <button
-          onClick={() => { haptic("selection"); setTab("goals"); }}
-          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-            tab === "goals" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-          }`}
-        >
-          Goals
-        </button>
-        <button
           onClick={() => { haptic("selection"); setTab("daily"); }}
           className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
             tab === "daily" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
           }`}
         >
           Checklist
+        </button>
+        <button
+          onClick={() => { haptic("selection"); setTab("goals"); }}
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+            tab === "goals" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+          }`}
+        >
+          Goals
         </button>
       </div>
 
@@ -338,11 +349,11 @@ function GoalsPage() {
               </button>
             </div>
             <div>
-              <Label htmlFor="title">{newType === "checklist" ? "Task" : t("goals.whatsYourGoal")}</Label>
+              <Label htmlFor="title">{newType === "checklist" ? "Title" : t("goals.whatsYourGoal")}</Label>
               <Input
                 id="title"
                 autoFocus
-                placeholder=""
+                placeholder={newType === "checklist" ? "e.g. Morning routine" : ""}
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
@@ -350,6 +361,40 @@ function GoalsPage() {
                 <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
               )}
             </div>
+            {newType === "checklist" && (
+              <div>
+                <Label>Items</Label>
+                <div className="space-y-2">
+                  {newItems.map((val, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted-foreground">{idx + 1}.</span>
+                      <Input
+                        placeholder={`Item ${idx + 1}`}
+                        value={val}
+                        onChange={(e) => setNewItems((arr) => arr.map((v, i) => (i === idx ? e.target.value : v)))}
+                      />
+                      {newItems.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => { haptic("selection"); setNewItems((arr) => arr.filter((_, i) => i !== idx)); }}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                          aria-label="Remove item"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { haptic("selection"); setNewItems((arr) => [...arr, ""]); }}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/50 bg-card/30 py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/60 hover:text-foreground active:scale-[0.98]"
+                >
+                  <Plus className="h-4 w-4" /> Add item
+                </button>
+              </div>
+            )}
             {newType === "goal" && (
               <div>
                 <Label htmlFor="days">{t("goals.targetDays")}</Label>
@@ -828,8 +873,6 @@ function computeDailyStreak(
 
 function DailyTab() {
   const qc = useQueryClient();
-  const [addOpen, setAddOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
   const today = todayKey();
 
   const { data: tasks = [] } = useQuery({
@@ -848,7 +891,6 @@ function DailyTab() {
   const { data: completions = [] } = useQuery({
     queryKey: ["daily_completions"],
     queryFn: async (): Promise<DailyCompletion[]> => {
-      // last 120 days is plenty for streak display
       const since = new Date();
       since.setDate(since.getDate() - 120);
       const { data } = await supabase
@@ -893,28 +935,21 @@ function DailyTab() {
     qc.invalidateQueries({ queryKey: ["daily_completions"] });
   };
 
-  const addTask = async () => {
-    if (!newTitle.trim()) return;
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const { error } = await supabase.from("daily_tasks").insert({
-      user_id: user.id,
-      title: newTitle.trim(),
-      sort_order: tasks.length,
-    });
-    if (error) return toast.error(error.message);
-    setNewTitle("");
-    setAddOpen(false);
-    haptic("success");
-    qc.invalidateQueries({ queryKey: ["daily_tasks"] });
-  };
-
   const deleteTask = async (id: string) => {
     haptic("selection");
     await supabase
       .from("daily_tasks")
       .update({ archived_at: new Date().toISOString() })
       .eq("id", id);
+    qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+  };
+
+  const deleteList = async (listId: string) => {
+    haptic("selection");
+    await supabase
+      .from("daily_tasks")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("list_id", listId);
     qc.invalidateQueries({ queryKey: ["daily_tasks"] });
   };
 
@@ -932,6 +967,19 @@ function DailyTab() {
     if (rows.length) await supabase.from("daily_completions").insert(rows);
     qc.invalidateQueries({ queryKey: ["daily_completions"] });
   };
+
+  // Group tasks by list_id (null = legacy standalone items)
+  const groups: { listId: string | null; title: string | null; items: DailyTask[] }[] = [];
+  const groupMap = new Map<string, number>();
+  for (const t of tasks) {
+    const key = t.list_id ?? `__solo_${t.id}`;
+    if (groupMap.has(key)) {
+      groups[groupMap.get(key)!].items.push(t);
+    } else {
+      groupMap.set(key, groups.length);
+      groups.push({ listId: t.list_id, title: t.list_title, items: [t] });
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -967,63 +1015,88 @@ function DailyTab() {
             <Check className="h-7 w-7" />
           </div>
           <p className="text-base font-semibold text-foreground/90">
-            No daily tasks yet
+            No checklists yet
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Add items you want to do every day.
+            Tap + to create a daily checklist.
           </p>
         </div>
       ) : (
-        <div className="space-y-2">
-          {tasks.map((t) => {
-            const done = todayDone.has(t.id);
+        <div className="space-y-3">
+          {groups.map((g, gi) => {
+            const allItemsDone = g.items.every((it) => todayDone.has(it.id));
             return (
               <div
-                key={t.id}
-                className={`group flex items-center gap-3 rounded-2xl border p-4 transition-all ${
-                  done
+                key={g.listId ?? `solo-${gi}`}
+                className={`rounded-3xl border p-4 transition-all ${
+                  allItemsDone
                     ? "border-success/40 bg-success/10"
                     : "border-border/40 bg-card/60"
                 }`}
               >
-                <button
-                  onClick={() => toggleTask(t.id, done)}
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
-                    done
-                      ? "border-success bg-success text-success-foreground"
-                      : "border-border/60 bg-transparent hover:border-primary/60"
-                  }`}
-                  aria-label={done ? "Mark undone" : "Mark done"}
-                >
-                  {done && <Check className="h-4 w-4" strokeWidth={3} />}
-                </button>
-                <p
-                  className={`min-w-0 flex-1 truncate text-sm font-medium ${
-                    done ? "text-muted-foreground line-through" : ""
-                  }`}
-                >
-                  {t.title}
-                </p>
-                <button
-                  onClick={() => deleteTask(t.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                  aria-label="Delete task"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                {g.title && (
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="text-sm font-bold tracking-tight">{g.title}</p>
+                    {g.listId && (
+                      <button
+                        onClick={() => deleteList(g.listId!)}
+                        className="flex h-7 w-7 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                        aria-label="Delete list"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
+                <div className="space-y-2">
+                  {g.items.map((t) => {
+                    const done = todayDone.has(t.id);
+                    return (
+                      <div
+                        key={t.id}
+                        className={`group flex items-center gap-3 rounded-2xl border p-3 transition-all ${
+                          done
+                            ? "border-success/40 bg-success/10"
+                            : "border-border/30 bg-card/40"
+                        }`}
+                      >
+                        <button
+                          onClick={() => toggleTask(t.id, done)}
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
+                            done
+                              ? "border-success bg-success text-success-foreground"
+                              : "border-border/60 bg-transparent hover:border-primary/60"
+                          }`}
+                          aria-label={done ? "Mark undone" : "Mark done"}
+                        >
+                          {done && <Check className="h-4 w-4" strokeWidth={3} />}
+                        </button>
+                        <p
+                          className={`min-w-0 flex-1 truncate text-sm font-medium ${
+                            done ? "text-muted-foreground line-through" : ""
+                          }`}
+                        >
+                          {t.title}
+                        </p>
+                        {!g.listId && (
+                          <button
+                            onClick={() => deleteTask(t.id)}
+                            className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                            aria-label="Delete task"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             );
           })}
         </div>
       )}
 
-      {/* Add task */}
-      <button
-        onClick={() => { haptic("selection"); setAddOpen(true); }}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border/50 bg-card/30 py-3 text-sm font-semibold text-muted-foreground transition-all hover:bg-card/60 hover:text-foreground active:scale-[0.98]"
-      >
-        <Plus className="h-4 w-4" /> Add task
-      </button>
 
       {/* Swipe "Geschafft" */}
       {tasks.length > 0 && (
@@ -1041,32 +1114,6 @@ function DailyTab() {
         </div>
       )}
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="rounded-3xl">
-          <DialogHeader>
-            <DialogTitle>New daily task</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Label htmlFor="daily-title">Task</Label>
-            <Input
-              id="daily-title"
-              autoFocus
-              placeholder="e.g. Review trades"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") addTask(); }}
-            />
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setAddOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={addTask} disabled={!newTitle.trim()}>
-              Add
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
