@@ -99,6 +99,7 @@ function GoalsPage() {
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState("30");
   const [newType, setNewType] = useState<"goal" | "checklist">("goal");
+  const [newItems, setNewItems] = useState<string[]>(["", ""]);
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
