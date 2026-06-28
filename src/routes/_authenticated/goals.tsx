@@ -347,11 +347,11 @@ function GoalsPage() {
               </button>
             </div>
             <div>
-              <Label htmlFor="title">{newType === "checklist" ? "Task" : t("goals.whatsYourGoal")}</Label>
+              <Label htmlFor="title">{newType === "checklist" ? "Title" : t("goals.whatsYourGoal")}</Label>
               <Input
                 id="title"
                 autoFocus
-                placeholder=""
+                placeholder={newType === "checklist" ? "e.g. Morning routine" : ""}
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
@@ -359,6 +359,40 @@ function GoalsPage() {
                 <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
               )}
             </div>
+            {newType === "checklist" && (
+              <div>
+                <Label>Items</Label>
+                <div className="space-y-2">
+                  {newItems.map((val, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted-foreground">{idx + 1}.</span>
+                      <Input
+                        placeholder={`Item ${idx + 1}`}
+                        value={val}
+                        onChange={(e) => setNewItems((arr) => arr.map((v, i) => (i === idx ? e.target.value : v)))}
+                      />
+                      {newItems.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => { haptic("selection"); setNewItems((arr) => arr.filter((_, i) => i !== idx)); }}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                          aria-label="Remove item"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { haptic("selection"); setNewItems((arr) => [...arr, ""]); }}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/50 bg-card/30 py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/60 hover:text-foreground active:scale-[0.98]"
+                >
+                  <Plus className="h-4 w-4" /> Add item
+                </button>
+              </div>
+            )}
             {newType === "goal" && (
               <div>
                 <Label htmlFor="days">{t("goals.targetDays")}</Label>
