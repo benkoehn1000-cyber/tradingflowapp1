@@ -873,8 +873,6 @@ function computeDailyStreak(
 
 function DailyTab() {
   const qc = useQueryClient();
-  const [addOpen, setAddOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
   const today = todayKey();
 
   const { data: tasks = [] } = useQuery({
@@ -893,7 +891,6 @@ function DailyTab() {
   const { data: completions = [] } = useQuery({
     queryKey: ["daily_completions"],
     queryFn: async (): Promise<DailyCompletion[]> => {
-      // last 120 days is plenty for streak display
       const since = new Date();
       since.setDate(since.getDate() - 120);
       const { data } = await supabase
@@ -938,28 +935,21 @@ function DailyTab() {
     qc.invalidateQueries({ queryKey: ["daily_completions"] });
   };
 
-  const addTask = async () => {
-    if (!newTitle.trim()) return;
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const { error } = await supabase.from("daily_tasks").insert({
-      user_id: user.id,
-      title: newTitle.trim(),
-      sort_order: tasks.length,
-    });
-    if (error) return toast.error(error.message);
-    setNewTitle("");
-    setAddOpen(false);
-    haptic("success");
-    qc.invalidateQueries({ queryKey: ["daily_tasks"] });
-  };
-
   const deleteTask = async (id: string) => {
     haptic("selection");
     await supabase
       .from("daily_tasks")
       .update({ archived_at: new Date().toISOString() })
       .eq("id", id);
+    qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+  };
+
+  const deleteList = async (listId: string) => {
+    haptic("selection");
+    await supabase
+      .from("daily_tasks")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("list_id", listId);
     qc.invalidateQueries({ queryKey: ["daily_tasks"] });
   };
 
@@ -977,6 +967,19 @@ function DailyTab() {
     if (rows.length) await supabase.from("daily_completions").insert(rows);
     qc.invalidateQueries({ queryKey: ["daily_completions"] });
   };
+
+  // Group tasks by list_id (null = legacy standalone items)
+  const groups: { listId: string | null; title: string | null; items: DailyTask[] }[] = [];
+  const groupMap = new Map<string, number>();
+  for (const t of tasks) {
+    const key = t.list_id ?? `__solo_${t.id}`;
+    if (groupMap.has(key)) {
+      groups[groupMap.get(key)!].items.push(t);
+    } else {
+      groupMap.set(key, groups.length);
+      groups.push({ listId: t.list_id, title: t.list_title, items: [t] });
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -1012,63 +1015,88 @@ function DailyTab() {
             <Check className="h-7 w-7" />
           </div>
           <p className="text-base font-semibold text-foreground/90">
-            No daily tasks yet
+            No checklists yet
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Add items you want to do every day.
+            Tap + to create a daily checklist.
           </p>
         </div>
       ) : (
-        <div className="space-y-2">
-          {tasks.map((t) => {
-            const done = todayDone.has(t.id);
+        <div className="space-y-3">
+          {groups.map((g, gi) => {
+            const allItemsDone = g.items.every((it) => todayDone.has(it.id));
             return (
               <div
-                key={t.id}
-                className={`group flex items-center gap-3 rounded-2xl border p-4 transition-all ${
-                  done
+                key={g.listId ?? `solo-${gi}`}
+                className={`rounded-3xl border p-4 transition-all ${
+                  allItemsDone
                     ? "border-success/40 bg-success/10"
                     : "border-border/40 bg-card/60"
                 }`}
               >
-                <button
-                  onClick={() => toggleTask(t.id, done)}
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
-                    done
-                      ? "border-success bg-success text-success-foreground"
-                      : "border-border/60 bg-transparent hover:border-primary/60"
-                  }`}
-                  aria-label={done ? "Mark undone" : "Mark done"}
-                >
-                  {done && <Check className="h-4 w-4" strokeWidth={3} />}
-                </button>
-                <p
-                  className={`min-w-0 flex-1 truncate text-sm font-medium ${
-                    done ? "text-muted-foreground line-through" : ""
-                  }`}
-                >
-                  {t.title}
-                </p>
-                <button
-                  onClick={() => deleteTask(t.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                  aria-label="Delete task"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                {g.title && (
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="text-sm font-bold tracking-tight">{g.title}</p>
+                    {g.listId && (
+                      <button
+                        onClick={() => deleteList(g.listId!)}
+                        className="flex h-7 w-7 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                        aria-label="Delete list"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
+                <div className="space-y-2">
+                  {g.items.map((t) => {
+                    const done = todayDone.has(t.id);
+                    return (
+                      <div
+                        key={t.id}
+                        className={`group flex items-center gap-3 rounded-2xl border p-3 transition-all ${
+                          done
+                            ? "border-success/40 bg-success/10"
+                            : "border-border/30 bg-card/40"
+                        }`}
+                      >
+                        <button
+                          onClick={() => toggleTask(t.id, done)}
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
+                            done
+                              ? "border-success bg-success text-success-foreground"
+                              : "border-border/60 bg-transparent hover:border-primary/60"
+                          }`}
+                          aria-label={done ? "Mark undone" : "Mark done"}
+                        >
+                          {done && <Check className="h-4 w-4" strokeWidth={3} />}
+                        </button>
+                        <p
+                          className={`min-w-0 flex-1 truncate text-sm font-medium ${
+                            done ? "text-muted-foreground line-through" : ""
+                          }`}
+                        >
+                          {t.title}
+                        </p>
+                        {!g.listId && (
+                          <button
+                            onClick={() => deleteTask(t.id)}
+                            className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                            aria-label="Delete task"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             );
           })}
         </div>
       )}
 
-      {/* Add task */}
-      <button
-        onClick={() => { haptic("selection"); setAddOpen(true); }}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border/50 bg-card/30 py-3 text-sm font-semibold text-muted-foreground transition-all hover:bg-card/60 hover:text-foreground active:scale-[0.98]"
-      >
-        <Plus className="h-4 w-4" /> Add task
-      </button>
 
       {/* Swipe "Geschafft" */}
       {tasks.length > 0 && (
