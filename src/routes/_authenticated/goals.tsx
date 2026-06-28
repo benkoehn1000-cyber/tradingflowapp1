@@ -1114,32 +1114,6 @@ function DailyTab() {
         </div>
       )}
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="rounded-3xl">
-          <DialogHeader>
-            <DialogTitle>New daily task</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Label htmlFor="daily-title">Task</Label>
-            <Input
-              id="daily-title"
-              autoFocus
-              placeholder="e.g. Review trades"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") addTask(); }}
-            />
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setAddOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={addTask} disabled={!newTitle.trim()}>
-              Add
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
