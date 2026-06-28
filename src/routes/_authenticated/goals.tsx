@@ -27,6 +27,8 @@ type DailyTask = {
   sort_order: number;
   archived_at: string | null;
   created_at: string;
+  list_id: string | null;
+  list_title: string | null;
 };
 
 type DailyCompletion = {
