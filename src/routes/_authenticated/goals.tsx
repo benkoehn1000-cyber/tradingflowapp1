@@ -205,20 +205,20 @@ function GoalsPage() {
 
       <div className="mb-5 glass flex rounded-full p-1">
         <button
-          onClick={() => { haptic("selection"); setTab("goals"); }}
-          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-            tab === "goals" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-          }`}
-        >
-          Goals
-        </button>
-        <button
           onClick={() => { haptic("selection"); setTab("daily"); }}
           className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
             tab === "daily" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
           }`}
         >
           Checklist
+        </button>
+        <button
+          onClick={() => { haptic("selection"); setTab("goals"); }}
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+            tab === "goals" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+          }`}
+        >
+          Goals
         </button>
       </div>
 
