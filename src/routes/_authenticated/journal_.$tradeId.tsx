@@ -171,6 +171,8 @@ function TradeDetailPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareLogoSrc, setShareLogoSrc] = useState(logoAsset.url);
   const [shareImageSrc, setShareImageSrc] = useState<string | null>(null);
+  const [addNoteOpen, setAddNoteOpen] = useState(false);
+  const [newNoteContent, setNewNoteContent] = useState("");
   const shareCardRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { data: profile } = useQuery({
