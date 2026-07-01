@@ -182,7 +182,7 @@ function JournalPage() {
         <>
           {/* Filter bar */}
           <div className="mb-4 flex items-center gap-2">
-            <div className="relative min-w-0 flex-1">
+            <div className="relative min-w-[140px] flex-1">
               <CalendarIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               {!dateFilter && (
                 <span className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 text-sm font-medium uppercase tracking-wider text-muted-foreground">
