@@ -197,6 +197,47 @@ function TradeDetailPage() {
     },
   });
 
+  const { data: extraNotes = [] } = useQuery({
+    queryKey: ["trade-notes", tradeId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("trade_notes")
+        .select("id, content, created_at")
+        .eq("trade_id", tradeId)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as { id: string; content: string; created_at: string }[];
+    },
+  });
+
+  const addNote = useMutation({
+    mutationFn: async (content: string) => {
+      if (!user?.id) throw new Error("Not signed in");
+      const { error } = await supabase
+        .from("trade_notes")
+        .insert({ trade_id: tradeId, user_id: user.id, content });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Notiz hinzugefügt");
+      setNewNoteContent("");
+      setAddNoteOpen(false);
+      qc.invalidateQueries({ queryKey: ["trade-notes", tradeId] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Konnte Notiz nicht speichern"),
+  });
+
+  const deleteNote = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("trade_notes").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trade-notes", tradeId] });
+    },
+  });
+
+
   // hydrate form when trade loads or edit opens
   useEffect(() => {
     if (trade) setForm(tradeToForm(trade));
