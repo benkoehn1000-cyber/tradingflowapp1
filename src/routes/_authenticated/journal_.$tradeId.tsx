@@ -534,6 +534,38 @@ function TradeDetailPage() {
         </>
       )}
 
+      {/* Extra notes + add-note button */}
+      {!editing && (
+        <div className="mt-4 space-y-2">
+          {extraNotes.map((n) => (
+            <div key={n.id} className="rounded-2xl glass p-3">
+              <div className="mb-1 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <StickyNote className="h-3 w-3 text-primary" />
+                  {new Date(n.created_at).toLocaleDateString(undefined, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                </div>
+                <button
+                  onClick={() => deleteNote.mutate(n.id)}
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground active:scale-95 hover:text-destructive"
+                  aria-label="Notiz löschen"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{n.content}</p>
+            </div>
+          ))}
+          <button
+            onClick={() => setAddNoteOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/30 px-4 py-3 text-xs font-semibold text-muted-foreground active:scale-[0.99] hover:text-foreground hover:border-primary/40"
+          >
+            <Plus className="h-4 w-4" />
+            Notiz hinzufügen
+          </button>
+        </div>
+      )}
+
+
       {/* Notes (memo transcript + audio) */}
       {editing ? (
         <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
