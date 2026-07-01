@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, AlertTriangle, Link2, CheckCheck, Share2 } from "lucide-react";
+import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, AlertTriangle, Link2, CheckCheck, Share2, Plus, StickyNote } from "lucide-react";
 import { toBlob } from "html-to-image";
 import {
   AlertDialog,
@@ -171,6 +171,8 @@ function TradeDetailPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareLogoSrc, setShareLogoSrc] = useState(logoAsset.url);
   const [shareImageSrc, setShareImageSrc] = useState<string | null>(null);
+  const [addNoteOpen, setAddNoteOpen] = useState(false);
+  const [newNoteContent, setNewNoteContent] = useState("");
   const shareCardRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { data: profile } = useQuery({
@@ -194,6 +196,47 @@ function TradeDetailPage() {
       return data as Trade | null;
     },
   });
+
+  const { data: extraNotes = [] } = useQuery({
+    queryKey: ["trade-notes", tradeId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("trade_notes")
+        .select("id, content, created_at")
+        .eq("trade_id", tradeId)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as { id: string; content: string; created_at: string }[];
+    },
+  });
+
+  const addNote = useMutation({
+    mutationFn: async (content: string) => {
+      if (!user?.id) throw new Error("Not signed in");
+      const { error } = await supabase
+        .from("trade_notes")
+        .insert({ trade_id: tradeId, user_id: user.id, content });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Notiz hinzugefügt");
+      setNewNoteContent("");
+      setAddNoteOpen(false);
+      qc.invalidateQueries({ queryKey: ["trade-notes", tradeId] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Konnte Notiz nicht speichern"),
+  });
+
+  const deleteNote = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("trade_notes").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trade-notes", tradeId] });
+    },
+  });
+
 
   // hydrate form when trade loads or edit opens
   useEffect(() => {
@@ -491,6 +534,38 @@ function TradeDetailPage() {
         </>
       )}
 
+      {/* Extra notes + add-note button */}
+      {!editing && (
+        <div className="mt-4 space-y-2">
+          {extraNotes.map((n) => (
+            <div key={n.id} className="rounded-2xl glass p-3">
+              <div className="mb-1 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <StickyNote className="h-3 w-3 text-primary" />
+                  {new Date(n.created_at).toLocaleDateString(undefined, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                </div>
+                <button
+                  onClick={() => deleteNote.mutate(n.id)}
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground active:scale-95 hover:text-destructive"
+                  aria-label="Notiz löschen"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{n.content}</p>
+            </div>
+          ))}
+          <button
+            onClick={() => setAddNoteOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/30 px-4 py-3 text-xs font-semibold text-muted-foreground active:scale-[0.99] hover:text-foreground hover:border-primary/40"
+          >
+            <Plus className="h-4 w-4" />
+            Notiz hinzufügen
+          </button>
+        </div>
+      )}
+
+
       {/* Notes (memo transcript + audio) */}
       {editing ? (
         <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
@@ -630,6 +705,60 @@ function TradeDetailPage() {
         </div>
       )}
 
+
+      {addNoteOpen && (
+        <div
+          className="fixed inset-0 z-[110] flex items-end justify-center bg-background/80 p-4 backdrop-blur-sm animate-fade-in sm:items-center"
+          onClick={() => setAddNoteOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-border/40 bg-card/95 p-5 backdrop-blur-xl animate-slide-in-bottom"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                  <StickyNote className="h-4 w-4" />
+                </span>
+                <h3 className="text-base font-bold">Notiz hinzufügen</h3>
+              </div>
+              <button
+                onClick={() => setAddNoteOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full glass active:scale-95"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <textarea
+              value={newNoteContent}
+              onChange={(e) => setNewNoteContent(e.target.value)}
+              placeholder="Was möchtest du festhalten?"
+              rows={5}
+              autoFocus
+              className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+            />
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => setAddNoteOpen(false)}
+                className="flex-1 rounded-2xl glass px-4 py-2.5 text-sm font-semibold text-muted-foreground active:scale-95"
+              >
+                Abbrechen
+              </button>
+              <button
+                onClick={() => {
+                  const c = newNoteContent.trim();
+                  if (!c) return;
+                  addNote.mutate(c);
+                }}
+                disabled={addNote.isPending || !newNoteContent.trim()}
+                className="flex-1 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground active:scale-95 disabled:opacity-60"
+              >
+                {addNote.isPending ? "Speichern…" : "Speichern"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent className="border-destructive/20 max-w-sm">
