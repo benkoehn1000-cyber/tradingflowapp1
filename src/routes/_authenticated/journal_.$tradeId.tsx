@@ -706,6 +706,60 @@ function TradeDetailPage() {
       )}
 
 
+      {addNoteOpen && (
+        <div
+          className="fixed inset-0 z-[110] flex items-end justify-center bg-background/80 p-4 backdrop-blur-sm animate-fade-in sm:items-center"
+          onClick={() => setAddNoteOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-border/40 bg-card/95 p-5 backdrop-blur-xl animate-slide-in-bottom"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                  <StickyNote className="h-4 w-4" />
+                </span>
+                <h3 className="text-base font-bold">Notiz hinzufügen</h3>
+              </div>
+              <button
+                onClick={() => setAddNoteOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full glass active:scale-95"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <textarea
+              value={newNoteContent}
+              onChange={(e) => setNewNoteContent(e.target.value)}
+              placeholder="Was möchtest du festhalten?"
+              rows={5}
+              autoFocus
+              className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+            />
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => setAddNoteOpen(false)}
+                className="flex-1 rounded-2xl glass px-4 py-2.5 text-sm font-semibold text-muted-foreground active:scale-95"
+              >
+                Abbrechen
+              </button>
+              <button
+                onClick={() => {
+                  const c = newNoteContent.trim();
+                  if (!c) return;
+                  addNote.mutate(c);
+                }}
+                disabled={addNote.isPending || !newNoteContent.trim()}
+                className="flex-1 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground active:scale-95 disabled:opacity-60"
+              >
+                {addNote.isPending ? "Speichern…" : "Speichern"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent className="border-destructive/20 max-w-sm">
           <AlertDialogHeader>
