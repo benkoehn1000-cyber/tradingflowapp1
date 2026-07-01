@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 
 import { SharedTradeCard } from "@/components/SharedTradeCard";
+import { VoiceNote } from "@/components/VoiceNote";
 import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
 
