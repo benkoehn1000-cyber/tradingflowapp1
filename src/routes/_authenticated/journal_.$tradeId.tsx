@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 
 import { SharedTradeCard } from "@/components/SharedTradeCard";
+import { VoiceNote } from "@/components/VoiceNote";
 import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
 
@@ -729,13 +730,11 @@ function TradeDetailPage() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <textarea
+            <VoiceNote
+              label="Notiz"
               value={newNoteContent}
-              onChange={(e) => setNewNoteContent(e.target.value)}
-              placeholder="Was möchtest du festhalten?"
-              rows={5}
-              autoFocus
-              className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+              onChange={setNewNoteContent}
+              placeholder="Was möchtest du festhalten? Tippe aufs Mikro für eine Sprachnotiz."
             />
             <div className="mt-3 flex gap-2">
               <button
