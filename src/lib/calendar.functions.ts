@@ -22,9 +22,12 @@ type RawEvent = {
   actual?: string;
 };
 
-// Only `thisweek` is published on this CDN — last/next week endpoints 404.
+// ForexFactory JSON mirror — last / this / next week for a full 3-week window.
+// If a single feed 404s or rate-limits, the others still populate the cache.
 const FEEDS = [
+  "https://nfs.faireconomy.media/ff_calendar_lastweek.json",
   "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+  "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
 ];
 
 const UA =
