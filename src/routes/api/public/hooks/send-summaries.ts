@@ -20,7 +20,7 @@ async function run(request: Request) {
   const kind = (url.searchParams.get("kind") || "all").toLowerCase();
   const isTest = url.searchParams.get("test") === "1";
   const doDaily = kind === "all" || kind === "daily";
-  const doNews = kind === "all" || kind === "news";
+  const doNews = false;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
