@@ -41,7 +41,8 @@
     "newGoal": "Add a Goal",
     "newGoalDesc": "Setze ein neues Trading-Ziel",
     "newChecklist": "Add a Checklist",
-    "newChecklistDesc": "Füge eine Aufgabe zur Daily-Checkliste hinzu"
+    "newChecklistDesc": "Füge eine Aufgabe zur Daily-Checkliste hinzu",
+    "newNote": "Notiz"
   },
   "onboarding": {
     "country": {
