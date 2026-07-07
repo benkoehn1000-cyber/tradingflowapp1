@@ -360,7 +360,7 @@ function TradeCard({ trade }: { trade: Trade }) {
               </span>
             )}
             <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${outcomeChip}`}
+              className={`inline-flex min-w-[56px] justify-center rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider ${outcomeChip}`}
             >
               {outcomeLabel}
             </span>
