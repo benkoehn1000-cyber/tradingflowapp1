@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as NewsRouteImport } from './routes/news'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -31,16 +30,9 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicHooksSendSummariesRouteImport } from './routes/api/public/hooks/send-summaries'
-import { Route as ApiPublicHooksRefreshNewsRouteImport } from './routes/api/public/hooks/refresh-news'
-import { Route as ApiPublicHooksNewsAlertsRouteImport } from './routes/api/public/hooks/news-alerts'
 import { Route as AuthenticatedCommunityJoinCodeRouteImport } from './routes/_authenticated/community_.join.$code'
 import { Route as AuthenticatedCommunityGroupsIdSettingsRouteImport } from './routes/_authenticated/community_.groups.$id.settings'
 
-const NewsRoute = NewsRouteImport.update({
-  id: '/news',
-  path: '/news',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -151,18 +143,6 @@ const ApiPublicHooksSendSummariesRoute =
     path: '/api/public/hooks/send-summaries',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksRefreshNewsRoute =
-  ApiPublicHooksRefreshNewsRouteImport.update({
-    id: '/api/public/hooks/refresh-news',
-    path: '/api/public/hooks/refresh-news',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksNewsAlertsRoute =
-  ApiPublicHooksNewsAlertsRouteImport.update({
-    id: '/api/public/hooks/news-alerts',
-    path: '/api/public/hooks/news-alerts',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AuthenticatedCommunityJoinCodeRoute =
   AuthenticatedCommunityJoinCodeRouteImport.update({
     id: '/community_/join/$code',
@@ -179,7 +159,6 @@ const AuthenticatedCommunityGroupsIdSettingsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/news': typeof NewsRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/chat': typeof AuthenticatedChatRoute
   '/community': typeof AuthenticatedCommunityRoute
@@ -195,8 +174,6 @@ export interface FileRoutesByFullPath {
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
-  '/api/public/hooks/news-alerts': typeof ApiPublicHooksNewsAlertsRoute
-  '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -206,7 +183,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/news': typeof NewsRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/chat': typeof AuthenticatedChatRoute
   '/community': typeof AuthenticatedCommunityRoute
@@ -222,8 +198,6 @@ export interface FileRoutesByTo {
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
-  '/api/public/hooks/news-alerts': typeof ApiPublicHooksNewsAlertsRoute
-  '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -235,7 +209,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
-  '/news': typeof NewsRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/community': typeof AuthenticatedCommunityRoute
@@ -251,8 +224,6 @@ export interface FileRoutesById {
   '/_authenticated/journal_/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/_authenticated/journal_/new': typeof AuthenticatedJournalNewRoute
   '/_authenticated/community_/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
-  '/api/public/hooks/news-alerts': typeof ApiPublicHooksNewsAlertsRoute
-  '/api/public/hooks/refresh-news': typeof ApiPublicHooksRefreshNewsRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -264,7 +235,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
-    | '/news'
     | '/calendar'
     | '/chat'
     | '/community'
@@ -280,8 +250,6 @@ export interface FileRouteTypes {
     | '/journal/$tradeId'
     | '/journal/new'
     | '/community/join/$code'
-    | '/api/public/hooks/news-alerts'
-    | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -291,7 +259,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
-    | '/news'
     | '/calendar'
     | '/chat'
     | '/community'
@@ -307,8 +274,6 @@ export interface FileRouteTypes {
     | '/journal/$tradeId'
     | '/journal/new'
     | '/community/join/$code'
-    | '/api/public/hooks/news-alerts'
-    | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -319,7 +284,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/login'
-    | '/news'
     | '/_authenticated/calendar'
     | '/_authenticated/chat'
     | '/_authenticated/community'
@@ -335,8 +299,6 @@ export interface FileRouteTypes {
     | '/_authenticated/journal_/$tradeId'
     | '/_authenticated/journal_/new'
     | '/_authenticated/community_/join/$code'
-    | '/api/public/hooks/news-alerts'
-    | '/api/public/hooks/refresh-news'
     | '/api/public/hooks/send-summaries'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -348,10 +310,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
-  NewsRoute: typeof NewsRoute
   ShareTradeIdRoute: typeof ShareTradeIdRoute
-  ApiPublicHooksNewsAlertsRoute: typeof ApiPublicHooksNewsAlertsRoute
-  ApiPublicHooksRefreshNewsRoute: typeof ApiPublicHooksRefreshNewsRoute
   ApiPublicHooksSendSummariesRoute: typeof ApiPublicHooksSendSummariesRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -360,13 +319,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/news': {
-      id: '/news'
-      path: '/news'
-      fullPath: '/news'
-      preLoaderRoute: typeof NewsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -514,20 +466,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSendSummariesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/refresh-news': {
-      id: '/api/public/hooks/refresh-news'
-      path: '/api/public/hooks/refresh-news'
-      fullPath: '/api/public/hooks/refresh-news'
-      preLoaderRoute: typeof ApiPublicHooksRefreshNewsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/news-alerts': {
-      id: '/api/public/hooks/news-alerts'
-      path: '/api/public/hooks/news-alerts'
-      fullPath: '/api/public/hooks/news-alerts'
-      preLoaderRoute: typeof ApiPublicHooksNewsAlertsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/community_/join/$code': {
       id: '/_authenticated/community_/join/$code'
       path: '/community/join/$code'
@@ -592,10 +530,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
-  NewsRoute: NewsRoute,
   ShareTradeIdRoute: ShareTradeIdRoute,
-  ApiPublicHooksNewsAlertsRoute: ApiPublicHooksNewsAlertsRoute,
-  ApiPublicHooksRefreshNewsRoute: ApiPublicHooksRefreshNewsRoute,
   ApiPublicHooksSendSummariesRoute: ApiPublicHooksSendSummariesRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
