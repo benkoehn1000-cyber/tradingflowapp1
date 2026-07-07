@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BookOpen, NotebookPen, Target, LayoutDashboard, Plus, TrendingUp, ListChecks } from "lucide-react";
+
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { haptic } from "@/hooks/use-haptics";
