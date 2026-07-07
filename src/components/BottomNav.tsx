@@ -178,30 +178,42 @@ export function BottomNav() {
                 </div>
               </button>
 
-              {/* Bottom row: Goal + Checklist */}
-              <div className="grid grid-cols-2 gap-3">
+              {/* Bottom row: Goal + Checklist + Note */}
+              <div className="grid grid-cols-3 gap-3">
                 <button
                   onClick={chooseGoal}
-                  className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-accent/10 to-transparent p-4 text-center transition-all duration-300 hover:border-accent/30 active:scale-[0.98]"
+                  className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-accent/10 to-transparent p-3 text-center transition-all duration-300 hover:border-accent/30 active:scale-[0.98]"
                 >
                   <div className="absolute inset-0 bg-accent/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                   <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent shadow-[0_0_15px_rgba(96,165,250,0.15)] ring-1 ring-accent/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-accent/25">
                     <Target className="h-5 w-5" strokeWidth={2.5} />
                   </div>
-                  <p className="relative text-sm font-semibold tracking-tight">{t("addMenu.newGoal")}</p>
+                  <p className="relative text-xs font-semibold tracking-tight">{t("addMenu.newGoal")}</p>
                 </button>
 
                 <button
                   onClick={chooseChecklist}
-                  className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-warning/10 to-transparent p-4 text-center transition-all duration-300 hover:border-warning/30 active:scale-[0.98]"
+                  className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-warning/10 to-transparent p-3 text-center transition-all duration-300 hover:border-warning/30 active:scale-[0.98]"
                 >
                   <div className="absolute inset-0 bg-warning/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                   <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-warning/15 text-warning shadow-[0_0_15px_rgba(251,191,36,0.15)] ring-1 ring-warning/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-warning/25">
                     <ListChecks className="h-5 w-5" strokeWidth={2.5} />
                   </div>
-                  <p className="relative text-sm font-semibold tracking-tight">{t("addMenu.newChecklist")}</p>
+                  <p className="relative text-xs font-semibold tracking-tight">{t("addMenu.newChecklist")}</p>
+                </button>
+
+                <button
+                  onClick={chooseNote}
+                  className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-primary/10 to-transparent p-3 text-center transition-all duration-300 hover:border-primary/30 active:scale-[0.98]"
+                >
+                  <div className="absolute inset-0 bg-primary/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary shadow-[0_0_15px_rgba(0,212,165,0.15)] ring-1 ring-primary/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/25">
+                    <NotebookPen className="h-5 w-5" strokeWidth={2.5} />
+                  </div>
+                  <p className="relative text-xs font-semibold tracking-tight">{t("addMenu.newNote", { defaultValue: "Notiz" })}</p>
                 </button>
               </div>
+
             </div>
           </div>
         </DialogContent>
