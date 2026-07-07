@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Plus, Search, Mic, Square, Play, Pause, Trash2, X, Pin, PinOff,
-  LayoutGrid, List as ListIcon, Tag, Check, NotebookPen, Loader2, Star,
+  LayoutGrid, List as ListIcon, Check, NotebookPen, Loader2, Star, Hash,
 } from "lucide-react";
 import { transcribeAudio } from "@/lib/ai.functions";
 import { haptic } from "@/hooks/use-haptics";
@@ -17,25 +17,21 @@ export const Route = createFileRoute("/_authenticated/notes")({
 });
 
 // ---------- Types ----------
-type Category = { id: string; name: string; color?: string };
-
 type NoteColor = "default" | "amber" | "rose" | "sky" | "emerald" | "violet";
 
 type Note = {
   id: string;
   title: string;
   content: string;
-  categoryIds: string[];
   color: NoteColor;
   pinned: boolean;
-  audio?: string | null; // data URL
+  audio?: string | null;
   createdAt: number;
   updatedAt: number;
 };
 
 // ---------- Storage ----------
 const NOTES_KEY = "tj_notes_v1";
-const CATS_KEY = "tj_notes_categories_v1";
 
 function loadNotes(): Note[] {
   if (typeof window === "undefined") return [];
@@ -45,33 +41,25 @@ function loadNotes(): Note[] {
     return JSON.parse(raw) as Note[];
   } catch { return []; }
 }
-function loadCats(): Category[] {
-  if (typeof window === "undefined") return defaultCats();
-  try {
-    const raw = localStorage.getItem(CATS_KEY);
-    if (!raw) return defaultCats();
-    const parsed = JSON.parse(raw) as Category[];
-    return parsed.length ? parsed : defaultCats();
-  } catch { return defaultCats(); }
-}
-function defaultCats(): Category[] {
-  return [
-    { id: "trading", name: "Trading" },
-    { id: "ideen", name: "Ideen" },
-    { id: "business", name: "Business" },
-    { id: "privat", name: "Privat" },
-  ];
-}
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-const COLOR_STYLES: Record<NoteColor, { chip: string; ring: string; glow: string }> = {
-  default: { chip: "bg-secondary text-muted-foreground", ring: "ring-border/60", glow: "" },
-  amber:   { chip: "bg-warning/20 text-warning",         ring: "ring-warning/40",  glow: "from-warning/10" },
-  rose:    { chip: "bg-destructive/20 text-destructive", ring: "ring-destructive/40", glow: "from-destructive/10" },
-  sky:     { chip: "bg-accent/20 text-accent",           ring: "ring-accent/40",   glow: "from-accent/10" },
-  emerald: { chip: "bg-primary/20 text-primary",         ring: "ring-primary/40",  glow: "from-primary/10" },
-  violet:  { chip: "bg-[oklch(0.7_0.15_300)]/20 text-[oklch(0.75_0.15_300)]", ring: "ring-[oklch(0.7_0.15_300)]/40", glow: "from-[oklch(0.7_0.15_300)]/10" },
+// Extract #hashtags from title + content
+const TAG_RE = /(?:^|\s)#([\p{L}\p{N}_-]{1,32})/gu;
+function extractTags(n: Note): string[] {
+  const set = new Set<string>();
+  const src = `${n.title}\n${n.content}`;
+  for (const m of src.matchAll(TAG_RE)) set.add(m[1].toLowerCase());
+  return [...set];
+}
+
+const COLOR_STYLES: Record<NoteColor, { swatch: string; bar: string; chip: string; glow: string; ring: string }> = {
+  default: { swatch: "bg-secondary",           bar: "bg-border",         chip: "bg-secondary text-muted-foreground",         glow: "",                                       ring: "ring-border/60" },
+  emerald: { swatch: "bg-primary",             bar: "bg-primary",        chip: "bg-primary/20 text-primary",                 glow: "from-primary/15",                        ring: "ring-primary/40" },
+  sky:     { swatch: "bg-accent",              bar: "bg-accent",         chip: "bg-accent/20 text-accent",                   glow: "from-accent/15",                         ring: "ring-accent/40" },
+  amber:   { swatch: "bg-warning",             bar: "bg-warning",        chip: "bg-warning/20 text-warning",                 glow: "from-warning/15",                        ring: "ring-warning/40" },
+  rose:    { swatch: "bg-destructive",         bar: "bg-destructive",    chip: "bg-destructive/20 text-destructive",         glow: "from-destructive/15",                    ring: "ring-destructive/40" },
+  violet:  { swatch: "bg-[oklch(0.7_0.15_300)]", bar: "bg-[oklch(0.7_0.15_300)]", chip: "bg-[oklch(0.7_0.15_300)]/20 text-[oklch(0.8_0.15_300)]", glow: "from-[oklch(0.7_0.15_300)]/15", ring: "ring-[oklch(0.7_0.15_300)]/40" },
 };
 const COLORS: NoteColor[] = ["default", "emerald", "sky", "amber", "rose", "violet"];
 
@@ -79,38 +67,62 @@ const COLORS: NoteColor[] = ["default", "emerald", "sky", "amber", "rose", "viol
 function NotesPage() {
   const { t } = useTranslation();
   const [notes, setNotes] = useState<Note[]>([]);
-  const [cats, setCats] = useState<Category[]>([]);
   const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
-  const [activeCat, setActiveCat] = useState<string | "all" | "pinned">("all");
+  const [filter, setFilter] = useState<"all" | "pinned">("all");
   const [view, setView] = useState<"cards" | "list">("cards");
   const [editing, setEditing] = useState<Note | null>(null);
-  const [catMgrOpen, setCatMgrOpen] = useState(false);
 
-  // Initial load
   useEffect(() => {
     setNotes(loadNotes());
-    setCats(loadCats());
     setReady(true);
   }, []);
 
-  // Autosave
   useEffect(() => {
     if (!ready) return;
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch {}
   }, [notes, ready]);
+
+  const openNew = () => {
+    haptic("selection");
+    const now = Date.now();
+    setEditing({
+      id: uid(),
+      title: "",
+      content: "",
+      color: "default",
+      pinned: false,
+      audio: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+
+  // Listen for global "open-new-note" (from FAB menu)
   useEffect(() => {
-    if (!ready) return;
-    try { localStorage.setItem(CATS_KEY, JSON.stringify(cats)); } catch {}
-  }, [cats, ready]);
+    const h = () => openNew();
+    window.addEventListener("open-new-note", h);
+    return () => window.removeEventListener("open-new-note", h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // All hashtags across all notes
+  const allTags = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const n of notes) for (const t of extractTags(n)) map.set(t, (map.get(t) ?? 0) + 1);
+    return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20);
+  }, [notes]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const tagQ = q.startsWith("#") ? q.slice(1).replace(/^#+/, "") : "";
     return notes
       .filter((n) => {
-        if (activeCat === "pinned") return n.pinned;
-        if (activeCat !== "all" && !n.categoryIds.includes(activeCat)) return false;
+        if (filter === "pinned" && !n.pinned) return false;
         if (!q) return true;
+        if (tagQ) {
+          return extractTags(n).some((t) => t.startsWith(tagQ));
+        }
         return (
           n.title.toLowerCase().includes(q) ||
           n.content.toLowerCase().includes(q)
@@ -120,23 +132,7 @@ function NotesPage() {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
         return b.updatedAt - a.updatedAt;
       });
-  }, [notes, query, activeCat]);
-
-  const openNew = () => {
-    haptic("selection");
-    const now = Date.now();
-    setEditing({
-      id: uid(),
-      title: "",
-      content: "",
-      categoryIds: activeCat !== "all" && activeCat !== "pinned" ? [activeCat] : [],
-      color: "default",
-      pinned: false,
-      audio: null,
-      createdAt: now,
-      updatedAt: now,
-    });
-  };
+  }, [notes, query, filter]);
 
   const saveNote = (n: Note) => {
     setNotes((prev) => {
@@ -170,32 +166,27 @@ function NotesPage() {
             <span className="text-gradient">Notizen</span>
           </h1>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setView((v) => v === "cards" ? "list" : "cards")}
-            className="glass flex h-10 w-10 items-center justify-center rounded-2xl text-muted-foreground transition hover:text-foreground"
-            aria-label="Ansicht wechseln"
-          >
-            {view === "cards" ? <ListIcon className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
-          </button>
-          <button
-            onClick={openNew}
-            className="flex h-10 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground glow transition active:scale-95"
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.75} />
-            Neu
-          </button>
-        </div>
+        <button
+          onClick={() => setView((v) => v === "cards" ? "list" : "cards")}
+          className="glass flex h-10 w-10 items-center justify-center rounded-2xl text-muted-foreground transition hover:text-foreground"
+          aria-label="Ansicht wechseln"
+        >
+          {view === "cards" ? <ListIcon className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
+        </button>
       </div>
 
       {/* Search */}
       <div className="mt-6 flex items-center gap-2">
         <div className="glass relative flex-1 rounded-2xl">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          {query.startsWith("#") ? (
+            <Hash className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+          ) : (
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          )}
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Notizen durchsuchen…"
+            placeholder="Suchen — oder #tag eingeben"
             className="w-full rounded-2xl bg-transparent py-3 pl-11 pr-4 text-sm outline-none placeholder:text-muted-foreground"
           />
           {query && (
@@ -210,37 +201,43 @@ function NotesPage() {
         </div>
       </div>
 
-      {/* Category pills */}
+      {/* Filter pills + tag cloud */}
       <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-none">
-        <CatPill
+        <FilterPill
           label="Alle"
           count={notes.length}
-          active={activeCat === "all"}
-          onClick={() => setActiveCat("all")}
+          active={filter === "all" && !query}
+          onClick={() => { setFilter("all"); setQuery(""); }}
         />
-        <CatPill
+        <FilterPill
           label="Angepinnt"
           icon={<Star className="h-3.5 w-3.5" />}
           count={notes.filter((n) => n.pinned).length}
-          active={activeCat === "pinned"}
-          onClick={() => setActiveCat("pinned")}
+          active={filter === "pinned"}
+          onClick={() => { setFilter("pinned"); setQuery(""); }}
         />
-        {cats.map((c) => (
-          <CatPill
-            key={c.id}
-            label={c.name}
-            count={notes.filter((n) => n.categoryIds.includes(c.id)).length}
-            active={activeCat === c.id}
-            onClick={() => setActiveCat(c.id)}
-          />
-        ))}
-        <button
-          onClick={() => setCatMgrOpen(true)}
-          className="shrink-0 flex items-center gap-1.5 rounded-full border border-dashed border-border/60 px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/50 hover:text-primary"
-        >
-          <Tag className="h-3.5 w-3.5" />
-          Kategorien
-        </button>
+        {allTags.map(([tag, count]) => {
+          const active = query.toLowerCase() === `#${tag}`;
+          return (
+            <button
+              key={tag}
+              onClick={() => { setFilter("all"); setQuery(`#${tag}`); }}
+              className={cn(
+                "shrink-0 flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                active
+                  ? "bg-primary text-primary-foreground shadow-[0_0_20px_rgba(0,212,165,0.25)]"
+                  : "glass text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Hash className="h-3 w-3" />
+              {tag}
+              <span className={cn(
+                "ml-0.5 rounded-full px-1.5 text-[10px]",
+                active ? "bg-primary-foreground/20" : "bg-background/40",
+              )}>{count}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* List/Grid */}
@@ -261,10 +258,10 @@ function NotesPage() {
                 >
                   <NoteCard
                     note={n}
-                    cats={cats}
                     onOpen={() => setEditing(n)}
                     onPin={() => togglePin(n.id)}
                     onDelete={() => deleteNote(n.id)}
+                    onTagClick={(tag) => setQuery(`#${tag}`)}
                   />
                 </motion.div>
               ))}
@@ -284,7 +281,6 @@ function NotesPage() {
                 >
                   <NoteRow
                     note={n}
-                    cats={cats}
                     onOpen={() => setEditing(n)}
                     onPin={() => togglePin(n.id)}
                     onDelete={() => deleteNote(n.id)}
@@ -302,32 +298,9 @@ function NotesPage() {
           <NoteEditor
             key={editing.id}
             note={editing}
-            cats={cats}
             onClose={() => setEditing(null)}
             onSave={(n) => { saveNote(n); }}
             onDelete={() => { deleteNote(editing.id); setEditing(null); }}
-            onCreateCategory={(name) => {
-              const c: Category = { id: uid(), name };
-              setCats((prev) => [...prev, c]);
-              return c;
-            }}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Category manager */}
-      <AnimatePresence>
-        {catMgrOpen && (
-          <CategoryManager
-            cats={cats}
-            notes={notes}
-            onClose={() => setCatMgrOpen(false)}
-            onAdd={(name) => setCats((prev) => [...prev, { id: uid(), name }])}
-            onRename={(id, name) => setCats((prev) => prev.map((c) => c.id === id ? { ...c, name } : c))}
-            onDelete={(id) => {
-              setCats((prev) => prev.filter((c) => c.id !== id));
-              setNotes((prev) => prev.map((n) => ({ ...n, categoryIds: n.categoryIds.filter((x) => x !== id) })));
-            }}
           />
         )}
       </AnimatePresence>
@@ -335,8 +308,8 @@ function NotesPage() {
   );
 }
 
-// ---------- Category Pill ----------
-function CatPill({ label, count, active, onClick, icon }: {
+// ---------- Filter Pill ----------
+function FilterPill({ label, count, active, onClick, icon }: {
   label: string; count: number; active: boolean; onClick: () => void; icon?: React.ReactNode;
 }) {
   return (
@@ -359,9 +332,36 @@ function CatPill({ label, count, active, onClick, icon }: {
   );
 }
 
+// ---------- Rich content renderer (highlights #tags) ----------
+function renderContent(text: string, onTagClick?: (tag: string) => void) {
+  const parts: React.ReactNode[] = [];
+  let i = 0;
+  const re = /(^|\s)#([\p{L}\p{N}_-]{1,32})/gu;
+  let m: RegExpExecArray | null;
+  let key = 0;
+  while ((m = re.exec(text))) {
+    const start = m.index + m[1].length;
+    if (start > i) parts.push(text.slice(i, start));
+    const tag = m[2];
+    parts.push(
+      <button
+        key={key++}
+        onClick={onTagClick ? (e) => { e.stopPropagation(); onTagClick(tag.toLowerCase()); } : undefined}
+        className="font-semibold text-primary hover:underline"
+        type="button"
+      >
+        #{tag}
+      </button>
+    );
+    i = start + 1 + tag.length;
+  }
+  if (i < text.length) parts.push(text.slice(i));
+  return parts;
+}
+
 // ---------- Note Card ----------
-function NoteCard({ note, cats, onOpen, onPin, onDelete }: {
-  note: Note; cats: Category[]; onOpen: () => void; onPin: () => void; onDelete: () => void;
+function NoteCard({ note, onOpen, onPin, onDelete, onTagClick }: {
+  note: Note; onOpen: () => void; onPin: () => void; onDelete: () => void; onTagClick: (tag: string) => void;
 }) {
   const style = COLOR_STYLES[note.color];
   return (
@@ -373,7 +373,7 @@ function NoteCard({ note, cats, onOpen, onPin, onDelete }: {
       )}
     >
       {note.color !== "default" && (
-        <div className={cn("pointer-events-none absolute inset-0 -z-0 bg-gradient-to-br to-transparent opacity-60", style.glow)} />
+        <div className={cn("pointer-events-none absolute inset-0 -z-0 bg-gradient-to-br to-transparent opacity-70", style.glow)} />
       )}
       <div className="relative flex items-start justify-between gap-2">
         <h3 className="line-clamp-2 flex-1 text-[15px] font-semibold tracking-tight">
@@ -402,24 +402,15 @@ function NoteCard({ note, cats, onOpen, onPin, onDelete }: {
         )}
       </div>
       <p className="relative line-clamp-4 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-        {note.content || <span className="italic">Leere Notiz</span>}
+        {note.content ? renderContent(note.content, onTagClick) : <span className="italic">Leere Notiz</span>}
       </p>
-      <div className="relative flex flex-wrap items-center gap-1.5">
-        {note.categoryIds.slice(0, 3).map((cid) => {
-          const c = cats.find((x) => x.id === cid);
-          if (!c) return null;
-          return (
-            <span key={cid} className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", style.chip)}>
-              {c.name}
-            </span>
-          );
-        })}
-        {note.audio && (
+      {note.audio && (
+        <div className="relative flex flex-wrap items-center gap-1.5">
           <span className={cn("flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium", style.chip)}>
             <Mic className="h-2.5 w-2.5" /> Audio
           </span>
-        )}
-      </div>
+        </div>
+      )}
       <div className="relative flex items-center justify-between text-[10px] text-muted-foreground">
         <span>{formatDate(note.updatedAt)}</span>
       </div>
@@ -428,32 +419,22 @@ function NoteCard({ note, cats, onOpen, onPin, onDelete }: {
 }
 
 // ---------- Note Row ----------
-function NoteRow({ note, cats, onOpen, onPin, onDelete }: {
-  note: Note; cats: Category[]; onOpen: () => void; onPin: () => void; onDelete: () => void;
+function NoteRow({ note, onOpen, onPin, onDelete }: {
+  note: Note; onOpen: () => void; onPin: () => void; onDelete: () => void;
 }) {
+  const style = COLOR_STYLES[note.color];
   return (
     <div
       onClick={onOpen}
       className="group flex cursor-pointer items-center gap-3 rounded-2xl border border-border/40 bg-card/50 p-3 backdrop-blur-xl transition-all hover:border-primary/30"
     >
-      <div className={cn("h-10 w-1 shrink-0 rounded-full", note.color === "default" ? "bg-border" : COLOR_STYLES[note.color].chip.split(" ")[0])} />
+      <div className={cn("h-10 w-1 shrink-0 rounded-full", style.bar)} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           {note.pinned && <Pin className="h-3 w-3 shrink-0 text-primary" fill="currentColor" />}
           <h3 className="truncate text-sm font-semibold">{note.title || "Ohne Titel"}</h3>
         </div>
         <p className="line-clamp-1 text-xs text-muted-foreground">{note.content || "Leere Notiz"}</p>
-      </div>
-      <div className="hidden shrink-0 flex-wrap items-center gap-1 sm:flex">
-        {note.categoryIds.slice(0, 2).map((cid) => {
-          const c = cats.find((x) => x.id === cid);
-          if (!c) return null;
-          return (
-            <span key={cid} className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
-              {c.name}
-            </span>
-          );
-        })}
       </div>
       <span className="hidden text-[10px] text-muted-foreground md:inline">{formatDate(note.updatedAt)}</span>
       <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
@@ -496,8 +477,8 @@ function EmptyState({ onCreate, hasNotes, query }: { onCreate: () => void; hasNo
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {hasNotes
-            ? "Passe deine Filter an oder erstelle eine neue Notiz."
-            : "Schreibe eine Idee auf — oder sprich sie einfach ein."}
+            ? "Passe deine Suche an oder erstelle eine neue Notiz über den ＋ Button unten."
+            : "Tippe auf ＋ unten, um eine Idee aufzuschreiben — oder sie einzusprechen."}
         </p>
       </div>
       <button
@@ -513,22 +494,20 @@ function EmptyState({ onCreate, hasNotes, query }: { onCreate: () => void; hasNo
 
 // ---------- Editor ----------
 function NoteEditor({
-  note, cats, onClose, onSave, onDelete, onCreateCategory,
+  note, onClose, onSave, onDelete,
 }: {
   note: Note;
-  cats: Category[];
   onClose: () => void;
   onSave: (n: Note) => void;
   onDelete: () => void;
-  onCreateCategory: (name: string) => Category;
 }) {
   const [draft, setDraft] = useState<Note>(note);
-  const [newCat, setNewCat] = useState("");
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [bars, setBars] = useState<number[]>(() => new Array(28).fill(0));
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -538,7 +517,6 @@ function NoteEditor({
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transcribe = useServerFn(transcribeAudio);
 
-  // Autosave 600ms after last change (only if content exists)
   useEffect(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
@@ -550,7 +528,6 @@ function NoteEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft]);
 
-  // cleanup on close
   useEffect(() => () => cleanupMic(), []);
 
   const cleanupMic = () => {
@@ -587,7 +564,6 @@ function NoteEditor({
     mr.start(250);
     mediaRecRef.current = mr;
 
-    // waveform
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
       if (ctx.state === "suspended") await ctx.resume();
@@ -669,26 +645,63 @@ function NoteEditor({
     chunksRef.current = [];
   };
 
-  const toggleCat = (id: string) => {
-    setDraft((d) => ({
-      ...d,
-      categoryIds: d.categoryIds.includes(id)
-        ? d.categoryIds.filter((x) => x !== id)
-        : [...d.categoryIds, id],
-    }));
-  };
-
-  const addNewCat = () => {
-    const name = newCat.trim();
-    if (!name) return;
-    const c = onCreateCategory(name);
-    setDraft((d) => ({ ...d, categoryIds: [...d.categoryIds, c.id] }));
-    setNewCat("");
-  };
-
   const togglePlay = () => {
     if (!audioRef.current) return;
     if (playing) audioRef.current.pause(); else audioRef.current.play();
+  };
+
+  // Auto-list: on Enter, if the current line starts with "N. " or "- " continue it
+  const handleContentKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== "Enter" || e.shiftKey) return;
+    const ta = e.currentTarget;
+    const val = ta.value;
+    const pos = ta.selectionStart ?? 0;
+    const lineStart = val.lastIndexOf("\n", pos - 1) + 1;
+    const line = val.slice(lineStart, pos);
+
+    // Numbered list "1. text"
+    const numMatch = line.match(/^(\s*)(\d+)\.\s(.*)$/);
+    if (numMatch) {
+      const [, indent, numStr, rest] = numMatch;
+      if (!rest.trim()) {
+        // Empty item → break out of list
+        e.preventDefault();
+        const newVal = val.slice(0, lineStart) + val.slice(pos);
+        setDraft((d) => ({ ...d, content: newVal }));
+        requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = lineStart; });
+        return;
+      }
+      e.preventDefault();
+      const next = `\n${indent}${Number(numStr) + 1}. `;
+      const newVal = val.slice(0, pos) + next + val.slice(pos);
+      setDraft((d) => ({ ...d, content: newVal }));
+      requestAnimationFrame(() => {
+        const p = pos + next.length;
+        ta.selectionStart = ta.selectionEnd = p;
+      });
+      return;
+    }
+
+    // Bullet list "- text"
+    const bulletMatch = line.match(/^(\s*)([-•])\s(.*)$/);
+    if (bulletMatch) {
+      const [, indent, bullet, rest] = bulletMatch;
+      if (!rest.trim()) {
+        e.preventDefault();
+        const newVal = val.slice(0, lineStart) + val.slice(pos);
+        setDraft((d) => ({ ...d, content: newVal }));
+        requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = lineStart; });
+        return;
+      }
+      e.preventDefault();
+      const next = `\n${indent}${bullet} `;
+      const newVal = val.slice(0, pos) + next + val.slice(pos);
+      setDraft((d) => ({ ...d, content: newVal }));
+      requestAnimationFrame(() => {
+        const p = pos + next.length;
+        ta.selectionStart = ta.selectionEnd = p;
+      });
+    }
   };
 
   return (
@@ -752,9 +765,11 @@ function NoteEditor({
             className="w-full bg-transparent text-2xl font-bold tracking-tight outline-none placeholder:text-muted-foreground/50"
           />
           <textarea
+            ref={textareaRef}
             value={draft.content}
             onChange={(e) => setDraft((d) => ({ ...d, content: e.target.value }))}
-            placeholder="Schreibe etwas… oder nimm es per Sprache auf."
+            onKeyDown={handleContentKeyDown}
+            placeholder={"Schreibe etwas… oder nimm es per Sprache auf.\n\nTipp: #tag für Kategorien · 1. für nummerierte Listen · - für Aufzählungen"}
             rows={10}
             className="mt-3 min-h-[240px] w-full resize-none bg-transparent text-[15px] leading-relaxed outline-none placeholder:text-muted-foreground/50"
           />
@@ -800,57 +815,16 @@ function NoteEditor({
                     key={c}
                     onClick={() => setDraft((d) => ({ ...d, color: c }))}
                     className={cn(
-                      "h-8 w-8 rounded-full ring-2 transition-all",
-                      style.chip.split(" ")[0],
-                      c === "default" && "bg-secondary",
-                      active ? "ring-primary scale-110" : "ring-transparent hover:scale-105",
+                      "h-8 w-8 rounded-full ring-2 transition-all flex items-center justify-center text-primary-foreground",
+                      style.swatch,
+                      active ? "ring-foreground scale-110" : "ring-transparent hover:scale-105",
                     )}
                     aria-label={c}
                   >
-                    {active && <Check className="mx-auto h-4 w-4" />}
+                    {active && <Check className="h-4 w-4" />}
                   </button>
                 );
               })}
-            </div>
-          </div>
-
-          {/* Categories */}
-          <div className="mt-5">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Kategorien</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {cats.map((c) => {
-                const active = draft.categoryIds.includes(c.id);
-                return (
-                  <button
-                    key={c.id}
-                    onClick={() => toggleCat(c.id)}
-                    className={cn(
-                      "rounded-full px-3 py-1.5 text-xs font-medium transition",
-                      active
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {c.name}
-                  </button>
-                );
-              })}
-              <div className="flex items-center gap-1 rounded-full bg-secondary/60 px-2 py-1">
-                <input
-                  value={newCat}
-                  onChange={(e) => setNewCat(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addNewCat(); } }}
-                  placeholder="Neu…"
-                  className="w-24 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
-                />
-                <button
-                  onClick={addNewCat}
-                  className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground"
-                  aria-label="Kategorie hinzufügen"
-                >
-                  <Plus className="h-3 w-3" strokeWidth={3} />
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -911,102 +885,6 @@ function NoteEditor({
                 <Mic className="relative h-6 w-6" strokeWidth={2.5} />
               </motion.button>
             </div>
-          )}
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-// ---------- Category Manager ----------
-function CategoryManager({
-  cats, notes, onClose, onAdd, onRename, onDelete,
-}: {
-  cats: Category[]; notes: Note[]; onClose: () => void;
-  onAdd: (name: string) => void;
-  onRename: (id: string, name: string) => void;
-  onDelete: (id: string) => void;
-}) {
-  const [name, setName] = useState("");
-  const add = () => {
-    const n = name.trim();
-    if (!n) return;
-    onAdd(n);
-    setName("");
-    haptic("selection");
-  };
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-background/70 backdrop-blur-md md:items-center"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ y: 30, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 30, opacity: 0 }}
-        onClick={(e) => e.stopPropagation()}
-        className="glass-strong w-full max-w-md rounded-t-3xl border border-border/40 p-6 md:rounded-3xl"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Verwalten</p>
-            <h2 className="mt-0.5 text-xl font-bold tracking-tight">Kategorien</h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground hover:text-foreground"
-            aria-label="Schließen"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="mt-5 flex items-center gap-2">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
-            placeholder="Neue Kategorie"
-            className="flex-1 rounded-2xl bg-secondary px-4 py-3 text-sm outline-none ring-primary/40 focus:ring-2"
-          />
-          <button
-            onClick={add}
-            className="flex h-11 items-center gap-1.5 rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground glow active:scale-95"
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.75} />
-            Hinzufügen
-          </button>
-        </div>
-
-        <div className="mt-4 flex max-h-80 flex-col gap-2 overflow-y-auto">
-          {cats.map((c) => {
-            const count = notes.filter((n) => n.categoryIds.includes(c.id)).length;
-            return (
-              <div key={c.id} className="flex items-center gap-2 rounded-2xl border border-border/40 bg-card/50 p-2 pl-3">
-                <input
-                  value={c.name}
-                  onChange={(e) => onRename(c.id, e.target.value)}
-                  className="flex-1 bg-transparent text-sm outline-none"
-                />
-                <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">{count}</span>
-                <button
-                  onClick={() => onDelete(c.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  aria-label="Kategorie löschen"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            );
-          })}
-          {!cats.length && (
-            <p className="rounded-2xl bg-secondary/40 p-4 text-center text-xs text-muted-foreground">
-              Noch keine Kategorien.
-            </p>
           )}
         </div>
       </motion.div>
