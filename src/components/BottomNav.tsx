@@ -13,11 +13,12 @@ const leftTabs = [
 ] as const;
 
 const rightTabs = [
-  { to: "/notes", labelKey: "nav.notes", icon: NotebookPen },
+  { to: "/goals", labelKey: "nav.checklists", icon: ListChecks, action: "checklists" as const },
   { to: "/goals", labelKey: "nav.goals", icon: Target },
 ] as const;
 
 const allTabs = [...leftTabs, ...rightTabs];
+
 
 export function BottomNav() {
   const loc = useLocation();
