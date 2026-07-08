@@ -758,7 +758,7 @@ function computeDailyStreak(
   return streak;
 }
 
-function DailyTab() {
+export function DailyTab() {
   const qc = useQueryClient();
   const today = todayKey();
 
