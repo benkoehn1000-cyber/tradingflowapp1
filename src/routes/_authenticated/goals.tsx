@@ -905,12 +905,13 @@ export function DailyTab() {
             <Check className="h-7 w-7" />
           </div>
           <p className="text-base font-semibold text-foreground/90">
-            No checklists yet
+            {t("checklists.empty")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tap + to create a daily checklist.
+            {t("checklists.emptyHint")}
           </p>
         </div>
+
       ) : (
         <div className="space-y-3">
           {groups.map((g, gi) => {
