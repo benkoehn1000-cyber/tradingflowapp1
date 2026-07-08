@@ -143,13 +143,26 @@ export function BottomNav() {
           {t("nav.new")}
         </button>
         {allTabs.map((tab) => {
-          const active = loc.pathname.startsWith(tab.to);
+          const action = "action" in tab ? tab.action : undefined;
+          const active = action === "checklists"
+            ? loc.pathname.startsWith("/goals") && loc.hash === "#checklists"
+            : tab.to === "/goals"
+              ? loc.pathname.startsWith("/goals") && loc.hash !== "#checklists"
+              : loc.pathname.startsWith(tab.to);
           const Icon = tab.icon;
+          const handleClick = (e: React.MouseEvent) => {
+            haptic("selection");
+            if (action === "checklists") {
+              e.preventDefault();
+              navigate({ to: "/goals", hash: "checklists" });
+              setTimeout(() => window.dispatchEvent(new CustomEvent("switch-to-checklists")), 30);
+            }
+          };
           return (
             <Link
-              key={tab.to}
+              key={tab.labelKey}
               to={tab.to}
-              onClick={() => haptic("selection")}
+              onClick={handleClick}
               className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
                 active
                   ? "bg-primary/15 text-primary"
@@ -161,6 +174,7 @@ export function BottomNav() {
             </Link>
           );
         })}
+
       </aside>
 
       {/* Chooser dialog */}
