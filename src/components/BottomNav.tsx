@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { BookOpen, NotebookPen, Target, LayoutDashboard, Plus, TrendingUp, ListChecks } from "lucide-react";
+import { BookOpen, Target, LayoutDashboard, Plus, TrendingUp, ListChecks } from "lucide-react";
+
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,11 +14,12 @@ const leftTabs = [
 ] as const;
 
 const rightTabs = [
-  { to: "/notes", labelKey: "nav.notes", icon: NotebookPen },
+  { to: "/goals", labelKey: "nav.checklists", icon: ListChecks, action: "checklists" as const },
   { to: "/goals", labelKey: "nav.goals", icon: Target },
 ] as const;
 
 const allTabs = [...leftTabs, ...rightTabs];
+
 
 export function BottomNav() {
   const loc = useLocation();
@@ -57,24 +59,31 @@ export function BottomNav() {
     }, 50);
   };
 
-  const chooseNote = async () => {
-    setChooserOpen(false);
-    haptic("selection");
-    await navigate({ to: "/notes" });
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("open-new-note"));
-    }, 50);
-  };
+
+
 
 
   const renderTab = (tab: (typeof allTabs)[number]) => {
-    const active = loc.pathname.startsWith(tab.to);
+    const action = "action" in tab ? tab.action : undefined;
+    const active = action === "checklists"
+      ? loc.pathname.startsWith("/goals") && loc.hash === "#checklists"
+      : tab.to === "/goals"
+        ? loc.pathname.startsWith("/goals") && loc.hash !== "#checklists"
+        : loc.pathname.startsWith(tab.to);
     const Icon = tab.icon;
+    const handleClick = (e: React.MouseEvent) => {
+      haptic("selection");
+      if (action === "checklists") {
+        e.preventDefault();
+        navigate({ to: "/goals", hash: "checklists" });
+        setTimeout(() => window.dispatchEvent(new CustomEvent("switch-to-checklists")), 30);
+      }
+    };
     return (
       <Link
-        key={tab.to}
+        key={tab.labelKey}
         to={tab.to}
-        onClick={() => haptic("selection")}
+        onClick={handleClick}
         className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-2 py-2 transition-all ${
           active ? "text-primary" : "text-muted-foreground"
         }`}
@@ -91,6 +100,7 @@ export function BottomNav() {
       </Link>
     );
   };
+
 
   return (
     <>
@@ -128,13 +138,26 @@ export function BottomNav() {
           {t("nav.new")}
         </button>
         {allTabs.map((tab) => {
-          const active = loc.pathname.startsWith(tab.to);
+          const action = "action" in tab ? tab.action : undefined;
+          const active = action === "checklists"
+            ? loc.pathname.startsWith("/goals") && loc.hash === "#checklists"
+            : tab.to === "/goals"
+              ? loc.pathname.startsWith("/goals") && loc.hash !== "#checklists"
+              : loc.pathname.startsWith(tab.to);
           const Icon = tab.icon;
+          const handleClick = (e: React.MouseEvent) => {
+            haptic("selection");
+            if (action === "checklists") {
+              e.preventDefault();
+              navigate({ to: "/goals", hash: "checklists" });
+              setTimeout(() => window.dispatchEvent(new CustomEvent("switch-to-checklists")), 30);
+            }
+          };
           return (
             <Link
-              key={tab.to}
+              key={tab.labelKey}
               to={tab.to}
-              onClick={() => haptic("selection")}
+              onClick={handleClick}
               className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
                 active
                   ? "bg-primary/15 text-primary"
@@ -146,6 +169,7 @@ export function BottomNav() {
             </Link>
           );
         })}
+
       </aside>
 
       {/* Chooser dialog */}
@@ -178,8 +202,8 @@ export function BottomNav() {
                 </div>
               </button>
 
-              {/* Bottom row: Goal + Checklist + Note */}
-              <div className="grid grid-cols-3 gap-3">
+              {/* Bottom row: Goal + Checklist */}
+              <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={chooseGoal}
                   className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-accent/10 to-transparent p-3 text-center transition-all duration-300 hover:border-accent/30 active:scale-[0.98]"
@@ -201,18 +225,8 @@ export function BottomNav() {
                   </div>
                   <p className="relative text-xs font-semibold tracking-tight">{t("addMenu.newChecklist")}</p>
                 </button>
-
-                <button
-                  onClick={chooseNote}
-                  className="group relative flex flex-col items-center gap-2 overflow-hidden rounded-2xl border border-border/40 bg-gradient-to-br from-primary/10 to-transparent p-3 text-center transition-all duration-300 hover:border-primary/30 active:scale-[0.98]"
-                >
-                  <div className="absolute inset-0 bg-primary/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary shadow-[0_0_15px_rgba(0,212,165,0.15)] ring-1 ring-primary/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/25">
-                    <NotebookPen className="h-5 w-5" strokeWidth={2.5} />
-                  </div>
-                  <p className="relative text-xs font-semibold tracking-tight">{t("addMenu.newNote", { defaultValue: "Notiz" })}</p>
-                </button>
               </div>
+
 
             </div>
           </div>

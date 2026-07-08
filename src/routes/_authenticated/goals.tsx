@@ -111,13 +111,17 @@ function GoalsPage() {
   useEffect(() => {
     const openGoal = () => { setTab("goals"); setNewType("goal"); setAddOpen(true); };
     const openChecklist = () => { setTab("daily"); setNewType("checklist"); setAddOpen(true); };
+    const switchChecklists = () => { setTab("daily"); };
     window.addEventListener("open-new-goal", openGoal);
     window.addEventListener("open-new-checklist", openChecklist);
+    window.addEventListener("switch-to-checklists", switchChecklists);
     return () => {
       window.removeEventListener("open-new-goal", openGoal);
       window.removeEventListener("open-new-checklist", openChecklist);
+      window.removeEventListener("switch-to-checklists", switchChecklists);
     };
   }, []);
+
 
   const addGoal = async () => {
     setSaving(true);
