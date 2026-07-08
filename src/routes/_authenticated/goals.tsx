@@ -876,13 +876,14 @@ export function DailyTab() {
       <div className="flex items-center justify-between rounded-3xl border border-border/40 bg-gradient-to-br from-orange-500/15 via-orange-500/5 to-transparent p-5">
         <div>
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            Daily Streak
+            {t("checklists.streak")}
           </p>
           <p className="mt-1 text-3xl font-bold tabular-nums">{streak}</p>
           <p className="text-xs text-muted-foreground">
-            {streak === 1 ? "day" : "days"} · weekdays only
+            {streak === 1 ? t("checklists.day") : t("checklists.days")} · {t("checklists.weekdaysOnly")}
           </p>
         </div>
+
         <div
           className={`flex h-16 w-16 items-center justify-center rounded-full ring-2 ${
             streak > 0
