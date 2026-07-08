@@ -73,7 +73,8 @@ export function BottomNav() {
       <Link
         key={tab.labelKey}
         to={tab.to}
-        onClick={handleClick}
+        onClick={() => haptic("selection")}
+
         className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-2 py-2 transition-all ${
           active ? "text-primary" : "text-muted-foreground"
         }`}
