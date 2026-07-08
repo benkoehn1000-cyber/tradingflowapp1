@@ -100,8 +100,6 @@ function GoalsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState("30");
-  const [newType, setNewType] = useState<"goal" | "checklist">("goal");
-  const [newItems, setNewItems] = useState<string[]>(["", ""]);
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
@@ -109,18 +107,13 @@ function GoalsPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
-    const openGoal = () => { setTab("goals"); setNewType("goal"); setAddOpen(true); };
-    const openChecklist = () => { setTab("daily"); setNewType("checklist"); setAddOpen(true); };
-    const switchChecklists = () => { setTab("daily"); };
+    const openGoal = () => { setAddOpen(true); };
     window.addEventListener("open-new-goal", openGoal);
-    window.addEventListener("open-new-checklist", openChecklist);
-    window.addEventListener("switch-to-checklists", switchChecklists);
     return () => {
       window.removeEventListener("open-new-goal", openGoal);
-      window.removeEventListener("open-new-checklist", openChecklist);
-      window.removeEventListener("switch-to-checklists", switchChecklists);
     };
   }, []);
+
 
 
   const addGoal = async () => {
