@@ -180,8 +180,6 @@ function GoalsPage() {
     .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
-  const [tab, setTab] = useState<"goals" | "daily">("daily");
-
   return (
     <div className="px-5 pt-14 pb-32">
       <div className="mb-5">
@@ -189,30 +187,6 @@ function GoalsPage() {
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("goals.title")}</h1>
       </div>
 
-      <div className="mb-5 glass flex rounded-full p-1">
-        <button
-          onClick={() => { haptic("selection"); setTab("daily"); }}
-          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-            tab === "daily" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-          }`}
-        >
-          Checklist
-        </button>
-        <button
-          onClick={() => { haptic("selection"); setTab("goals"); }}
-          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-            tab === "goals" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-          }`}
-        >
-          Goals
-        </button>
-      </div>
-
-
-      {tab === "daily" ? (
-        <DailyTab />
-      ) : (
-      <>
       {missionText && (
         <div className="mb-3">
           <MissionCard
@@ -226,8 +200,6 @@ function GoalsPage() {
           />
         </div>
       )}
-
-
 
       {activeGoals.length === 0 && !missionText ? (
         <div className="glass mt-4 rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
@@ -263,8 +235,8 @@ function GoalsPage() {
             className="mb-3 flex w-full items-end justify-between"
           >
             <div className="text-left">
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">History</p>
-              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Verlauf</h2>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">{t("goals.history", { defaultValue: "History" })}</p>
+              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">{t("goals.history", { defaultValue: "History" })}</h2>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{historyGoals.length}</span>
@@ -287,118 +259,57 @@ function GoalsPage() {
                   onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
                   className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
                 >
-                  {showAllCompleted ? "Show less" : `Show more (${historyGoals.length - 3})`}
+                  {showAllCompleted ? t("goals.showLess", { defaultValue: "Show less" }) : t("goals.showMore", { defaultValue: "Show more ({{n}})", n: historyGoals.length - 3 })}
                 </button>
               )}
             </>
           )}
         </div>
       )}
-      </>
-      )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="rounded-3xl">
           <DialogHeader>
-            <DialogTitle>{newType === "checklist" ? "New Checklist" : t("goals.newGoal")}</DialogTitle>
+            <DialogTitle>{t("goals.newGoal")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="glass flex rounded-full p-1">
-              <button
-                type="button"
-                onClick={() => { haptic("selection"); setNewType("goal"); }}
-                className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-                  newType === "goal" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-                }`}
-              >
-                Goal
-              </button>
-              <button
-                type="button"
-                onClick={() => { haptic("selection"); setNewType("checklist"); }}
-                className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-                  newType === "checklist" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-                }`}
-              >
-                Checklist
-              </button>
-            </div>
             <div>
-              <Label htmlFor="title">{newType === "checklist" ? "Title" : t("goals.whatsYourGoal")}</Label>
+              <Label htmlFor="title">{t("goals.whatsYourGoal")}</Label>
               <Input
                 id="title"
                 autoFocus
-                placeholder={newType === "checklist" ? "e.g. Morning routine" : ""}
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
-              {newType === "goal" && (
-                <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
-              )}
+              <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
             </div>
-            {newType === "checklist" && (
-              <div>
-                <Label>Items</Label>
-                <div className="space-y-2">
-                  {newItems.map((val, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted-foreground">{idx + 1}.</span>
-                      <Input
-                        placeholder={`Item ${idx + 1}`}
-                        value={val}
-                        onChange={(e) => setNewItems((arr) => arr.map((v, i) => (i === idx ? e.target.value : v)))}
-                      />
-                      {newItems.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => { haptic("selection"); setNewItems((arr) => arr.filter((_, i) => i !== idx)); }}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
-                          aria-label="Remove item"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { haptic("selection"); setNewItems((arr) => [...arr, ""]); }}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/50 bg-card/30 py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/60 hover:text-foreground active:scale-[0.98]"
-                >
-                  <Plus className="h-4 w-4" /> Add item
-                </button>
+            <div>
+              <Label htmlFor="days">{t("goals.targetDays")}</Label>
+              <Input
+                id="days"
+                type="number"
+                min={1}
+                max={365}
+                value={newDays}
+                onChange={(e) => setNewDays(e.target.value)}
+              />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {["7", "30", "60", "90"].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => { haptic("selection"); setNewDays(d); }}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      newDays === d
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {d} {t("common.days")}
+                  </button>
+                ))}
               </div>
-            )}
-            {newType === "goal" && (
-              <div>
-                <Label htmlFor="days">{t("goals.targetDays")}</Label>
-                <Input
-                  id="days"
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={newDays}
-                  onChange={(e) => setNewDays(e.target.value)}
-                />
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {["7", "30", "60", "90"].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => { haptic("selection"); setNewDays(d); }}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                        newDays === d
-                          ? "border-primary/40 bg-primary/15 text-primary"
-                          : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      {d} {t("common.days")}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setAddOpen(false)}>{t("common.cancel")}</Button>
@@ -409,6 +320,7 @@ function GoalsPage() {
     </div>
   );
 }
+
 
 function GoalCard({
   goal, expanded, completing, onToggle, onComplete, onDelete, onAddDays,
