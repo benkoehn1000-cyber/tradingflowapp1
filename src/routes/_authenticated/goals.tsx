@@ -760,7 +760,9 @@ function computeDailyStreak(
 
 export function DailyTab() {
   const qc = useQueryClient();
+  const { t } = useTranslation();
   const today = todayKey();
+
 
   const { data: tasks = [] } = useQuery({
     queryKey: ["daily_tasks"],
