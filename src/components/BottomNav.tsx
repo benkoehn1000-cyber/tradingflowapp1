@@ -59,14 +59,8 @@ export function BottomNav() {
     }, 50);
   };
 
-  const chooseNote = async () => {
-    setChooserOpen(false);
-    haptic("selection");
-    await navigate({ to: "/notes" });
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("open-new-note"));
-    }, 50);
-  };
+
+
 
 
   const renderTab = (tab: (typeof allTabs)[number]) => {
