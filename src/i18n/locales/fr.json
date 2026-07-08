@@ -28,7 +28,7 @@
     "journal": "Journey",
     "notes": "Notes",
     "checklists": "Listes",
-        "goals": "Objectifs",
+    "goals": "Objectifs",
     "settings": "Paramètres",
     "chat": "Chat",
     "community": "Communauté",
@@ -259,5 +259,31 @@
   "news": {
     "title": "Actus",
     "filterAll": "Tous"
+  },
+  "checklists": {
+    "title": "Listes",
+    "newChecklist": "Nouvelle liste",
+    "titleLabel": "Titre",
+    "itemPlaceholder": "Élément {{n}}",
+    "items": "Éléments",
+    "addItem": "Ajouter un élément",
+    "titlePlaceholder": "p. ex. Routine du matin",
+    "streak": "Série quotidienne",
+    "day": "jour",
+    "days": "jours",
+    "weekdaysOnly": "jours de semaine",
+    "dayComplete": "Journée terminée !",
+    "swipeComplete": "Glissez pour terminer →",
+    "swipeDelete": "Glissez pour supprimer →",
+    "empty": "Aucune liste pour le moment",
+    "emptyHint": "Appuyez sur + pour créer une liste quotidienne.",
+    "addAtLeastOne": "Ajoutez au moins un élément",
+    "deleteList": "Supprimer la liste",
+    "deleteTask": "Supprimer la tâche",
+    "markDone": "Marquer comme fait",
+    "markUndone": "Marquer comme non fait",
+    "deleted": "Supprimé !",
+    "done": "Fait",
+    "completed": "Réussi !"
   }
 }
