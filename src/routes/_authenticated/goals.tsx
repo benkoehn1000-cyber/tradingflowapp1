@@ -996,7 +996,7 @@ export function DailyTab() {
             <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
               <Flame className="h-5 w-5" />
               <p className="text-sm font-bold uppercase tracking-wider">
-                Day complete!
+                {t("checklists.dayComplete")}
               </p>
             </div>
           ) : (
