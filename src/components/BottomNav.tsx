@@ -54,11 +54,12 @@ export function BottomNav() {
   const chooseChecklist = async () => {
     setChooserOpen(false);
     haptic("selection");
-    await navigate({ to: "/goals" });
+    await navigate({ to: "/checklists" });
     setTimeout(() => {
       window.dispatchEvent(new CustomEvent("open-new-checklist"));
     }, 50);
   };
+
 
 
 
