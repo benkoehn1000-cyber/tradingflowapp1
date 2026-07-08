@@ -28,7 +28,7 @@
     "journal": "Journey",
     "notes": "Notes",
     "checklists": "Checklists",
-        "goals": "Goals",
+    "goals": "Goals",
     "settings": "Settings",
     "chat": "Chat",
     "community": "Community",
@@ -259,5 +259,31 @@
   "news": {
     "title": "News",
     "filterAll": "All"
+  },
+  "checklists": {
+    "title": "Checklists",
+    "newChecklist": "New Checklist",
+    "titleLabel": "Title",
+    "itemPlaceholder": "Item {{n}}",
+    "items": "Items",
+    "addItem": "Add item",
+    "titlePlaceholder": "e.g. Morning routine",
+    "streak": "Daily Streak",
+    "day": "day",
+    "days": "days",
+    "weekdaysOnly": "weekdays only",
+    "dayComplete": "Day complete!",
+    "swipeComplete": "Swipe to complete →",
+    "swipeDelete": "Swipe to delete →",
+    "empty": "No checklists yet",
+    "emptyHint": "Tap + to create a daily checklist.",
+    "addAtLeastOne": "Add at least one item",
+    "deleteList": "Delete list",
+    "deleteTask": "Delete task",
+    "markDone": "Mark done",
+    "markUndone": "Mark undone",
+    "deleted": "Deleted!",
+    "done": "Done!",
+    "completed": "Made it!"
   }
 }

@@ -100,8 +100,6 @@ function GoalsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState("30");
-  const [newType, setNewType] = useState<"goal" | "checklist">("goal");
-  const [newItems, setNewItems] = useState<string[]>(["", ""]);
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
@@ -109,18 +107,13 @@ function GoalsPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
-    const openGoal = () => { setTab("goals"); setNewType("goal"); setAddOpen(true); };
-    const openChecklist = () => { setTab("daily"); setNewType("checklist"); setAddOpen(true); };
-    const switchChecklists = () => { setTab("daily"); };
+    const openGoal = () => { setAddOpen(true); };
     window.addEventListener("open-new-goal", openGoal);
-    window.addEventListener("open-new-checklist", openChecklist);
-    window.addEventListener("switch-to-checklists", switchChecklists);
     return () => {
       window.removeEventListener("open-new-goal", openGoal);
-      window.removeEventListener("open-new-checklist", openChecklist);
-      window.removeEventListener("switch-to-checklists", switchChecklists);
     };
   }, []);
+
 
 
   const addGoal = async () => {
@@ -128,38 +121,16 @@ function GoalsPage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setSaving(false); return; }
 
-    if (newType === "checklist") {
-      if (!newTitle.trim()) { setSaving(false); return; }
-      const items = newItems.map((i) => i.trim()).filter(Boolean);
-      if (items.length === 0) { setSaving(false); return toast.error("Add at least one item"); }
-      const { data: existing } = await supabase.from("daily_tasks").select("id").is("archived_at", null).eq("user_id", user.id);
-      const baseOrder = existing?.length ?? 0;
-      const listId = (typeof crypto !== "undefined" && "randomUUID" in crypto) ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
-      const rows = items.map((title, idx) => ({
-        user_id: user.id,
-        title,
-        sort_order: baseOrder + idx,
-        list_id: listId,
-        list_title: newTitle.trim(),
-      }));
-      const { error } = await supabase.from("daily_tasks").insert(rows);
-      setSaving(false);
-      if (error) return toast.error(error.message);
-      setNewTitle(""); setNewDays("30"); setNewType("goal"); setNewItems(["", ""]); setAddOpen(false);
-      haptic("success");
-      qc.invalidateQueries({ queryKey: ["daily_tasks"] });
-      return;
-    }
-
     if (!newTitle.trim()) { setSaving(false); return; }
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
     const { error } = await supabase.from("user_goals").insert({ user_id: user.id, title: newTitle.trim(), target_days: days });
     setSaving(false);
     if (error) return toast.error(error.message);
-    setNewTitle(""); setNewDays("30"); setNewType("goal"); setAddOpen(false);
+    setNewTitle(""); setNewDays("30"); setAddOpen(false);
     haptic("success");
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
+
 
   const completeGoal = async (id: string) => {
     haptic("success");
@@ -209,8 +180,6 @@ function GoalsPage() {
     .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
-  const [tab, setTab] = useState<"goals" | "daily">("daily");
-
   return (
     <div className="px-5 pt-14 pb-32">
       <div className="mb-5">
@@ -218,30 +187,6 @@ function GoalsPage() {
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("goals.title")}</h1>
       </div>
 
-      <div className="mb-5 glass flex rounded-full p-1">
-        <button
-          onClick={() => { haptic("selection"); setTab("daily"); }}
-          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-            tab === "daily" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-          }`}
-        >
-          Checklist
-        </button>
-        <button
-          onClick={() => { haptic("selection"); setTab("goals"); }}
-          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-            tab === "goals" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-          }`}
-        >
-          Goals
-        </button>
-      </div>
-
-
-      {tab === "daily" ? (
-        <DailyTab />
-      ) : (
-      <>
       {missionText && (
         <div className="mb-3">
           <MissionCard
@@ -255,8 +200,6 @@ function GoalsPage() {
           />
         </div>
       )}
-
-
 
       {activeGoals.length === 0 && !missionText ? (
         <div className="glass mt-4 rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
@@ -292,8 +235,8 @@ function GoalsPage() {
             className="mb-3 flex w-full items-end justify-between"
           >
             <div className="text-left">
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">History</p>
-              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">Verlauf</h2>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">{t("goals.history", { defaultValue: "History" })}</p>
+              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">{t("goals.history", { defaultValue: "History" })}</h2>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{historyGoals.length}</span>
@@ -316,118 +259,57 @@ function GoalsPage() {
                   onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
                   className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
                 >
-                  {showAllCompleted ? "Show less" : `Show more (${historyGoals.length - 3})`}
+                  {showAllCompleted ? t("goals.showLess", { defaultValue: "Show less" }) : t("goals.showMore", { defaultValue: "Show more ({{n}})", n: historyGoals.length - 3 })}
                 </button>
               )}
             </>
           )}
         </div>
       )}
-      </>
-      )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="rounded-3xl">
           <DialogHeader>
-            <DialogTitle>{newType === "checklist" ? "New Checklist" : t("goals.newGoal")}</DialogTitle>
+            <DialogTitle>{t("goals.newGoal")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="glass flex rounded-full p-1">
-              <button
-                type="button"
-                onClick={() => { haptic("selection"); setNewType("goal"); }}
-                className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-                  newType === "goal" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-                }`}
-              >
-                Goal
-              </button>
-              <button
-                type="button"
-                onClick={() => { haptic("selection"); setNewType("checklist"); }}
-                className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-                  newType === "checklist" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-                }`}
-              >
-                Checklist
-              </button>
-            </div>
             <div>
-              <Label htmlFor="title">{newType === "checklist" ? "Title" : t("goals.whatsYourGoal")}</Label>
+              <Label htmlFor="title">{t("goals.whatsYourGoal")}</Label>
               <Input
                 id="title"
                 autoFocus
-                placeholder={newType === "checklist" ? "e.g. Morning routine" : ""}
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
-              {newType === "goal" && (
-                <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
-              )}
+              <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
             </div>
-            {newType === "checklist" && (
-              <div>
-                <Label>Items</Label>
-                <div className="space-y-2">
-                  {newItems.map((val, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted-foreground">{idx + 1}.</span>
-                      <Input
-                        placeholder={`Item ${idx + 1}`}
-                        value={val}
-                        onChange={(e) => setNewItems((arr) => arr.map((v, i) => (i === idx ? e.target.value : v)))}
-                      />
-                      {newItems.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => { haptic("selection"); setNewItems((arr) => arr.filter((_, i) => i !== idx)); }}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
-                          aria-label="Remove item"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { haptic("selection"); setNewItems((arr) => [...arr, ""]); }}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/50 bg-card/30 py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/60 hover:text-foreground active:scale-[0.98]"
-                >
-                  <Plus className="h-4 w-4" /> Add item
-                </button>
+            <div>
+              <Label htmlFor="days">{t("goals.targetDays")}</Label>
+              <Input
+                id="days"
+                type="number"
+                min={1}
+                max={365}
+                value={newDays}
+                onChange={(e) => setNewDays(e.target.value)}
+              />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {["7", "30", "60", "90"].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => { haptic("selection"); setNewDays(d); }}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      newDays === d
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {d} {t("common.days")}
+                  </button>
+                ))}
               </div>
-            )}
-            {newType === "goal" && (
-              <div>
-                <Label htmlFor="days">{t("goals.targetDays")}</Label>
-                <Input
-                  id="days"
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={newDays}
-                  onChange={(e) => setNewDays(e.target.value)}
-                />
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {["7", "30", "60", "90"].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => { haptic("selection"); setNewDays(d); }}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                        newDays === d
-                          ? "border-primary/40 bg-primary/15 text-primary"
-                          : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      {d} {t("common.days")}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setAddOpen(false)}>{t("common.cancel")}</Button>
@@ -438,6 +320,7 @@ function GoalsPage() {
     </div>
   );
 }
+
 
 function GoalCard({
   goal, expanded, completing, onToggle, onComplete, onDelete, onAddDays,
@@ -875,9 +758,11 @@ function computeDailyStreak(
   return streak;
 }
 
-function DailyTab() {
+export function DailyTab() {
   const qc = useQueryClient();
+  const { t } = useTranslation();
   const today = todayKey();
+
 
   const { data: tasks = [] } = useQuery({
     queryKey: ["daily_tasks"],
@@ -991,13 +876,14 @@ function DailyTab() {
       <div className="flex items-center justify-between rounded-3xl border border-border/40 bg-gradient-to-br from-orange-500/15 via-orange-500/5 to-transparent p-5">
         <div>
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            Daily Streak
+            {t("checklists.streak")}
           </p>
           <p className="mt-1 text-3xl font-bold tabular-nums">{streak}</p>
           <p className="text-xs text-muted-foreground">
-            {streak === 1 ? "day" : "days"} · weekdays only
+            {streak === 1 ? t("checklists.day") : t("checklists.days")} · {t("checklists.weekdaysOnly")}
           </p>
         </div>
+
         <div
           className={`flex h-16 w-16 items-center justify-center rounded-full ring-2 ${
             streak > 0
@@ -1019,12 +905,13 @@ function DailyTab() {
             <Check className="h-7 w-7" />
           </div>
           <p className="text-base font-semibold text-foreground/90">
-            No checklists yet
+            {t("checklists.empty")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tap + to create a daily checklist.
+            {t("checklists.emptyHint")}
           </p>
         </div>
+
       ) : (
         <div className="space-y-3">
           {groups.map((g, gi) => {
@@ -1109,7 +996,7 @@ function DailyTab() {
             <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
               <Flame className="h-5 w-5" />
               <p className="text-sm font-bold uppercase tracking-wider">
-                Day complete!
+                {t("checklists.dayComplete")}
               </p>
             </div>
           ) : (
