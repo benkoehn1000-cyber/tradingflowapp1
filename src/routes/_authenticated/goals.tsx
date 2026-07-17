@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Check, Trash2, ChevronDown, ChevronUp, Target, Sparkles, Flame, Plus, X,
+  Check, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Target, Sparkles, Flame, Plus, X,
 } from "lucide-react";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -913,80 +914,15 @@ export function DailyTab() {
         </div>
 
       ) : (
-        <div className="space-y-3">
-          {groups.map((g, gi) => {
-            const allItemsDone = g.items.every((it) => todayDone.has(it.id));
-            return (
-              <div
-                key={g.listId ?? `solo-${gi}`}
-                className={`rounded-3xl border p-4 transition-all ${
-                  allItemsDone
-                    ? "border-success/40 bg-success/10"
-                    : "border-border/40 bg-card/60"
-                }`}
-              >
-                {g.title && (
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-sm font-bold tracking-tight">{g.title}</p>
-                    {g.listId && (
-                      <button
-                        onClick={() => deleteList(g.listId!)}
-                        className="flex h-7 w-7 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                        aria-label="Delete list"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                )}
-                <div className="space-y-2">
-                  {g.items.map((t) => {
-                    const done = todayDone.has(t.id);
-                    return (
-                      <div
-                        key={t.id}
-                        className={`group flex items-center gap-3 rounded-2xl border p-3 transition-all ${
-                          done
-                            ? "border-success/40 bg-success/10"
-                            : "border-border/30 bg-card/40"
-                        }`}
-                      >
-                        <button
-                          onClick={() => toggleTask(t.id, done)}
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
-                            done
-                              ? "border-success bg-success text-success-foreground"
-                              : "border-border/60 bg-transparent hover:border-primary/60"
-                          }`}
-                          aria-label={done ? "Mark undone" : "Mark done"}
-                        >
-                          {done && <Check className="h-4 w-4" strokeWidth={3} />}
-                        </button>
-                        <p
-                          className={`min-w-0 flex-1 truncate text-sm font-medium ${
-                            done ? "text-muted-foreground line-through" : ""
-                          }`}
-                        >
-                          {t.title}
-                        </p>
-                        {!g.listId && (
-                          <button
-                            onClick={() => deleteTask(t.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                            aria-label="Delete task"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <ChecklistCarousel
+          groups={groups}
+          todayDone={todayDone}
+          onToggle={toggleTask}
+          onDeleteTask={deleteTask}
+          onDeleteList={deleteList}
+        />
       )}
+
 
 
       {/* Swipe "Geschafft" */}
@@ -1008,4 +944,180 @@ export function DailyTab() {
     </div>
   );
 }
+
+type ChecklistGroup = { listId: string | null; title: string | null; items: DailyTask[] };
+
+function ChecklistCarousel({
+  groups,
+  todayDone,
+  onToggle,
+  onDeleteTask,
+  onDeleteList,
+}: {
+  groups: ChecklistGroup[];
+  todayDone: Set<string>;
+  onToggle: (id: string, done: boolean) => void;
+  onDeleteTask: (id: string) => void;
+  onDeleteList: (id: string) => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (index >= groups.length) setIndex(Math.max(0, groups.length - 1));
+  }, [groups.length, index]);
+
+  const multi = groups.length > 1;
+
+  useEffect(() => {
+    if (!multi) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }
+      else if (e.key === "ArrowLeft") { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [multi, groups.length]);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = (touchStartY.current !== null) ? e.changedTouches[0].clientY - touchStartY.current : 0;
+    touchStartX.current = null;
+    touchStartY.current = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0) { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }
+    else { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }
+  };
+
+  const renderGroup = (g: ChecklistGroup, gi: number) => {
+    const allItemsDone = g.items.every((it) => todayDone.has(it.id));
+    return (
+      <div
+        key={g.listId ?? `solo-${gi}`}
+        className={`rounded-3xl border p-4 transition-all ${
+          allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
+        }`}
+      >
+        {g.title && (
+          <div className="mb-3 flex items-center justify-between">
+            <p className="text-sm font-bold tracking-tight">{g.title}</p>
+            {g.listId && (
+              <button
+                onClick={() => onDeleteList(g.listId!)}
+                className="flex h-7 w-7 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                aria-label="Delete list"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        )}
+        <div className="space-y-2">
+          {g.items.map((t) => {
+            const done = todayDone.has(t.id);
+            return (
+              <div
+                key={t.id}
+                className={`group flex items-center gap-3 rounded-2xl border p-3 transition-all ${
+                  done ? "border-success/40 bg-success/10" : "border-border/30 bg-card/40"
+                }`}
+              >
+                <button
+                  onClick={() => onToggle(t.id, done)}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
+                    done
+                      ? "border-success bg-success text-success-foreground"
+                      : "border-border/60 bg-transparent hover:border-primary/60"
+                  }`}
+                  aria-label={done ? "Mark undone" : "Mark done"}
+                >
+                  {done && <Check className="h-4 w-4" strokeWidth={3} />}
+                </button>
+                <p className={`min-w-0 flex-1 truncate text-sm font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
+                  {t.title}
+                </p>
+                {!g.listId && (
+                  <button
+                    onClick={() => onDeleteTask(t.id)}
+                    className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                    aria-label="Delete task"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  if (!multi) {
+    return <div className="space-y-3">{groups.map((g, gi) => renderGroup(g, gi))}</div>;
+  }
+
+  const safeIndex = Math.min(index, groups.length - 1);
+
+  return (
+    <div className="space-y-3">
+      <div
+        className="relative overflow-hidden"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        <div
+          className="flex transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(-${safeIndex * 100}%)` }}
+        >
+          {groups.map((g, gi) => (
+            <div key={g.listId ?? `slide-${gi}`} className="w-full shrink-0 px-0.5">
+              {renderGroup(g, gi)}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between px-1">
+        <button
+          onClick={() => { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }}
+          disabled={safeIndex === 0}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
+          aria-label="Previous"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+
+        <div className="flex items-center gap-1.5">
+          {groups.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => { haptic("selection"); setIndex(i); }}
+              className={`h-1.5 rounded-full transition-all ${
+                i === safeIndex ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"
+              }`}
+              aria-label={`Go to checklist ${i + 1}`}
+            />
+          ))}
+        </div>
+
+        <button
+          onClick={() => { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }}
+          disabled={safeIndex === groups.length - 1}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
+          aria-label="Next"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 

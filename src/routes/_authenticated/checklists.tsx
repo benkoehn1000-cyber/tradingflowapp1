@@ -58,19 +58,11 @@ function ChecklistsPage() {
 
   return (
     <div className="px-5 pt-14 pb-32">
-      <div className="mb-5 flex items-end justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("checklists.title")}</h1>
-        </div>
-        <button
-          onClick={() => { haptic("selection"); setAddOpen(true); }}
-          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg glow transition-transform active:scale-95"
-          aria-label={t("checklists.newChecklist")}
-        >
-          <Plus className="h-5 w-5" strokeWidth={2.5} />
-        </button>
+      <div className="mb-5">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("checklists.title")}</h1>
       </div>
+
 
       <DailyTab />
 
