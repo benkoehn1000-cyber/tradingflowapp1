@@ -914,80 +914,15 @@ export function DailyTab() {
         </div>
 
       ) : (
-        <div className="space-y-3">
-          {groups.map((g, gi) => {
-            const allItemsDone = g.items.every((it) => todayDone.has(it.id));
-            return (
-              <div
-                key={g.listId ?? `solo-${gi}`}
-                className={`rounded-3xl border p-4 transition-all ${
-                  allItemsDone
-                    ? "border-success/40 bg-success/10"
-                    : "border-border/40 bg-card/60"
-                }`}
-              >
-                {g.title && (
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-sm font-bold tracking-tight">{g.title}</p>
-                    {g.listId && (
-                      <button
-                        onClick={() => deleteList(g.listId!)}
-                        className="flex h-7 w-7 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                        aria-label="Delete list"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                )}
-                <div className="space-y-2">
-                  {g.items.map((t) => {
-                    const done = todayDone.has(t.id);
-                    return (
-                      <div
-                        key={t.id}
-                        className={`group flex items-center gap-3 rounded-2xl border p-3 transition-all ${
-                          done
-                            ? "border-success/40 bg-success/10"
-                            : "border-border/30 bg-card/40"
-                        }`}
-                      >
-                        <button
-                          onClick={() => toggleTask(t.id, done)}
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
-                            done
-                              ? "border-success bg-success text-success-foreground"
-                              : "border-border/60 bg-transparent hover:border-primary/60"
-                          }`}
-                          aria-label={done ? "Mark undone" : "Mark done"}
-                        >
-                          {done && <Check className="h-4 w-4" strokeWidth={3} />}
-                        </button>
-                        <p
-                          className={`min-w-0 flex-1 truncate text-sm font-medium ${
-                            done ? "text-muted-foreground line-through" : ""
-                          }`}
-                        >
-                          {t.title}
-                        </p>
-                        {!g.listId && (
-                          <button
-                            onClick={() => deleteTask(t.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                            aria-label="Delete task"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <ChecklistCarousel
+          groups={groups}
+          todayDone={todayDone}
+          onToggle={toggleTask}
+          onDeleteTask={deleteTask}
+          onDeleteList={deleteList}
+        />
       )}
+
 
 
       {/* Swipe "Geschafft" */}
