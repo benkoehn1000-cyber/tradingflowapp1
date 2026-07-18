@@ -17,6 +17,7 @@ type SharedTradeCardProps = {
   username?: string | null;
   leverage?: number | null;
   logoSrc?: string;
+  showCta?: boolean;
 };
 
 const APP_NAME = "Trading Flow";
@@ -39,6 +40,7 @@ export function SharedTradeCard({
   username,
   leverage,
   logoSrc = logoAsset.url,
+  showCta = true,
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
@@ -296,32 +298,34 @@ export function SharedTradeCard({
 
       </div>
 
-      {/* Bottom CTA — Download now (single row) */}
-      <div
-        style={{
-          position: "relative",
-          margin: "0 14px 14px",
-          padding: "11px 16px",
-          borderRadius: 14,
-          background: "#5eead4",
-          color: "#04201c",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 10,
-          flexShrink: 0,
-          boxShadow: "0 10px 24px rgba(94,234,212,0.45)",
-        }}
-      >
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-          <path d="M12 3v12" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M6 11l6 6 6-6" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M5 20h14" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
-        </svg>
-        <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: 0.4, lineHeight: 1, whiteSpace: "nowrap" }}>
-          Download now
-        </span>
-      </div>
+      {showCta && (
+        /* Bottom CTA — Download now (single row) */
+        <div
+          style={{
+            position: "relative",
+            margin: "0 14px 14px",
+            padding: "11px 16px",
+            borderRadius: 14,
+            background: "#5eead4",
+            color: "#04201c",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 10,
+            flexShrink: 0,
+            boxShadow: "0 10px 24px rgba(94,234,212,0.45)",
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+            <path d="M12 3v12" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M6 11l6 6 6-6" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M5 20h14" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+          <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: 0.4, lineHeight: 1, whiteSpace: "nowrap" }}>
+            Download now
+          </span>
+        </div>
+      )}
     </div>
   );
 }
