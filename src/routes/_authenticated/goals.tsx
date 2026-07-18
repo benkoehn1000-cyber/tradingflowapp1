@@ -922,26 +922,10 @@ export function DailyTab() {
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
+          onCompleteGroup={completeItems}
         />
       )}
 
-
-
-      {/* Swipe "Geschafft" */}
-      {tasks.length > 0 && (
-        <div className="pt-2">
-          {allDoneToday ? (
-            <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
-              <Flame className="h-5 w-5" />
-              <p className="text-sm font-bold uppercase tracking-wider">
-                {t("checklists.dayComplete")}
-              </p>
-            </div>
-          ) : (
-            <SwipeCompleteBar onConfirm={completeDay} />
-          )}
-        </div>
-      )}
 
     </div>
   );
