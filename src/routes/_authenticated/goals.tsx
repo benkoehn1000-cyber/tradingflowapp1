@@ -843,20 +843,22 @@ export function DailyTab() {
     qc.invalidateQueries({ queryKey: ["daily_tasks"] });
   };
 
-  const completeDay = async () => {
-    if (tasks.length === 0 || allDoneToday) return;
+  const completeItems = async (items: DailyTask[]) => {
+    if (items.length === 0) return;
     haptic("success");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    const missing = tasks.filter((t) => !todayDone.has(t.id));
+    const missing = items.filter((t) => !todayDone.has(t.id));
+    if (missing.length === 0) return;
     const rows = missing.map((t) => ({
       user_id: user.id,
       task_id: t.id,
       completed_date: today,
     }));
-    if (rows.length) await supabase.from("daily_completions").insert(rows);
+    await supabase.from("daily_completions").insert(rows);
     qc.invalidateQueries({ queryKey: ["daily_completions"] });
   };
+
 
   // Group tasks by list_id (null = legacy standalone items)
   const groups: { listId: string | null; title: string | null; items: DailyTask[] }[] = [];
@@ -920,26 +922,10 @@ export function DailyTab() {
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
+          onCompleteGroup={completeItems}
         />
       )}
 
-
-
-      {/* Swipe "Geschafft" */}
-      {tasks.length > 0 && (
-        <div className="pt-2">
-          {allDoneToday ? (
-            <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
-              <Flame className="h-5 w-5" />
-              <p className="text-sm font-bold uppercase tracking-wider">
-                {t("checklists.dayComplete")}
-              </p>
-            </div>
-          ) : (
-            <SwipeCompleteBar onConfirm={completeDay} />
-          )}
-        </div>
-      )}
 
     </div>
   );
@@ -953,13 +939,17 @@ function ChecklistCarousel({
   onToggle,
   onDeleteTask,
   onDeleteList,
+  onCompleteGroup,
 }: {
   groups: ChecklistGroup[];
   todayDone: Set<string>;
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
+  onCompleteGroup: (items: DailyTask[]) => void;
 }) {
+  const { t } = useTranslation();
+
   const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
@@ -1019,32 +1009,34 @@ function ChecklistCarousel({
           </div>
         )}
         <div className="space-y-2">
-          {g.items.map((t) => {
-            const done = todayDone.has(t.id);
+          {g.items.map((tsk) => {
+            const done = todayDone.has(tsk.id);
             return (
               <div
-                key={t.id}
-                className={`group flex items-center gap-3 rounded-2xl border p-3 transition-all ${
-                  done ? "border-success/40 bg-success/10" : "border-border/30 bg-card/40"
+                key={tsk.id}
+                onClick={() => onToggle(tsk.id, done)}
+                role="button"
+                tabIndex={0}
+                className={`group flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition-all active:scale-[0.99] ${
+                  done ? "border-success/40 bg-success/10" : "border-border/30 bg-card/40 hover:border-primary/40"
                 }`}
               >
-                <button
-                  onClick={() => onToggle(t.id, done)}
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
+                <div
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
                     done
                       ? "border-success bg-success text-success-foreground"
-                      : "border-border/60 bg-transparent hover:border-primary/60"
+                      : "border-border/60 bg-transparent"
                   }`}
                   aria-label={done ? "Mark undone" : "Mark done"}
                 >
                   {done && <Check className="h-4 w-4" strokeWidth={3} />}
-                </button>
+                </div>
                 <p className={`min-w-0 flex-1 truncate text-sm font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
-                  {t.title}
+                  {tsk.title}
                 </p>
                 {!g.listId && (
                   <button
-                    onClick={() => onDeleteTask(t.id)}
+                    onClick={(e) => { e.stopPropagation(); onDeleteTask(tsk.id); }}
                     className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
                     aria-label="Delete task"
                   >
@@ -1055,9 +1047,32 @@ function ChecklistCarousel({
             );
           })}
         </div>
+
+        {/* Per-group action bar */}
+        <div className="mt-4">
+          {allItemsDone ? (
+            <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
+              <Flame className="h-5 w-5" />
+              <p className="text-sm font-bold uppercase tracking-wider">
+                {t("checklists.dayComplete")}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <SwipeCompleteBar onConfirm={() => onCompleteGroup(g.items)} />
+              <button
+                onClick={() => onCompleteGroup(g.items)}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground transition-all hover:border-primary/40 hover:bg-card/70 hover:text-foreground active:scale-[0.98]"
+              >
+                {t("checklists.noTradeToday", { defaultValue: "Kein Trade heute" })}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     );
   };
+
 
   if (!multi) {
     return <div className="space-y-3">{groups.map((g, gi) => renderGroup(g, gi))}</div>;
