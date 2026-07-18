@@ -939,13 +939,17 @@ function ChecklistCarousel({
   onToggle,
   onDeleteTask,
   onDeleteList,
+  onCompleteGroup,
 }: {
   groups: ChecklistGroup[];
   todayDone: Set<string>;
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
+  onCompleteGroup: (items: DailyTask[]) => void;
 }) {
+  const { t } = useTranslation();
+
   const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
