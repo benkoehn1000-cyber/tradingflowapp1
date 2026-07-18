@@ -843,20 +843,22 @@ export function DailyTab() {
     qc.invalidateQueries({ queryKey: ["daily_tasks"] });
   };
 
-  const completeDay = async () => {
-    if (tasks.length === 0 || allDoneToday) return;
+  const completeItems = async (items: DailyTask[]) => {
+    if (items.length === 0) return;
     haptic("success");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    const missing = tasks.filter((t) => !todayDone.has(t.id));
+    const missing = items.filter((t) => !todayDone.has(t.id));
+    if (missing.length === 0) return;
     const rows = missing.map((t) => ({
       user_id: user.id,
       task_id: t.id,
       completed_date: today,
     }));
-    if (rows.length) await supabase.from("daily_completions").insert(rows);
+    await supabase.from("daily_completions").insert(rows);
     qc.invalidateQueries({ queryKey: ["daily_completions"] });
   };
+
 
   // Group tasks by list_id (null = legacy standalone items)
   const groups: { listId: string | null; title: string | null; items: DailyTask[] }[] = [];
