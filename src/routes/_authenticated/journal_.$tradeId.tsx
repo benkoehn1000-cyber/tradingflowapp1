@@ -695,6 +695,7 @@ function TradeDetailPage() {
                     entry={trade.entry}
                     takeProfit={trade.take_profits?.[0] ?? trade.take_profit}
                     username={profile?.username ?? profile?.display_name ?? null}
+                    showCta={false}
                   />
                 </div>
               </div>
