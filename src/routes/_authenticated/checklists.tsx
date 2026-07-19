@@ -59,14 +59,16 @@ function ChecklistsPage() {
   };
 
   return (
-    <div className="px-5 pt-14 pb-32">
-      <div className="mb-5">
+    <div className="fixed inset-0 flex flex-col overflow-hidden px-5 pt-14 pb-28 md:pl-64">
+      <div className="mb-5 shrink-0">
         <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("checklists.title")}</h1>
       </div>
 
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <DailyTab />
+      </div>
 
-      <DailyTab />
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="rounded-3xl">
