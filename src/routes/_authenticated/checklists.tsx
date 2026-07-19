@@ -48,11 +48,12 @@ function ChecklistsPage() {
       sort_order: baseOrder + idx,
       list_id: listId,
       list_title: newTitle.trim(),
+      reset_frequency: newFreq,
     }));
-    const { error } = await supabase.from("daily_tasks").insert(rows);
+    const { error } = await supabase.from("daily_tasks").insert(rows as any);
     setSaving(false);
     if (error) return toast.error(error.message);
-    setNewTitle(""); setNewItems(["", ""]); setAddOpen(false);
+    setNewTitle(""); setNewItems(["", ""]); setNewFreq("daily"); setAddOpen(false);
     haptic("success");
     qc.invalidateQueries({ queryKey: ["daily_tasks"] });
   };
