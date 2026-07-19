@@ -10,12 +10,25 @@ export const Route = createFileRoute("/api/public/hooks/send-summaries")({
   server: {
     handlers: {
       POST: async ({ request }) => run(request),
-      GET: async ({ request }) => run(request),
     },
   },
 });
 
+function verifyCron(request: Request): Response | null {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return new Response("CRON_SECRET not configured", { status: 500 });
+  const auth = request.headers.get("authorization") || "";
+  const expected = `Bearer ${secret}`;
+  if (auth.length !== expected.length) return new Response("Unauthorized", { status: 401 });
+  let diff = 0;
+  for (let i = 0; i < auth.length; i++) diff |= auth.charCodeAt(i) ^ expected.charCodeAt(i);
+  if (diff !== 0) return new Response("Unauthorized", { status: 401 });
+  return null;
+}
+
 async function run(request: Request) {
+  const unauth = verifyCron(request);
+  if (unauth) return unauth;
   const url = new URL(request.url);
   const kind = (url.searchParams.get("kind") || "all").toLowerCase();
   const isTest = url.searchParams.get("test") === "1";
