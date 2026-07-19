@@ -726,6 +726,21 @@ function isWeekend(d: Date): boolean {
   const day = d.getDay();
   return day === 0 || day === 6;
 }
+function periodStart(freq: ResetFrequency, ref = new Date()): Date {
+  const d = new Date(ref);
+  d.setHours(0, 0, 0, 0);
+  if (freq === "daily") return d;
+  if (freq === "weekly") {
+    // Monday as start of week
+    const day = d.getDay(); // 0=Sun..6=Sat
+    const offset = (day + 6) % 7; // days since Monday
+    d.setDate(d.getDate() - offset);
+    return d;
+  }
+  // monthly
+  d.setDate(1);
+  return d;
+}
 
 /**
  * Streak: counts consecutive weekdays (Mon-Fri) where the user has completed
