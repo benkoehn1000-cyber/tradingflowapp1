@@ -972,7 +972,7 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
   // Group tasks by list_id (null = legacy standalone items)
   const groups: { listId: string | null; title: string | null; freq: ResetFrequency; items: DailyTask[] }[] = [];
   const groupMap = new Map<string, number>();
-  for (const t of tasks) {
+  for (const t of visibleTasks) {
     const key = t.list_id ?? `__solo_${t.id}`;
     if (groupMap.has(key)) {
       groups[groupMap.get(key)!].items.push(t);
@@ -985,7 +985,7 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
   return (
     <div className="space-y-4">
       {/* Task list */}
-      {tasks.length === 0 ? (
+      {visibleTasks.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/40 text-muted-foreground">
             <Check className="h-7 w-7" />
