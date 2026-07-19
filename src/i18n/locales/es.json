@@ -289,6 +289,10 @@
     "markUndone": "Marcar pendiente",
     "deleted": "¡Eliminado!",
     "done": "Hecho",
-    "completed": "¡Logrado!"
+    "completed": "¡Logrado!",
+    "existing": "Existentes",
+    "pickToUse": "Elige una para usar como plantilla",
+    "useAsTemplate": "Usar como plantilla",
+    "editChecklist": "Editar lista"
   }
 }
