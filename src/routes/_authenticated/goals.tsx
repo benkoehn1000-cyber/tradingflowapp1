@@ -769,7 +769,7 @@ function periodStart(freq: ResetFrequency, ref = new Date()): Date {
  * Streak: counts consecutive weekdays (Mon-Fri) where the user has completed
  * every active daily task. Weekends are skipped (don't break, don't add).
  */
-function computeDailyStreak(
+export function computeDailyStreak(
   completionsByDate: Map<string, Set<string>>,
   activeTaskIds: string[],
 ): number {
@@ -851,7 +851,7 @@ function computeGroupStreak(
 
 
 
-export function DailyTab() {
+export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFrequency } = {}) {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const today = todayKey();
@@ -883,10 +883,14 @@ export function DailyTab() {
     },
   });
 
+  const visibleTasks = filterFreq === "all"
+    ? tasks
+    : tasks.filter((t) => (t.reset_frequency ?? "daily") === filterFreq);
+
   // Build per-task period-done map. A task counts as "done" if there is any
   // completion on or after the start of its list's current reset period.
   const taskFreq = new Map<string, ResetFrequency>();
-  for (const tk of tasks) taskFreq.set(tk.id, (tk.reset_frequency as ResetFrequency) ?? "daily");
+  for (const tk of visibleTasks) taskFreq.set(tk.id, (tk.reset_frequency as ResetFrequency) ?? "daily");
   const periodStartKey: Record<ResetFrequency, string> = {
     daily: todayKey(periodStart("daily")),
     weekly: todayKey(periodStart("weekly")),
@@ -905,6 +909,7 @@ export function DailyTab() {
   }
   const dailyTaskIds = tasks.filter((t) => (t.reset_frequency ?? "daily") === "daily").map((t) => t.id);
   const streak = computeDailyStreak(byDate, dailyTaskIds);
+
 
   const toggleTask = async (taskId: string, done: boolean) => {
     haptic("selection");
@@ -967,7 +972,7 @@ export function DailyTab() {
   // Group tasks by list_id (null = legacy standalone items)
   const groups: { listId: string | null; title: string | null; freq: ResetFrequency; items: DailyTask[] }[] = [];
   const groupMap = new Map<string, number>();
-  for (const t of tasks) {
+  for (const t of visibleTasks) {
     const key = t.list_id ?? `__solo_${t.id}`;
     if (groupMap.has(key)) {
       groups[groupMap.get(key)!].items.push(t);
@@ -980,7 +985,7 @@ export function DailyTab() {
   return (
     <div className="space-y-4">
       {/* Task list */}
-      {tasks.length === 0 ? (
+      {visibleTasks.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/40 text-muted-foreground">
             <Check className="h-7 w-7" />
