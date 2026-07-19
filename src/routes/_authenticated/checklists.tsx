@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { haptic } from "@/hooks/use-haptics";
-import { DailyTab, computeDailyStreak } from "./goals";
+import { DailyTab } from "./goals";
 
 type ResetFrequency = "daily" | "weekly" | "monthly";
 
