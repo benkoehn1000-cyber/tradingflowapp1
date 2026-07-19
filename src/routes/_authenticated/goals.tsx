@@ -1119,8 +1119,8 @@ function ChecklistCarousel({
     touchStartX.current = null;
     touchStartY.current = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
-    if (dx < 0) { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }
-    else { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }
+    if (dx < 0) { haptic("selection"); onIndexChange(Math.min(groups.length - 1, index + 1)); }
+    else { haptic("selection"); onIndexChange(Math.max(0, index - 1)); }
   };
 
   const renderGroup = (g: ChecklistGroup, gi: number) => {
