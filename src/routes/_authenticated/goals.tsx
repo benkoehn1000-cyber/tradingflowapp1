@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Check, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Target, Sparkles, Flame, Plus, X,
+  Check, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Target, Sparkles, Flame, Plus, X, Trophy, XCircle,
 } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -196,20 +196,35 @@ function GoalsPage() {
       </div>
 
       <div className="mb-5 grid grid-cols-3 gap-2">
-        <div className="relative overflow-hidden rounded-2xl border border-success/30 bg-gradient-to-br from-success/20 via-success/10 to-success/5 p-3 backdrop-blur-xl">
+        <div className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl border border-success/30 bg-gradient-to-br from-success/20 via-success/10 to-success/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-success/30 blur-2xl" />
-          <p className="truncate text-[9px] font-semibold uppercase tracking-wider text-success/90">{t("goals.completed", { defaultValue: "Done" })}</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-success">{completedCount}</p>
+          <div className="flex items-start justify-between">
+            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-success/90">{t("goals.completed", { defaultValue: "Done" })}</p>
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success/25 text-success shadow-sm ring-1 ring-success/30">
+              <Trophy className="h-3 w-3" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold tabular-nums leading-none text-success">{completedCount}</p>
         </div>
-        <div className="relative overflow-hidden rounded-2xl border border-destructive/30 bg-gradient-to-br from-destructive/20 via-destructive/10 to-destructive/5 p-3 backdrop-blur-xl">
+        <div className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl border border-destructive/30 bg-gradient-to-br from-destructive/20 via-destructive/10 to-destructive/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-destructive/30 blur-2xl" />
-          <p className="truncate text-[9px] font-semibold uppercase tracking-wider text-destructive/90">{t("goals.failed", { defaultValue: "Failed" })}</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-destructive">{failedCount}</p>
+          <div className="flex items-start justify-between">
+            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-destructive/90">{t("goals.failed", { defaultValue: "Failed" })}</p>
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-destructive/25 text-destructive shadow-sm ring-1 ring-destructive/30">
+              <XCircle className="h-3 w-3" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold tabular-nums leading-none text-destructive">{failedCount}</p>
         </div>
-        <div className="relative overflow-hidden rounded-2xl border border-warning/30 bg-gradient-to-br from-warning/20 via-warning/10 to-warning/5 p-3 backdrop-blur-xl">
+        <div className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl border border-warning/30 bg-gradient-to-br from-warning/20 via-warning/10 to-warning/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-warning/30 blur-2xl" />
-          <p className="truncate text-[9px] font-semibold uppercase tracking-wider text-warning/90">{t("goals.inProgress", { defaultValue: "Active" })}</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-warning">{inProgressCount}</p>
+          <div className="flex items-start justify-between">
+            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-warning/90">{t("goals.inProgress", { defaultValue: "Active" })}</p>
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-warning/25 text-warning shadow-sm ring-1 ring-warning/30">
+              <Flame className="h-3 w-3" />
+            </div>
+          </div>
+          <p className="text-2xl font-bold tabular-nums leading-none text-warning">{inProgressCount}</p>
         </div>
       </div>
 
