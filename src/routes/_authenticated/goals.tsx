@@ -253,7 +253,16 @@ function GoalsPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {t("goals.emptyHint", { defaultValue: "Tap + to create your first goal." })}
           </p>
+          <button
+            type="button"
+            onClick={() => { haptic("selection"); setAddOpen(true); }}
+            className="mx-auto mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
+            aria-label={t("goals.add", { defaultValue: "Add goal" })}
+          >
+            <Plus className="h-6 w-6" strokeWidth={2.5} />
+          </button>
         </div>
+
       ) : (
         <div className="space-y-3">
           {activeGoals.map((g) => (
@@ -1044,7 +1053,19 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
           <p className="mt-1 text-sm text-muted-foreground">
             {t("checklists.emptyHint")}
           </p>
+          <button
+            type="button"
+            onClick={() => {
+              haptic("selection");
+              window.dispatchEvent(new CustomEvent("open-new-checklist"));
+            }}
+            className="mx-auto mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
+            aria-label={t("checklists.add", { defaultValue: "Add checklist" })}
+          >
+            <Plus className="h-6 w-6" strokeWidth={2.5} />
+          </button>
         </div>
+
 
       ) : (
         <ChecklistCarousel
