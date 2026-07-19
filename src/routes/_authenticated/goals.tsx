@@ -777,6 +777,57 @@ function computeDailyStreak(
   return streak;
 }
 
+/**
+ * Per-group streak. For daily lists: consecutive weekdays where every item
+ * in the group has a completion. For weekly/monthly lists: consecutive
+ * periods (week/month) where every item has at least one completion inside
+ * that period.
+ */
+function computeGroupStreak(
+  byDate: Map<string, Set<string>>,
+  items: { id: string }[],
+  freq: ResetFrequency,
+): number {
+  const ids = items.map((i) => i.id);
+  if (ids.length === 0) return 0;
+  if (freq === "daily") return computeDailyStreak(byDate, ids);
+
+  let streak = 0;
+  let cursor = new Date();
+  for (let i = 0; i < 200; i++) {
+    const start = periodStart(freq, cursor);
+    const end = new Date(start);
+    if (freq === "weekly") end.setDate(end.getDate() + 7);
+    else end.setMonth(end.getMonth() + 1);
+    const startKey = todayKey(start);
+    const endKey = todayKey(end);
+    const doneIds = new Set<string>();
+    byDate.forEach((set, dateKey) => {
+      if (dateKey >= startKey && dateKey < endKey) {
+        set.forEach((id) => {
+          if (ids.includes(id)) doneIds.add(id);
+        });
+      }
+    });
+    const allDone = ids.every((id) => doneIds.has(id));
+    if (allDone) {
+      streak += 1;
+      cursor = new Date(start);
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      if (i === 0) {
+        cursor = new Date(start);
+        cursor.setDate(cursor.getDate() - 1);
+        continue;
+      }
+      break;
+    }
+  }
+  return streak;
+}
+
+
+
 export function DailyTab() {
   const qc = useQueryClient();
   const { t } = useTranslation();
@@ -905,32 +956,6 @@ export function DailyTab() {
 
   return (
     <div className="space-y-4">
-      {/* Streak header */}
-      <div className="flex items-center justify-between rounded-3xl border border-border/40 bg-gradient-to-br from-orange-500/15 via-orange-500/5 to-transparent p-5">
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            {t("checklists.streak")}
-          </p>
-          <p className="mt-1 text-3xl font-bold tabular-nums">{streak}</p>
-          <p className="text-xs text-muted-foreground">
-            {streak === 1 ? t("checklists.day") : t("checklists.days")} · {t("checklists.weekdaysOnly")}
-          </p>
-        </div>
-
-        <div
-          className={`flex h-16 w-16 items-center justify-center rounded-full ring-2 ${
-            streak > 0
-              ? "bg-orange-500/20 text-orange-400 ring-orange-500/40"
-              : "bg-muted/30 text-muted-foreground ring-border/40"
-          }`}
-        >
-          <Flame
-            className={`h-8 w-8 ${streak > 0 ? "animate-pulse" : ""}`}
-            strokeWidth={2.5}
-          />
-        </div>
-      </div>
-
       {/* Task list */}
       {tasks.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
@@ -949,6 +974,7 @@ export function DailyTab() {
         <ChecklistCarousel
           groups={groups}
           todayDone={periodDone}
+          byDate={byDate}
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
@@ -966,6 +992,7 @@ type ChecklistGroup = { listId: string | null; title: string | null; freq: Reset
 function ChecklistCarousel({
   groups,
   todayDone,
+  byDate,
   onToggle,
   onDeleteTask,
   onDeleteList,
@@ -973,6 +1000,7 @@ function ChecklistCarousel({
 }: {
   groups: ChecklistGroup[];
   todayDone: Set<string>;
+  byDate: Map<string, Set<string>>;
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
@@ -1029,6 +1057,7 @@ function ChecklistCarousel({
     const gap = veryDense ? "gap-2" : "gap-3";
     const spacing = veryDense ? "space-y-1" : dense ? "space-y-1.5" : "space-y-2";
     const freqLabel = t(`checklists.freq.${g.freq}`, { defaultValue: g.freq });
+    const groupStreak = computeGroupStreak(byDate, g.items, g.freq);
     return (
       <div
         key={g.listId ?? `solo-${gi}`}
@@ -1036,25 +1065,41 @@ function ChecklistCarousel({
           allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
         }`}
       >
-        {g.title && (
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <p className="truncate text-sm font-bold tracking-tight">{g.title}</p>
-              <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {freqLabel}
-              </span>
-            </div>
-            {g.listId && (
-              <button
-                onClick={() => onDeleteList(g.listId!)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                aria-label="Delete list"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
+        {/* Header: title + per-list streak */}
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <p className="truncate text-base font-bold tracking-tight">
+              {g.title ?? t("checklists.title")}
+            </p>
+            <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {freqLabel}
+            </span>
           </div>
-        )}
+          <div
+            className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 ring-1 ${
+              groupStreak > 0
+                ? "bg-orange-500/15 text-orange-400 ring-orange-500/40"
+                : "bg-muted/30 text-muted-foreground ring-border/40"
+            }`}
+            aria-label={t("checklists.streak")}
+          >
+            <Flame
+              className={`h-3.5 w-3.5 ${groupStreak > 0 ? "animate-pulse" : ""}`}
+              strokeWidth={2.5}
+            />
+            <span className="text-xs font-bold tabular-nums">{groupStreak}</span>
+          </div>
+          {g.listId && (
+            <button
+              onClick={() => onDeleteList(g.listId!)}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+              aria-label="Delete list"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
         <div className={spacing}>
           {g.items.map((tsk) => {
             const done = todayDone.has(tsk.id);
