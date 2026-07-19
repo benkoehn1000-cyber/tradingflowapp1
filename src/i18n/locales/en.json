@@ -10,6 +10,7 @@
     "confirm": "Confirm",
     "loading": "Loading…",
     "search": "Search",
+    "filter": "Filter",
     "add": "Add",
     "close": "Close",
     "done": "Done",
@@ -135,7 +136,8 @@
       "rules": "3–20 characters, only a–z, 0–9, _",
       "checking": "Checking availability…",
       "taken": "This username is already taken. Please choose another.",
-      "available": "Username is available"
+      "available": "Username is available",
+      "invalid": "3–20 characters, only a–z, 0–9, _"
     },
     "rate": {
       "section": "Loved by traders",
@@ -149,6 +151,7 @@
     "chart": {
       "section": "Trade Analyzer",
       "title": "Test your journal",
+      "subtitle": "Optional: Upload a chart and see how the AI analyzes it.",
       "disclaimer": "Note: this view contains no real market data. The AI analysis is a preview only and does not replace professional advice.",
       "cta": "Choose screenshot",
       "hint": "PNG, JPG · max. 10 MB",
@@ -156,6 +159,7 @@
     },
     "less": "Show less",
     "more": "Show more",
+    "showAll": "+{{n}} more",
     "customPlaceholder": "Add your own answer…",
     "noThanks": "No, thanks"
   },
@@ -232,15 +236,21 @@
     "title": "Goals",
     "empty": "No goals yet. Tap + to add a new goal.",
     "newGoal": "New Goal",
+    "add": "Add goal",
     "whatsYourGoal": "What's your goal?",
     "enterFreely": "Enter your goal freely.",
     "targetDays": "Target days",
     "addMoreDays": "Add more days",
     "swipeToComplete": "Swipe to complete",
     "completed": "Finished",
+    "failed": "Failed",
+    "inProgress": "Active",
     "expired": "Time's up",
     "daysLeft": "{{count}} days left",
     "dayLeft": "1 day left",
+    "history": "History",
+    "showMore": "Show more ({{n}})",
+    "showLess": "Show less",
     "emptyHint": "Tap + to create your first goal."
   },
   "chat": {
@@ -263,6 +273,7 @@
   "checklists": {
     "title": "Checklists",
     "newChecklist": "New Checklist",
+    "add": "Add checklist",
     "titleLabel": "Title",
     "itemPlaceholder": "Item {{n}}",
     "items": "Items",
@@ -277,6 +288,8 @@
       "weekly": "Weekly",
       "monthly": "Monthly"
     },
+    "resetFrequency": "Reset frequency",
+    "filterAll": "All",
     "dayComplete": "Day complete!",
     "swipeComplete": "Swipe to complete →",
     "swipeDelete": "Swipe to delete →",
@@ -285,11 +298,14 @@
     "addAtLeastOne": "Add at least one item",
     "deleteList": "Delete list",
     "deleteTask": "Delete task",
+    "deleteConfirmTitle": "Delete checklist?",
+    "deleteConfirmDesc": "This checklist and all its items will be permanently removed.",
     "markDone": "Mark done",
     "markUndone": "Mark undone",
     "deleted": "Deleted!",
     "done": "Done!",
     "completed": "Made it!",
+    "updated": "Checklist updated",
     "existing": "Existing",
     "pickToUse": "Pick to use as template",
     "useAsTemplate": "Use as template",
