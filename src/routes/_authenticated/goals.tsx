@@ -617,7 +617,7 @@ function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
             <p className="text-sm font-bold uppercase tracking-wider">Geschafft!</p>
           </div>
         ) : (
-          <p className="text-sm font-bold uppercase tracking-wider">Swipe to complete →</p>
+          <p className="text-sm font-bold uppercase tracking-wider">Swipe to finish →</p>
         )}
       </div>
       <div
