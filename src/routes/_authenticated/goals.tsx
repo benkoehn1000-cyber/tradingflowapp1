@@ -809,30 +809,42 @@ export function DailyTab() {
     },
   });
 
-  const todayDone = new Set(
-    completions.filter((c) => c.completed_date === today).map((c) => c.task_id),
-  );
+  // Build per-task period-done map. A task counts as "done" if there is any
+  // completion on or after the start of its list's current reset period.
+  const taskFreq = new Map<string, ResetFrequency>();
+  for (const tk of tasks) taskFreq.set(tk.id, (tk.reset_frequency as ResetFrequency) ?? "daily");
+  const periodStartKey: Record<ResetFrequency, string> = {
+    daily: todayKey(periodStart("daily")),
+    weekly: todayKey(periodStart("weekly")),
+    monthly: todayKey(periodStart("monthly")),
+  };
+  const periodDone = new Set<string>();
+  for (const c of completions) {
+    const freq = taskFreq.get(c.task_id) ?? "daily";
+    if (c.completed_date >= periodStartKey[freq]) periodDone.add(c.task_id);
+  }
+
   const byDate = new Map<string, Set<string>>();
   for (const c of completions) {
     if (!byDate.has(c.completed_date)) byDate.set(c.completed_date, new Set());
     byDate.get(c.completed_date)!.add(c.task_id);
   }
-  const streak = computeDailyStreak(
-    byDate,
-    tasks.map((t) => t.id),
-  );
-  const allDoneToday =
-    tasks.length > 0 && tasks.every((t) => todayDone.has(t.id));
+  const dailyTaskIds = tasks.filter((t) => (t.reset_frequency ?? "daily") === "daily").map((t) => t.id);
+  const streak = computeDailyStreak(byDate, dailyTaskIds);
 
   const toggleTask = async (taskId: string, done: boolean) => {
     haptic("selection");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+    const freq = taskFreq.get(taskId) ?? "daily";
+    const startKey = periodStartKey[freq];
     if (done) {
-      const row = completions.find(
-        (c) => c.task_id === taskId && c.completed_date === today,
-      );
-      if (row) await supabase.from("daily_completions").delete().eq("id", row.id);
+      const ids = completions
+        .filter((c) => c.task_id === taskId && c.completed_date >= startKey)
+        .map((c) => c.id);
+      if (ids.length > 0) {
+        await supabase.from("daily_completions").delete().in("id", ids);
+      }
     } else {
       await supabase.from("daily_completions").insert({
         user_id: user.id,
@@ -866,7 +878,7 @@ export function DailyTab() {
     haptic("success");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    const missing = items.filter((t) => !todayDone.has(t.id));
+    const missing = items.filter((t) => !periodDone.has(t.id));
     if (missing.length === 0) return;
     const rows = missing.map((t) => ({
       user_id: user.id,
@@ -879,7 +891,7 @@ export function DailyTab() {
 
 
   // Group tasks by list_id (null = legacy standalone items)
-  const groups: { listId: string | null; title: string | null; items: DailyTask[] }[] = [];
+  const groups: { listId: string | null; title: string | null; freq: ResetFrequency; items: DailyTask[] }[] = [];
   const groupMap = new Map<string, number>();
   for (const t of tasks) {
     const key = t.list_id ?? `__solo_${t.id}`;
@@ -887,7 +899,7 @@ export function DailyTab() {
       groups[groupMap.get(key)!].items.push(t);
     } else {
       groupMap.set(key, groups.length);
-      groups.push({ listId: t.list_id, title: t.list_title, items: [t] });
+      groups.push({ listId: t.list_id, title: t.list_title, freq: (t.reset_frequency as ResetFrequency) ?? "daily", items: [t] });
     }
   }
 
