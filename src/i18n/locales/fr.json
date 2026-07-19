@@ -272,6 +272,11 @@
     "day": "jour",
     "days": "jours",
     "weekdaysOnly": "jours de semaine",
+    "freq": {
+      "daily": "Quotidien",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuel"
+    },
     "dayComplete": "Journée terminée !",
     "swipeComplete": "Glissez pour terminer →",
     "swipeDelete": "Glissez pour supprimer →",
