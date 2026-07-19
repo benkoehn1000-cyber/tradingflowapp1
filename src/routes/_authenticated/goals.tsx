@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1166,13 +1167,33 @@ function ChecklistCarousel({
             <span className="text-xs font-bold tabular-nums">{groupStreak}</span>
           </div>
           {g.listId && (
-            <button
-              onClick={() => onDeleteList(g.listId!)}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-              aria-label="Delete list"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-destructive/15 text-destructive ring-1 ring-destructive/40 transition-all hover:bg-destructive/25 active:scale-90"
+                  aria-label="Delete list"
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={2.5} />
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="rounded-3xl">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("checklists.deleteConfirmTitle", { defaultValue: "Delete checklist?" })}</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {t("checklists.deleteConfirmDesc", { defaultValue: "This checklist and all its items will be permanently removed." })}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => onDeleteList(g.listId!)}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {t("common.delete", { defaultValue: "Delete" })}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
         </div>
 
