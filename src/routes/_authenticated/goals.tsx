@@ -1209,23 +1209,7 @@ function ChecklistCarousel({
 
   return (
     <div className="space-y-3">
-      <div
-        className="relative overflow-hidden"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
-        <div
-          className="flex transition-transform duration-300 ease-out"
-          style={{ transform: `translateX(-${safeIndex * 100}%)` }}
-        >
-          {groups.map((g, gi) => (
-            <div key={g.listId ?? `slide-${gi}`} className="w-full shrink-0 px-0.5">
-              {renderGroup(g, gi)}
-            </div>
-          ))}
-        </div>
-      </div>
-
+      {/* Navigation arrows + dots at the top */}
       <div className="flex items-center justify-between px-1">
         <button
           onClick={() => { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }}
@@ -1257,6 +1241,23 @@ function ChecklistCarousel({
         >
           <ChevronRight className="h-4 w-4" />
         </button>
+      </div>
+
+      <div
+        className="relative overflow-hidden"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        <div
+          className="flex transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(-${safeIndex * 100}%)` }}
+        >
+          {groups.map((g, gi) => (
+            <div key={g.listId ?? `slide-${gi}`} className="w-full shrink-0 px-0.5">
+              {renderGroup(g, gi)}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
