@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Check, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Target, Sparkles, Flame, Plus, X,
+  Check, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Target, Sparkles, Flame, Plus, X, Trophy, XCircle,
 } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
