@@ -1101,12 +1101,12 @@ function ChecklistCarousel({
   useEffect(() => {
     if (!multi) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }
-      else if (e.key === "ArrowLeft") { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }
+      if (e.key === "ArrowRight") { haptic("selection"); onIndexChange(Math.min(groups.length - 1, index + 1)); }
+      else if (e.key === "ArrowLeft") { haptic("selection"); onIndexChange(Math.max(0, index - 1)); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [multi, groups.length]);
+  }, [multi, groups.length, index, onIndexChange]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
