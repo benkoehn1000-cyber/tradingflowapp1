@@ -1,0 +1,1 @@
+ALTER TABLE public.daily_tasks ADD COLUMN IF NOT EXISTS reset_frequency TEXT NOT NULL DEFAULT 'daily' CHECK (reset_frequency IN ('daily','weekly','monthly'));
