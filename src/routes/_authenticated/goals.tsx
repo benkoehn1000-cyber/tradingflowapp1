@@ -22,6 +22,8 @@ import { notifyGoalCompleted } from "@/lib/goal-notify.functions";
 
 export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
 
+type ResetFrequency = "daily" | "weekly" | "monthly";
+
 type DailyTask = {
   id: string;
   title: string;
@@ -30,6 +32,7 @@ type DailyTask = {
   created_at: string;
   list_id: string | null;
   list_title: string | null;
+  reset_frequency?: ResetFrequency | null;
 };
 
 type DailyCompletion = {
@@ -617,7 +620,7 @@ function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
             <p className="text-sm font-bold uppercase tracking-wider">Geschafft!</p>
           </div>
         ) : (
-          <p className="text-sm font-bold uppercase tracking-wider">Swipe to complete →</p>
+          <p className="text-sm font-bold uppercase tracking-wider">Swipe to finish →</p>
         )}
       </div>
       <div
@@ -723,6 +726,21 @@ function isWeekend(d: Date): boolean {
   const day = d.getDay();
   return day === 0 || day === 6;
 }
+function periodStart(freq: ResetFrequency, ref = new Date()): Date {
+  const d = new Date(ref);
+  d.setHours(0, 0, 0, 0);
+  if (freq === "daily") return d;
+  if (freq === "weekly") {
+    // Monday as start of week
+    const day = d.getDay(); // 0=Sun..6=Sat
+    const offset = (day + 6) % 7; // days since Monday
+    d.setDate(d.getDate() - offset);
+    return d;
+  }
+  // monthly
+  d.setDate(1);
+  return d;
+}
 
 /**
  * Streak: counts consecutive weekdays (Mon-Fri) where the user has completed
@@ -791,30 +809,42 @@ export function DailyTab() {
     },
   });
 
-  const todayDone = new Set(
-    completions.filter((c) => c.completed_date === today).map((c) => c.task_id),
-  );
+  // Build per-task period-done map. A task counts as "done" if there is any
+  // completion on or after the start of its list's current reset period.
+  const taskFreq = new Map<string, ResetFrequency>();
+  for (const tk of tasks) taskFreq.set(tk.id, (tk.reset_frequency as ResetFrequency) ?? "daily");
+  const periodStartKey: Record<ResetFrequency, string> = {
+    daily: todayKey(periodStart("daily")),
+    weekly: todayKey(periodStart("weekly")),
+    monthly: todayKey(periodStart("monthly")),
+  };
+  const periodDone = new Set<string>();
+  for (const c of completions) {
+    const freq = taskFreq.get(c.task_id) ?? "daily";
+    if (c.completed_date >= periodStartKey[freq]) periodDone.add(c.task_id);
+  }
+
   const byDate = new Map<string, Set<string>>();
   for (const c of completions) {
     if (!byDate.has(c.completed_date)) byDate.set(c.completed_date, new Set());
     byDate.get(c.completed_date)!.add(c.task_id);
   }
-  const streak = computeDailyStreak(
-    byDate,
-    tasks.map((t) => t.id),
-  );
-  const allDoneToday =
-    tasks.length > 0 && tasks.every((t) => todayDone.has(t.id));
+  const dailyTaskIds = tasks.filter((t) => (t.reset_frequency ?? "daily") === "daily").map((t) => t.id);
+  const streak = computeDailyStreak(byDate, dailyTaskIds);
 
   const toggleTask = async (taskId: string, done: boolean) => {
     haptic("selection");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+    const freq = taskFreq.get(taskId) ?? "daily";
+    const startKey = periodStartKey[freq];
     if (done) {
-      const row = completions.find(
-        (c) => c.task_id === taskId && c.completed_date === today,
-      );
-      if (row) await supabase.from("daily_completions").delete().eq("id", row.id);
+      const ids = completions
+        .filter((c) => c.task_id === taskId && c.completed_date >= startKey)
+        .map((c) => c.id);
+      if (ids.length > 0) {
+        await supabase.from("daily_completions").delete().in("id", ids);
+      }
     } else {
       await supabase.from("daily_completions").insert({
         user_id: user.id,
@@ -848,7 +878,7 @@ export function DailyTab() {
     haptic("success");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    const missing = items.filter((t) => !todayDone.has(t.id));
+    const missing = items.filter((t) => !periodDone.has(t.id));
     if (missing.length === 0) return;
     const rows = missing.map((t) => ({
       user_id: user.id,
@@ -861,7 +891,7 @@ export function DailyTab() {
 
 
   // Group tasks by list_id (null = legacy standalone items)
-  const groups: { listId: string | null; title: string | null; items: DailyTask[] }[] = [];
+  const groups: { listId: string | null; title: string | null; freq: ResetFrequency; items: DailyTask[] }[] = [];
   const groupMap = new Map<string, number>();
   for (const t of tasks) {
     const key = t.list_id ?? `__solo_${t.id}`;
@@ -869,7 +899,7 @@ export function DailyTab() {
       groups[groupMap.get(key)!].items.push(t);
     } else {
       groupMap.set(key, groups.length);
-      groups.push({ listId: t.list_id, title: t.list_title, items: [t] });
+      groups.push({ listId: t.list_id, title: t.list_title, freq: (t.reset_frequency as ResetFrequency) ?? "daily", items: [t] });
     }
   }
 
@@ -918,7 +948,7 @@ export function DailyTab() {
       ) : (
         <ChecklistCarousel
           groups={groups}
-          todayDone={todayDone}
+          todayDone={periodDone}
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
@@ -931,7 +961,7 @@ export function DailyTab() {
   );
 }
 
-type ChecklistGroup = { listId: string | null; title: string | null; items: DailyTask[] };
+type ChecklistGroup = { listId: string | null; title: string | null; freq: ResetFrequency; items: DailyTask[] };
 
 function ChecklistCarousel({
   groups,
@@ -987,6 +1017,18 @@ function ChecklistCarousel({
 
   const renderGroup = (g: ChecklistGroup, gi: number) => {
     const allItemsDone = g.items.every((it) => todayDone.has(it.id));
+    // Density: shrink text/padding when many items are stacked so users
+    // don't have to scroll through a long list.
+    const count = g.items.length;
+    const dense = count > 5;
+    const veryDense = count > 8;
+    const itemPad = veryDense ? "px-3 py-1.5" : dense ? "p-2.5" : "p-3";
+    const itemText = veryDense ? "text-[11px]" : dense ? "text-xs" : "text-sm";
+    const boxSize = veryDense ? "h-5 w-5" : dense ? "h-6 w-6" : "h-7 w-7";
+    const boxIcon = veryDense ? "h-3 w-3" : dense ? "h-3.5 w-3.5" : "h-4 w-4";
+    const gap = veryDense ? "gap-2" : "gap-3";
+    const spacing = veryDense ? "space-y-1" : dense ? "space-y-1.5" : "space-y-2";
+    const freqLabel = t(`checklists.freq.${g.freq}`, { defaultValue: g.freq });
     return (
       <div
         key={g.listId ?? `solo-${gi}`}
@@ -995,12 +1037,17 @@ function ChecklistCarousel({
         }`}
       >
         {g.title && (
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-bold tracking-tight">{g.title}</p>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <p className="truncate text-sm font-bold tracking-tight">{g.title}</p>
+              <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {freqLabel}
+              </span>
+            </div>
             {g.listId && (
               <button
                 onClick={() => onDeleteList(g.listId!)}
-                className="flex h-7 w-7 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
                 aria-label="Delete list"
               >
                 <Trash2 className="h-4 w-4" />
@@ -1008,7 +1055,7 @@ function ChecklistCarousel({
             )}
           </div>
         )}
-        <div className="space-y-2">
+        <div className={spacing}>
           {g.items.map((tsk) => {
             const done = todayDone.has(tsk.id);
             return (
@@ -1017,21 +1064,21 @@ function ChecklistCarousel({
                 onClick={() => onToggle(tsk.id, done)}
                 role="button"
                 tabIndex={0}
-                className={`group flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition-all active:scale-[0.99] ${
+                className={`group flex cursor-pointer items-center ${gap} rounded-2xl border ${itemPad} transition-all active:scale-[0.99] ${
                   done ? "border-success/40 bg-success/10" : "border-border/30 bg-card/40 hover:border-primary/40"
                 }`}
               >
                 <div
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
+                  className={`flex ${boxSize} shrink-0 items-center justify-center rounded-full border-2 transition-all ${
                     done
                       ? "border-success bg-success text-success-foreground"
                       : "border-border/60 bg-transparent"
                   }`}
                   aria-label={done ? "Mark undone" : "Mark done"}
                 >
-                  {done && <Check className="h-4 w-4" strokeWidth={3} />}
+                  {done && <Check className={boxIcon} strokeWidth={3} />}
                 </div>
-                <p className={`min-w-0 flex-1 truncate text-sm font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
+                <p className={`min-w-0 flex-1 truncate ${itemText} font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
                   {tsk.title}
                 </p>
                 {!g.listId && (
@@ -1058,15 +1105,7 @@ function ChecklistCarousel({
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
-              <SwipeCompleteBar onConfirm={() => onCompleteGroup(g.items)} />
-              <button
-                onClick={() => onCompleteGroup(g.items)}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground transition-all hover:border-primary/40 hover:bg-card/70 hover:text-foreground active:scale-[0.98]"
-              >
-                {t("checklists.noTradeToday", { defaultValue: "Kein Trade heute" })}
-              </button>
-            </div>
+            <SwipeCompleteBar onConfirm={() => onCompleteGroup(g.items)} />
           )}
         </div>
       </div>

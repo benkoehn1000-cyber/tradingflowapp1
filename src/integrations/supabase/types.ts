@@ -220,6 +220,7 @@ export type Database = {
           id: string
           list_id: string | null
           list_title: string | null
+          reset_frequency: string
           sort_order: number
           title: string
           user_id: string
@@ -230,6 +231,7 @@ export type Database = {
           id?: string
           list_id?: string | null
           list_title?: string | null
+          reset_frequency?: string
           sort_order?: number
           title: string
           user_id: string
@@ -240,6 +242,7 @@ export type Database = {
           id?: string
           list_id?: string | null
           list_title?: string | null
+          reset_frequency?: string
           sort_order?: number
           title?: string
           user_id?: string

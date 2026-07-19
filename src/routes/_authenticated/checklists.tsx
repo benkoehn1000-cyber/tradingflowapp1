@@ -23,6 +23,7 @@ function ChecklistsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newItems, setNewItems] = useState<string[]>(["", ""]);
+  const [newFreq, setNewFreq] = useState<"daily" | "weekly" | "monthly">("daily");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -47,11 +48,12 @@ function ChecklistsPage() {
       sort_order: baseOrder + idx,
       list_id: listId,
       list_title: newTitle.trim(),
+      reset_frequency: newFreq,
     }));
-    const { error } = await supabase.from("daily_tasks").insert(rows);
+    const { error } = await supabase.from("daily_tasks").insert(rows as any);
     setSaving(false);
     if (error) return toast.error(error.message);
-    setNewTitle(""); setNewItems(["", ""]); setAddOpen(false);
+    setNewTitle(""); setNewItems(["", ""]); setNewFreq("daily"); setAddOpen(false);
     haptic("success");
     qc.invalidateQueries({ queryKey: ["daily_tasks"] });
   };
@@ -81,6 +83,25 @@ function ChecklistsPage() {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
+            </div>
+            <div>
+              <Label>{t("checklists.resetFrequency", { defaultValue: "Reset frequency" })}</Label>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {(["daily", "weekly", "monthly"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => { haptic("selection"); setNewFreq(f); }}
+                    className={`rounded-2xl border px-3 py-2 text-xs font-semibold capitalize transition-all ${
+                      newFreq === f
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-border/50 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {t(`checklists.freq.${f}`, { defaultValue: f })}
+                  </button>
+                ))}
+              </div>
             </div>
             <div>
               <Label>{t("checklists.items")}</Label>
