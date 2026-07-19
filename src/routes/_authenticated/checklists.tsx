@@ -58,27 +58,6 @@ function ChecklistsPage() {
     },
   });
 
-  const { data: completions = [] } = useQuery({
-    queryKey: ["daily_completions"],
-    queryFn: async () => {
-      const since = new Date();
-      since.setDate(since.getDate() - 120);
-      const { data } = await supabase
-        .from("daily_completions")
-        .select("task_id, completed_date")
-        .gte("completed_date", todayKey(since));
-      return (data ?? []) as { task_id: string; completed_date: string }[];
-    },
-  });
-
-  const byDate = new Map<string, Set<string>>();
-  for (const c of completions) {
-    if (!byDate.has(c.completed_date)) byDate.set(c.completed_date, new Set());
-    byDate.get(c.completed_date)!.add(c.task_id);
-  }
-  const dailyTaskIds = tasks.filter((t) => (t.reset_frequency ?? "daily") === "daily").map((t) => t.id);
-  const streak = computeDailyStreak(byDate, dailyTaskIds);
-
   const addChecklist = async () => {
     setSaving(true);
     const { data: { user } } = await supabase.auth.getUser();
