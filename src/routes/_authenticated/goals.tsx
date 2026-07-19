@@ -1057,6 +1057,7 @@ function ChecklistCarousel({
     const gap = veryDense ? "gap-2" : "gap-3";
     const spacing = veryDense ? "space-y-1" : dense ? "space-y-1.5" : "space-y-2";
     const freqLabel = t(`checklists.freq.${g.freq}`, { defaultValue: g.freq });
+    const groupStreak = computeGroupStreak(byDate, g.items, g.freq);
     return (
       <div
         key={g.listId ?? `solo-${gi}`}
@@ -1064,25 +1065,41 @@ function ChecklistCarousel({
           allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
         }`}
       >
-        {g.title && (
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <p className="truncate text-sm font-bold tracking-tight">{g.title}</p>
-              <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {freqLabel}
-              </span>
-            </div>
-            {g.listId && (
-              <button
-                onClick={() => onDeleteList(g.listId!)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                aria-label="Delete list"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
+        {/* Header: title + per-list streak */}
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <p className="truncate text-base font-bold tracking-tight">
+              {g.title ?? t("checklists.title")}
+            </p>
+            <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {freqLabel}
+            </span>
           </div>
-        )}
+          <div
+            className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 ring-1 ${
+              groupStreak > 0
+                ? "bg-orange-500/15 text-orange-400 ring-orange-500/40"
+                : "bg-muted/30 text-muted-foreground ring-border/40"
+            }`}
+            aria-label={t("checklists.streak")}
+          >
+            <Flame
+              className={`h-3.5 w-3.5 ${groupStreak > 0 ? "animate-pulse" : ""}`}
+              strokeWidth={2.5}
+            />
+            <span className="text-xs font-bold tabular-nums">{groupStreak}</span>
+          </div>
+          {g.listId && (
+            <button
+              onClick={() => onDeleteList(g.listId!)}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+              aria-label="Delete list"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
         <div className={spacing}>
           {g.items.map((tsk) => {
             const done = todayDone.has(tsk.id);
