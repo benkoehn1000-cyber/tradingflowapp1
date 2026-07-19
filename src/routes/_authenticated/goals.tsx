@@ -22,6 +22,8 @@ import { notifyGoalCompleted } from "@/lib/goal-notify.functions";
 
 export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
 
+type ResetFrequency = "daily" | "weekly" | "monthly";
+
 type DailyTask = {
   id: string;
   title: string;
@@ -30,6 +32,7 @@ type DailyTask = {
   created_at: string;
   list_id: string | null;
   list_title: string | null;
+  reset_frequency?: ResetFrequency | null;
 };
 
 type DailyCompletion = {
