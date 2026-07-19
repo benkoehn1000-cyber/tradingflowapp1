@@ -961,7 +961,7 @@ export function DailyTab() {
   );
 }
 
-type ChecklistGroup = { listId: string | null; title: string | null; items: DailyTask[] };
+type ChecklistGroup = { listId: string | null; title: string | null; freq: ResetFrequency; items: DailyTask[] };
 
 function ChecklistCarousel({
   groups,
