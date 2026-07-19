@@ -23,6 +23,7 @@ function ChecklistsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newItems, setNewItems] = useState<string[]>(["", ""]);
+  const [newFreq, setNewFreq] = useState<"daily" | "weekly" | "monthly">("daily");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
