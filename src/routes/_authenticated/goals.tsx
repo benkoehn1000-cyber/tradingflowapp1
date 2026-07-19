@@ -948,7 +948,7 @@ export function DailyTab() {
       ) : (
         <ChecklistCarousel
           groups={groups}
-          todayDone={todayDone}
+          todayDone={periodDone}
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
