@@ -1070,6 +1070,8 @@ function ChecklistCarousel({
   groups,
   todayDone,
   byDate,
+  index,
+  onIndexChange,
   onToggle,
   onDeleteTask,
   onDeleteList,
@@ -1078,6 +1080,8 @@ function ChecklistCarousel({
   groups: ChecklistGroup[];
   todayDone: Set<string>;
   byDate: Map<string, Set<string>>;
+  index: number;
+  onIndexChange: (i: number) => void;
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
@@ -1085,13 +1089,12 @@ function ChecklistCarousel({
 }) {
   const { t } = useTranslation();
 
-  const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
-    if (index >= groups.length) setIndex(Math.max(0, groups.length - 1));
-  }, [groups.length, index]);
+    if (index >= groups.length) onIndexChange(Math.max(0, groups.length - 1));
+  }, [groups.length, index, onIndexChange]);
 
   const multi = groups.length > 1;
 
