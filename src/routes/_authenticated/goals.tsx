@@ -1004,27 +1004,28 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
 
   return (
     <div className="space-y-4">
-      {/* Streak header */}
+      {/* Streak header — per checklist */}
       <div className="flex items-center justify-between rounded-3xl border border-border/40 bg-gradient-to-br from-orange-500/15 via-orange-500/5 to-transparent p-5">
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            {t("checklists.streak")}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
+            {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-1 text-3xl font-bold tabular-nums">{streak}</p>
+          <p className="mt-1 text-3xl font-bold tabular-nums">{activeStreak}</p>
           <p className="text-xs text-muted-foreground">
-            {streak === 1 ? t("checklists.day") : t("checklists.days")} · {t("checklists.weekdaysOnly")}
+            {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
+            {activeGroup ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}` : ""}
           </p>
         </div>
 
         <div
-          className={`flex h-16 w-16 items-center justify-center rounded-full ring-2 ${
-            streak > 0
+          className={`ml-3 flex h-16 w-16 shrink-0 items-center justify-center rounded-full ring-2 ${
+            activeStreak > 0
               ? "bg-orange-500/20 text-orange-400 ring-orange-500/40"
               : "bg-muted/30 text-muted-foreground ring-border/40"
           }`}
         >
           <Flame
-            className={`h-8 w-8 ${streak > 0 ? "animate-pulse" : ""}`}
+            className={`h-8 w-8 ${activeStreak > 0 ? "animate-pulse" : ""}`}
             strokeWidth={2.5}
           />
         </div>
@@ -1049,6 +1050,8 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
           groups={groups}
           todayDone={periodDone}
           byDate={byDate}
+          index={safeIndex}
+          onIndexChange={setActiveIndex}
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
