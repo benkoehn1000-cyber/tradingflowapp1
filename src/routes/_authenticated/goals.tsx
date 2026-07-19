@@ -905,32 +905,6 @@ export function DailyTab() {
 
   return (
     <div className="space-y-4">
-      {/* Streak header */}
-      <div className="flex items-center justify-between rounded-3xl border border-border/40 bg-gradient-to-br from-orange-500/15 via-orange-500/5 to-transparent p-5">
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            {t("checklists.streak")}
-          </p>
-          <p className="mt-1 text-3xl font-bold tabular-nums">{streak}</p>
-          <p className="text-xs text-muted-foreground">
-            {streak === 1 ? t("checklists.day") : t("checklists.days")} · {t("checklists.weekdaysOnly")}
-          </p>
-        </div>
-
-        <div
-          className={`flex h-16 w-16 items-center justify-center rounded-full ring-2 ${
-            streak > 0
-              ? "bg-orange-500/20 text-orange-400 ring-orange-500/40"
-              : "bg-muted/30 text-muted-foreground ring-border/40"
-          }`}
-        >
-          <Flame
-            className={`h-8 w-8 ${streak > 0 ? "animate-pulse" : ""}`}
-            strokeWidth={2.5}
-          />
-        </div>
-      </div>
-
       {/* Task list */}
       {tasks.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
@@ -949,6 +923,7 @@ export function DailyTab() {
         <ChecklistCarousel
           groups={groups}
           todayDone={periodDone}
+          byDate={byDate}
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
