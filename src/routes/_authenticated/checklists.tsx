@@ -245,67 +245,69 @@ function ChecklistsPage() {
       <Dialog open={addOpen} onOpenChange={(v) => { setAddOpen(v); if (!v) resetForm(); }}>
         <DialogContent className="rounded-3xl">
           <DialogHeader>
-            <div className="flex items-center gap-3 pr-6">
-              {lists.length > 0 && (
+            {lists.length > 0 && (
+              <div className="flex justify-start pr-8">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
                       onClick={() => haptic("selection")}
-                      className="flex h-8 items-center gap-1.5 rounded-full border border-border/50 bg-secondary/40 px-3 text-xs font-semibold text-foreground/80 transition-all hover:bg-secondary active:scale-95"
+                      className="flex h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary transition-all hover:bg-primary/20 active:scale-95"
                       aria-label={t("checklists.existing", { defaultValue: "Existing checklists" })}
                     >
                       <ListChecks className="h-3.5 w-3.5" />
                       {t("checklists.existing", { defaultValue: "Existing" })}
+                      <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px]">{lists.length}</span>
                     </button>
                   </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="max-h-72 w-64 overflow-y-auto rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
-                      <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                        {t("checklists.pickToUse", { defaultValue: "Pick to use as template" })}
-                      </DropdownMenuLabel>
-                      <DropdownMenuSeparator />
-                      {lists.map((l) => (
-                        <DropdownMenuItem
-                          key={l.listId}
-                          asChild
-                          className={`rounded-xl p-0 ${editingListId === l.listId ? "bg-primary/15 text-primary" : ""}`}
-                        >
-                          <div className="flex min-w-0 items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => loadAsTemplate(l.listId)}
-                              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-accent"
-                              aria-label={t("checklists.useAsTemplate", { defaultValue: "Use as template" })}
-                            >
-                              <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                                  {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
-                                </p>
-                              </div>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => loadForEdit(l.listId)}
-                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
-                              aria-label={t("common.edit")}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
+                  <DropdownMenuContent align="start" className="max-h-72 w-64 overflow-y-auto rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
+                    <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                      {t("checklists.pickToUse", { defaultValue: "Pick to use as template" })}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {lists.map((l) => (
+                      <DropdownMenuItem
+                        key={l.listId}
+                        asChild
+                        className={`rounded-xl p-0 ${editingListId === l.listId ? "bg-primary/15 text-primary" : ""}`}
+                      >
+                        <div className="flex min-w-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => loadAsTemplate(l.listId)}
+                            className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-accent"
+                            aria-label={t("checklists.useAsTemplate", { defaultValue: "Use as template" })}
+                          >
+                            <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
+                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                                {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
+                              </p>
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => loadForEdit(l.listId)}
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
+                            aria-label={t("common.edit")}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
                 </DropdownMenu>
-              )}
-              <DialogTitle>
-                {editingListId
-                  ? t("checklists.editChecklist", { defaultValue: "Edit checklist" })
-                  : t("checklists.newChecklist")}
-              </DialogTitle>
-            </div>
+              </div>
+            )}
+            <DialogTitle>
+              {editingListId
+                ? t("checklists.editChecklist", { defaultValue: "Edit checklist" })
+                : t("checklists.newChecklist")}
+            </DialogTitle>
           </DialogHeader>
+
           <div className="space-y-4">
             <div>
               <Label htmlFor="cl-title">{t("checklists.titleLabel")}</Label>
