@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.contains_banned_word(text) TO authenticated;
