@@ -246,21 +246,18 @@ function GoalsPage() {
 
       {activeGoals.length === 0 && !missionText ? (
         <div className="glass mt-4 rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/40 text-muted-foreground">
-            <Target className="h-7 w-7" />
-          </div>
+          <button
+            type="button"
+            onClick={() => { haptic("selection"); setAddOpen(true); }}
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
+            aria-label={t("goals.add", { defaultValue: "Add goal" })}
+          >
+            <Plus className="h-7 w-7" strokeWidth={2.5} />
+          </button>
           <p className="text-base font-semibold text-foreground/90">{t("goals.empty", { defaultValue: "No active goals" })}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("goals.emptyHint", { defaultValue: "Tap + to create your first goal." })}
           </p>
-          <button
-            type="button"
-            onClick={() => { haptic("selection"); setAddOpen(true); }}
-            className="mx-auto mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
-            aria-label={t("goals.add", { defaultValue: "Add goal" })}
-          >
-            <Plus className="h-6 w-6" strokeWidth={2.5} />
-          </button>
         </div>
 
       ) : (
