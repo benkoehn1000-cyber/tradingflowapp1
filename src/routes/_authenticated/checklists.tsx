@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, X, Flame, Filter, Check } from "lucide-react";
+import { Plus, X, Filter, Check } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -16,17 +16,13 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { haptic } from "@/hooks/use-haptics";
-import { DailyTab, computeDailyStreak } from "./goals";
+import { DailyTab } from "./goals";
 
 type ResetFrequency = "daily" | "weekly" | "monthly";
 
 export const Route = createFileRoute("/_authenticated/checklists")({
   component: ChecklistsPage,
 });
-
-function todayKey(d = new Date()): string {
-  return d.toLocaleDateString("en-CA");
-}
 
 function ChecklistsPage() {
   const { t } = useTranslation();
@@ -57,27 +53,6 @@ function ChecklistsPage() {
       return (data ?? []) as { id: string; reset_frequency?: ResetFrequency | null }[];
     },
   });
-
-  const { data: completions = [] } = useQuery({
-    queryKey: ["daily_completions"],
-    queryFn: async () => {
-      const since = new Date();
-      since.setDate(since.getDate() - 120);
-      const { data } = await supabase
-        .from("daily_completions")
-        .select("task_id, completed_date")
-        .gte("completed_date", todayKey(since));
-      return (data ?? []) as { task_id: string; completed_date: string }[];
-    },
-  });
-
-  const byDate = new Map<string, Set<string>>();
-  for (const c of completions) {
-    if (!byDate.has(c.completed_date)) byDate.set(c.completed_date, new Set());
-    byDate.get(c.completed_date)!.add(c.task_id);
-  }
-  const dailyTaskIds = tasks.filter((t) => (t.reset_frequency ?? "daily") === "daily").map((t) => t.id);
-  const streak = computeDailyStreak(byDate, dailyTaskIds);
 
   const addChecklist = async () => {
     setSaving(true);
@@ -119,45 +94,32 @@ function ChecklistsPage() {
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
           <h1 className="mt-0.5 text-3xl font-bold tracking-tight">{t("checklists.title")}</h1>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <div
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 ring-1 ${
-              streak > 0
-                ? "bg-orange-500/15 text-orange-400 ring-orange-500/40"
-                : "bg-muted/30 text-muted-foreground ring-border/40"
-            }`}
-            aria-label={t("checklists.streak")}
-          >
-            <Flame className={`h-4 w-4 ${streak > 0 ? "animate-pulse" : ""}`} strokeWidth={2.5} />
-            <span className="text-sm font-bold tabular-nums">{streak}</span>
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                onClick={() => haptic("selection")}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95"
-                aria-label={t("common.filter", { defaultValue: "Filter" })}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              onClick={() => haptic("selection")}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95"
+              aria-label={t("common.filter", { defaultValue: "Filter" })}
+            >
+              <Filter className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
+            {filterOptions.map((opt) => (
+              <DropdownMenuItem
+                key={opt.key}
+                onClick={() => { haptic("selection"); setFilterFreq(opt.key); }}
+                className={`rounded-xl ${filterFreq === opt.key ? "bg-primary/15 text-primary" : ""}`}
               >
-                <Filter className="h-4 w-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
-              {filterOptions.map((opt) => (
-                <DropdownMenuItem
-                  key={opt.key}
-                  onClick={() => { haptic("selection"); setFilterFreq(opt.key); }}
-                  className={`rounded-xl ${filterFreq === opt.key ? "bg-primary/15 text-primary" : ""}`}
-                >
-                  <span className="flex flex-1 items-center justify-between gap-4">
-                    {opt.label}
-                    {filterFreq === opt.key && <Check className="h-4 w-4" />}
-                  </span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                <span className="flex flex-1 items-center justify-between gap-4">
+                  {opt.label}
+                  {filterFreq === opt.key && <Check className="h-4 w-4" />}
+                </span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div className="min-h-0 flex-1 overflow-hidden">
