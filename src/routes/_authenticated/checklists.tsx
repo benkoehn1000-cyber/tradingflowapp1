@@ -234,12 +234,7 @@ function ChecklistsPage() {
       <Dialog open={addOpen} onOpenChange={(v) => { setAddOpen(v); if (!v) resetForm(); }}>
         <DialogContent className="rounded-3xl">
           <DialogHeader>
-            <div className="flex items-center justify-between gap-3 pr-6">
-              <DialogTitle>
-                {editingListId
-                  ? t("checklists.editChecklist", { defaultValue: "Edit checklist" })
-                  : t("checklists.newChecklist")}
-              </DialogTitle>
+            <div className="flex items-center gap-3 pr-6">
               {lists.length > 0 && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -253,7 +248,7 @@ function ChecklistsPage() {
                       {t("checklists.existing", { defaultValue: "Existing" })}
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="max-h-72 w-64 overflow-y-auto rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
+                  <DropdownMenuContent align="start" className="max-h-72 w-64 overflow-y-auto rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
                     <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
                       {t("checklists.pickToEdit", { defaultValue: "Pick to edit or reuse" })}
                     </DropdownMenuLabel>
@@ -278,6 +273,11 @@ function ChecklistsPage() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
+              <DialogTitle>
+                {editingListId
+                  ? t("checklists.editChecklist", { defaultValue: "Edit checklist" })
+                  : t("checklists.newChecklist")}
+              </DialogTitle>
             </div>
           </DialogHeader>
           <div className="space-y-4">
