@@ -289,6 +289,10 @@
     "markUndone": "Marquer comme non fait",
     "deleted": "Supprimé !",
     "done": "Fait",
-    "completed": "Réussi !"
+    "completed": "Réussi !",
+    "existing": "Existantes",
+    "pickToUse": "Choisir une liste à utiliser comme modèle",
+    "useAsTemplate": "Utiliser comme modèle",
+    "editChecklist": "Modifier la liste"
   }
 }

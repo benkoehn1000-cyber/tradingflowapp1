@@ -289,6 +289,10 @@
     "markUndone": "Mark undone",
     "deleted": "Deleted!",
     "done": "Done!",
-    "completed": "Made it!"
+    "completed": "Made it!",
+    "existing": "Existing",
+    "pickToUse": "Pick to use as template",
+    "useAsTemplate": "Use as template",
+    "editChecklist": "Edit checklist"
   }
 }
