@@ -237,7 +237,7 @@
     "targetDays": "Ziel-Tage",
     "addMoreDays": "Mehr Tage hinzufügen",
     "swipeToComplete": "Wischen zum Abschließen",
-    "completed": "Abgeschlossen",
+    "completed": "Erledigt",
     "expired": "Zeit abgelaufen",
     "daysLeft": "Noch {{count}} Tage",
     "dayLeft": "Noch 1 Tag",
