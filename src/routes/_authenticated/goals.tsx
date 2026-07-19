@@ -1245,7 +1245,7 @@ function ChecklistCarousel({
       {/* Navigation arrows + dots at the top */}
       <div className="flex items-center justify-between px-1">
         <button
-          onClick={() => { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }}
+          onClick={() => { haptic("selection"); onIndexChange(Math.max(0, safeIndex - 1)); }}
           disabled={safeIndex === 0}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
           aria-label="Previous"
@@ -1257,7 +1257,7 @@ function ChecklistCarousel({
           {groups.map((_, i) => (
             <button
               key={i}
-              onClick={() => { haptic("selection"); setIndex(i); }}
+              onClick={() => { haptic("selection"); onIndexChange(i); }}
               className={`h-1.5 rounded-full transition-all ${
                 i === safeIndex ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"
               }`}
@@ -1267,7 +1267,7 @@ function ChecklistCarousel({
         </div>
 
         <button
-          onClick={() => { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }}
+          onClick={() => { haptic("selection"); onIndexChange(Math.min(groups.length - 1, safeIndex + 1)); }}
           disabled={safeIndex === groups.length - 1}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
           aria-label="Next"
