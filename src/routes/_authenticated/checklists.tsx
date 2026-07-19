@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, X, Filter, Check, ListChecks, Pencil, Copy } from "lucide-react";
+import { Plus, X, Filter, Check, History, Pencil, Copy } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -245,62 +245,63 @@ function ChecklistsPage() {
       <Dialog open={addOpen} onOpenChange={(v) => { setAddOpen(v); if (!v) resetForm(); }}>
         <DialogContent className="rounded-3xl">
           <DialogHeader>
-            {lists.length > 0 && (
-              <div className="flex justify-start pr-8">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => haptic("selection")}
-                      className="flex h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary transition-all hover:bg-primary/20 active:scale-95"
-                      aria-label={t("checklists.existing", { defaultValue: "Existing checklists" })}
-                    >
-                      <ListChecks className="h-3.5 w-3.5" />
-                      {t("checklists.existing", { defaultValue: "Existing" })}
+            <div className="flex justify-start pr-8">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => haptic("selection")}
+                    className="flex h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-primary transition-all hover:bg-primary/20 active:scale-95"
+                    aria-label={t("goals.history", { defaultValue: "History" })}
+                  >
+                    <History className="h-3.5 w-3.5" />
+                    {t("goals.history", { defaultValue: "History" })}
+                    {lists.length > 0 && (
                       <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px]">{lists.length}</span>
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="max-h-72 w-64 overflow-y-auto rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
-                    <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                      {t("checklists.pickToUse", { defaultValue: "Pick to use as template" })}
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {lists.map((l) => (
-                      <DropdownMenuItem
+                    )}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="max-h-72 w-72 overflow-y-auto rounded-2xl border-border/40 bg-card/95 p-1 backdrop-blur-xl">
+                  <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                    {t("checklists.pickToUse", { defaultValue: "Pick to use as template" })}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {lists.length === 0 ? (
+                    <div className="px-3 py-4 text-sm text-muted-foreground">
+                      {t("checklists.empty", { defaultValue: "No checklists yet" })}
+                    </div>
+                  ) : (
+                    lists.map((l) => (
+                      <div
                         key={l.listId}
-                        asChild
-                        className={`rounded-xl p-0 ${editingListId === l.listId ? "bg-primary/15 text-primary" : ""}`}
+                        className={`flex min-w-0 items-center gap-1 rounded-xl ${editingListId === l.listId ? "bg-primary/15 text-primary" : ""}`}
                       >
-                        <div className="flex min-w-0 items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => loadAsTemplate(l.listId)}
-                            className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-accent"
-                            aria-label={t("checklists.useAsTemplate", { defaultValue: "Use as template" })}
-                          >
-                            <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
-                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                                {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
-                              </p>
-                            </div>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => loadForEdit(l.listId)}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
-                            aria-label={t("common.edit")}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
+                        <DropdownMenuItem
+                          onSelect={() => loadAsTemplate(l.listId)}
+                          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-3 py-2"
+                        >
+                          <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
+                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                              {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
+                            </p>
+                          </div>
+                        </DropdownMenuItem>
+                        <button
+                          type="button"
+                          onClick={() => loadForEdit(l.listId)}
+                          className="mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
+                          aria-label={t("common.edit")}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
             <DialogTitle>
               {editingListId
                 ? t("checklists.editChecklist", { defaultValue: "Edit checklist" })
