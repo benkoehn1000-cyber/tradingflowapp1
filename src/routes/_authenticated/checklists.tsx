@@ -122,7 +122,7 @@ function ChecklistsPage() {
         </DropdownMenu>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <DailyTab filterFreq={filterFreq} />
       </div>
 
