@@ -166,22 +166,20 @@ function JournalPage() {
         </div>
       ) : trades.length === 0 ? (
         <div className="glass mt-8 rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/40 text-primary">
-            <Sparkles className="h-7 w-7" />
-          </div>
+          <button
+            type="button"
+            onClick={handleNew}
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
+            aria-label="Add first trade"
+          >
+            <Plus className="h-7 w-7" strokeWidth={2.5} />
+          </button>
           <p className="text-base font-semibold text-foreground/90">No trade documented yet</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Upload a chart screenshot — the AI will analyze it automatically.
           </p>
-          <button
-            type="button"
-            onClick={handleNew}
-            className="mx-auto mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
-            aria-label="Add first trade"
-          >
-            <Plus className="h-6 w-6" strokeWidth={2.5} />
-          </button>
         </div>
+
 
       ) : (
         <>

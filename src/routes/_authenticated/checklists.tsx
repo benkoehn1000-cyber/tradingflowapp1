@@ -76,19 +76,18 @@ function ChecklistsPage() {
     },
   });
 
-  // Group tasks into lists
+  // Group tasks into lists (include legacy items without list_id as solo lists)
   const lists = useMemo(() => {
     const map = new Map<string, { listId: string; title: string; freq: ResetFrequency; items: TaskRow[] }>();
     for (const row of tasks) {
-      if (!row.list_id) continue;
-      const key = row.list_id;
+      const key = row.list_id ?? `__solo_${row.id}`;
       const existing = map.get(key);
       if (existing) {
         existing.items.push(row);
       } else {
         map.set(key, {
-          listId: row.list_id,
-          title: row.list_title ?? "",
+          listId: key,
+          title: row.list_title ?? row.title ?? "",
           freq: (row.reset_frequency ?? "daily") as ResetFrequency,
           items: [row],
         });
@@ -96,6 +95,7 @@ function ChecklistsPage() {
     }
     return Array.from(map.values());
   }, [tasks]);
+
 
   const loadForEdit = (listId: string) => {
     const list = lists.find((l) => l.listId === listId);
