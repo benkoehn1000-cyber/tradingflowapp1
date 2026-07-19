@@ -998,6 +998,10 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
     }
   }
 
+  const safeIndex = Math.min(activeIndex, Math.max(0, groups.length - 1));
+  const activeGroup = groups[safeIndex];
+  const activeStreak = activeGroup ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq) : 0;
+
   return (
     <div className="space-y-4">
       {/* Streak header */}
