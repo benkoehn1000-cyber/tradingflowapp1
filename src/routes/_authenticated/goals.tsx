@@ -941,6 +941,7 @@ type ChecklistGroup = { listId: string | null; title: string | null; freq: Reset
 function ChecklistCarousel({
   groups,
   todayDone,
+  byDate,
   onToggle,
   onDeleteTask,
   onDeleteList,
@@ -948,6 +949,7 @@ function ChecklistCarousel({
 }: {
   groups: ChecklistGroup[];
   todayDone: Set<string>;
+  byDate: Map<string, Set<string>>;
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
