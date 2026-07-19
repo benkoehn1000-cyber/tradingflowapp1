@@ -4,15 +4,16 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 /**
  * Server-side grant of additional account slots after a successful purchase.
  *
- * IMPORTANT: This currently always grants — once a real payment provider
- * (Stripe / Apple IAP / RevenueCat) is wired up, this handler MUST verify
- * the receipt before updating `account_limit`. RLS on `profiles` blocks
- * clients from updating `account_limit` directly, so this server function
- * (running with the admin client) is the only path to grant slots.
+ * SECURITY: Disabled until a real payment provider is integrated. This
+ * handler must verify a receipt/webhook before increasing `account_limit`.
+ * For manual/dev grants set the server env var ALLOW_DEV_SLOT_GRANT=1.
  */
 export const unlockAccountSlots = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    if (process.env.ALLOW_DEV_SLOT_GRANT !== "1") {
+      throw new Error("Additional account slots require a verified payment. This endpoint is disabled.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("profiles")
