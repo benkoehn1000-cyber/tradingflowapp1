@@ -272,6 +272,11 @@
     "day": "day",
     "days": "days",
     "weekdaysOnly": "weekdays only",
+    "freq": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
     "dayComplete": "Day complete!",
     "swipeComplete": "Swipe to complete →",
     "swipeDelete": "Swipe to delete →",

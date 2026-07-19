@@ -870,6 +870,7 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
   const qc = useQueryClient();
   const { t } = useTranslation();
   const today = todayKey();
+  const [activeIndex, setActiveIndex] = useState(0);
 
 
   const { data: tasks = [] } = useQuery({
@@ -997,29 +998,34 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
     }
   }
 
+  const safeIndex = Math.min(activeIndex, Math.max(0, groups.length - 1));
+  const activeGroup = groups[safeIndex];
+  const activeStreak = activeGroup ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq) : 0;
+
   return (
     <div className="space-y-4">
-      {/* Streak header */}
+      {/* Streak header — per checklist */}
       <div className="flex items-center justify-between rounded-3xl border border-border/40 bg-gradient-to-br from-orange-500/15 via-orange-500/5 to-transparent p-5">
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            {t("checklists.streak")}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
+            {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-1 text-3xl font-bold tabular-nums">{streak}</p>
+          <p className="mt-1 text-3xl font-bold tabular-nums">{activeStreak}</p>
           <p className="text-xs text-muted-foreground">
-            {streak === 1 ? t("checklists.day") : t("checklists.days")} · {t("checklists.weekdaysOnly")}
+            {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
+            {activeGroup ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}` : ""}
           </p>
         </div>
 
         <div
-          className={`flex h-16 w-16 items-center justify-center rounded-full ring-2 ${
-            streak > 0
+          className={`ml-3 flex h-16 w-16 shrink-0 items-center justify-center rounded-full ring-2 ${
+            activeStreak > 0
               ? "bg-orange-500/20 text-orange-400 ring-orange-500/40"
               : "bg-muted/30 text-muted-foreground ring-border/40"
           }`}
         >
           <Flame
-            className={`h-8 w-8 ${streak > 0 ? "animate-pulse" : ""}`}
+            className={`h-8 w-8 ${activeStreak > 0 ? "animate-pulse" : ""}`}
             strokeWidth={2.5}
           />
         </div>
@@ -1044,6 +1050,8 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
           groups={groups}
           todayDone={periodDone}
           byDate={byDate}
+          index={safeIndex}
+          onIndexChange={setActiveIndex}
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
@@ -1062,6 +1070,8 @@ function ChecklistCarousel({
   groups,
   todayDone,
   byDate,
+  index,
+  onIndexChange,
   onToggle,
   onDeleteTask,
   onDeleteList,
@@ -1070,6 +1080,8 @@ function ChecklistCarousel({
   groups: ChecklistGroup[];
   todayDone: Set<string>;
   byDate: Map<string, Set<string>>;
+  index: number;
+  onIndexChange: (i: number) => void;
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
@@ -1077,25 +1089,24 @@ function ChecklistCarousel({
 }) {
   const { t } = useTranslation();
 
-  const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
-    if (index >= groups.length) setIndex(Math.max(0, groups.length - 1));
-  }, [groups.length, index]);
+    if (index >= groups.length) onIndexChange(Math.max(0, groups.length - 1));
+  }, [groups.length, index, onIndexChange]);
 
   const multi = groups.length > 1;
 
   useEffect(() => {
     if (!multi) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }
-      else if (e.key === "ArrowLeft") { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }
+      if (e.key === "ArrowRight") { haptic("selection"); onIndexChange(Math.min(groups.length - 1, index + 1)); }
+      else if (e.key === "ArrowLeft") { haptic("selection"); onIndexChange(Math.max(0, index - 1)); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [multi, groups.length]);
+  }, [multi, groups.length, index, onIndexChange]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -1108,8 +1119,8 @@ function ChecklistCarousel({
     touchStartX.current = null;
     touchStartY.current = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
-    if (dx < 0) { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }
-    else { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }
+    if (dx < 0) { haptic("selection"); onIndexChange(Math.min(groups.length - 1, index + 1)); }
+    else { haptic("selection"); onIndexChange(Math.max(0, index - 1)); }
   };
 
   const renderGroup = (g: ChecklistGroup, gi: number) => {
@@ -1145,17 +1156,13 @@ function ChecklistCarousel({
             </span>
           </div>
           <div
-            className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 ring-1 ${
+            className={`flex shrink-0 items-center rounded-full px-2.5 py-1 ring-1 ${
               groupStreak > 0
                 ? "bg-orange-500/15 text-orange-400 ring-orange-500/40"
                 : "bg-muted/30 text-muted-foreground ring-border/40"
             }`}
             aria-label={t("checklists.streak")}
           >
-            <Flame
-              className={`h-3.5 w-3.5 ${groupStreak > 0 ? "animate-pulse" : ""}`}
-              strokeWidth={2.5}
-            />
             <span className="text-xs font-bold tabular-nums">{groupStreak}</span>
           </div>
           {g.listId && (
@@ -1238,7 +1245,7 @@ function ChecklistCarousel({
       {/* Navigation arrows + dots at the top */}
       <div className="flex items-center justify-between px-1">
         <button
-          onClick={() => { haptic("selection"); setIndex((i) => Math.max(0, i - 1)); }}
+          onClick={() => { haptic("selection"); onIndexChange(Math.max(0, safeIndex - 1)); }}
           disabled={safeIndex === 0}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
           aria-label="Previous"
@@ -1250,7 +1257,7 @@ function ChecklistCarousel({
           {groups.map((_, i) => (
             <button
               key={i}
-              onClick={() => { haptic("selection"); setIndex(i); }}
+              onClick={() => { haptic("selection"); onIndexChange(i); }}
               className={`h-1.5 rounded-full transition-all ${
                 i === safeIndex ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"
               }`}
@@ -1260,7 +1267,7 @@ function ChecklistCarousel({
         </div>
 
         <button
-          onClick={() => { haptic("selection"); setIndex((i) => Math.min(groups.length - 1, i + 1)); }}
+          onClick={() => { haptic("selection"); onIndexChange(Math.min(groups.length - 1, safeIndex + 1)); }}
           disabled={safeIndex === groups.length - 1}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
           aria-label="Next"
