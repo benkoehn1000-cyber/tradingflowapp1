@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, X, Flame, Filter, Check } from "lucide-react";
+import { Plus, X, Filter, Check } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -23,10 +23,6 @@ type ResetFrequency = "daily" | "weekly" | "monthly";
 export const Route = createFileRoute("/_authenticated/checklists")({
   component: ChecklistsPage,
 });
-
-function todayKey(d = new Date()): string {
-  return d.toLocaleDateString("en-CA");
-}
 
 function ChecklistsPage() {
   const { t } = useTranslation();
