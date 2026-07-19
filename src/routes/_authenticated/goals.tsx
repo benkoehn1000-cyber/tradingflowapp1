@@ -851,7 +851,7 @@ function computeGroupStreak(
 
 
 
-export function DailyTab() {
+export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFrequency } = {}) {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const today = todayKey();
@@ -883,10 +883,14 @@ export function DailyTab() {
     },
   });
 
+  const visibleTasks = filterFreq === "all"
+    ? tasks
+    : tasks.filter((t) => (t.reset_frequency ?? "daily") === filterFreq);
+
   // Build per-task period-done map. A task counts as "done" if there is any
   // completion on or after the start of its list's current reset period.
   const taskFreq = new Map<string, ResetFrequency>();
-  for (const tk of tasks) taskFreq.set(tk.id, (tk.reset_frequency as ResetFrequency) ?? "daily");
+  for (const tk of visibleTasks) taskFreq.set(tk.id, (tk.reset_frequency as ResetFrequency) ?? "daily");
   const periodStartKey: Record<ResetFrequency, string> = {
     daily: todayKey(periodStart("daily")),
     weekly: todayKey(periodStart("weekly")),
@@ -905,6 +909,7 @@ export function DailyTab() {
   }
   const dailyTaskIds = tasks.filter((t) => (t.reset_frequency ?? "daily") === "daily").map((t) => t.id);
   const streak = computeDailyStreak(byDate, dailyTaskIds);
+
 
   const toggleTask = async (taskId: string, done: boolean) => {
     haptic("selection");
