@@ -769,7 +769,7 @@ function periodStart(freq: ResetFrequency, ref = new Date()): Date {
  * Streak: counts consecutive weekdays (Mon-Fri) where the user has completed
  * every active daily task. Weekends are skipped (don't break, don't add).
  */
-function computeDailyStreak(
+export function computeDailyStreak(
   completionsByDate: Map<string, Set<string>>,
   activeTaskIds: string[],
 ): number {
