@@ -777,6 +777,54 @@ function computeDailyStreak(
   return streak;
 }
 
+/**
+ * Per-group streak. For daily lists: consecutive weekdays where every item
+ * in the group has a completion. For weekly/monthly lists: consecutive
+ * periods (week/month) where every item has at least one completion inside
+ * that period.
+ */
+function computeGroupStreak(
+  byDate: Map<string, Set<string>>,
+  items: { id: string }[],
+  freq: ResetFrequency,
+): number {
+  const ids = items.map((i) => i.id);
+  if (ids.length === 0) return 0;
+  if (freq === "daily") return computeDailyStreak(byDate, ids);
+
+  let streak = 0;
+  let cursor = new Date();
+  for (let i = 0; i < 200; i++) {
+    const start = periodStart(freq, cursor);
+    const end = new Date(start);
+    if (freq === "weekly") end.setDate(end.getDate() + 7);
+    else end.setMonth(end.getMonth() + 1);
+    const startKey = todayKey(start);
+    const endKey = todayKey(end);
+    const doneIds = new Set<string>();
+    byDate.forEach((set, dateKey) => {
+      if (dateKey >= startKey && dateKey < endKey) {
+        set.forEach((id) => {
+          if (ids.includes(id)) doneIds.add(id);
+        });
+      }
+    });
+    const allDone = ids.every((id) => doneIds.has(id));
+    if (allDone) {
+      streak += 1;
+      cursor = new Date(start);
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      if (i === 0) {
+        cursor = new Date(start);
+        cursor.setDate(cursor.getDate() - 1);
+        continue;
+      }
+      break;
+    }
+  }
+  return streak;
+
 export function DailyTab() {
   const qc = useQueryClient();
   const { t } = useTranslation();
