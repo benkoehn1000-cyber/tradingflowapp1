@@ -85,7 +85,6 @@ function ChecklistsPage() {
               />
             </div>
             <div>
-            <div>
               <Label>{t("checklists.resetFrequency", { defaultValue: "Reset frequency" })}</Label>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {(["daily", "weekly", "monthly"] as const).map((f) => (
