@@ -824,6 +824,9 @@ function computeGroupStreak(
     }
   }
   return streak;
+}
+
+
 
 export function DailyTab() {
   const qc = useQueryClient();
