@@ -10,6 +10,7 @@
     "confirm": "Confirmar",
     "loading": "Cargando…",
     "search": "Buscar",
+    "filter": "Filtrar",
     "add": "Añadir",
     "close": "Cerrar",
     "done": "Listo",
@@ -135,7 +136,8 @@
       "rules": "3–20 caracteres, sólo a–z, 0–9, _",
       "checking": "Comprobando disponibilidad…",
       "taken": "Este nombre ya está en uso. Por favor elige otro.",
-      "available": "El nombre está disponible"
+      "available": "El nombre está disponible",
+      "invalid": "3–20 caracteres, solo a–z, 0–9, _"
     },
     "rate": {
       "section": "Amado por traders",
@@ -149,6 +151,7 @@
     "chart": {
       "section": "Analizador de trades",
       "title": "Prueba tu diario",
+      "subtitle": "Opcional: Sube un gráfico y ve cómo lo analiza la IA.",
       "disclaimer": "Nota: esta vista no contiene datos reales de mercado. El análisis de IA es sólo una vista previa y no sustituye el asesoramiento profesional.",
       "cta": "Elegir captura",
       "hint": "PNG, JPG · máx. 10 MB",
@@ -156,6 +159,7 @@
     },
     "less": "Mostrar menos",
     "more": "Mostrar más",
+    "showAll": "+{{n}} más",
     "customPlaceholder": "Añadir tu propia respuesta…",
     "noThanks": "No, gracias"
   },
@@ -232,15 +236,21 @@
     "title": "Metas",
     "empty": "Aún no hay metas. Pulsa + para añadir una nueva.",
     "newGoal": "Nueva Meta",
+    "add": "Añadir meta",
     "whatsYourGoal": "¿Cuál es tu meta?",
     "enterFreely": "Escribe tu meta libremente.",
     "targetDays": "Días objetivo",
     "addMoreDays": "Añadir más días",
     "swipeToComplete": "Desliza para completar",
     "completed": "Terminado",
+    "failed": "Fallido",
+    "inProgress": "Activo",
     "expired": "Tiempo agotado",
     "daysLeft": "{{count}} días restantes",
     "dayLeft": "1 día restante",
+    "history": "Historial",
+    "showMore": "Mostrar más ({{n}})",
+    "showLess": "Mostrar menos",
     "emptyHint": "Toca + para crear tu primer objetivo."
   },
   "chat": {
@@ -263,6 +273,7 @@
   "checklists": {
     "title": "Listas",
     "newChecklist": "Nueva lista",
+    "add": "Añadir lista",
     "titleLabel": "Título",
     "itemPlaceholder": "Elemento {{n}}",
     "items": "Elementos",
@@ -277,6 +288,8 @@
       "weekly": "Semanal",
       "monthly": "Mensual"
     },
+    "resetFrequency": "Frecuencia de reinicio",
+    "filterAll": "Todas",
     "dayComplete": "¡Día completado!",
     "swipeComplete": "Desliza para completar →",
     "swipeDelete": "Desliza para eliminar →",
@@ -285,11 +298,14 @@
     "addAtLeastOne": "Añade al menos un elemento",
     "deleteList": "Eliminar lista",
     "deleteTask": "Eliminar tarea",
+    "deleteConfirmTitle": "¿Eliminar lista?",
+    "deleteConfirmDesc": "Esta lista y todos sus elementos se eliminarán permanentemente.",
     "markDone": "Marcar hecho",
     "markUndone": "Marcar pendiente",
     "deleted": "¡Eliminado!",
     "done": "Hecho",
     "completed": "¡Logrado!",
+    "updated": "Lista actualizada",
     "existing": "Existentes",
     "pickToUse": "Elige una para usar como plantilla",
     "useAsTemplate": "Usar como plantilla",
