@@ -870,6 +870,7 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
   const qc = useQueryClient();
   const { t } = useTranslation();
   const today = todayKey();
+  const [activeIndex, setActiveIndex] = useState(0);
 
 
   const { data: tasks = [] } = useQuery({
