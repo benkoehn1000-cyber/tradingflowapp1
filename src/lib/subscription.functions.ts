@@ -2,16 +2,23 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /**
- * Dev/test "subscribe" — flips the user's subscription_tier to 'pro'.
- * A DB trigger blocks users from changing subscription_tier directly,
- * so we go through the service-role client server-side.
+ * Server-side grant of a Pro subscription.
  *
- * Replace this with a real payment-provider webhook once billing is wired up.
+ * SECURITY: This must NEVER trust the client. It is disabled until a real
+ * payment provider (Stripe / Apple IAP / RevenueCat) is wired up and this
+ * handler verifies a receipt/webhook before granting access.
+ *
+ * The paywall UI is currently disabled (PAYWALL_ENABLED flag). If you need
+ * to grant Pro manually for testing, set the server env var
+ * ALLOW_DEV_PRO_GRANT=1. Never enable this in production.
  */
 export const grantProSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { completeOnboarding?: boolean }) => input ?? {})
   .handler(async ({ data, context }) => {
+    if (process.env.ALLOW_DEV_PRO_GRANT !== "1") {
+      throw new Error("Pro subscriptions require a verified payment. This endpoint is disabled.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const patch: { subscription_tier: "pro"; onboarding_completed?: boolean } = {
       subscription_tier: "pro",
