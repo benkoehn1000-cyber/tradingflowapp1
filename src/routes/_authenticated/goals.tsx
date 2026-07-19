@@ -1156,18 +1156,17 @@ function ChecklistCarousel({
             </span>
           </div>
           <div
-            className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 ring-1 ${
+            className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 ring-1 ${
               groupStreak > 0
                 ? "bg-orange-500/15 text-orange-400 ring-orange-500/40"
                 : "bg-muted/30 text-muted-foreground ring-border/40"
             }`}
             aria-label={t("checklists.streak")}
           >
-            <Flame
-              className={`h-3.5 w-3.5 ${groupStreak > 0 ? "animate-pulse" : ""}`}
-              strokeWidth={2.5}
-            />
             <span className="text-xs font-bold tabular-nums">{groupStreak}</span>
+            <span className="text-[10px] font-medium opacity-80">
+              {groupStreak === 1 ? t("checklists.dayShort", { defaultValue: "day" }) : t("checklists.dayShort", { defaultValue: "days" })}
+            </span>
           </div>
           {g.listId && (
             <button
