@@ -259,29 +259,44 @@ function ChecklistsPage() {
                       {t("checklists.existing", { defaultValue: "Existing" })}
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="max-h-72 w-64 overflow-y-auto rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
-                    <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                      {t("checklists.pickToEdit", { defaultValue: "Pick to edit or reuse" })}
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {lists.map((l) => (
-                      <DropdownMenuItem
-                        key={l.listId}
-                        onClick={() => loadList(l.listId)}
-                        className={`rounded-xl ${editingListId === l.listId ? "bg-primary/15 text-primary" : ""}`}
-                      >
-                        <div className="flex min-w-0 flex-1 items-center gap-2">
-                          <Pencil className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                              {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
-                            </p>
+                    <DropdownMenuContent align="start" className="max-h-72 w-64 overflow-y-auto rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
+                      <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        {t("checklists.pickToUse", { defaultValue: "Pick to use as template" })}
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {lists.map((l) => (
+                        <DropdownMenuItem
+                          key={l.listId}
+                          asChild
+                          className={`rounded-xl p-0 ${editingListId === l.listId ? "bg-primary/15 text-primary" : ""}`}
+                        >
+                          <div className="flex min-w-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => loadAsTemplate(l.listId)}
+                              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-accent"
+                              aria-label={t("checklists.useAsTemplate", { defaultValue: "Use as template" })}
+                            >
+                              <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
+                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                                  {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
+                                </p>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => loadForEdit(l.listId)}
+                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
+                              aria-label={t("common.edit")}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
                           </div>
-                        </div>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
                 </DropdownMenu>
               )}
               <DialogTitle>
