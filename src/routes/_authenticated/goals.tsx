@@ -1017,6 +1017,18 @@ function ChecklistCarousel({
 
   const renderGroup = (g: ChecklistGroup, gi: number) => {
     const allItemsDone = g.items.every((it) => todayDone.has(it.id));
+    // Density: shrink text/padding when many items are stacked so users
+    // don't have to scroll through a long list.
+    const count = g.items.length;
+    const dense = count > 5;
+    const veryDense = count > 8;
+    const itemPad = veryDense ? "px-3 py-1.5" : dense ? "p-2.5" : "p-3";
+    const itemText = veryDense ? "text-[11px]" : dense ? "text-xs" : "text-sm";
+    const boxSize = veryDense ? "h-5 w-5" : dense ? "h-6 w-6" : "h-7 w-7";
+    const boxIcon = veryDense ? "h-3 w-3" : dense ? "h-3.5 w-3.5" : "h-4 w-4";
+    const gap = veryDense ? "gap-2" : "gap-3";
+    const spacing = veryDense ? "space-y-1" : dense ? "space-y-1.5" : "space-y-2";
+    const freqLabel = t(`checklists.freq.${g.freq}`, { defaultValue: g.freq });
     return (
       <div
         key={g.listId ?? `solo-${gi}`}
@@ -1025,12 +1037,17 @@ function ChecklistCarousel({
         }`}
       >
         {g.title && (
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-bold tracking-tight">{g.title}</p>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <p className="truncate text-sm font-bold tracking-tight">{g.title}</p>
+              <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {freqLabel}
+              </span>
+            </div>
             {g.listId && (
               <button
                 onClick={() => onDeleteList(g.listId!)}
-                className="flex h-7 w-7 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
                 aria-label="Delete list"
               >
                 <Trash2 className="h-4 w-4" />
@@ -1038,7 +1055,7 @@ function ChecklistCarousel({
             )}
           </div>
         )}
-        <div className="space-y-2">
+        <div className={spacing}>
           {g.items.map((tsk) => {
             const done = todayDone.has(tsk.id);
             return (
@@ -1047,21 +1064,21 @@ function ChecklistCarousel({
                 onClick={() => onToggle(tsk.id, done)}
                 role="button"
                 tabIndex={0}
-                className={`group flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition-all active:scale-[0.99] ${
+                className={`group flex cursor-pointer items-center ${gap} rounded-2xl border ${itemPad} transition-all active:scale-[0.99] ${
                   done ? "border-success/40 bg-success/10" : "border-border/30 bg-card/40 hover:border-primary/40"
                 }`}
               >
                 <div
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
+                  className={`flex ${boxSize} shrink-0 items-center justify-center rounded-full border-2 transition-all ${
                     done
                       ? "border-success bg-success text-success-foreground"
                       : "border-border/60 bg-transparent"
                   }`}
                   aria-label={done ? "Mark undone" : "Mark done"}
                 >
-                  {done && <Check className="h-4 w-4" strokeWidth={3} />}
+                  {done && <Check className={boxIcon} strokeWidth={3} />}
                 </div>
-                <p className={`min-w-0 flex-1 truncate text-sm font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
+                <p className={`min-w-0 flex-1 truncate ${itemText} font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
                   {tsk.title}
                 </p>
                 {!g.listId && (
@@ -1088,15 +1105,7 @@ function ChecklistCarousel({
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
-              <SwipeCompleteBar onConfirm={() => onCompleteGroup(g.items)} />
-              <button
-                onClick={() => onCompleteGroup(g.items)}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground transition-all hover:border-primary/40 hover:bg-card/70 hover:text-foreground active:scale-[0.98]"
-              >
-                {t("checklists.noTradeToday", { defaultValue: "Kein Trade heute" })}
-              </button>
-            </div>
+            <SwipeCompleteBar onConfirm={() => onCompleteGroup(g.items)} />
           )}
         </div>
       </div>
