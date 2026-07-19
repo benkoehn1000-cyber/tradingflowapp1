@@ -97,7 +97,7 @@ function ChecklistsPage() {
     return Array.from(map.values());
   }, [tasks]);
 
-  const loadList = (listId: string) => {
+  const loadForEdit = (listId: string) => {
     const list = lists.find((l) => l.listId === listId);
     if (!list) return;
     haptic("selection");
@@ -105,6 +105,17 @@ function ChecklistsPage() {
     setNewTitle(list.title);
     setNewFreq(list.freq);
     setNewItems(list.items.map((i) => ({ id: i.id, title: i.title })));
+    setAddOpen(true);
+  };
+
+  const loadAsTemplate = (listId: string) => {
+    const list = lists.find((l) => l.listId === listId);
+    if (!list) return;
+    haptic("selection");
+    setEditingListId(null);
+    setNewTitle(list.title);
+    setNewFreq(list.freq);
+    setNewItems(list.items.map((i) => ({ title: i.title })));
     setAddOpen(true);
   };
 
