@@ -184,11 +184,33 @@ function GoalsPage() {
     .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
+  const completedCount = historyGoals.filter((g) => g.completed_at).length;
+  const failedCount = historyGoals.filter((g) => !g.completed_at).length;
+  const inProgressCount = activeGoals.length + (missionText ? 1 : 0);
+
   return (
     <div className="px-5 pt-14 pb-32">
       <div className="mb-5">
         <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("goals.title")}</h1>
+      </div>
+
+      <div className="mb-5 grid grid-cols-3 gap-2">
+        <div className="relative overflow-hidden rounded-2xl border border-success/30 bg-gradient-to-br from-success/20 via-success/10 to-success/5 p-3 backdrop-blur-xl">
+          <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-success/30 blur-2xl" />
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-success/90">{t("goals.completed", { defaultValue: "Completed" })}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-success">{completedCount}</p>
+        </div>
+        <div className="relative overflow-hidden rounded-2xl border border-destructive/30 bg-gradient-to-br from-destructive/20 via-destructive/10 to-destructive/5 p-3 backdrop-blur-xl">
+          <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-destructive/30 blur-2xl" />
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-destructive/90">{t("goals.failed", { defaultValue: "Failed" })}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-destructive">{failedCount}</p>
+        </div>
+        <div className="relative overflow-hidden rounded-2xl border border-warning/30 bg-gradient-to-br from-warning/20 via-warning/10 to-warning/5 p-3 backdrop-blur-xl">
+          <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-warning/30 blur-2xl" />
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-warning/90">{t("goals.inProgress", { defaultValue: "In Progress" })}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-warning">{inProgressCount}</p>
+        </div>
       </div>
 
       {missionText && (
