@@ -282,3 +282,33 @@ button:active, a:active, [role="button"]:active, [role="tab"]:active {
   pointer-events: none;
 }
 
+/* Dashboard equity chart — always draws from the lower-left edge on mount. */
+@keyframes dashboard-chart-window {
+  0% {
+    clip-path: polygon(0 100%, 0 100%, 0 100%, 0 100%);
+    opacity: 0;
+    filter: saturate(0.85) brightness(0.85);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 1;
+    filter: saturate(1) brightness(1);
+  }
+}
+
+.dashboard-chart-reveal {
+  transform-origin: left bottom;
+  animation: dashboard-chart-window 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dashboard-chart-reveal .recharts-area-area {
+  opacity: 0.9;
+}
+
+.dashboard-chart-reveal .recharts-area-curve {
+  filter: drop-shadow(0 0 7px color-mix(in oklab, var(--success) 38%, transparent));
+}
+
