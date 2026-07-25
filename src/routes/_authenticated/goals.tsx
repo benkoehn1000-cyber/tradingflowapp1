@@ -858,7 +858,9 @@ function computeGroupStreak(
       }
     });
     const allDone = ids.every((id) => doneIds.has(id));
-    if (allDone) {
+    const anyDone = doneIds.size > 0;
+    // Current period counts as +1 as soon as at least one item is checked.
+    if (i === 0 ? anyDone : allDone) {
       streak += 1;
       cursor = new Date(start);
       cursor.setDate(cursor.getDate() - 1);
@@ -873,6 +875,7 @@ function computeGroupStreak(
   }
   return streak;
 }
+
 
 
 
