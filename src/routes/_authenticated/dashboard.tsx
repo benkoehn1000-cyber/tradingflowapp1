@@ -608,53 +608,79 @@ function DashboardPage() {
           {/* Equity chart */}
           <div className="mt-5 h-28">
             {equity.length > 1 ? (
-              <ResponsiveContainer>
-                <AreaChart data={equity} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="heroLine" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="oklch(0.78 0.18 155)" stopOpacity={0.3} />
-                      <stop offset="100%" stopColor="oklch(0.78 0.18 155)" stopOpacity={1} />
-                    </linearGradient>
-                    <linearGradient id="heroFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="oklch(0.78 0.18 155)" stopOpacity={0.18} />
-                      <stop offset="100%" stopColor="oklch(0.78 0.18 155)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="date" hide />
-                  <YAxis hide domain={["dataMin", "dataMax"]} />
-                  <Tooltip
-                    cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
-                    contentStyle={{
-                      background: "oklch(0.15 0.008 240 / 0.95)",
-                      border: "1px solid oklch(1 0 0 / 0.1)",
-                      borderRadius: 10,
-                      fontSize: 11,
-                      padding: "6px 10px",
-                    }}
-                    labelFormatter={(d) =>
-                      new Date(d as string).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      })
-                    }
-                    formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="value"
-                    stroke="url(#heroLine)"
-                    strokeWidth={3}
-                    strokeLinecap="round"
-                    fill="url(#heroFill)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+              (() => {
+                const isUp = equity[equity.length - 1].value >= equity[0].value;
+                const lineColor = isUp ? "oklch(0.78 0.18 155)" : "oklch(0.68 0.22 25)";
+                const gradientId = isUp ? "heroFillUp" : "heroFillDown";
+                const lineId = isUp ? "heroLineUp" : "heroLineDown";
+                return (
+                  <ResponsiveContainer>
+                    <AreaChart
+                      key={`${range}-${isUp ? "up" : "down"}`}
+                      data={equity}
+                      margin={{ left: 0, right: 0, top: 4, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient id={lineId} x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor={lineColor} stopOpacity={0.35} />
+                          <stop offset="100%" stopColor={lineColor} stopOpacity={1} />
+                        </linearGradient>
+                        {/* Green: strong glow BELOW the line (top → bottom) */}
+                        <linearGradient id="heroFillUp" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={lineColor} stopOpacity={0.05} />
+                          <stop offset="60%" stopColor={lineColor} stopOpacity={0.35} />
+                          <stop offset="100%" stopColor={lineColor} stopOpacity={0.55} />
+                        </linearGradient>
+                        {/* Red: strong glow ABOVE the line (bottom → top of area, which sits above line via baseValue=dataMax) */}
+                        <linearGradient id="heroFillDown" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={lineColor} stopOpacity={0.55} />
+                          <stop offset="40%" stopColor={lineColor} stopOpacity={0.35} />
+                          <stop offset="100%" stopColor={lineColor} stopOpacity={0.05} />
+                        </linearGradient>
+                      </defs>
+                      <XAxis dataKey="date" hide />
+                      <YAxis hide domain={["dataMin", "dataMax"]} />
+                      <Tooltip
+                        cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
+                        contentStyle={{
+                          background: "oklch(0.15 0.008 240 / 0.95)",
+                          border: "1px solid oklch(1 0 0 / 0.1)",
+                          borderRadius: 10,
+                          fontSize: 11,
+                          padding: "6px 10px",
+                        }}
+                        labelFormatter={(d) =>
+                          new Date(d as string).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })
+                        }
+                        formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="value"
+                        stroke={`url(#${lineId})`}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        fill={`url(#${gradientId})`}
+                        baseValue={isUp ? "dataMin" : "dataMax"}
+                        isAnimationActive
+                        animationBegin={0}
+                        animationDuration={900}
+                        animationEasing="ease-out"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                );
+              })()
             ) : (
               <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
                 Add a trade to see your curve.
               </div>
             )}
           </div>
+
 
           {/* Range selector */}
           <div className="mt-4 flex justify-between rounded-xl border border-white/5 bg-black/40 p-1">
