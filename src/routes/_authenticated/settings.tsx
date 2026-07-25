@@ -28,7 +28,11 @@ import {
   ChevronRight,
   Pencil,
   Camera,
+  ScanFace,
+  Bell,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+
 import { useResendCooldown } from "@/hooks/use-resend-cooldown";
 
 
