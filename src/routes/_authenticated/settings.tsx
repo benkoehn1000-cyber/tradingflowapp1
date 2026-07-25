@@ -561,6 +561,25 @@ function SettingsPage() {
           {t("settings.security")}
         </h2>
 
+        <div className="glass-strong rounded-2xl p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-primary/15 p-2">
+                <ScanFace className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">{t("settings.faceId") || "Face ID"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("settings.faceIdDesc") || "Unlock the app with Face ID"}
+                </p>
+              </div>
+            </div>
+            <Switch checked={faceIdEnabled} onCheckedChange={toggleFaceId} />
+          </div>
+        </div>
+
+
+
         <div className="glass-strong space-y-3 rounded-2xl p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
