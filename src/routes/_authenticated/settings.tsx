@@ -28,7 +28,11 @@ import {
   ChevronRight,
   Pencil,
   Camera,
+  ScanFace,
+  Bell,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+
 import { useResendCooldown } from "@/hooks/use-resend-cooldown";
 
 
@@ -50,6 +54,35 @@ function SettingsPage() {
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
   const [tab, setTabState] = useState<"account" | "security">(tabParam);
+
+  // Local preference toggles (persisted in localStorage)
+  const [faceIdEnabled, setFaceIdEnabled] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("pref:faceId") === "1";
+  });
+  const [emailNotifications, setEmailNotifications] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("pref:notifyEmail") !== "0";
+  });
+  const [pushNotifications, setPushNotifications] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("pref:notifyPush") !== "0";
+  });
+
+  const toggleFaceId = (v: boolean) => {
+    setFaceIdEnabled(v);
+    localStorage.setItem("pref:faceId", v ? "1" : "0");
+    toast.success(v ? "Face ID enabled" : "Face ID disabled");
+  };
+  const toggleEmailNotifications = (v: boolean) => {
+    setEmailNotifications(v);
+    localStorage.setItem("pref:notifyEmail", v ? "1" : "0");
+  };
+  const togglePushNotifications = (v: boolean) => {
+    setPushNotifications(v);
+    localStorage.setItem("pref:notifyPush", v ? "1" : "0");
+  };
+
 
   // Keep local tab in sync with URL search param when navigating from profile menu
   useEffect(() => {
@@ -434,8 +467,46 @@ function SettingsPage() {
         )}
       </section>
 
+      {/* Notifications */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("settings.notifications") || "Notifications"}
+        </h2>
+        <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+          <div className="flex items-center justify-between gap-4 px-5 py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="rounded-xl bg-primary/15 p-2">
+                <Mail className="h-4 w-4 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{t("settings.emailNotifications") || "Email notifications"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("settings.emailNotificationsDesc") || "Receive updates via email"}
+                </p>
+              </div>
+            </div>
+            <Switch checked={emailNotifications} onCheckedChange={toggleEmailNotifications} />
+          </div>
+          <div className="flex items-center justify-between gap-4 px-5 py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="rounded-xl bg-primary/15 p-2">
+                <Bell className="h-4 w-4 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{t("settings.pushNotifications") || "Push notifications"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("settings.pushNotificationsDesc") || "Receive updates on this device"}
+                </p>
+              </div>
+            </div>
+            <Switch checked={pushNotifications} onCheckedChange={togglePushNotifications} />
+          </div>
+        </div>
+      </section>
+
       {/* Language */}
       <section className="space-y-3">
+
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.language")}
         </h2>
@@ -489,6 +560,25 @@ function SettingsPage() {
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.security")}
         </h2>
+
+        <div className="glass-strong rounded-2xl p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-primary/15 p-2">
+                <ScanFace className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">{t("settings.faceId") || "Face ID"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("settings.faceIdDesc") || "Unlock the app with Face ID"}
+                </p>
+              </div>
+            </div>
+            <Switch checked={faceIdEnabled} onCheckedChange={toggleFaceId} />
+          </div>
+        </div>
+
+
 
         <div className="glass-strong space-y-3 rounded-2xl p-5">
           <div className="flex items-start justify-between gap-4">
