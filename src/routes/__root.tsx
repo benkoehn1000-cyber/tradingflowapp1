@@ -152,9 +152,7 @@ function RootComponent() {
       <AuthSync />
 
       <OrientationLock />
-      <div key={pathname} className="route-fade">
-        <Outlet />
-      </div>
+      <Outlet />
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
   );
