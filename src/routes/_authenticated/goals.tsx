@@ -1003,8 +1003,11 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
   return (
     <div className="space-y-4">
       {/* Streak header — per checklist */}
-      <div className="relative flex items-center justify-between overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-br from-orange-500/25 via-amber-500/10 to-transparent p-5 shadow-[0_8px_30px_-8px_rgba(249,115,22,0.35)]">
-        <div className="pointer-events-none absolute -right-6 -top-8 h-32 w-32 rounded-full bg-orange-500/20 blur-3xl" />
+      <div className="relative flex items-center justify-between overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-br from-orange-600/30 via-amber-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(249,115,22,0.45)]">
+        {/* soft warm background wash */}
+        <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-orange-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute -left-8 -bottom-10 h-32 w-32 rounded-full bg-red-500/15 blur-3xl" />
+
         <div className="relative min-w-0 flex-1">
           <p className="truncate text-[10px] uppercase tracking-widest text-orange-300/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
@@ -1020,40 +1023,97 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
 
         {(() => {
           const intensity = Math.min(1, activeStreak / 30);
-          const glowOpacity = 0.15 + intensity * 0.65;
-          const glowBlur = 8 + intensity * 22;
-          const glowSpread = 2 + intensity * 10;
+          const lit = activeStreak > 0;
           return (
-            <div
-              className={`relative ml-3 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ring-1 transition-all ${
-                activeStreak > 0
-                  ? "bg-gradient-to-br from-orange-500 to-red-600 text-white ring-orange-300/50"
-                  : "bg-muted/30 text-muted-foreground ring-border/40"
-              }`}
-            >
-              {activeStreak > 0 && (
-                <div
-                  className="pointer-events-none absolute inset-0 rounded-full animate-pulse"
-                  aria-hidden
-                  style={{
-                    background: `radial-gradient(circle, rgba(251,146,60,${glowOpacity}) 0%, rgba(249,115,22,${glowOpacity * 0.6}) 45%, transparent 70%)`,
-                    filter: `blur(${glowBlur * 0.6}px)`,
-                    transform: `scale(${1 + intensity * 0.5})`,
-                  }}
-                />
+            <div className="relative ml-3 h-20 w-20 shrink-0">
+              {/* outer bloom halos */}
+              {lit && (
+                <>
+                  <div
+                    className="pointer-events-none absolute inset-0 rounded-full flame-halo"
+                    aria-hidden
+                    style={{
+                      background: `radial-gradient(circle at 50% 60%, rgba(255,176,64,${0.55 + intensity * 0.35}) 0%, rgba(249,115,22,${0.35 + intensity * 0.4}) 35%, rgba(239,68,68,0) 70%)`,
+                      filter: `blur(${10 + intensity * 14}px)`,
+                    }}
+                  />
+                  <div
+                    className="pointer-events-none absolute -inset-2 rounded-full flame-halo"
+                    aria-hidden
+                    style={{
+                      animationDelay: "0.6s",
+                      background: `radial-gradient(circle at 50% 60%, rgba(255,215,120,${0.3 + intensity * 0.3}) 0%, rgba(249,115,22,0) 65%)`,
+                      filter: `blur(${18 + intensity * 18}px)`,
+                    }}
+                  />
+                </>
               )}
-              <Flame
-                className="relative h-8 w-8"
-                strokeWidth={2.5}
-                fill={activeStreak > 0 ? "currentColor" : "none"}
+
+              {/* rising embers */}
+              {lit && intensity > 0.15 && (
+                <>
+                  <span
+                    className="pointer-events-none absolute left-1/2 top-6 h-1 w-1 rounded-full bg-amber-200/90 flame-ember"
+                    aria-hidden
+                    style={{ ["--drift" as any]: "-6px", animationDelay: "0s" }}
+                  />
+                  <span
+                    className="pointer-events-none absolute left-1/2 top-8 h-[3px] w-[3px] rounded-full bg-orange-300/90 flame-ember"
+                    aria-hidden
+                    style={{ ["--drift" as any]: "7px", animationDelay: "0.9s" }}
+                  />
+                  <span
+                    className="pointer-events-none absolute left-1/2 top-7 h-[2px] w-[2px] rounded-full bg-yellow-200/90 flame-ember"
+                    aria-hidden
+                    style={{ ["--drift" as any]: "-2px", animationDelay: "1.5s" }}
+                  />
+                </>
+              )}
+
+              {/* flame body */}
+              <svg
+                viewBox="0 0 64 64"
+                className={`relative h-full w-full ${lit ? "flame-anim" : ""}`}
+                aria-hidden
                 style={
-                  activeStreak > 0
+                  lit
                     ? {
-                        filter: `drop-shadow(0 0 ${glowBlur * 0.4}px rgba(251,146,60,${Math.min(1, glowOpacity + 0.2)})) drop-shadow(0 0 ${glowBlur}px rgba(249,115,22,${glowOpacity})) drop-shadow(0 0 ${glowSpread}px rgba(239,68,68,${glowOpacity * 0.8}))`,
+                        filter: `drop-shadow(0 0 6px rgba(255,180,80,${0.6 + intensity * 0.3})) drop-shadow(0 0 14px rgba(249,115,22,${0.5 + intensity * 0.3})) drop-shadow(0 4px 18px rgba(239,68,68,${0.3 + intensity * 0.3}))`,
                       }
                     : undefined
                 }
-              />
+              >
+                <defs>
+                  <linearGradient id="flameOuter" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stopColor="#fde68a" />
+                    <stop offset="35%" stopColor="#fb923c" />
+                    <stop offset="75%" stopColor="#ef4444" />
+                    <stop offset="100%" stopColor="#b91c1c" />
+                  </linearGradient>
+                  <linearGradient id="flameInner" x1="50%" y1="20%" x2="50%" y2="100%">
+                    <stop offset="0%" stopColor="#fff7d6" />
+                    <stop offset="55%" stopColor="#fde047" />
+                    <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {/* outer flame silhouette */}
+                <path
+                  d="M32 4 C 38 16, 50 20, 50 34 C 50 48, 42 58, 32 58 C 22 58, 14 48, 14 34 C 14 26, 20 22, 22 14 C 26 20, 28 14, 32 4 Z"
+                  fill={lit ? "url(#flameOuter)" : "hsl(var(--muted) / 0.35)"}
+                />
+                {/* inner bright core */}
+                {lit && (
+                  <path
+                    d="M32 18 C 36 26, 42 30, 42 40 C 42 49, 37 55, 32 55 C 27 55, 22 49, 22 40 C 22 34, 26 30, 28 24 C 30 28, 30 24, 32 18 Z"
+                    fill="url(#flameInner)"
+                    opacity={0.85}
+                  />
+                )}
+                {/* white hot base */}
+                {lit && intensity > 0.3 && (
+                  <ellipse cx="32" cy="46" rx="7" ry="4" fill="#fff8e1" opacity="0.6" />
+                )}
+              </svg>
             </div>
           );
         })()}
