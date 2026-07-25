@@ -272,31 +272,19 @@ function ChecklistsPage() {
                     </div>
                   ) : (
                     lists.map((l) => (
-                      <div
+                      <DropdownMenuItem
                         key={l.listId}
-                        className={`flex min-w-0 items-center gap-1 rounded-xl ${editingListId === l.listId ? "bg-primary/15 text-primary" : ""}`}
+                        onSelect={() => loadAsTemplate(l.listId)}
+                        className="flex min-w-0 cursor-pointer items-center gap-2 rounded-xl px-3 py-2"
                       >
-                        <DropdownMenuItem
-                          onSelect={() => loadAsTemplate(l.listId)}
-                          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-3 py-2"
-                        >
-                          <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
-                            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                              {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
-                            </p>
-                          </div>
-                        </DropdownMenuItem>
-                        <button
-                          type="button"
-                          onClick={() => loadForEdit(l.listId)}
-                          className="mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
-                          aria-label={t("common.edit")}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                        <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                            {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
+                          </p>
+                        </div>
+                      </DropdownMenuItem>
                     ))
                   )}
                 </DropdownMenuContent>
