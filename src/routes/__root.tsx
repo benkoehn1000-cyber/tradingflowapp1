@@ -141,6 +141,7 @@ function AuthSync() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
     import("@/lib/register-sw").then(({ registerSW }) => registerSW());
@@ -149,10 +150,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthSync />
-      
+
       <OrientationLock />
-      <Outlet />
+      <div key={pathname} className="route-fade">
+        <Outlet />
+      </div>
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
   );
 }
+
