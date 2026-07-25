@@ -467,8 +467,46 @@ function SettingsPage() {
         )}
       </section>
 
+      {/* Notifications */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("settings.notifications") || "Notifications"}
+        </h2>
+        <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+          <div className="flex items-center justify-between gap-4 px-5 py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="rounded-xl bg-primary/15 p-2">
+                <Mail className="h-4 w-4 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{t("settings.emailNotifications") || "Email notifications"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("settings.emailNotificationsDesc") || "Receive updates via email"}
+                </p>
+              </div>
+            </div>
+            <Switch checked={emailNotifications} onCheckedChange={toggleEmailNotifications} />
+          </div>
+          <div className="flex items-center justify-between gap-4 px-5 py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="rounded-xl bg-primary/15 p-2">
+                <Bell className="h-4 w-4 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{t("settings.pushNotifications") || "Push notifications"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("settings.pushNotificationsDesc") || "Receive updates on this device"}
+                </p>
+              </div>
+            </div>
+            <Switch checked={pushNotifications} onCheckedChange={togglePushNotifications} />
+          </div>
+        </div>
+      </section>
+
       {/* Language */}
       <section className="space-y-3">
+
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("settings.language")}
         </h2>
