@@ -1026,98 +1026,61 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           const lit = activeStreak > 0;
           return (
             <div className="relative ml-3 h-20 w-20 shrink-0">
-              {/* outer bloom halos */}
               {lit && (
-                <>
-                  <div
-                    className="pointer-events-none absolute inset-0 rounded-full flame-halo"
-                    aria-hidden
-                    style={{
-                      background: `radial-gradient(circle at 50% 60%, rgba(255,176,64,${0.55 + intensity * 0.35}) 0%, rgba(249,115,22,${0.35 + intensity * 0.4}) 35%, rgba(239,68,68,0) 70%)`,
-                      filter: `blur(${10 + intensity * 14}px)`,
-                    }}
-                  />
-                  <div
-                    className="pointer-events-none absolute -inset-2 rounded-full flame-halo"
-                    aria-hidden
-                    style={{
-                      animationDelay: "0.6s",
-                      background: `radial-gradient(circle at 50% 60%, rgba(255,215,120,${0.3 + intensity * 0.3}) 0%, rgba(249,115,22,0) 65%)`,
-                      filter: `blur(${18 + intensity * 18}px)`,
-                    }}
-                  />
-                </>
+                <div
+                  className="pointer-events-none absolute inset-0 rounded-full flame-halo"
+                  aria-hidden
+                  style={{
+                    background: `radial-gradient(circle at 50% 65%, rgba(255,180,70,${0.55 + intensity * 0.35}) 0%, rgba(249,115,22,${0.3 + intensity * 0.35}) 40%, rgba(239,68,68,0) 72%)`,
+                    filter: `blur(${12 + intensity * 12}px)`,
+                  }}
+                />
               )}
 
-              {/* rising embers */}
-              {lit && intensity > 0.15 && (
-                <>
-                  <span
-                    className="pointer-events-none absolute left-1/2 top-6 h-1 w-1 rounded-full bg-amber-200/90 flame-ember"
-                    aria-hidden
-                    style={{ ["--drift" as any]: "-6px", animationDelay: "0s" }}
-                  />
-                  <span
-                    className="pointer-events-none absolute left-1/2 top-8 h-[3px] w-[3px] rounded-full bg-orange-300/90 flame-ember"
-                    aria-hidden
-                    style={{ ["--drift" as any]: "7px", animationDelay: "0.9s" }}
-                  />
-                  <span
-                    className="pointer-events-none absolute left-1/2 top-7 h-[2px] w-[2px] rounded-full bg-yellow-200/90 flame-ember"
-                    aria-hidden
-                    style={{ ["--drift" as any]: "-2px", animationDelay: "1.5s" }}
-                  />
-                </>
-              )}
-
-              {/* flame body */}
+              {/* flame body — clean Duolingo-style silhouette */}
               <svg
-                viewBox="0 0 64 64"
+                viewBox="0 0 48 64"
                 className={`relative h-full w-full ${lit ? "flame-anim" : ""}`}
                 aria-hidden
                 style={
                   lit
                     ? {
-                        filter: `drop-shadow(0 0 6px rgba(255,180,80,${0.6 + intensity * 0.3})) drop-shadow(0 0 14px rgba(249,115,22,${0.5 + intensity * 0.3})) drop-shadow(0 4px 18px rgba(239,68,68,${0.3 + intensity * 0.3}))`,
+                        filter: `drop-shadow(0 2px 10px rgba(249,115,22,${0.55 + intensity * 0.3})) drop-shadow(0 6px 20px rgba(239,68,68,${0.35 + intensity * 0.3}))`,
                       }
                     : undefined
                 }
               >
                 <defs>
                   <linearGradient id="flameOuter" x1="50%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#fde68a" />
-                    <stop offset="35%" stopColor="#fb923c" />
-                    <stop offset="75%" stopColor="#ef4444" />
-                    <stop offset="100%" stopColor="#b91c1c" />
+                    <stop offset="0%" stopColor="#fbbf24" />
+                    <stop offset="45%" stopColor="#f97316" />
+                    <stop offset="100%" stopColor="#dc2626" />
                   </linearGradient>
                   <linearGradient id="flameInner" x1="50%" y1="20%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#fff7d6" />
-                    <stop offset="55%" stopColor="#fde047" />
+                    <stop offset="0%" stopColor="#fef3c7" />
+                    <stop offset="60%" stopColor="#fde047" />
                     <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
                   </linearGradient>
                 </defs>
-                {/* outer flame silhouette */}
+                {/* outer teardrop flame */}
                 <path
-                  d="M32 4 C 38 16, 50 20, 50 34 C 50 48, 42 58, 32 58 C 22 58, 14 48, 14 34 C 14 26, 20 22, 22 14 C 26 20, 28 14, 32 4 Z"
+                  d="M24 3 C 30 14, 42 22, 42 38 C 42 52, 34 61, 24 61 C 14 61, 6 52, 6 38 C 6 26, 14 22, 18 12 C 20 18, 22 14, 24 3 Z"
                   fill={lit ? "url(#flameOuter)" : "hsl(var(--muted) / 0.35)"}
                 />
                 {/* inner bright core */}
                 {lit && (
                   <path
-                    d="M32 18 C 36 26, 42 30, 42 40 C 42 49, 37 55, 32 55 C 27 55, 22 49, 22 40 C 22 34, 26 30, 28 24 C 30 28, 30 24, 32 18 Z"
+                    d="M24 22 C 28 30, 34 34, 34 44 C 34 52, 29 58, 24 58 C 19 58, 14 52, 14 44 C 14 38, 19 34, 21 28 C 22 32, 23 30, 24 22 Z"
                     fill="url(#flameInner)"
-                    opacity={0.85}
+                    opacity={0.9}
                   />
-                )}
-                {/* white hot base */}
-                {lit && intensity > 0.3 && (
-                  <ellipse cx="32" cy="46" rx="7" ry="4" fill="#fff8e1" opacity="0.6" />
                 )}
               </svg>
             </div>
           );
         })()}
       </div>
+
 
 
       {/* Task list */}
