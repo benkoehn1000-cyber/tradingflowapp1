@@ -879,7 +879,7 @@ function computeGroupStreak(
 
 
 
-export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFrequency } = {}) {
+export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all" | ResetFrequency; onEditList?: (listId: string) => void } = {}) {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const today = todayKey();
