@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { haptic } from "@/hooks/use-haptics";
-import { notifyGoalCompleted } from "@/lib/goal-notify.functions";
+
 
 
 export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
