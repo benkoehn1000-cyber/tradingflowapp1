@@ -143,9 +143,6 @@ function GoalsPage() {
     setExpandedId(null);
     
 
-    notifyGoalCompleted({ data: { goalId: id } }).catch((e) => {
-      console.warn("notifyGoalCompleted failed", e);
-    });
 
 
     setTimeout(async () => {
