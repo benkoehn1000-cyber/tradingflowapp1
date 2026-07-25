@@ -1018,12 +1018,15 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
   return (
     <div className="space-y-4">
       {/* Streak header — per checklist */}
-      <div className="flex items-center justify-between rounded-3xl border border-border/40 bg-gradient-to-br from-orange-500/15 via-orange-500/5 to-transparent p-5">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
+      <div className="relative flex items-center justify-between overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-br from-orange-500/25 via-amber-500/10 to-transparent p-5 shadow-[0_8px_30px_-8px_rgba(249,115,22,0.35)]">
+        <div className="pointer-events-none absolute -right-6 -top-8 h-32 w-32 rounded-full bg-orange-500/20 blur-3xl" />
+        <div className="relative min-w-0 flex-1">
+          <p className="truncate text-[10px] uppercase tracking-widest text-orange-300/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-1 text-3xl font-bold tabular-nums">{activeStreak}</p>
+          <p className="mt-1 bg-gradient-to-b from-orange-200 to-orange-400 bg-clip-text text-4xl font-black tabular-nums text-transparent drop-shadow-sm">
+            {activeStreak}
+          </p>
           <p className="text-xs text-muted-foreground">
             {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
             {activeGroup ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}` : ""}
@@ -1031,18 +1034,23 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
         </div>
 
         <div
-          className={`ml-3 flex h-16 w-16 shrink-0 items-center justify-center rounded-full ring-2 ${
+          className={`relative ml-3 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ring-1 transition-all ${
             activeStreak > 0
-              ? "bg-orange-500/20 text-orange-400 ring-orange-500/40"
+              ? "bg-gradient-to-br from-orange-500 to-red-600 text-white ring-orange-300/50 shadow-lg shadow-orange-500/40"
               : "bg-muted/30 text-muted-foreground ring-border/40"
           }`}
         >
+          {activeStreak > 0 && (
+            <div className="absolute inset-0 rounded-2xl bg-orange-400/40 blur-md" aria-hidden />
+          )}
           <Flame
-            className={`h-8 w-8 ${activeStreak > 0 ? "animate-pulse" : ""}`}
+            className={`relative h-8 w-8 drop-shadow ${activeStreak > 0 ? "animate-pulse" : ""}`}
             strokeWidth={2.5}
+            fill={activeStreak > 0 ? "currentColor" : "none"}
           />
         </div>
       </div>
+
 
       {/* Task list */}
       {visibleTasks.length === 0 ? (
