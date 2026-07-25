@@ -49,9 +49,17 @@ function SettingsPage() {
   const { tab: tabParam } = Route.useSearch();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
-  const [tab, setTab] = useState<"account" | "security">(tabParam);
+  const [tab, setTabState] = useState<"account" | "security">(tabParam);
 
+  // Keep local tab in sync with URL search param when navigating from profile menu
+  useEffect(() => {
+    setTabState(tabParam);
+  }, [tabParam]);
 
+  const setTab = (next: "account" | "security") => {
+    setTabState(next);
+    navigate({ to: "/settings", search: { tab: next } });
+  };
 
 
   const { data: profile } = useQuery({
