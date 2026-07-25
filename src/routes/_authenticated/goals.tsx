@@ -1107,6 +1107,7 @@ function ChecklistCarousel({
   onToggle,
   onDeleteTask,
   onDeleteList,
+  onEditList,
   onCompleteGroup,
 }: {
   groups: ChecklistGroup[];
@@ -1117,6 +1118,7 @@ function ChecklistCarousel({
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
+  onEditList?: (id: string) => void;
   onCompleteGroup: (items: DailyTask[]) => void;
 }) {
   const { t } = useTranslation();
