@@ -430,8 +430,8 @@ function GoalCard({
                 <span className="font-semibold text-destructive">Time's up</span>
               ) : (
                 <>
-                  <span className="font-medium tabular-nums text-foreground/80">{daysLeft}</span>
-                  <span>of {goal.target_days} days left</span>
+                  <span className="font-medium tabular-nums text-foreground/80">{Math.min(goal.target_days, Math.floor(elapsedDays) + 1)}</span>
+                  <span>of {goal.target_days} days</span>
                 </>
               )}
               <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
@@ -564,7 +564,7 @@ function MissionCard({
             <p className="mt-1 truncate text-base font-semibold">{title}</p>
             {targetDays > 0 && (
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {daysLeft} of {targetDays} days left
+                {Math.min(targetDays, Math.max(1, targetDays - daysLeft + 1))} of {targetDays} days
               </p>
             )}
           </div>
