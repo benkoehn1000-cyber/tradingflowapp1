@@ -220,7 +220,14 @@
     "otpTitleVerify": "Verifica email",
     "otpTitle2fa": "Attiva 2FA",
     "otpTitlePassword": "Cambia password",
-    "otpSent": "Abbiamo inviato un codice a 6 cifre a {{email}}. Inseriscilo qui sotto."
+    "otpSent": "Abbiamo inviato un codice a 6 cifre a {{email}}. Inseriscilo qui sotto.",
+    "notifications": "Notifiche",
+    "emailNotifications": "Notifiche email",
+    "emailNotificationsDesc": "Ricevi aggiornamenti via email",
+    "pushNotifications": "Notifiche push",
+    "pushNotificationsDesc": "Ricevi aggiornamenti su questo dispositivo",
+    "faceId": "Face ID",
+    "faceIdDesc": "Sblocca l'app con Face ID"
   },
   "dashboard": {
     "hello": "Ciao",
