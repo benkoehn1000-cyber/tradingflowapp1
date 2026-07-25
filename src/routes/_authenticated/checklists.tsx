@@ -238,7 +238,7 @@ function ChecklistsPage() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <DailyTab filterFreq={filterFreq} />
+        <DailyTab filterFreq={filterFreq} onEditList={loadForEdit} />
       </div>
 
 
