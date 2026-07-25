@@ -616,7 +616,7 @@ function DashboardPage() {
                 return (
                   <ResponsiveContainer>
                     <AreaChart
-                      key={`${range}-${isUp ? "up" : "down"}`}
+                      key={range}
                       data={equity}
                       margin={{ left: 0, right: 0, top: 4, bottom: 0 }}
                     >
