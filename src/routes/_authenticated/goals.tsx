@@ -1048,10 +1048,10 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
             >
               {activeStreak > 0 && (
                 <div
-                  className="pointer-events-none absolute inset-0 rounded-2xl animate-pulse"
+                  className="pointer-events-none absolute inset-0 rounded-full animate-pulse"
                   aria-hidden
                   style={{
-                    background: `radial-gradient(circle, rgba(251,146,60,${glowOpacity}) 0%, rgba(249,115,22,${glowOpacity * 0.6}) 45%, transparent 75%)`,
+                    background: `radial-gradient(circle, rgba(251,146,60,${glowOpacity}) 0%, rgba(249,115,22,${glowOpacity * 0.6}) 45%, transparent 70%)`,
                     filter: `blur(${glowBlur * 0.6}px)`,
                     transform: `scale(${1 + intensity * 0.5})`,
                   }}
