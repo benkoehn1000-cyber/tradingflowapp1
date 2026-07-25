@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { haptic } from "@/hooks/use-haptics";
-import { notifyGoalCompleted } from "@/lib/goal-notify.functions";
+
 
 
 export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
@@ -141,24 +141,9 @@ function GoalsPage() {
     haptic("success");
     setCompletingId(id);
     setExpandedId(null);
-    const goal = userGoals.find((g) => g.id === id);
+    
 
-    notifyGoalCompleted({ data: { goalId: id } }).catch((e) => {
-      console.warn("notifyGoalCompleted failed", e);
-    });
 
-    if (typeof window !== "undefined" && "serviceWorker" in navigator && "Notification" in window && Notification.permission === "granted" && goal) {
-      try {
-        const reg = await navigator.serviceWorker.getRegistration("/");
-        await reg?.showNotification("🎉 Goal completed — congrats!", {
-          body: `"${goal.title}" — done. Set the next one.`,
-          icon: "/icon-192.png",
-          badge: "/icon-192.png",
-          tag: `goal-completed-${id}`,
-          data: { url: "/goals" },
-        });
-      } catch {}
-    }
 
     setTimeout(async () => {
       await supabase.from("user_goals").update({ completed_at: new Date().toISOString(), archived_at: new Date().toISOString() }).eq("id", id);
