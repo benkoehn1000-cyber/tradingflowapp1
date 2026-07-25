@@ -141,7 +141,7 @@ function GoalsPage() {
     haptic("success");
     setCompletingId(id);
     setExpandedId(null);
-    const goal = userGoals.find((g) => g.id === id);
+    
 
     notifyGoalCompleted({ data: { goalId: id } }).catch((e) => {
       console.warn("notifyGoalCompleted failed", e);
