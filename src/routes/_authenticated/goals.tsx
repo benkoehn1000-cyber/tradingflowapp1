@@ -1009,7 +1009,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           <p className="truncate text-[10px] uppercase tracking-widest text-orange-300/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-1 bg-gradient-to-b from-orange-200 to-orange-400 bg-clip-text text-4xl font-black tabular-nums text-transparent">
+          <p className="mt-1 text-4xl font-black tabular-nums text-white">
             {activeStreak}
           </p>
           <p className="text-xs text-muted-foreground">

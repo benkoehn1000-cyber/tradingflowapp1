@@ -4,7 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
+  
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -141,7 +141,7 @@ function AuthSync() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  
 
   useEffect(() => {
     import("@/lib/register-sw").then(({ registerSW }) => registerSW());
@@ -152,9 +152,7 @@ function RootComponent() {
       <AuthSync />
 
       <OrientationLock />
-      <div key={pathname} className="route-fade">
-        <Outlet />
-      </div>
+      <Outlet />
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
   );
