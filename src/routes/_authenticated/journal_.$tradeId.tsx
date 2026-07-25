@@ -45,6 +45,7 @@ type Trade = {
   emotion_audio_url: string | null;
   tags: string[] | null;
   image_url: string | null;
+  mood: "positive" | "neutral" | "negative" | null;
   ai_analysis: { reasoning?: string; confidence?: number } | null;
   traded_at: string;
 };
@@ -60,6 +61,8 @@ type EditForm = {
   take_profit: string;
   notes: string;
   emotion: string;
+  mood: "positive" | "neutral" | "negative" | null;
+  image_url: string | null;
 };
 
 const EMPTY_FORM: EditForm = {
@@ -73,6 +76,8 @@ const EMPTY_FORM: EditForm = {
   take_profit: "",
   notes: "",
   emotion: "",
+  mood: null,
+  image_url: null,
 };
 
 const tradeToForm = (t: Trade | null | undefined): EditForm =>
@@ -90,6 +95,8 @@ const tradeToForm = (t: Trade | null | undefined): EditForm =>
           : "",
         notes: t.notes ?? "",
         emotion: t.emotion ?? "",
+        mood: t.mood ?? null,
+        image_url: t.image_url ?? null,
       }
     : EMPTY_FORM;
 
@@ -158,8 +165,24 @@ const formToPatch = (f: EditForm) => {
     take_profits: tp != null ? [tp] : null,
     notes: f.notes.trim() || null,
     emotion: f.emotion.trim() || null,
+    mood: f.mood,
+    image_url: f.image_url,
   };
 };
+
+async function uploadTradeChart(file: File, userId: string) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const { error: upErr } = await supabase.storage
+    .from("trade-charts")
+    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: true });
+  if (upErr) throw upErr;
+  const { data: signed, error: signErr } = await supabase.storage
+    .from("trade-charts")
+    .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+  if (signErr || !signed) throw signErr ?? new Error("Failed to sign URL");
+  return signed.signedUrl;
+}
 
 function TradeDetailPage() {
   const { tradeId } = Route.useParams();
@@ -476,22 +499,30 @@ function TradeDetailPage() {
       )}
 
       {/* Chart */}
-      {trade.image_url && (
-        <button
-          type="button"
-          onClick={() => setZoomOpen(true)}
-          className="group relative mt-4 block w-full overflow-hidden rounded-2xl border border-border/40 active:scale-[0.99]"
-        >
-          <img
-            src={trade.image_url}
-            alt=""
-            className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/30 via-transparent to-transparent" />
-          <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/70 backdrop-blur-md">
-            <ZoomIn className="h-3.5 w-3.5" />
-          </span>
-        </button>
+      {editing ? (
+        <ChartEditor
+          value={form.image_url}
+          userId={user?.id ?? null}
+          onChange={(url) => setForm({ ...form, image_url: url })}
+        />
+      ) : (
+        trade.image_url && (
+          <button
+            type="button"
+            onClick={() => setZoomOpen(true)}
+            className="group relative mt-4 block w-full overflow-hidden rounded-2xl border border-border/40 active:scale-[0.99]"
+          >
+            <img
+              src={trade.image_url}
+              alt=""
+              className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/30 via-transparent to-transparent" />
+            <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/70 backdrop-blur-md">
+              <ZoomIn className="h-3.5 w-3.5" />
+            </span>
+          </button>
+        )
       )}
 
       {zoomOpen && trade.image_url && (
@@ -603,6 +634,10 @@ function TradeDetailPage() {
             rows={3}
             className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
           />
+          <div className="mt-3">
+            <p className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">Rate your trade</p>
+            <MoodPicker value={form.mood} onChange={(m) => setForm({ ...form, mood: m })} />
+          </div>
         </Section>
       ) : (
         (trade.emotion || trade.emotion_audio_url) && (
@@ -816,6 +851,114 @@ function Section({ icon, title, children }: { icon: React.ReactNode; title: stri
       </div>
       {children}
     </section>
+  );
+}
+
+type Mood = "positive" | "neutral" | "negative" | null;
+
+function MoodPicker({ value, onChange }: { value: Mood; onChange: (m: Mood) => void }) {
+  const items = [
+    { key: "positive" as const, color: "#10b981", mouth: "smile" as const },
+    { key: "neutral" as const, color: "#f59e0b", mouth: "flat" as const },
+    { key: "negative" as const, color: "#ef4444", mouth: "frown" as const },
+  ];
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      {items.map((item) => {
+        const active = value === item.key;
+        return (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => onChange(active ? null : item.key)}
+            className={`flex items-center justify-center rounded-2xl py-3 transition-all active:scale-[0.96] ${
+              active ? "ring-2 ring-white/30 bg-white/5" : "bg-secondary"
+            }`}
+            style={active ? { boxShadow: `0 0 0 2px ${item.color}` } : undefined}
+            aria-label={item.key}
+          >
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="18" fill={item.color} />
+              <circle cx="14" cy="16" r="2" fill="#0b0b0b" />
+              <circle cx="26" cy="16" r="2" fill="#0b0b0b" />
+              {item.mouth === "smile" && <path d="M13 24 Q20 30 27 24" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />}
+              {item.mouth === "flat" && <path d="M13 25 L27 25" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" />}
+              {item.mouth === "frown" && <path d="M13 27 Q20 21 27 27" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />}
+            </svg>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ChartEditor({ value, userId, onChange }: { value: string | null; userId: string | null; onChange: (url: string | null) => void }) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (file: File) => {
+    if (!userId) {
+      toast.error("Not signed in");
+      return;
+    }
+    setUploading(true);
+    try {
+      const url = await uploadTradeChart(file, userId);
+      onChange(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="mt-4">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void handleFile(f);
+          e.target.value = "";
+        }}
+      />
+      {value ? (
+        <div className="relative overflow-hidden rounded-2xl border border-border/40">
+          <img src={value} alt="" className="aspect-video w-full object-cover" />
+          <div className="absolute right-2 top-2 flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={uploading}
+              className="flex items-center gap-1 rounded-full bg-background/80 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-md active:scale-95 disabled:opacity-60"
+            >
+              <Pencil className="h-3 w-3" /> {uploading ? "Uploading…" : "Replace"}
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange(null)}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-destructive/90 text-destructive-foreground backdrop-blur-md active:scale-95"
+              aria-label="Remove image"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/30 text-xs font-semibold text-muted-foreground active:scale-[0.99] hover:text-foreground hover:border-primary/40 disabled:opacity-60"
+        >
+          <Plus className="h-6 w-6" />
+          {uploading ? "Uploading…" : "Add chart image"}
+        </button>
+      )}
+    </div>
   );
 }
 
