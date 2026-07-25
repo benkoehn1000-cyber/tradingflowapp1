@@ -807,11 +807,13 @@ export function computeDailyStreak(
     const key = todayKey(cursor);
     const done = completionsByDate.get(key) ?? new Set<string>();
     const allDone = activeTaskIds.every((id) => done.has(id));
-    if (allDone) {
+    const anyDone = activeTaskIds.some((id) => done.has(id));
+    // Today (i===0) counts as +1 as soon as at least one item is checked.
+    // Past days still need every item completed to extend the streak.
+    if (i === 0 ? anyDone : allDone) {
       streak += 1;
       cursor.setDate(cursor.getDate() - 1);
     } else {
-      // today not yet complete: don't break, just stop counting from today
       if (i === 0) {
         cursor.setDate(cursor.getDate() - 1);
         continue;
@@ -821,6 +823,7 @@ export function computeDailyStreak(
   }
   return streak;
 }
+
 
 /**
  * Per-group streak. For daily lists: consecutive weekdays where every item
