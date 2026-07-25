@@ -165,8 +165,24 @@ const formToPatch = (f: EditForm) => {
     take_profits: tp != null ? [tp] : null,
     notes: f.notes.trim() || null,
     emotion: f.emotion.trim() || null,
+    mood: f.mood,
+    image_url: f.image_url,
   };
 };
+
+async function uploadTradeChart(file: File, userId: string) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const { error: upErr } = await supabase.storage
+    .from("trade-charts")
+    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: true });
+  if (upErr) throw upErr;
+  const { data: signed, error: signErr } = await supabase.storage
+    .from("trade-charts")
+    .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+  if (signErr || !signed) throw signErr ?? new Error("Failed to sign URL");
+  return signed.signedUrl;
+}
 
 function TradeDetailPage() {
   const { tradeId } = Route.useParams();
