@@ -55,6 +55,35 @@ function SettingsPage() {
   const [langOpen, setLangOpen] = useState(false);
   const [tab, setTabState] = useState<"account" | "security">(tabParam);
 
+  // Local preference toggles (persisted in localStorage)
+  const [faceIdEnabled, setFaceIdEnabled] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("pref:faceId") === "1";
+  });
+  const [emailNotifications, setEmailNotifications] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("pref:notifyEmail") !== "0";
+  });
+  const [pushNotifications, setPushNotifications] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("pref:notifyPush") !== "0";
+  });
+
+  const toggleFaceId = (v: boolean) => {
+    setFaceIdEnabled(v);
+    localStorage.setItem("pref:faceId", v ? "1" : "0");
+    toast.success(v ? "Face ID enabled" : "Face ID disabled");
+  };
+  const toggleEmailNotifications = (v: boolean) => {
+    setEmailNotifications(v);
+    localStorage.setItem("pref:notifyEmail", v ? "1" : "0");
+  };
+  const togglePushNotifications = (v: boolean) => {
+    setPushNotifications(v);
+    localStorage.setItem("pref:notifyPush", v ? "1" : "0");
+  };
+
+
   // Keep local tab in sync with URL search param when navigating from profile menu
   useEffect(() => {
     setTabState(tabParam);
