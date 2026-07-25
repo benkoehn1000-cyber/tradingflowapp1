@@ -155,18 +155,69 @@ html, body {
   overscroll-behavior-y: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+html {
+  /* Smooth in-page anchor scrolling */
+  scroll-behavior: smooth;
 }
 body {
   font-family: var(--font-display);
   /* Disable iOS double-tap zoom while keeping pinch-zoom off the viewport */
   touch-action: manipulation;
+  /* Native momentum scroll */
+  -webkit-overflow-scrolling: touch;
 }
 /* Inputs/buttons inherit font (iOS Safari otherwise picks Helvetica) */
 input, textarea, button, select { font-family: inherit; }
+
+/* Snappier, unified interaction feel across buttons and links (Apple-like).
+   Uses transform+opacity only — GPU friendly, no layout thrash. */
+button, a, [role="button"], [role="tab"], [role="menuitem"], [role="option"] {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+button:active, a:active, [role="button"]:active, [role="tab"]:active {
+  transform: scale(0.97);
+}
+
 /* iOS rubber-band only on scroll containers that opt in */
 .ios-scroll {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+}
+
+/* Isolate heavy scroll regions so paint stays local — kills stutter on lists */
+.scroll-contain {
+  contain: content;
+  content-visibility: auto;
+}
+
+/* Route transition: subtle fade + tiny lift, GPU-only.
+   Applied at the Outlet wrapper so every navigation feels consistent. */
+@keyframes route-enter {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.route-fade {
+  animation: route-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @keyframes float-slow {
@@ -206,3 +257,4 @@ input, textarea, button, select { font-family: inherit; }
   background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 12%, transparent), transparent 30%, transparent 70%, color-mix(in oklab, var(--primary) 12%, transparent));
   pointer-events: none;
 }
+
