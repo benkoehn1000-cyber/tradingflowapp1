@@ -45,6 +45,7 @@ type Trade = {
   emotion_audio_url: string | null;
   tags: string[] | null;
   image_url: string | null;
+  mood: "positive" | "neutral" | "negative" | null;
   ai_analysis: { reasoning?: string; confidence?: number } | null;
   traded_at: string;
 };
