@@ -56,17 +56,17 @@ export function ProfileButton() {
       }
       options={[
         {
-          label: "Account",
+          label: t("settings.account"),
           Icon: <User className="h-4 w-4" />,
           onClick: handleAccount,
         },
         {
-          label: "Settings",
+          label: t("settings.title"),
           Icon: <Settings className="h-4 w-4" />,
           onClick: handleSecurity,
         },
         {
-          label: "Logout",
+          label: t("settings.signOut"),
           Icon: <LogOut className="h-4 w-4" />,
           onClick: handleLogout,
         },
