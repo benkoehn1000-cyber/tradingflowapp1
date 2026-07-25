@@ -634,6 +634,10 @@ function TradeDetailPage() {
             rows={3}
             className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
           />
+          <div className="mt-3">
+            <p className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">Rate your trade</p>
+            <MoodPicker value={form.mood} onChange={(m) => setForm({ ...form, mood: m })} />
+          </div>
         </Section>
       ) : (
         (trade.emotion || trade.emotion_audio_url) && (
