@@ -564,7 +564,7 @@ function MissionCard({
             <p className="mt-1 truncate text-base font-semibold">{title}</p>
             {targetDays > 0 && (
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {daysLeft} of {targetDays} days left
+                {Math.min(targetDays, Math.max(1, targetDays - daysLeft + 1))} of {targetDays} days
               </p>
             )}
           </div>
