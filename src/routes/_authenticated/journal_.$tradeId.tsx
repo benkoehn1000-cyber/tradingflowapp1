@@ -61,6 +61,8 @@ type EditForm = {
   take_profit: string;
   notes: string;
   emotion: string;
+  mood: "positive" | "neutral" | "negative" | null;
+  image_url: string | null;
 };
 
 const EMPTY_FORM: EditForm = {
@@ -74,6 +76,8 @@ const EMPTY_FORM: EditForm = {
   take_profit: "",
   notes: "",
   emotion: "",
+  mood: null,
+  image_url: null,
 };
 
 const tradeToForm = (t: Trade | null | undefined): EditForm =>
@@ -91,6 +95,8 @@ const tradeToForm = (t: Trade | null | undefined): EditForm =>
           : "",
         notes: t.notes ?? "",
         emotion: t.emotion ?? "",
+        mood: t.mood ?? null,
+        image_url: t.image_url ?? null,
       }
     : EMPTY_FORM;
 
