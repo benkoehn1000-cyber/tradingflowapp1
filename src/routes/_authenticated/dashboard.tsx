@@ -614,9 +614,12 @@ function DashboardPage() {
                 const gradientId = isUp ? "heroFillUp" : "heroFillDown";
                 const lineId = isUp ? "heroLineUp" : "heroLineDown";
                 return (
+                  <div
+                    key={`${activeAccount?.id ?? "account"}-${range}-${equity.length}-${equity[equity.length - 1]?.date ?? "end"}`}
+                    className="dashboard-chart-reveal h-full w-full"
+                  >
                   <ResponsiveContainer>
                     <AreaChart
-                      key={`${range}-${equity.length}`}
                       data={equity}
                       margin={{ left: 0, right: 0, top: 4, bottom: 0 }}
                     >
@@ -665,13 +668,11 @@ function DashboardPage() {
                         strokeLinecap="round"
                         fill={`url(#${gradientId})`}
                         baseValue={isUp ? "dataMin" : "dataMax"}
-                        isAnimationActive
-                        animationBegin={0}
-                        animationDuration={900}
-                        animationEasing="ease-out"
+                        isAnimationActive={false}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
+                  </div>
                 );
               })()
             ) : (
