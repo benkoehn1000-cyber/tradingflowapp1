@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Check, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Target, Sparkles, Flame, Plus, X, Trophy, XCircle,
+  Check, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Target, Sparkles, Flame, Plus, X, Trophy, XCircle, Pencil,
 } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -879,7 +879,7 @@ function computeGroupStreak(
 
 
 
-export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFrequency } = {}) {
+export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all" | ResetFrequency; onEditList?: (listId: string) => void } = {}) {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const today = todayKey();
@@ -1086,6 +1086,7 @@ export function DailyTab({ filterFreq = "all" }: { filterFreq?: "all" | ResetFre
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
+          onEditList={onEditList}
           onCompleteGroup={completeItems}
         />
       )}
@@ -1106,6 +1107,7 @@ function ChecklistCarousel({
   onToggle,
   onDeleteTask,
   onDeleteList,
+  onEditList,
   onCompleteGroup,
 }: {
   groups: ChecklistGroup[];
@@ -1116,6 +1118,7 @@ function ChecklistCarousel({
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
+  onEditList?: (id: string) => void;
   onCompleteGroup: (items: DailyTask[]) => void;
 }) {
   const { t } = useTranslation();
@@ -1186,21 +1189,16 @@ function ChecklistCarousel({
               {freqLabel}
             </span>
           </div>
-          <div
-            className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 ring-1 ${
-              groupStreak > 0
-                ? "bg-gradient-to-r from-orange-500/25 to-red-500/20 text-orange-300 ring-orange-500/50 shadow-sm shadow-orange-500/20"
-                : "bg-muted/30 text-muted-foreground ring-border/40"
-            }`}
-            aria-label={t("checklists.streak")}
-          >
-            <Flame
-              className={`h-3 w-3 ${groupStreak > 0 ? "animate-pulse" : ""}`}
-              strokeWidth={2.5}
-              fill={groupStreak > 0 ? "currentColor" : "none"}
-            />
-            <span className="text-xs font-bold tabular-nums">{groupStreak}</span>
-          </div>
+          {g.listId && onEditList && (
+            <button
+              type="button"
+              onClick={() => { haptic("selection"); onEditList(g.listId!); }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/40 transition-all hover:bg-primary/25 active:scale-90"
+              aria-label={t("common.edit", { defaultValue: "Edit" })}
+            >
+              <Pencil className="h-4 w-4" strokeWidth={2.5} />
+            </button>
+          )}
 
           {g.listId && (
             <AlertDialog>
