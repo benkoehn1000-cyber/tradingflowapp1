@@ -854,6 +854,114 @@ function Section({ icon, title, children }: { icon: React.ReactNode; title: stri
   );
 }
 
+type Mood = "positive" | "neutral" | "negative" | null;
+
+function MoodPicker({ value, onChange }: { value: Mood; onChange: (m: Mood) => void }) {
+  const items = [
+    { key: "positive" as const, color: "#10b981", mouth: "smile" as const },
+    { key: "neutral" as const, color: "#f59e0b", mouth: "flat" as const },
+    { key: "negative" as const, color: "#ef4444", mouth: "frown" as const },
+  ];
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      {items.map((item) => {
+        const active = value === item.key;
+        return (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => onChange(active ? null : item.key)}
+            className={`flex items-center justify-center rounded-2xl py-3 transition-all active:scale-[0.96] ${
+              active ? "ring-2 ring-white/30 bg-white/5" : "bg-secondary"
+            }`}
+            style={active ? { boxShadow: `0 0 0 2px ${item.color}` } : undefined}
+            aria-label={item.key}
+          >
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="18" fill={item.color} />
+              <circle cx="14" cy="16" r="2" fill="#0b0b0b" />
+              <circle cx="26" cy="16" r="2" fill="#0b0b0b" />
+              {item.mouth === "smile" && <path d="M13 24 Q20 30 27 24" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />}
+              {item.mouth === "flat" && <path d="M13 25 L27 25" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" />}
+              {item.mouth === "frown" && <path d="M13 27 Q20 21 27 27" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />}
+            </svg>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ChartEditor({ value, userId, onChange }: { value: string | null; userId: string | null; onChange: (url: string | null) => void }) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const handleFile = async (file: File) => {
+    if (!userId) {
+      toast.error("Not signed in");
+      return;
+    }
+    setUploading(true);
+    try {
+      const url = await uploadTradeChart(file, userId);
+      onChange(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="mt-4">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void handleFile(f);
+          e.target.value = "";
+        }}
+      />
+      {value ? (
+        <div className="relative overflow-hidden rounded-2xl border border-border/40">
+          <img src={value} alt="" className="aspect-video w-full object-cover" />
+          <div className="absolute right-2 top-2 flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={uploading}
+              className="flex items-center gap-1 rounded-full bg-background/80 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-md active:scale-95 disabled:opacity-60"
+            >
+              <Pencil className="h-3 w-3" /> {uploading ? "Uploading…" : "Replace"}
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange(null)}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-destructive/90 text-destructive-foreground backdrop-blur-md active:scale-95"
+              aria-label="Remove image"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/30 text-xs font-semibold text-muted-foreground active:scale-[0.99] hover:text-foreground hover:border-primary/40 disabled:opacity-60"
+        >
+          <Plus className="h-6 w-6" />
+          {uploading ? "Uploading…" : "Add chart image"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function AudioPlayer({ src }: { src: string }) {
   const ref = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
