@@ -253,6 +253,28 @@ button:active, a:active, [role="button"]:active, [role="tab"]:active {
   animation: scan-bar 2s ease-in-out infinite;
   pointer-events: none;
 }
+
+/* Flame — living streak badge */
+@keyframes flame-flicker {
+  0%   { transform: translate(-50%, 0) scale(1)    rotate(-1deg); opacity: 0.95; }
+  20%  { transform: translate(-50%, -1px) scale(1.05) rotate(1.5deg); opacity: 1; }
+  40%  { transform: translate(-50%, 1px) scale(0.97) rotate(-2deg); opacity: 0.9; }
+  60%  { transform: translate(-50%, -2px) scale(1.08) rotate(2deg); opacity: 1; }
+  80%  { transform: translate(-50%, 0) scale(0.99) rotate(-1deg); opacity: 0.94; }
+  100% { transform: translate(-50%, 0) scale(1)    rotate(-1deg); opacity: 0.95; }
+}
+@keyframes flame-glow-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.15); }
+}
+@keyframes flame-ember-rise {
+  0%   { transform: translate(-50%, 0)    scale(0.6); opacity: 0; }
+  20%  { opacity: 0.9; }
+  100% { transform: translate(calc(-50% + var(--drift, 0px)), -34px) scale(0.2); opacity: 0; }
+}
+.flame-anim  { animation: flame-flicker 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.flame-halo  { animation: flame-glow-pulse 2.4s ease-in-out infinite; }
+.flame-ember { animation: flame-ember-rise 2.2s ease-out infinite; }
 .scan-glow {
   position: absolute;
   inset: 0;
