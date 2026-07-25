@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { User, Settings, LogOut } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { haptic } from "@/hooks/use-haptics";
@@ -8,6 +9,7 @@ import FloatingActionMenu from "@/components/ui/floating-action-menu";
 
 export function ProfileButton() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { data } = useQuery({
     queryKey: ["profile", "avatar"],
     queryFn: async () => {
@@ -54,17 +56,17 @@ export function ProfileButton() {
       }
       options={[
         {
-          label: "Account",
+          label: t("settings.account"),
           Icon: <User className="h-4 w-4" />,
           onClick: handleAccount,
         },
         {
-          label: "Settings",
+          label: t("settings.title"),
           Icon: <Settings className="h-4 w-4" />,
           onClick: handleSecurity,
         },
         {
-          label: "Logout",
+          label: t("settings.signOut"),
           Icon: <LogOut className="h-4 w-4" />,
           onClick: handleLogout,
         },

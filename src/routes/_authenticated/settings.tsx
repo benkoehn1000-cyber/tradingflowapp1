@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAuthOtpCode } from "@/lib/auth-otp.functions";
@@ -49,9 +49,17 @@ function SettingsPage() {
   const { tab: tabParam } = Route.useSearch();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
-  const [tab, setTab] = useState<"account" | "security">(tabParam);
+  const [tab, setTabState] = useState<"account" | "security">(tabParam);
 
+  // Keep local tab in sync with URL search param when navigating from profile menu
+  useEffect(() => {
+    setTabState(tabParam);
+  }, [tabParam]);
 
+  const setTab = (next: "account" | "security") => {
+    setTabState(next);
+    navigate({ to: "/settings", search: { tab: next } });
+  };
 
 
   const { data: profile } = useQuery({
