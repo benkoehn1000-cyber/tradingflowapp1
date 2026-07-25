@@ -147,18 +147,6 @@ function GoalsPage() {
       console.warn("notifyGoalCompleted failed", e);
     });
 
-    if (typeof window !== "undefined" && "serviceWorker" in navigator && "Notification" in window && Notification.permission === "granted" && goal) {
-      try {
-        const reg = await navigator.serviceWorker.getRegistration("/");
-        await reg?.showNotification("🎉 Goal completed — congrats!", {
-          body: `"${goal.title}" — done. Set the next one.`,
-          icon: "/icon-192.png",
-          badge: "/icon-192.png",
-          tag: `goal-completed-${id}`,
-          data: { url: "/goals" },
-        });
-      } catch {}
-    }
 
     setTimeout(async () => {
       await supabase.from("user_goals").update({ completed_at: new Date().toISOString(), archived_at: new Date().toISOString() }).eq("id", id);
