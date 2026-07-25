@@ -1024,7 +1024,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           <p className="truncate text-[10px] uppercase tracking-widest text-orange-300/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-1 bg-gradient-to-b from-orange-200 to-orange-400 bg-clip-text text-4xl font-black tabular-nums text-transparent drop-shadow-sm">
+          <p className="mt-1 bg-gradient-to-b from-orange-200 to-orange-400 bg-clip-text text-4xl font-black tabular-nums text-transparent">
             {activeStreak}
           </p>
           <p className="text-xs text-muted-foreground">
@@ -1033,22 +1033,45 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           </p>
         </div>
 
-        <div
-          className={`relative ml-3 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ring-1 transition-all ${
-            activeStreak > 0
-              ? "bg-gradient-to-br from-orange-500 to-red-600 text-white ring-orange-300/50 shadow-lg shadow-orange-500/40"
-              : "bg-muted/30 text-muted-foreground ring-border/40"
-          }`}
-        >
-          {activeStreak > 0 && (
-            <div className="absolute inset-0 rounded-2xl bg-orange-400/40 blur-md" aria-hidden />
-          )}
-          <Flame
-            className={`relative h-8 w-8 drop-shadow ${activeStreak > 0 ? "animate-pulse" : ""}`}
-            strokeWidth={2.5}
-            fill={activeStreak > 0 ? "currentColor" : "none"}
-          />
-        </div>
+        {(() => {
+          const intensity = Math.min(1, activeStreak / 30);
+          const glowOpacity = 0.15 + intensity * 0.65;
+          const glowBlur = 8 + intensity * 22;
+          const glowSpread = 2 + intensity * 10;
+          return (
+            <div
+              className={`relative ml-3 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ring-1 transition-all ${
+                activeStreak > 0
+                  ? "bg-gradient-to-br from-orange-500 to-red-600 text-white ring-orange-300/50"
+                  : "bg-muted/30 text-muted-foreground ring-border/40"
+              }`}
+            >
+              {activeStreak > 0 && (
+                <div
+                  className="pointer-events-none absolute inset-0 rounded-2xl animate-pulse"
+                  aria-hidden
+                  style={{
+                    background: `radial-gradient(circle, rgba(251,146,60,${glowOpacity}) 0%, rgba(249,115,22,${glowOpacity * 0.6}) 45%, transparent 75%)`,
+                    filter: `blur(${glowBlur * 0.6}px)`,
+                    transform: `scale(${1 + intensity * 0.5})`,
+                  }}
+                />
+              )}
+              <Flame
+                className="relative h-8 w-8"
+                strokeWidth={2.5}
+                fill={activeStreak > 0 ? "currentColor" : "none"}
+                style={
+                  activeStreak > 0
+                    ? {
+                        filter: `drop-shadow(0 0 ${glowBlur * 0.4}px rgba(251,146,60,${Math.min(1, glowOpacity + 0.2)})) drop-shadow(0 0 ${glowBlur}px rgba(249,115,22,${glowOpacity})) drop-shadow(0 0 ${glowSpread}px rgba(239,68,68,${glowOpacity * 0.8}))`,
+                      }
+                    : undefined
+                }
+              />
+            </div>
+          );
+        })()}
       </div>
 
 
