@@ -1086,6 +1086,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
+          onEditList={onEditList}
           onCompleteGroup={completeItems}
         />
       )}
