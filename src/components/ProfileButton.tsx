@@ -9,6 +9,7 @@ import FloatingActionMenu from "@/components/ui/floating-action-menu";
 
 export function ProfileButton() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { data } = useQuery({
     queryKey: ["profile", "avatar"],
     queryFn: async () => {
