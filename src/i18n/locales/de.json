@@ -398,5 +398,16 @@
     "saved": "Profil gespeichert",
     "saveFailed": "Speichern fehlgeschlagen",
     "usernameTaken": "Username ist schon vergeben"
+  },
+  "calendar": {
+    "today": "Heute",
+    "monthlyStats": "Monatsstatistik",
+    "tradingDays": "Trading-Tage",
+    "days": "Tage",
+    "win": "Gewinn",
+    "loss": "Verlust",
+    "breakeven": "Breakeven",
+    "noTrade": "Kein Trade",
+    "week": "KW"
   }
 }
