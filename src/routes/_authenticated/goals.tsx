@@ -725,7 +725,7 @@ function SwipeDeleteBar({ onConfirm }: { onConfirm: () => void }) {
         {reached ? (
           <div className="flex items-center gap-2">
             <Trash2 className="h-5 w-5 animate-scale-in" strokeWidth={2.5} />
-            <p className="text-sm font-bold uppercase tracking-wider">Gelöscht!</p>
+            <p className="text-sm font-bold uppercase tracking-wider">{t("checklists.deleted")}</p>
           </div>
         ) : (
           <p className="text-sm font-bold uppercase tracking-wider">Swipe to delete →</p>

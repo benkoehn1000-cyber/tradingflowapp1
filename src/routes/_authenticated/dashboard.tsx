@@ -26,6 +26,8 @@ import {
   Banknote,
   
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { COUNTRIES } from "@/i18n/countries";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
