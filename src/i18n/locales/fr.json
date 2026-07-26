@@ -273,7 +273,8 @@
       "lossesOnly": "Pertes uniquement",
       "breakevenOnly": "Breakeven uniquement",
       "noTradeOnly": "Sans trade uniquement"
-    }
+    },
+    "addTrade": "+ Ajouter un trade"
   },
   "goals": {
     "title": "Objectifs",
@@ -311,7 +312,10 @@
     "mutedAuto": "Tu es bloqué sur ce chat pendant 24 heures pour propos répétés inappropriés.",
     "mutedOrBanned": "Tu es réduit au silence ou banni de ce chat.",
     "cooldownWait": "Attends {{s}}s avant d'écrire à nouveau.",
-    "timeoutSet": "Timeout de {{days}} jours appliqué"
+    "timeoutSet": "Timeout de {{days}} jours appliqué",
+    "sendFailed": "Échec de l'envoi",
+    "noTradesInJournal": "Encore aucun trade dans le journal.",
+    "profanityWarning": "Mot interdit bloqué – avertissement {{n}} sur 2. À la prochaine infraction, tu seras bloqué 24h."
   },
   "news": {
     "title": "Actus",

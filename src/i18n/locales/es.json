@@ -273,7 +273,8 @@
       "lossesOnly": "Solo pérdidas",
       "breakevenOnly": "Solo breakeven",
       "noTradeOnly": "Solo sin operación"
-    }
+    },
+    "addTrade": "+ Añadir operación"
   },
   "goals": {
     "title": "Metas",
@@ -311,7 +312,10 @@
     "mutedAuto": "Estás bloqueado en este chat durante 24 horas por infracciones repetidas de lenguaje.",
     "mutedOrBanned": "Estás silenciado o baneado en este chat.",
     "cooldownWait": "Espera {{s}}s antes de volver a escribir.",
-    "timeoutSet": "Tiempo de espera de {{days}} días"
+    "timeoutSet": "Tiempo de espera de {{days}} días",
+    "sendFailed": "Error al enviar",
+    "noTradesInJournal": "Aún no hay operaciones en el diario.",
+    "profanityWarning": "Palabra prohibida bloqueada – aviso {{n}} de 2. En la próxima infracción serás bloqueado 24h."
   },
   "news": {
     "title": "Noticias",

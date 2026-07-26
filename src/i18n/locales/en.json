@@ -273,7 +273,8 @@
       "lossesOnly": "Losses only",
       "breakevenOnly": "Breakeven only",
       "noTradeOnly": "No trade only"
-    }
+    },
+    "addTrade": "+ Add trade"
   },
   "goals": {
     "title": "Goals",
@@ -311,7 +312,10 @@
     "mutedAuto": "You are blocked from this chat for 24 hours due to repeated language violations.",
     "mutedOrBanned": "You are muted or banned in this chat.",
     "cooldownWait": "Please wait {{s}}s before writing again.",
-    "timeoutSet": "Timeout set for {{days}} days"
+    "timeoutSet": "Timeout set for {{days}} days",
+    "sendFailed": "Sending failed",
+    "noTradesInJournal": "No trades in your journal yet.",
+    "profanityWarning": "Banned word blocked – warning {{n}} of 2. On the next violation you will be blocked for 24h."
   },
   "news": {
     "title": "News",
