@@ -296,7 +296,9 @@
     "history": "Historique",
     "showMore": "Voir plus ({{n}})",
     "showLess": "Voir moins",
-    "emptyHint": "Appuie sur + pour créer ton premier objectif."
+    "emptyHint": "Appuie sur + pour créer ton premier objectif.",
+    "swipeFinish": "Glissez pour terminer →",
+    "madeIt": "Réussi !"
   },
   "chat": {
     "title": "Coach IA",

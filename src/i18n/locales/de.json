@@ -296,7 +296,9 @@
     "history": "Verlauf",
     "showMore": "Mehr anzeigen ({{n}})",
     "showLess": "Weniger anzeigen",
-    "emptyHint": "Tippe + um dein erstes Ziel zu erstellen."
+    "emptyHint": "Tippe + um dein erstes Ziel zu erstellen.",
+    "swipeFinish": "Zum Abschließen wischen →",
+    "madeIt": "Geschafft!"
   },
   "chat": {
     "title": "KI-Coach",

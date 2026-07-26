@@ -296,7 +296,9 @@
     "history": "History",
     "showMore": "Show more ({{n}})",
     "showLess": "Show less",
-    "emptyHint": "Tap + to create your first goal."
+    "emptyHint": "Tap + to create your first goal.",
+    "swipeFinish": "Swipe to finish →",
+    "madeIt": "Made it!"
   },
   "chat": {
     "title": "AI Coach",
