@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import {
@@ -53,6 +54,7 @@ function ultraCompact(n: number) {
 }
 
 export function TradingCalendar() {
+  const { t } = useTranslation();
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -488,13 +490,13 @@ export function TradingCalendar() {
             })}
             {selectedTrades.length === 0 && (
               <div className="flex flex-col items-center gap-3 py-6">
-                <p className="text-sm text-muted-foreground">Keine Trades an diesem Tag</p>
+                <p className="text-sm text-muted-foreground">{t("journal.noTradesOnDay")}</p>
                 <Link
                   to="/journal/new"
                   onClick={() => setSelectedDay(null)}
                   className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition active:scale-95"
                 >
-                  + Trade hinzufügen
+                  {t("journal.addTrade")}
                 </Link>
               </div>
             )}

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronsRight, Check, Loader2 } from "lucide-react";
 
 interface SwipeConfirmProps {
@@ -11,11 +12,13 @@ interface SwipeConfirmProps {
 
 export function SwipeConfirm({
   label,
-  confirmedLabel = "Bestätigt",
+  confirmedLabel,
   onConfirm,
   disabled,
   loading,
 }: SwipeConfirmProps) {
+  const { t } = useTranslation();
+  const confirmedText = confirmedLabel ?? t("common.confirmed");
   const trackRef = useRef<HTMLDivElement>(null);
   const [x, setX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -74,7 +77,7 @@ export function SwipeConfirm({
         style={{ width: `${progress * 100}%`, transitionDuration: dragging ? "0ms" : "200ms" }}
       />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold text-muted-foreground">
-        {done ? confirmedLabel : label}
+        {done ? confirmedText : label}
       </div>
       <div
         className="absolute top-1 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg"

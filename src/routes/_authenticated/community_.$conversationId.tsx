@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
+import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_authenticated/community_/$conversationId")({
   component: ConversationView,
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/community_/$conversationId
 const EMOJIS = ["👍", "❤️", "🔥", "😂", "🙏", "🚀", "💯", "😢", "😮", "🎯", "📈", "📉"];
 
 function ConversationView() {
+  const { t } = useTranslation();
   const { conversationId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -65,14 +67,14 @@ function ConversationView() {
 
   const friendlyError = (e: any): string => {
     const msg = String(e?.message ?? "");
-    if (msg.includes("BLOCKED_AUTO_MUTE")) return "Du bist wegen wiederholter Sprachverstöße 24 Stunden in diesem Chat gesperrt.";
+    if (msg.includes("BLOCKED_AUTO_MUTE")) return t("community.mutedAuto");
     if (msg.includes("BLOCKED_PROFANITY")) {
       const m = msg.match(/Verwarnung\s+(\d+)/);
       const n = m ? m[1] : "?";
-      return `Verbotenes Wort blockiert – Verwarnung ${n} von 2. Beim nächsten Verstoß wirst du 24h gesperrt.`;
+      return t("community.profanityWarning", { n });
     }
-    if (msg.includes("row-level security")) return "Du bist in diesem Chat stummgeschaltet oder gebannt.";
-    return msg || "Senden fehlgeschlagen";
+    if (msg.includes("row-level security")) return t("community.mutedOrBanned");
+    return msg || t("community.sendFailed");
   };
 
   const handleSend = async () => {
@@ -80,7 +82,7 @@ function ConversationView() {
     const txt = input.trim();
     if (!txt || sending) return;
     if (cooldown > 0) {
-      toast.error(`Bitte warte ${cooldown}s bevor du erneut schreibst.`);
+      toast.error(t("community.cooldownWait", { s: cooldown }));
       return;
     }
     setSending(true);
@@ -136,7 +138,7 @@ function ConversationView() {
         { onConflict: "conversation_id,user_id" },
       );
     if (upErr) { toast.error(upErr.message); return; }
-    toast.success(`Timeout für ${days} Tage gesetzt`);
+    toast.success(t("community.timeoutSet", { days }));
     setActionMsg(null);
     refreshMembers();
   };
@@ -535,9 +537,9 @@ function ConversationView() {
               </button>
             </div>
             {loadingTrades ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Lade…</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{t("common.loading")}</p>
             ) : trades.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Noch keine Trades im Journal.</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{t("community.noTradesInJournal")}</p>
             ) : (
               <div className="space-y-1.5">
                 {trades.map((t) => {

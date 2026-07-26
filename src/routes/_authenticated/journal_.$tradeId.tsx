@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { SharedTradeCard } from "@/components/SharedTradeCard";
 import { VoiceNote } from "@/components/VoiceNote";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
 
@@ -185,6 +186,7 @@ async function uploadTradeChart(file: File, userId: string) {
 }
 
 function TradeDetailPage() {
+  const { t } = useTranslation();
   const { tradeId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -243,12 +245,12 @@ function TradeDetailPage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Notiz hinzugefügt");
+      toast.success(t("journal.noteAdded"));
       setNewNoteContent("");
       setAddNoteOpen(false);
       qc.invalidateQueries({ queryKey: ["trade-notes", tradeId] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Konnte Notiz nicht speichern"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("journal.noteSaveFailed")),
   });
 
   const deleteNote = useMutation({
@@ -579,7 +581,7 @@ function TradeDetailPage() {
                 <button
                   onClick={() => deleteNote.mutate(n.id)}
                   className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground active:scale-95 hover:text-destructive"
-                  aria-label="Notiz löschen"
+                  aria-label={t("journal.deleteNote")}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -592,7 +594,7 @@ function TradeDetailPage() {
             className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/30 px-4 py-3 text-xs font-semibold text-muted-foreground active:scale-[0.99] hover:text-foreground hover:border-primary/40"
           >
             <Plus className="h-4 w-4" />
-            Notiz hinzufügen
+            {t("journal.addNote")}
           </button>
         </div>
       )}
@@ -757,7 +759,7 @@ function TradeDetailPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/15 text-primary">
                   <StickyNote className="h-4 w-4" />
                 </span>
-                <h3 className="text-base font-bold">Notiz hinzufügen</h3>
+                <h3 className="text-base font-bold">{t("journal.addNote")}</h3>
               </div>
               <button
                 onClick={() => setAddNoteOpen(false)}
@@ -767,17 +769,17 @@ function TradeDetailPage() {
               </button>
             </div>
             <VoiceNote
-              label="Notiz"
+              label={t("journal.note")}
               value={newNoteContent}
               onChange={setNewNoteContent}
-              placeholder="Was möchtest du festhalten? Tippe aufs Mikro für eine Sprachnotiz."
+              placeholder={t("journal.notePlaceholder")}
             />
             <div className="mt-3 flex gap-2">
               <button
                 onClick={() => setAddNoteOpen(false)}
                 className="flex-1 rounded-2xl glass px-4 py-2.5 text-sm font-semibold text-muted-foreground active:scale-95"
               >
-                Abbrechen
+                {t("common.cancel")}
               </button>
               <button
                 onClick={() => {
@@ -788,7 +790,7 @@ function TradeDetailPage() {
                 disabled={addNote.isPending || !newNoteContent.trim()}
                 className="flex-1 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground active:scale-95 disabled:opacity-60"
               >
-                {addNote.isPending ? "Speichern…" : "Speichern"}
+                {addNote.isPending ? t("common.saving") : t("common.save")}
               </button>
             </div>
           </div>
