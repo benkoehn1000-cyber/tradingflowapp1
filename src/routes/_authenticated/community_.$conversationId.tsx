@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
+import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_authenticated/community_/$conversationId")({
   component: ConversationView,
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/community_/$conversationId
 const EMOJIS = ["👍", "❤️", "🔥", "😂", "🙏", "🚀", "💯", "😢", "😮", "🎯", "📈", "📉"];
 
 function ConversationView() {
+  const { t } = useTranslation();
   const { conversationId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();

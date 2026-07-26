@@ -77,7 +77,7 @@ export function SwipeConfirm({
         style={{ width: `${progress * 100}%`, transitionDuration: dragging ? "0ms" : "200ms" }}
       />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold text-muted-foreground">
-        {done ? confirmedLabel : label}
+        {done ? confirmedText : label}
       </div>
       <div
         className="absolute top-1 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg"
