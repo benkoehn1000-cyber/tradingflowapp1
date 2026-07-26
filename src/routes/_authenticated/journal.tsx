@@ -41,14 +41,14 @@ type SortKey =
   | "no_trade_only";
 
 const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: "newest", label: "Neueste zuerst" },
-  { key: "oldest", label: "Älteste zuerst" },
-  { key: "biggest_win", label: "Größter Win" },
-  { key: "biggest_loss", label: "Größter Loss" },
-  { key: "wins_only", label: "Nur Wins" },
-  { key: "losses_only", label: "Nur Losses" },
-  { key: "breakeven_only", label: "Nur Breakeven" },
-  { key: "no_trade_only", label: "Nur No Trade" },
+  { key: "newest", label: "journal.sort.newest" },
+  { key: "oldest", label: "journal.sort.oldest" },
+  { key: "biggest_win", label: "journal.sort.biggestWin" },
+  { key: "biggest_loss", label: "journal.sort.biggestLoss" },
+  { key: "wins_only", label: "journal.sort.winsOnly" },
+  { key: "losses_only", label: "journal.sort.lossesOnly" },
+  { key: "breakeven_only", label: "journal.sort.breakevenOnly" },
+  { key: "no_trade_only", label: "journal.sort.noTradeOnly" },
 ];
 
 const INITIAL_VISIBLE = 3;
@@ -130,7 +130,8 @@ function JournalPage() {
 
   const visibleTrades = expanded ? processed : processed.slice(0, INITIAL_VISIBLE);
   const hiddenCount = Math.max(0, processed.length - INITIAL_VISIBLE);
-  const activeSortLabel = SORT_OPTIONS.find((s) => s.key === sort)?.label ?? "Sortieren";
+  const activeSortKey = SORT_OPTIONS.find((s) => s.key === sort)?.label;
+  const activeSortLabel = activeSortKey ? t(activeSortKey) : t("journal.sortLabel");
   const hasFilters = !!dateFilter || sort !== "newest";
 
   return (
@@ -204,7 +205,7 @@ function JournalPage() {
               {dateFilter && (
                 <button
                   onClick={() => setDateFilter("")}
-                  aria-label="Datum löschen"
+                  aria-label={t("journal.clearDate")}
                   className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3 w-3" />
@@ -223,12 +224,12 @@ function JournalPage() {
                     }`}
                   >
                     <ArrowDownUp className="h-4 w-4" />
-                    <span className="max-w-[80px] truncate">{sort === "newest" ? "Sortieren" : activeSortLabel}</span>
+                    <span className="max-w-[80px] truncate">{sort === "newest" ? t("journal.sortLabel") : activeSortLabel}</span>
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Sortieren / Filtern
+                    {t("journal.sortFilter")}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {SORT_OPTIONS.map((opt) => (
@@ -240,7 +241,7 @@ function JournalPage() {
                       }}
                       className={sort === opt.key ? "font-semibold text-primary" : ""}
                     >
-                      {opt.label}
+                      {t(opt.label)}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
@@ -250,9 +251,9 @@ function JournalPage() {
 
           {processed.length === 0 ? (
             <div className="glass mt-4 rounded-3xl p-8 text-center">
-              <p className="text-sm font-medium">Keine Trades gefunden</p>
+              <p className="text-sm font-medium">{t("journal.noTradesFound")}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Passe Datum oder Sortierung an.
+                {t("journal.adjustFilters")}
               </p>
               {hasFilters && (
                 <button
@@ -262,7 +263,7 @@ function JournalPage() {
                   }}
                   className="mt-4 inline-block rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
                 >
-                  Filter zurücksetzen
+                  {t("journal.resetFilters")}
                 </button>
               )}
             </div>
