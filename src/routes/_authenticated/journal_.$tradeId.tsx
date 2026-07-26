@@ -594,7 +594,7 @@ function TradeDetailPage() {
             className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/30 px-4 py-3 text-xs font-semibold text-muted-foreground active:scale-[0.99] hover:text-foreground hover:border-primary/40"
           >
             <Plus className="h-4 w-4" />
-            Notiz hinzufügen
+            {t("journal.addNote")}
           </button>
         </div>
       )}
