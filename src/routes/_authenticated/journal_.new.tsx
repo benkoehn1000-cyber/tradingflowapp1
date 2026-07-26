@@ -9,6 +9,8 @@ import { VoiceNote } from "@/components/VoiceNote";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ProjectBanner } from "@/components/ui/project-banner";
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
@@ -31,7 +33,7 @@ const readBlobAsDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error ?? new Error("Bild konnte nicht gelesen werden"));
+    reader.onerror = () => reject(reader.error ?? new Error(i18n.t("newTrade.imageReadFailed")));
     reader.readAsDataURL(blob);
   });
 
@@ -46,11 +48,11 @@ async function fileToAnalysisDataUrl(file: File) {
     canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-    if (!blob) throw new Error("Bild konnte nicht vorbereitet werden");
+    if (!blob) throw new Error(i18n.t("newTrade.imagePrepFailed"));
     return readBlobAsDataUrl(blob);
   } catch {
     const dataUrl = await readBlobAsDataUrl(file);
-    if (dataUrl.length > 7_800_000) throw new Error("Bild ist zu groß");
+    if (dataUrl.length > 7_800_000) throw new Error(i18n.t("newTrade.imageTooLarge"));
     return dataUrl;
   }
 }
@@ -62,7 +64,7 @@ async function createMarkedAnalysisDataUrl(
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Bild-Markierungen konnten nicht erstellt werden"));
+    image.onerror = () => reject(new Error(i18n.t("newTrade.imageMarkFailed")));
     image.src = imageDataUrl;
   });
   const canvas = document.createElement("canvas");
@@ -138,6 +140,7 @@ function applyOutcomeSign(input: string, outcome: "win" | "loss" | "breakeven" |
 }
 
 function NewTradePage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
   const { canAddTrade } = useSubscription();
@@ -190,7 +193,7 @@ function NewTradePage() {
     e.target.value = "";
     if (!f) return;
     if (!f.type.startsWith("image/")) {
-      toast.error("Bitte ein Bild auswählen.");
+      toast.error(t("newTrade.chooseImage"));
       return;
     }
     setPreviewUrl(URL.createObjectURL(f));
@@ -207,7 +210,7 @@ function NewTradePage() {
         setImageUrl(uploadedImageUrl);
       } catch (uploadError) {
         console.error("trade-charts upload failed", uploadError);
-        toast.error("Bild konnte nicht hochgeladen werden. Bitte erneut versuchen.");
+        toast.error(t("newTrade.uploadFailed"));
         setStage("capture");
         setPreviewUrl(null);
         return;
@@ -226,7 +229,7 @@ function NewTradePage() {
       setStage("mark");
     } catch (err) {
       console.error("Chart prep failed", err);
-      toast.error("Bild konnte nicht vorbereitet werden. Bitte versuch es erneut.");
+      toast.error(t("newTrade.prepareFailed"));
       setStage("capture");
     }
   };
@@ -290,7 +293,7 @@ function NewTradePage() {
       setStage("done");
     } catch (err) {
       console.error("Chart scan failed", err);
-      toast.error("AI-Analyse fehlgeschlagen. Du kannst die Daten manuell ergänzen.");
+      toast.error(t("newTrade.aiFailed"));
       setStage("done");
     }
   };
@@ -353,7 +356,7 @@ function NewTradePage() {
           .maybeSingle();
         accountId = firstAcc?.id ?? null;
       }
-      if (!accountId) throw new Error("Bitte zuerst einen Account anlegen.");
+      if (!accountId) throw new Error(i18n.t("newTrade.createAccountFirst"));
 
       const tps = takeProfits.map((t) => Number(t)).filter((n) => !isNaN(n) && n !== 0);
       const [notesAudioUrl, emotionAudioUrl] = await Promise.all([
@@ -430,7 +433,7 @@ function NewTradePage() {
         {stage === "capture" && "Take a photo — AI extracts the trade data"}
         {stage === "uploading" && "Uploading image…"}
         {stage === "analyzing" && "AI is analyzing your chart…"}
-        {stage === "no_data" && "Keine Daten erkannt — bitte wählen"}
+        {stage === "no_data" && t("newTrade.noDataPick")}
         {stage === "done" && "Review data, add tags & strategy"}
       </p>
 
@@ -507,16 +510,16 @@ function NewTradePage() {
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
               <AlertCircle className="h-6 w-6 text-red-600" />
             </div>
-            <h2 className="text-lg font-bold">Keine Daten erkannt</h2>
+            <h2 className="text-lg font-bold">{t("newTrade.noDataTitle")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {noDataReason ?? "Keine Trade-Informationen erkannt."}
+              {noDataReason ?? t("newTrade.noTradeInfo")}
             </p>
             <div className="mt-4 flex justify-center">
-              <ProjectBanner variant="error" label={noDataReason ?? "Keine Trade-Informationen erkannt."} />
+              <ProjectBanner variant="error" label={noDataReason ?? t("newTrade.noTradeInfo")} />
             </div>
             <div className="mt-5 grid w-full grid-cols-1 gap-2">
               <button onClick={retakePhoto} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
-                <Camera className="h-4 w-4" /> Neues Foto
+                <Camera className="h-4 w-4" /> {t("newTrade.newPhoto")}
               </button>
               <button onClick={continueWithoutData} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
                 Continue without a trade
@@ -766,12 +769,13 @@ type ChartMarkerProps = {
 };
 
 const STEP_META: Record<MarkStep, { title: string; hint: string; color: string }> = {
-  entry: { title: "Zeichne deinen Entry ein", hint: "Verschiebe die blaue Linie auf den Einstiegspunkt", color: "#3b82f6" },
-  sl: { title: "Zeichne deinen Stop Loss ein", hint: "Verschiebe die rote Linie auf deinen Stop Loss", color: "#ef4444" },
-  tp: { title: "Zeichne deinen Take Profit ein", hint: "Du kannst mehrere Take Profits hinzufügen", color: "#10b981" },
+  entry: { title: "newTrade.entryTitle", hint: "newTrade.entryHint", color: "#3b82f6" },
+  sl: { title: "newTrade.slTitle", hint: "newTrade.slHint", color: "#ef4444" },
+  tp: { title: "newTrade.tpTitle", hint: "newTrade.tpHint", color: "#10b981" },
 };
 
 function ChartMarker(props: ChartMarkerProps) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   type DragTarget = { kind: "entry" } | { kind: "sl" } | { kind: "tp"; index: number };
   const draggingRef = useRef<DragTarget | null>(null);
@@ -931,7 +935,7 @@ function ChartMarker(props: ChartMarkerProps) {
           className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-primary-foreground glow active:scale-[0.98]"
           style={{ background: meta.color }}
         >
-          {props.step === "tp" ? <><Sparkles className="h-4 w-4" /> Scan starten</> : <>Weiter</>}
+          {props.step === "tp" ? <><Sparkles className="h-4 w-4" /> {t("newTrade.startScan")}</> : <>{t("common.continue")}</>}
         </button>
       </div>
     </div>

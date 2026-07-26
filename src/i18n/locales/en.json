@@ -381,7 +381,9 @@
     "slTitle": "Mark your stop loss",
     "slHint": "Drag the red line to your stop loss",
     "tpTitle": "Mark your take profit",
-    "tpHint": "You can add multiple take profits"
+    "tpHint": "You can add multiple take profits",
+    "newPhoto": "New photo",
+    "startScan": "Start scan"
   },
   "profile": {
     "tellUs": "Tell us briefly who you are.",

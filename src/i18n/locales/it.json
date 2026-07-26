@@ -381,7 +381,9 @@
     "slTitle": "Segna il tuo stop loss",
     "slHint": "Trascina la linea rossa sul tuo stop loss",
     "tpTitle": "Segna il tuo take profit",
-    "tpHint": "Puoi aggiungere più take profit"
+    "tpHint": "Puoi aggiungere più take profit",
+    "newPhoto": "Nuova foto",
+    "startScan": "Avvia scansione"
   },
   "profile": {
     "tellUs": "Raccontaci brevemente chi sei.",

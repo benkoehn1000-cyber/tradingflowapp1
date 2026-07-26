@@ -381,7 +381,9 @@
     "slTitle": "Zeichne deinen Stop Loss ein",
     "slHint": "Verschiebe die rote Linie auf deinen Stop Loss",
     "tpTitle": "Zeichne deinen Take Profit ein",
-    "tpHint": "Du kannst mehrere Take Profits hinzufügen"
+    "tpHint": "Du kannst mehrere Take Profits hinzufügen",
+    "newPhoto": "Neues Foto",
+    "startScan": "Scan starten"
   },
   "profile": {
     "tellUs": "Erzähl uns kurz, wer du bist.",
