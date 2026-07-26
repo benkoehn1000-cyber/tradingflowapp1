@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronsRight, Check, Loader2 } from "lucide-react";
 
 interface SwipeConfirmProps {
@@ -11,11 +12,13 @@ interface SwipeConfirmProps {
 
 export function SwipeConfirm({
   label,
-  confirmedLabel = "Bestätigt",
+  confirmedLabel,
   onConfirm,
   disabled,
   loading,
 }: SwipeConfirmProps) {
+  const { t } = useTranslation();
+  const confirmedText = confirmedLabel ?? t("common.confirmed");
   const trackRef = useRef<HTMLDivElement>(null);
   const [x, setX] = useState(0);
   const [dragging, setDragging] = useState(false);
