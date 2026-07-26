@@ -274,7 +274,8 @@
       "breakevenOnly": "Breakeven uniquement",
       "noTradeOnly": "Sans trade uniquement"
     },
-    "addTrade": "+ Ajouter un trade"
+    "addTrade": "+ Ajouter un trade",
+    "resetFilters": "Réinitialiser les filtres"
   },
   "goals": {
     "title": "Objectifs",
