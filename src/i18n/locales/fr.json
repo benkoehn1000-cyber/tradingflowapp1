@@ -22,7 +22,11 @@
     "days": "jours",
     "day": "jour",
     "off": "Désactivé",
-    "on": "Activé"
+    "on": "Activé",
+    "saving": "Enregistrement…",
+    "confirmed": "Confirmé",
+    "error": "Erreur",
+    "welcome": "Bienvenue !"
   },
   "nav": {
     "home": "Accueil",
@@ -178,7 +182,16 @@
     "haveAccount": "Déjà un compte ?",
     "forgot": "Mot de passe oublié ?",
     "google": "Continuer avec Google",
-    "or": "ou"
+    "or": "ou",
+    "accountCreated": "Compte créé !",
+    "codeSentTo": "Code envoyé à {{email}}",
+    "invalidCode": "Code invalide",
+    "codeResent": "Code renvoyé",
+    "twoFa": "Double facteur",
+    "twoFaSent": "Nous avons envoyé un code à 6 chiffres à",
+    "confirmSignIn": "Confirmer et se connecter",
+    "resendCode": "Renvoyer le code",
+    "resendCodeIn": "Renvoyer le code ({{s}}s)"
   },
   "settings": {
     "title": "Paramètres",
@@ -237,7 +250,30 @@
   "journal": {
     "title": "Journey",
     "empty": "Aucun trade pour l'instant. Touche + pour enregistrer ton premier trade.",
-    "newTrade": "Nouveau trade"
+    "newTrade": "Nouveau trade",
+    "sortLabel": "Trier",
+    "sortFilter": "Trier / Filtrer",
+    "clearDate": "Effacer la date",
+    "noTradesFound": "Aucun trade trouvé",
+    "adjustFilters": "Ajuste la date ou le tri.",
+    "noTradesOnDay": "Aucun trade ce jour-là",
+    "noTradesInJournal": "Encore aucun trade dans le journal.",
+    "addNote": "Ajouter une note",
+    "note": "Note",
+    "notePlaceholder": "Que veux-tu noter ? Touche le micro pour une note vocale.",
+    "noteAdded": "Note ajoutée",
+    "noteSaveFailed": "Impossible d'enregistrer la note",
+    "deleteNote": "Supprimer la note",
+    "sort": {
+      "newest": "Plus récents",
+      "oldest": "Plus anciens",
+      "biggestWin": "Plus gros gain",
+      "biggestLoss": "Plus grosse perte",
+      "winsOnly": "Gains uniquement",
+      "lossesOnly": "Pertes uniquement",
+      "breakevenOnly": "Breakeven uniquement",
+      "noTradeOnly": "Sans trade uniquement"
+    }
   },
   "goals": {
     "title": "Objectifs",
@@ -271,7 +307,11 @@
     "groups": "Groupes",
     "directMessages": "Messages directs",
     "newGroup": "Nouveau groupe",
-    "newMessage": "Nouveau message"
+    "newMessage": "Nouveau message",
+    "mutedAuto": "Tu es bloqué sur ce chat pendant 24 heures pour propos répétés inappropriés.",
+    "mutedOrBanned": "Tu es réduit au silence ou banni de ce chat.",
+    "cooldownWait": "Attends {{s}}s avant d'écrire à nouveau.",
+    "timeoutSet": "Timeout de {{days}} jours appliqué"
   },
   "news": {
     "title": "Actus",
@@ -317,5 +357,37 @@
     "pickToUse": "Choisir une liste à utiliser comme modèle",
     "useAsTemplate": "Utiliser comme modèle",
     "editChecklist": "Modifier la liste"
+  },
+  "newTrade": {
+    "imageReadFailed": "Impossible de lire l'image",
+    "imagePrepFailed": "Impossible de préparer l'image",
+    "imageTooLarge": "Image trop volumineuse",
+    "imageMarkFailed": "Impossible de créer les repères sur l'image",
+    "chooseImage": "Choisis une image.",
+    "uploadFailed": "Impossible d'envoyer l'image. Réessaie.",
+    "prepareFailed": "Impossible de préparer l'image. Réessaie.",
+    "aiFailed": "Analyse IA échouée. Tu peux saisir les données manuellement.",
+    "createAccountFirst": "Crée d'abord un compte.",
+    "noDataPick": "Aucune donnée détectée — choisis",
+    "noDataTitle": "Aucune donnée détectée",
+    "noTradeInfo": "Aucune information de trade détectée.",
+    "entryTitle": "Marque ton entrée",
+    "entryHint": "Fais glisser la ligne bleue jusqu'à ton point d'entrée",
+    "slTitle": "Marque ton stop loss",
+    "slHint": "Fais glisser la ligne rouge jusqu'à ton stop loss",
+    "tpTitle": "Marque ton take profit",
+    "tpHint": "Tu peux ajouter plusieurs take profits"
+  },
+  "profile": {
+    "tellUs": "Dis-nous brièvement qui tu es.",
+    "username": "Nom d'utilisateur",
+    "usernamePlaceholder": "ex. trader_max",
+    "usernameRules": "3–20 caractères, lettres, chiffres, _",
+    "birthdate": "Date de naissance",
+    "country": "Pays",
+    "selectCountry": "Choisir un pays…",
+    "saved": "Profil enregistré",
+    "saveFailed": "Échec de l'enregistrement",
+    "usernameTaken": "Ce nom d'utilisateur est déjà pris"
   }
 }

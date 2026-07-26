@@ -22,7 +22,11 @@
     "days": "Tage",
     "day": "Tag",
     "off": "Aus",
-    "on": "An"
+    "on": "An",
+    "saving": "Speichern…",
+    "confirmed": "Bestätigt",
+    "error": "Fehler",
+    "welcome": "Willkommen!"
   },
   "nav": {
     "home": "Start",
@@ -178,7 +182,16 @@
     "haveAccount": "Schon ein Konto?",
     "forgot": "Passwort vergessen?",
     "google": "Mit Google fortfahren",
-    "or": "oder"
+    "or": "oder",
+    "accountCreated": "Account erstellt!",
+    "codeSentTo": "Code an {{email}} gesendet",
+    "invalidCode": "Ungültiger Code",
+    "codeResent": "Code erneut gesendet",
+    "twoFa": "Zwei-Faktor",
+    "twoFaSent": "Wir haben einen 6-stelligen Code gesendet an",
+    "confirmSignIn": "Bestätigen & Einloggen",
+    "resendCode": "Code erneut senden",
+    "resendCodeIn": "Code erneut senden ({{s}}s)"
   },
   "settings": {
     "title": "Einstellungen",
@@ -237,7 +250,30 @@
   "journal": {
     "title": "Journey",
     "empty": "Noch keine Trades. Tippe auf +, um deinen ersten Trade einzutragen.",
-    "newTrade": "Neuer Trade"
+    "newTrade": "Neuer Trade",
+    "sortLabel": "Sortieren",
+    "sortFilter": "Sortieren / Filtern",
+    "clearDate": "Datum löschen",
+    "noTradesFound": "Keine Trades gefunden",
+    "adjustFilters": "Passe Datum oder Sortierung an.",
+    "noTradesOnDay": "Keine Trades an diesem Tag",
+    "noTradesInJournal": "Noch keine Trades im Journal.",
+    "addNote": "Notiz hinzufügen",
+    "note": "Notiz",
+    "notePlaceholder": "Was möchtest du festhalten? Tippe aufs Mikro für eine Sprachnotiz.",
+    "noteAdded": "Notiz hinzugefügt",
+    "noteSaveFailed": "Konnte Notiz nicht speichern",
+    "deleteNote": "Notiz löschen",
+    "sort": {
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "biggestWin": "Größter Win",
+      "biggestLoss": "Größter Loss",
+      "winsOnly": "Nur Wins",
+      "lossesOnly": "Nur Losses",
+      "breakevenOnly": "Nur Breakeven",
+      "noTradeOnly": "Nur No Trade"
+    }
   },
   "goals": {
     "title": "Ziele",
@@ -271,7 +307,11 @@
     "groups": "Gruppen",
     "directMessages": "Direktnachrichten",
     "newGroup": "Neue Gruppe",
-    "newMessage": "Neue Nachricht"
+    "newMessage": "Neue Nachricht",
+    "mutedAuto": "Du bist wegen wiederholter Sprachverstöße 24 Stunden in diesem Chat gesperrt.",
+    "mutedOrBanned": "Du bist in diesem Chat stummgeschaltet oder gebannt.",
+    "cooldownWait": "Bitte warte {{s}}s bevor du erneut schreibst.",
+    "timeoutSet": "Timeout für {{days}} Tage gesetzt"
   },
   "news": {
     "title": "News",
@@ -317,5 +357,37 @@
     "pickToUse": "Vorhandene als Vorlage wählen",
     "useAsTemplate": "Als Vorlage verwenden",
     "editChecklist": "Checkliste bearbeiten"
+  },
+  "newTrade": {
+    "imageReadFailed": "Bild konnte nicht gelesen werden",
+    "imagePrepFailed": "Bild konnte nicht vorbereitet werden",
+    "imageTooLarge": "Bild ist zu groß",
+    "imageMarkFailed": "Bild-Markierungen konnten nicht erstellt werden",
+    "chooseImage": "Bitte ein Bild auswählen.",
+    "uploadFailed": "Bild konnte nicht hochgeladen werden. Bitte erneut versuchen.",
+    "prepareFailed": "Bild konnte nicht vorbereitet werden. Bitte versuch es erneut.",
+    "aiFailed": "AI-Analyse fehlgeschlagen. Du kannst die Daten manuell ergänzen.",
+    "createAccountFirst": "Bitte zuerst einen Account anlegen.",
+    "noDataPick": "Keine Daten erkannt — bitte wählen",
+    "noDataTitle": "Keine Daten erkannt",
+    "noTradeInfo": "Keine Trade-Informationen erkannt.",
+    "entryTitle": "Zeichne deinen Entry ein",
+    "entryHint": "Verschiebe die blaue Linie auf den Einstiegspunkt",
+    "slTitle": "Zeichne deinen Stop Loss ein",
+    "slHint": "Verschiebe die rote Linie auf deinen Stop Loss",
+    "tpTitle": "Zeichne deinen Take Profit ein",
+    "tpHint": "Du kannst mehrere Take Profits hinzufügen"
+  },
+  "profile": {
+    "tellUs": "Erzähl uns kurz, wer du bist.",
+    "username": "Username",
+    "usernamePlaceholder": "z. B. trader_max",
+    "usernameRules": "3–20 Zeichen, nur Buchstaben, Zahlen, _",
+    "birthdate": "Geburtsdatum",
+    "country": "Land",
+    "selectCountry": "Land wählen…",
+    "saved": "Profil gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen",
+    "usernameTaken": "Username ist schon vergeben"
   }
 }

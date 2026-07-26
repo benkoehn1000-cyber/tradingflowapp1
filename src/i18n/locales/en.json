@@ -22,7 +22,11 @@
     "days": "days",
     "day": "day",
     "off": "Off",
-    "on": "On"
+    "on": "On",
+    "saving": "Saving…",
+    "confirmed": "Confirmed",
+    "error": "Error",
+    "welcome": "Welcome!"
   },
   "nav": {
     "home": "Home",
@@ -178,7 +182,16 @@
     "haveAccount": "Already have an account?",
     "forgot": "Forgot password?",
     "google": "Continue with Google",
-    "or": "or"
+    "or": "or",
+    "accountCreated": "Account created!",
+    "codeSentTo": "Code sent to {{email}}",
+    "invalidCode": "Invalid code",
+    "codeResent": "Code sent again",
+    "twoFa": "Two-factor",
+    "twoFaSent": "We sent a 6-digit code to",
+    "confirmSignIn": "Confirm & sign in",
+    "resendCode": "Resend code",
+    "resendCodeIn": "Resend code ({{s}}s)"
   },
   "settings": {
     "title": "Settings",
@@ -237,7 +250,30 @@
   "journal": {
     "title": "Journey",
     "empty": "No trades yet. Tap + to log your first trade.",
-    "newTrade": "New trade"
+    "newTrade": "New trade",
+    "sortLabel": "Sort",
+    "sortFilter": "Sort / Filter",
+    "clearDate": "Clear date",
+    "noTradesFound": "No trades found",
+    "adjustFilters": "Adjust the date or sorting.",
+    "noTradesOnDay": "No trades on this day",
+    "noTradesInJournal": "No trades in your journal yet.",
+    "addNote": "Add note",
+    "note": "Note",
+    "notePlaceholder": "What do you want to capture? Tap the mic for a voice note.",
+    "noteAdded": "Note added",
+    "noteSaveFailed": "Could not save note",
+    "deleteNote": "Delete note",
+    "sort": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "biggestWin": "Biggest win",
+      "biggestLoss": "Biggest loss",
+      "winsOnly": "Wins only",
+      "lossesOnly": "Losses only",
+      "breakevenOnly": "Breakeven only",
+      "noTradeOnly": "No trade only"
+    }
   },
   "goals": {
     "title": "Goals",
@@ -271,7 +307,11 @@
     "groups": "Groups",
     "directMessages": "Direct Messages",
     "newGroup": "New Group",
-    "newMessage": "New Message"
+    "newMessage": "New Message",
+    "mutedAuto": "You are blocked from this chat for 24 hours due to repeated language violations.",
+    "mutedOrBanned": "You are muted or banned in this chat.",
+    "cooldownWait": "Please wait {{s}}s before writing again.",
+    "timeoutSet": "Timeout set for {{days}} days"
   },
   "news": {
     "title": "News",
@@ -317,5 +357,37 @@
     "pickToUse": "Pick to use as template",
     "useAsTemplate": "Use as template",
     "editChecklist": "Edit checklist"
+  },
+  "newTrade": {
+    "imageReadFailed": "Image could not be read",
+    "imagePrepFailed": "Image could not be prepared",
+    "imageTooLarge": "Image is too large",
+    "imageMarkFailed": "Image markings could not be created",
+    "chooseImage": "Please choose an image.",
+    "uploadFailed": "Image could not be uploaded. Please try again.",
+    "prepareFailed": "Image could not be prepared. Please try again.",
+    "aiFailed": "AI analysis failed. You can fill in the data manually.",
+    "createAccountFirst": "Please create an account first.",
+    "noDataPick": "No data detected — please choose",
+    "noDataTitle": "No data detected",
+    "noTradeInfo": "No trade information detected.",
+    "entryTitle": "Mark your entry",
+    "entryHint": "Drag the blue line to your entry point",
+    "slTitle": "Mark your stop loss",
+    "slHint": "Drag the red line to your stop loss",
+    "tpTitle": "Mark your take profit",
+    "tpHint": "You can add multiple take profits"
+  },
+  "profile": {
+    "tellUs": "Tell us briefly who you are.",
+    "username": "Username",
+    "usernamePlaceholder": "e.g. trader_max",
+    "usernameRules": "3–20 characters, only letters, numbers, _",
+    "birthdate": "Date of birth",
+    "country": "Country",
+    "selectCountry": "Select country…",
+    "saved": "Profile saved",
+    "saveFailed": "Saving failed",
+    "usernameTaken": "Username is already taken"
   }
 }

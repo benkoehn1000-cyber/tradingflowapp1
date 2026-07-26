@@ -22,7 +22,11 @@
     "days": "días",
     "day": "día",
     "off": "Desactivado",
-    "on": "Activado"
+    "on": "Activado",
+    "saving": "Guardando…",
+    "confirmed": "Confirmado",
+    "error": "Error",
+    "welcome": "¡Bienvenido!"
   },
   "nav": {
     "home": "Inicio",
@@ -178,7 +182,16 @@
     "haveAccount": "¿Ya tienes cuenta?",
     "forgot": "¿Olvidaste la contraseña?",
     "google": "Continuar con Google",
-    "or": "o"
+    "or": "o",
+    "accountCreated": "¡Cuenta creada!",
+    "codeSentTo": "Código enviado a {{email}}",
+    "invalidCode": "Código no válido",
+    "codeResent": "Código reenviado",
+    "twoFa": "Doble factor",
+    "twoFaSent": "Hemos enviado un código de 6 dígitos a",
+    "confirmSignIn": "Confirmar e iniciar sesión",
+    "resendCode": "Reenviar código",
+    "resendCodeIn": "Reenviar código ({{s}}s)"
   },
   "settings": {
     "title": "Ajustes",
@@ -237,7 +250,30 @@
   "journal": {
     "title": "Journey",
     "empty": "Aún no hay trades. Pulsa + para registrar tu primer trade.",
-    "newTrade": "Nuevo trade"
+    "newTrade": "Nuevo trade",
+    "sortLabel": "Ordenar",
+    "sortFilter": "Ordenar / Filtrar",
+    "clearDate": "Borrar fecha",
+    "noTradesFound": "No se encontraron operaciones",
+    "adjustFilters": "Ajusta la fecha o el orden.",
+    "noTradesOnDay": "Sin operaciones este día",
+    "noTradesInJournal": "Aún no hay operaciones en el diario.",
+    "addNote": "Añadir nota",
+    "note": "Nota",
+    "notePlaceholder": "¿Qué quieres anotar? Toca el micro para una nota de voz.",
+    "noteAdded": "Nota añadida",
+    "noteSaveFailed": "No se pudo guardar la nota",
+    "deleteNote": "Eliminar nota",
+    "sort": {
+      "newest": "Más recientes",
+      "oldest": "Más antiguas",
+      "biggestWin": "Mayor ganancia",
+      "biggestLoss": "Mayor pérdida",
+      "winsOnly": "Solo ganancias",
+      "lossesOnly": "Solo pérdidas",
+      "breakevenOnly": "Solo breakeven",
+      "noTradeOnly": "Solo sin operación"
+    }
   },
   "goals": {
     "title": "Metas",
@@ -271,7 +307,11 @@
     "groups": "Grupos",
     "directMessages": "Mensajes directos",
     "newGroup": "Nuevo grupo",
-    "newMessage": "Nuevo mensaje"
+    "newMessage": "Nuevo mensaje",
+    "mutedAuto": "Estás bloqueado en este chat durante 24 horas por infracciones repetidas de lenguaje.",
+    "mutedOrBanned": "Estás silenciado o baneado en este chat.",
+    "cooldownWait": "Espera {{s}}s antes de volver a escribir.",
+    "timeoutSet": "Tiempo de espera de {{days}} días"
   },
   "news": {
     "title": "Noticias",
@@ -317,5 +357,37 @@
     "pickToUse": "Elige una para usar como plantilla",
     "useAsTemplate": "Usar como plantilla",
     "editChecklist": "Editar lista"
+  },
+  "newTrade": {
+    "imageReadFailed": "No se pudo leer la imagen",
+    "imagePrepFailed": "No se pudo preparar la imagen",
+    "imageTooLarge": "La imagen es demasiado grande",
+    "imageMarkFailed": "No se pudieron crear las marcas de la imagen",
+    "chooseImage": "Elige una imagen.",
+    "uploadFailed": "No se pudo subir la imagen. Inténtalo de nuevo.",
+    "prepareFailed": "No se pudo preparar la imagen. Inténtalo de nuevo.",
+    "aiFailed": "El análisis con IA falló. Puedes completar los datos manualmente.",
+    "createAccountFirst": "Primero crea una cuenta.",
+    "noDataPick": "No se detectaron datos — elige",
+    "noDataTitle": "No se detectaron datos",
+    "noTradeInfo": "No se detectó información de la operación.",
+    "entryTitle": "Marca tu entrada",
+    "entryHint": "Arrastra la línea azul hasta tu punto de entrada",
+    "slTitle": "Marca tu stop loss",
+    "slHint": "Arrastra la línea roja hasta tu stop loss",
+    "tpTitle": "Marca tu take profit",
+    "tpHint": "Puedes añadir varios take profits"
+  },
+  "profile": {
+    "tellUs": "Cuéntanos brevemente quién eres.",
+    "username": "Usuario",
+    "usernamePlaceholder": "p. ej. trader_max",
+    "usernameRules": "3–20 caracteres, solo letras, números, _",
+    "birthdate": "Fecha de nacimiento",
+    "country": "País",
+    "selectCountry": "Elige un país…",
+    "saved": "Perfil guardado",
+    "saveFailed": "Error al guardar",
+    "usernameTaken": "El usuario ya está en uso"
   }
 }
