@@ -849,8 +849,8 @@ function ChartMarker(props: ChartMarkerProps) {
       {/* Step indicator + title in one row */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-bold" style={{ color: meta.color }}>{meta.title}</h2>
-          <p className="truncate text-[11px] text-muted-foreground">{meta.hint}</p>
+          <h2 className="truncate text-sm font-bold" style={{ color: meta.color }}>{t(meta.title)}</h2>
+          <p className="truncate text-[11px] text-muted-foreground">{t(meta.hint)}</p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {stepOrder.map((s, i) => (
