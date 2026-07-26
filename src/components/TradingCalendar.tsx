@@ -54,7 +54,8 @@ function ultraCompact(n: number) {
 }
 
 export function TradingCalendar() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const loc = i18n.language || undefined;
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -178,7 +179,10 @@ export function TradingCalendar() {
   }, [byDay, cursor]);
 
   const todayKey = ymd(new Date());
-  const monthLabel = cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const monthLabel = cursor.toLocaleDateString(loc, { month: "long", year: "numeric" });
+  const weekdayLabels = Array.from({ length: 7 }, (_, i) =>
+    new Date(Date.UTC(2024, 0, 7 + i)).toLocaleDateString(loc, { weekday: "short", timeZone: "UTC" }),
+  );
 
   const goToThisMonth = () => {
     const n = new Date();
@@ -191,7 +195,7 @@ export function TradingCalendar() {
   );
   const selectedPnl = selectedReal.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
   const selectedLabel = selectedDay
-    ? new Date(selectedDay + "T00:00:00").toLocaleDateString(undefined, {
+    ? new Date(selectedDay + "T00:00:00").toLocaleDateString(loc, {
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -229,13 +233,13 @@ export function TradingCalendar() {
           onClick={goToThisMonth}
           className="rounded-full border border-white/10 bg-secondary/40 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition active:scale-95 hover:text-foreground"
         >
-          Heute
+          {t("calendar.today")}
         </button>
       </div>
 
       <div className="mb-4 flex items-center justify-between rounded-2xl border border-white/10 bg-card/60 px-4 py-3">
         <div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Monthly stats</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{t("calendar.monthlyStats")}</p>
           <p
             className={`text-lg font-bold tabular-nums ${
               monthStats.pnl > 0
@@ -249,8 +253,8 @@ export function TradingCalendar() {
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Trading Days</p>
-          <p className="text-base font-bold tabular-nums">{monthStats.totalDays} Tage</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{t("calendar.tradingDays")}</p>
+          <p className="text-base font-bold tabular-nums">{monthStats.totalDays} {t("calendar.days")}</p>
           <p className="text-[10px] font-semibold tabular-nums">
             <span className="text-muted-foreground">{monthStats.count}T</span>
             {" · "}
@@ -264,7 +268,7 @@ export function TradingCalendar() {
       </div>
 
       <div className="mb-1 grid grid-cols-[repeat(7,minmax(0,1fr))_36px] gap-1 px-0.5">
-        {["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"].map((d) => (
+        {weekdayLabels.map((d) => (
           <div
             key={d}
             className="text-center text-[9px] font-semibold uppercase tracking-wider text-muted-foreground"
@@ -273,7 +277,7 @@ export function TradingCalendar() {
           </div>
         ))}
         <div className="text-center text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Wk
+          {t("calendar.week")}
         </div>
       </div>
 
@@ -399,16 +403,16 @@ export function TradingCalendar() {
 
       <div className="mt-5 flex items-center justify-center gap-3 text-[10px] text-muted-foreground flex-wrap">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm bg-success/60" /> Gewinn
+          <span className="h-2 w-2 rounded-sm bg-success/60" /> {t("calendar.win")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm bg-destructive/60" /> Verlust
+          <span className="h-2 w-2 rounded-sm bg-destructive/60" /> {t("calendar.loss")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm bg-orange-500/60" /> Breakeven
+          <span className="h-2 w-2 rounded-sm bg-orange-500/60" /> {t("calendar.breakeven")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm border border-white/20 bg-card/60" /> Kein Trade
+          <span className="h-2 w-2 rounded-sm border border-white/20 bg-card/60" /> {t("calendar.noTrade")}
         </span>
       </div>
 
