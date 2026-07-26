@@ -398,5 +398,16 @@
     "saved": "Perfil guardado",
     "saveFailed": "Error al guardar",
     "usernameTaken": "El usuario ya está en uso"
+  },
+  "calendar": {
+    "today": "Hoy",
+    "monthlyStats": "Estadísticas del mes",
+    "tradingDays": "Días de trading",
+    "days": "días",
+    "win": "Ganancia",
+    "loss": "Pérdida",
+    "breakeven": "Breakeven",
+    "noTrade": "Sin trade",
+    "week": "SEM"
   }
 }

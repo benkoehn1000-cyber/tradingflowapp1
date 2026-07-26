@@ -398,5 +398,16 @@
     "saved": "Profile saved",
     "saveFailed": "Saving failed",
     "usernameTaken": "Username is already taken"
+  },
+  "calendar": {
+    "today": "Today",
+    "monthlyStats": "Monthly stats",
+    "tradingDays": "Trading Days",
+    "days": "days",
+    "win": "Win",
+    "loss": "Loss",
+    "breakeven": "Breakeven",
+    "noTrade": "No trade",
+    "week": "WK"
   }
 }
