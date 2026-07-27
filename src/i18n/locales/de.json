@@ -245,7 +245,14 @@
   "dashboard": {
     "hello": "Hallo",
     "welcome": "Willkommen zurück",
-    "overview": "Übersicht"
+    "overview": "Übersicht",
+    "resetTitle": "Account zurücksetzen?",
+    "resetDesc": "Balance und Statistiken für \"{{name}}\" werden auf null gesetzt.",
+    "resetDeleteTrades": "Auch die Trades im Journal löschen",
+    "resetDeleteTradesHint": "Ohne Haken bleiben deine Trades im Journal — nur das Dashboard startet neu.",
+    "resetDoneDeleted": "Account zurückgesetzt — Journal-Trades gelöscht.",
+    "resetDoneKept": "Account zurückgesetzt — deine Trades bleiben erhalten.",
+    "reset": "Zurücksetzen"
   },
   "journal": {
     "title": "Journey",
