@@ -94,6 +94,7 @@ const CURRENCY_SYMBOL = (c: string) =>
 function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   const [range, setRange] = useState<Range>("1M");
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDeleteTrades, setResetDeleteTrades] = useState(false);
