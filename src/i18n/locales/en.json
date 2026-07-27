@@ -245,7 +245,14 @@
   "dashboard": {
     "hello": "Hello",
     "welcome": "Welcome back",
-    "overview": "Overview"
+    "overview": "Overview",
+    "resetTitle": "Reset account?",
+    "resetDesc": "Balance and stats for \"{{name}}\" reset to zero.",
+    "resetDeleteTrades": "Also delete trades in the journal",
+    "resetDeleteTradesHint": "If unchecked, your trades stay in the journal and only the dashboard starts fresh.",
+    "resetDoneDeleted": "Account reset — journal trades deleted.",
+    "resetDoneKept": "Account reset — your trades are kept.",
+    "reset": "Reset"
   },
   "journal": {
     "title": "Journey",

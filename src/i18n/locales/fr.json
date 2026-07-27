@@ -245,7 +245,14 @@
   "dashboard": {
     "hello": "Salut",
     "welcome": "Bon retour",
-    "overview": "Vue d'ensemble"
+    "overview": "Vue d'ensemble",
+    "resetTitle": "Réinitialiser le compte ?",
+    "resetDesc": "Le solde et les statistiques de \"{{name}}\" sont remis à zéro.",
+    "resetDeleteTrades": "Supprimer aussi les trades du journal",
+    "resetDeleteTradesHint": "Sans cette option, vos trades restent dans le journal et seul le tableau de bord repart à zéro.",
+    "resetDoneDeleted": "Compte réinitialisé — trades du journal supprimés.",
+    "resetDoneKept": "Compte réinitialisé — vos trades sont conservés.",
+    "reset": "Réinitialiser"
   },
   "journal": {
     "title": "Journey",

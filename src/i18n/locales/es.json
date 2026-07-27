@@ -245,7 +245,14 @@
   "dashboard": {
     "hello": "Hola",
     "welcome": "Bienvenido de nuevo",
-    "overview": "Resumen"
+    "overview": "Resumen",
+    "resetTitle": "¿Restablecer cuenta?",
+    "resetDesc": "El balance y las estadísticas de \"{{name}}\" se ponen a cero.",
+    "resetDeleteTrades": "Eliminar también las operaciones del diario",
+    "resetDeleteTradesHint": "Si no lo marcas, tus operaciones seguirán en el diario y solo el panel empezará de cero.",
+    "resetDoneDeleted": "Cuenta restablecida: operaciones del diario eliminadas.",
+    "resetDoneKept": "Cuenta restablecida: tus operaciones se mantienen.",
+    "reset": "Restablecer"
   },
   "journal": {
     "title": "Journey",

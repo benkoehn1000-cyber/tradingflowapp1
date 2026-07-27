@@ -245,7 +245,14 @@
   "dashboard": {
     "hello": "Ciao",
     "welcome": "Bentornato",
-    "overview": "Panoramica"
+    "overview": "Panoramica",
+    "resetTitle": "Reimpostare l'account?",
+    "resetDesc": "Saldo e statistiche di \"{{name}}\" verranno azzerati.",
+    "resetDeleteTrades": "Elimina anche le operazioni nel diario",
+    "resetDeleteTradesHint": "Se non selezionato, le operazioni restano nel diario e solo la dashboard riparte da zero.",
+    "resetDoneDeleted": "Account reimpostato — operazioni del diario eliminate.",
+    "resetDoneKept": "Account reimpostato — le tue operazioni restano.",
+    "reset": "Reimposta"
   },
   "journal": {
     "title": "Journey",
