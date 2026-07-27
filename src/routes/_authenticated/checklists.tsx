@@ -220,38 +220,28 @@ function ChecklistsPage() {
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden px-5 pt-14 pb-28 md:pl-64">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
-          <h1 className="mt-0.5 text-3xl font-bold tracking-tight">{t("checklists.title")}</h1>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              onClick={() => haptic("selection")}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95"
-              aria-label={t("common.filter", { defaultValue: "Filter" })}
-            >
-              <Filter className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="rounded-2xl border-border/40 bg-card/95 backdrop-blur-xl">
-            {filterOptions.map((opt) => (
-              <DropdownMenuItem
-                key={opt.key}
-                onClick={() => { haptic("selection"); setFilterFreq(opt.key); }}
-                className={`rounded-xl ${filterFreq === opt.key ? "bg-primary/15 text-primary" : ""}`}
-              >
-                <span className="flex flex-1 items-center justify-between gap-4">
-                  {opt.label}
-                  {filterFreq === opt.key && <Check className="h-4 w-4" />}
-                </span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <div className="mb-3">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">Performance</p>
+        <h1 className="mt-0.5 text-3xl font-bold tracking-tight">{t("checklists.title")}</h1>
       </div>
+
+      <div className="mb-4 -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {filterOptions.map((opt) => (
+          <button
+            key={opt.key}
+            type="button"
+            onClick={() => { haptic("selection"); setFilterFreq(opt.key); }}
+            className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
+              filterFreq === opt.key
+                ? "border-primary/40 bg-primary/15 text-primary"
+                : "border-border/50 bg-card/50 text-muted-foreground"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <DailyTab filterFreq={filterFreq} onEditList={loadForEdit} />
