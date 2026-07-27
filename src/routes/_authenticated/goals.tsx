@@ -1032,7 +1032,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           const intensity = stage / 9;
           const scale = 0.6 + intensity * 0.4;
           return (
-            <div className="relative mr-2 ml-4 h-20 w-20 shrink-0">
+            <div className="relative mr-0 ml-6 h-20 w-20 shrink-0 translate-x-3">
               {lit && (
                 <div
                   className="pointer-events-none absolute rounded-full flame-halo"
