@@ -196,9 +196,24 @@ function DashboardPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("Account reset — your trades are kept.");
+    if (resetDeleteTrades) {
+      const { error: delError } = await supabase
+        .from("trades")
+        .delete()
+        .eq("account_id", activeAccount.id);
+      if (delError) {
+        toast.error(delError.message);
+        return;
+      }
+      toast.success(t("dashboard.resetDoneDeleted", "Account reset — journal trades deleted."));
+    } else {
+      toast.success(t("dashboard.resetDoneKept", "Account reset — your trades are kept."));
+    }
+    setResetDeleteTrades(false);
     queryClient.invalidateQueries({ queryKey: ["accounts"] });
+    queryClient.invalidateQueries({ queryKey: ["trades"] });
   };
+
 
   const handleChangeStartingBalance = async () => {
     if (!activeAccount) return;
