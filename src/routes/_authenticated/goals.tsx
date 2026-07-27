@@ -1030,19 +1030,25 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           // Stage 0 = day 1, then one stage every 2 days, capped at stage 9.
           const stage = lit ? Math.min(9, Math.floor((activeStreak - 1) / 2)) : 0;
           const intensity = stage / 9;
-          const scale = 0.42 + intensity * 0.58;
+          const scale = 0.6 + intensity * 0.4;
           return (
-            <div className="relative mr-1 ml-4 h-20 w-20 shrink-0 translate-x-2">
+            <div className="relative mr-2 ml-4 h-20 w-20 shrink-0">
               {lit && (
                 <div
-                  className="pointer-events-none absolute inset-0 rounded-full flame-halo"
+                  className="pointer-events-none absolute rounded-full flame-halo"
                   aria-hidden
                   style={{
-                    background: `radial-gradient(circle at 50% 68%, rgba(94,234,212,${0.45 + intensity * 0.35}) 0%, rgba(20,184,166,${0.25 + intensity * 0.3}) 42%, rgba(13,148,136,0) 72%)`,
-                    filter: `blur(${10 + intensity * 12}px)`,
+                    left: "50%",
+                    top: "50%",
+                    width: `${58 * scale}%`,
+                    height: `${58 * scale}%`,
+                    transform: "translate(-50%, -42%)",
+                    background: `radial-gradient(circle, rgba(94,234,212,${0.4 + intensity * 0.3}) 0%, rgba(20,184,166,${0.22 + intensity * 0.25}) 45%, rgba(13,148,136,0) 75%)`,
+                    filter: `blur(${8 + intensity * 8}px)`,
                   }}
                 />
               )}
+
 
               <svg
                 viewBox="0 0 48 64"
