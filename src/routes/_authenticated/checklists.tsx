@@ -203,6 +203,7 @@ function ChecklistsPage() {
       resetForm();
       setAddOpen(false);
       qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+      qc.invalidateQueries({ queryKey: ["daily_tasks_all"] });
     } catch (e: any) {
       toast.error(e?.message ?? "Error");
     } finally {
@@ -271,8 +272,8 @@ function ChecklistsPage() {
                   >
                     <History className="h-3.5 w-3.5" />
                     {t("goals.history", { defaultValue: "History" })}
-                    {lists.length > 0 && (
-                      <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px]">{lists.length}</span>
+                    {templates.length > 0 && (
+                      <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px]">{templates.length}</span>
                     )}
                   </button>
                 </DropdownMenuTrigger>
@@ -281,12 +282,12 @@ function ChecklistsPage() {
                     {t("checklists.pickToUse", { defaultValue: "Pick to use as template" })}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  {lists.length === 0 ? (
+                  {templates.length === 0 ? (
                     <div className="px-3 py-4 text-sm text-muted-foreground">
                       {t("checklists.empty", { defaultValue: "No checklists yet" })}
                     </div>
                   ) : (
-                    lists.map((l) => (
+                    templates.map((l) => (
                       <DropdownMenuItem
                         key={l.listId}
                         onSelect={() => loadAsTemplate(l.listId)}
