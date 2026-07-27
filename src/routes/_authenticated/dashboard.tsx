@@ -820,25 +820,52 @@ function DashboardPage() {
       </section>
 
 
-      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+      <AlertDialog
+        open={confirmReset}
+        onOpenChange={(o) => {
+          setConfirmReset(o);
+          if (!o) setResetDeleteTrades(false);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reset account?</AlertDialogTitle>
+            <AlertDialogTitle>{t("dashboard.resetTitle", "Reset account?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Balance and stats for "{activeAccount?.name}" reset to zero. Your trades stay in your journal — only the dashboard starts fresh.
+              {t("dashboard.resetDesc", 'Balance and stats for "{{name}}" reset to zero.', {
+                name: activeAccount?.name ?? "",
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <label className="mt-2 flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-3 text-left">
+            <Checkbox
+              checked={resetDeleteTrades}
+              onCheckedChange={(v) => setResetDeleteTrades(v === true)}
+              className="mt-0.5"
+            />
+            <span className="text-sm">
+              <span className="block font-medium">
+                {t("dashboard.resetDeleteTrades", "Also delete trades in the journal")}
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                {t(
+                  "dashboard.resetDeleteTradesHint",
+                  "If unchecked, your trades stay in the journal and only the dashboard starts fresh.",
+                )}
+              </span>
+            </span>
+          </label>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel", "Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleReset}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Reset
+              {t("dashboard.reset", "Reset")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
 
       <AlertDialog open={changeBalanceOpen} onOpenChange={setChangeBalanceOpen}>
         <AlertDialogContent>
