@@ -957,6 +957,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
       .update({ archived_at: new Date().toISOString() })
       .eq("id", id);
     qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+    qc.invalidateQueries({ queryKey: ["daily_tasks_all"] });
   };
 
   const deleteList = async (listId: string) => {
@@ -966,6 +967,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
       .update({ archived_at: new Date().toISOString() })
       .eq("list_id", listId);
     qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+    qc.invalidateQueries({ queryKey: ["daily_tasks_all"] });
   };
 
   const completeItems = async (items: DailyTask[]) => {

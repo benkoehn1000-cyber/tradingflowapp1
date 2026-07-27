@@ -76,10 +76,21 @@ function ChecklistsPage() {
     },
   });
 
-  // Group tasks into lists (include legacy items without list_id as solo lists)
-  const lists = useMemo(() => {
+  // All tasks incl. archived/deleted — used as template history
+  const { data: allTasks = [] } = useQuery({
+    queryKey: ["daily_tasks_all"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("daily_tasks")
+        .select("*")
+        .order("created_at", { ascending: false });
+      return (data ?? []) as (TaskRow & { archived_at: string | null })[];
+    },
+  });
+
+  const groupLists = (rows: TaskRow[]) => {
     const map = new Map<string, { listId: string; title: string; freq: ResetFrequency; items: TaskRow[] }>();
-    for (const row of tasks) {
+    for (const row of rows) {
       const key = row.list_id ?? `__solo_${row.id}`;
       const existing = map.get(key);
       if (existing) {
@@ -94,8 +105,11 @@ function ChecklistsPage() {
       }
     }
     return Array.from(map.values());
-  }, [tasks]);
+  };
 
+  const lists = useMemo(() => groupLists(tasks), [tasks]);
+  // History = every checklist ever created (incl. deleted ones), newest first
+  const templates = useMemo(() => groupLists(allTasks as TaskRow[]), [allTasks]);
 
   const loadForEdit = (listId: string) => {
     const list = lists.find((l) => l.listId === listId);
@@ -109,7 +123,7 @@ function ChecklistsPage() {
   };
 
   const loadAsTemplate = (listId: string) => {
-    const list = lists.find((l) => l.listId === listId);
+    const list = templates.find((l) => l.listId === listId);
     if (!list) return;
     haptic("selection");
     setEditingListId(null);
@@ -118,6 +132,7 @@ function ChecklistsPage() {
     setNewItems(list.items.map((i) => ({ title: i.title })));
     setAddOpen(true);
   };
+
 
   const saveChecklist = async () => {
     setSaving(true);
@@ -188,6 +203,7 @@ function ChecklistsPage() {
       resetForm();
       setAddOpen(false);
       qc.invalidateQueries({ queryKey: ["daily_tasks"] });
+      qc.invalidateQueries({ queryKey: ["daily_tasks_all"] });
     } catch (e: any) {
       toast.error(e?.message ?? "Error");
     } finally {
@@ -256,8 +272,8 @@ function ChecklistsPage() {
                   >
                     <History className="h-3.5 w-3.5" />
                     {t("goals.history", { defaultValue: "History" })}
-                    {lists.length > 0 && (
-                      <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px]">{lists.length}</span>
+                    {templates.length > 0 && (
+                      <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px]">{templates.length}</span>
                     )}
                   </button>
                 </DropdownMenuTrigger>
@@ -266,12 +282,12 @@ function ChecklistsPage() {
                     {t("checklists.pickToUse", { defaultValue: "Pick to use as template" })}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  {lists.length === 0 ? (
+                  {templates.length === 0 ? (
                     <div className="px-3 py-4 text-sm text-muted-foreground">
                       {t("checklists.empty", { defaultValue: "No checklists yet" })}
                     </div>
                   ) : (
-                    lists.map((l) => (
+                    templates.map((l) => (
                       <DropdownMenuItem
                         key={l.listId}
                         onSelect={() => loadAsTemplate(l.listId)}
