@@ -1026,22 +1026,24 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
         </div>
 
         {(() => {
-          const intensity = Math.min(1, activeStreak / 30);
           const lit = activeStreak > 0;
+          // Stage 0 = day 1, then one stage every 2 days, capped at stage 9.
+          const stage = lit ? Math.min(9, Math.floor((activeStreak - 1) / 2)) : 0;
+          const intensity = stage / 9;
+          const scale = 0.42 + intensity * 0.58;
           return (
-            <div className="relative ml-3 h-20 w-20 shrink-0">
+            <div className="relative mr-1 ml-4 h-20 w-20 shrink-0 translate-x-2">
               {lit && (
                 <div
                   className="pointer-events-none absolute inset-0 rounded-full flame-halo"
                   aria-hidden
                   style={{
-                    background: `radial-gradient(circle at 50% 65%, rgba(255,180,70,${0.55 + intensity * 0.35}) 0%, rgba(249,115,22,${0.3 + intensity * 0.35}) 40%, rgba(239,68,68,0) 72%)`,
-                    filter: `blur(${12 + intensity * 12}px)`,
+                    background: `radial-gradient(circle at 50% 68%, rgba(94,234,212,${0.45 + intensity * 0.35}) 0%, rgba(20,184,166,${0.25 + intensity * 0.3}) 42%, rgba(13,148,136,0) 72%)`,
+                    filter: `blur(${10 + intensity * 12}px)`,
                   }}
                 />
               )}
 
-              {/* flame body — clean Duolingo-style silhouette */}
               <svg
                 viewBox="0 0 48 64"
                 className={`relative h-full w-full ${lit ? "flame-anim" : ""}`}
@@ -1049,40 +1051,81 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
                 style={
                   lit
                     ? {
-                        filter: `drop-shadow(0 2px 10px rgba(249,115,22,${0.55 + intensity * 0.3})) drop-shadow(0 6px 20px rgba(239,68,68,${0.35 + intensity * 0.3}))`,
+                        filter: `drop-shadow(0 2px 10px rgba(20,184,166,${0.45 + intensity * 0.3})) drop-shadow(0 6px 20px rgba(13,148,136,${0.3 + intensity * 0.3}))`,
                       }
                     : undefined
                 }
               >
                 <defs>
                   <linearGradient id="flameOuter" x1="50%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#fbbf24" />
-                    <stop offset="45%" stopColor="#f97316" />
-                    <stop offset="100%" stopColor="#dc2626" />
+                    <stop offset="0%" stopColor="#0f9d76" />
+                    <stop offset="55%" stopColor="#0e9f7e" />
+                    <stop offset="100%" stopColor="#0b7d63" />
+                  </linearGradient>
+                  <linearGradient id="flameMid" x1="50%" y1="10%" x2="50%" y2="100%">
+                    <stop offset="0%" stopColor="#2dd4bf" />
+                    <stop offset="100%" stopColor="#14b8a6" />
                   </linearGradient>
                   <linearGradient id="flameInner" x1="50%" y1="20%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#fef3c7" />
-                    <stop offset="60%" stopColor="#fde047" />
-                    <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#a7f3ea" />
+                    <stop offset="100%" stopColor="#e6fffb" />
                   </linearGradient>
                 </defs>
-                {/* outer teardrop flame */}
-                <path
-                  d="M24 3 C 30 14, 42 22, 42 38 C 42 52, 34 61, 24 61 C 14 61, 6 52, 6 38 C 6 26, 14 22, 18 12 C 20 18, 22 14, 24 3 Z"
-                  fill={lit ? "url(#flameOuter)" : "hsl(var(--muted) / 0.35)"}
-                />
-                {/* inner bright core */}
-                {lit && (
+
+                <g transform={`translate(24 62) scale(${scale}) translate(-24 -62)`}>
+                  {/* side tongues appear as the streak grows */}
+                  {lit && stage >= 3 && (
+                    <path
+                      d="M13 40 C 8 46, 7 52, 10 58 C 6 52, 4 44, 9 36 C 9 39, 11 40, 13 40 Z"
+                      fill="url(#flameOuter)"
+                    />
+                  )}
+                  {lit && stage >= 3 && (
+                    <path
+                      d="M35 40 C 40 46, 41 52, 38 58 C 42 52, 44 44, 39 36 C 39 39, 37 40, 35 40 Z"
+                      fill="url(#flameOuter)"
+                    />
+                  )}
+                  {lit && stage >= 6 && (
+                    <path
+                      d="M9 30 C 4 36, 3 44, 6 50 C 2 42, 1 32, 7 25 C 7 28, 8 30, 9 30 Z"
+                      fill="url(#flameOuter)"
+                      opacity={0.9}
+                    />
+                  )}
+                  {lit && stage >= 6 && (
+                    <path
+                      d="M39 30 C 44 36, 45 44, 42 50 C 46 42, 47 32, 41 25 C 41 28, 40 30, 39 30 Z"
+                      fill="url(#flameOuter)"
+                      opacity={0.9}
+                    />
+                  )}
+
+                  {/* outer flame body */}
                   <path
-                    d="M24 22 C 28 30, 34 34, 34 44 C 34 52, 29 58, 24 58 C 19 58, 14 52, 14 44 C 14 38, 19 34, 21 28 C 22 32, 23 30, 24 22 Z"
-                    fill="url(#flameInner)"
-                    opacity={0.9}
+                    d="M24 3 C 30 14, 42 22, 42 38 C 42 52, 34 61, 24 61 C 14 61, 6 52, 6 38 C 6 26, 14 22, 18 12 C 20 18, 22 14, 24 3 Z"
+                    fill={lit ? "url(#flameOuter)" : "hsl(var(--muted) / 0.35)"}
                   />
-                )}
+                  {/* mid flame */}
+                  {lit && (
+                    <path
+                      d="M24 14 C 28 24, 36 30, 36 42 C 36 53, 30 59, 24 59 C 18 59, 12 53, 12 42 C 12 33, 18 29, 21 21 C 22 26, 23 22, 24 14 Z"
+                      fill="url(#flameMid)"
+                    />
+                  )}
+                  {/* bright core */}
+                  {lit && (
+                    <path
+                      d="M24 28 C 27 35, 32 38, 32 46 C 32 53, 28 58, 24 58 C 20 58, 16 53, 16 46 C 16 41, 20 38, 22 33 C 23 36, 23 34, 24 28 Z"
+                      fill="url(#flameInner)"
+                    />
+                  )}
+                </g>
               </svg>
             </div>
           );
         })()}
+
       </div>
 
 
