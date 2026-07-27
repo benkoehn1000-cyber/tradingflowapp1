@@ -182,7 +182,7 @@ function GoalsPage() {
       </div>
 
       <div className="mb-5 grid grid-cols-3 gap-2">
-        <div className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl border border-success/30 bg-gradient-to-br from-success/20 via-success/10 to-success/5 p-2.5 backdrop-blur-xl">
+        <div className="relative isolate flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-success/30 bg-gradient-to-br from-success/20 via-success/10 to-success/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-success/30 blur-2xl" />
           <div className="flex items-start justify-between">
             <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-success/90">{t("goals.completed", { defaultValue: "Done" })}</p>
@@ -192,7 +192,7 @@ function GoalsPage() {
           </div>
           <p className="text-2xl font-bold tabular-nums leading-none text-success">{completedCount}</p>
         </div>
-        <div className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl border border-destructive/30 bg-gradient-to-br from-destructive/20 via-destructive/10 to-destructive/5 p-2.5 backdrop-blur-xl">
+        <div className="relative isolate flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-destructive/30 bg-gradient-to-br from-destructive/20 via-destructive/10 to-destructive/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-destructive/30 blur-2xl" />
           <div className="flex items-start justify-between">
             <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-destructive/90">{t("goals.failed", { defaultValue: "Failed" })}</p>
@@ -202,7 +202,7 @@ function GoalsPage() {
           </div>
           <p className="text-2xl font-bold tabular-nums leading-none text-destructive">{failedCount}</p>
         </div>
-        <div className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl border border-warning/30 bg-gradient-to-br from-warning/20 via-warning/10 to-warning/5 p-2.5 backdrop-blur-xl">
+        <div className="relative isolate flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-warning/30 bg-gradient-to-br from-warning/20 via-warning/10 to-warning/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-warning/30 blur-2xl" />
           <div className="flex items-start justify-between">
             <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-warning/90">{t("goals.inProgress", { defaultValue: "Active" })}</p>
@@ -404,7 +404,7 @@ function GoalCard({
       : "bg-gradient-to-r from-primary via-primary to-success";
 
   return (
-    <div className={`group relative overflow-hidden rounded-3xl border transition-all duration-700 ${stateBg}`}>
+    <div className={`group relative isolate overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] border transition-all duration-700 ${stateBg}`}>
       <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl transition-opacity duration-500 ${glow}`} />
 
       {completing && (
@@ -1007,7 +1007,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
   return (
     <div className="space-y-4">
       {/* Streak header — per checklist */}
-      <div className="relative flex items-center justify-between overflow-hidden rounded-3xl border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
+      <div className="relative isolate flex items-center justify-between overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
         {/* soft background wash */}
         <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-teal-500/25 blur-3xl" />
         <div className="pointer-events-none absolute -left-8 -bottom-10 h-32 w-32 rounded-full bg-emerald-500/15 blur-3xl" />
