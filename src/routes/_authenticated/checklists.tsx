@@ -105,8 +105,11 @@ function ChecklistsPage() {
       }
     }
     return Array.from(map.values());
-  }, [tasks]);
+  };
 
+  const lists = useMemo(() => groupLists(tasks), [tasks]);
+  // History = every checklist ever created (incl. deleted ones), newest first
+  const templates = useMemo(() => groupLists(allTasks as TaskRow[]), [allTasks]);
 
   const loadForEdit = (listId: string) => {
     const list = lists.find((l) => l.listId === listId);
@@ -120,7 +123,7 @@ function ChecklistsPage() {
   };
 
   const loadAsTemplate = (listId: string) => {
-    const list = lists.find((l) => l.listId === listId);
+    const list = templates.find((l) => l.listId === listId);
     if (!list) return;
     haptic("selection");
     setEditingListId(null);
@@ -129,6 +132,7 @@ function ChecklistsPage() {
     setNewItems(list.items.map((i) => ({ title: i.title })));
     setAddOpen(true);
   };
+
 
   const saveChecklist = async () => {
     setSaving(true);
