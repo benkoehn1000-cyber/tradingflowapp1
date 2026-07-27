@@ -96,6 +96,7 @@ function DashboardPage() {
   const queryClient = useQueryClient();
   const [range, setRange] = useState<Range>("1M");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [resetDeleteTrades, setResetDeleteTrades] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [unlockLoading, setUnlockLoading] = useState(false);
