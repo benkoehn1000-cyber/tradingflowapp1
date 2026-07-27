@@ -1007,13 +1007,13 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
   return (
     <div className="space-y-4">
       {/* Streak header — per checklist */}
-      <div className="relative flex items-center justify-between overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-br from-orange-600/30 via-amber-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(249,115,22,0.45)]">
-        {/* soft warm background wash */}
-        <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-orange-500/25 blur-3xl" />
-        <div className="pointer-events-none absolute -left-8 -bottom-10 h-32 w-32 rounded-full bg-red-500/15 blur-3xl" />
+      <div className="relative flex items-center justify-between overflow-hidden rounded-3xl border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
+        {/* soft background wash */}
+        <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-teal-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute -left-8 -bottom-10 h-32 w-32 rounded-full bg-emerald-500/15 blur-3xl" />
 
         <div className="relative min-w-0 flex-1">
-          <p className="truncate text-[10px] uppercase tracking-widest text-orange-300/80">
+          <p className="truncate text-[10px] uppercase tracking-widest text-teal-200/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
           <p className="mt-1 text-4xl font-black tabular-nums text-white">
