@@ -76,10 +76,21 @@ function ChecklistsPage() {
     },
   });
 
-  // Group tasks into lists (include legacy items without list_id as solo lists)
-  const lists = useMemo(() => {
+  // All tasks incl. archived/deleted — used as template history
+  const { data: allTasks = [] } = useQuery({
+    queryKey: ["daily_tasks_all"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("daily_tasks")
+        .select("*")
+        .order("created_at", { ascending: false });
+      return (data ?? []) as (TaskRow & { archived_at: string | null })[];
+    },
+  });
+
+  const groupLists = (rows: TaskRow[]) => {
     const map = new Map<string, { listId: string; title: string; freq: ResetFrequency; items: TaskRow[] }>();
-    for (const row of tasks) {
+    for (const row of rows) {
       const key = row.list_id ?? `__solo_${row.id}`;
       const existing = map.get(key);
       if (existing) {
