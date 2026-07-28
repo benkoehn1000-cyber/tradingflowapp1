@@ -12,6 +12,8 @@ type FloatingActionMenuProps = {
     label: string;
     onClick: () => void;
     Icon?: React.ReactNode;
+    className?: string;
+    iconClassName?: string;
   }[];
   className?: string;
 };
@@ -62,10 +64,18 @@ const FloatingActionMenu = ({
                     option.onClick();
                     setIsOpen(false);
                   }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent/60 active:bg-accent/80"
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent/60 active:bg-accent/80",
+                    option.className,
+                  )}
                 >
                   {option.Icon && (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
+                    <span
+                      className={cn(
+                        "flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground",
+                        option.iconClassName,
+                      )}
+                    >
                       {option.Icon}
                     </span>
                   )}
