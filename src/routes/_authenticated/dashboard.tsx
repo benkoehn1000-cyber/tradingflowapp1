@@ -489,7 +489,15 @@ function DashboardPage() {
               {username}
             </h1>
             {isPro && (
-              <Crown className="h-5 w-5 fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_oklch(0.85_0.18_85/0.6)]" />
+              <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-amber-400/15">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 fill-amber-400 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.55)]"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2l2.5 5 5.5-2-2 9H6l-2-9 5.5 2L12 2zm-7 12h14v3H5v-3z" />
+                </svg>
+              </span>
             )}
           </div>
         </div>
