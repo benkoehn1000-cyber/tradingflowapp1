@@ -610,12 +610,14 @@ function DashboardPage() {
             </div>
             <div
               className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold ${
-                todayPnl >= 0
-                  ? "border-success/20 bg-success/10 text-success"
-                  : "border-destructive/20 bg-destructive/10 text-destructive"
+                todayPnl === 0
+                  ? "border-white/10 bg-white/5 text-muted-foreground"
+                  : todayPnl > 0
+                    ? "border-success/20 bg-success/10 text-success"
+                    : "border-destructive/20 bg-destructive/10 text-destructive"
               }`}
             >
-              {todayPnl >= 0 ? "+" : "−"}{currencySymbol}{Math.abs(todayPnl).toFixed(0)} TODAY
+              {todayPnl === 0 ? "" : todayPnl > 0 ? "+" : "−"}{currencySymbol}{Math.abs(todayPnl).toFixed(0)} TODAY
             </div>
           </div>
 
