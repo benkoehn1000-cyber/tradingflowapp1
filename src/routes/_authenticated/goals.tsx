@@ -1038,16 +1038,16 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
                   className="pointer-events-none absolute rounded-full flame-halo"
                   aria-hidden
                   style={{
-                    left: "50%",
-                    top: "50%",
+                    left: `${(100 - 58 * scale) / 2}%`,
+                    top: `${(100 - 58 * scale) / 2 - 6}%`,
                     width: `${58 * scale}%`,
                     height: `${58 * scale}%`,
-                    transform: "translate(-50%, -42%)",
                     background: `radial-gradient(circle, rgba(94,234,212,${0.4 + intensity * 0.3}) 0%, rgba(20,184,166,${0.22 + intensity * 0.25}) 45%, rgba(13,148,136,0) 75%)`,
                     filter: `blur(${8 + intensity * 8}px)`,
                   }}
                 />
               )}
+
 
 
               <svg
