@@ -69,6 +69,8 @@ export function ProfileButton() {
           label: t("settings.signOut"),
           Icon: <LogOut className="h-4 w-4" />,
           onClick: handleLogout,
+          className: "text-destructive hover:bg-destructive/10",
+          iconClassName: "bg-destructive/10 text-destructive",
         },
       ]}
     />
