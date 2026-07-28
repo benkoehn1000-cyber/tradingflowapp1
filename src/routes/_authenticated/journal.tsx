@@ -233,6 +233,13 @@ function JournalPage() {
                     setExpanded(false);
                   }}
                   className="pointer-events-auto"
+                  classNames={{
+                    today: "rounded-xl bg-primary/15 text-primary font-semibold",
+                    day: "group/day relative aspect-square h-full w-full select-none p-0 text-center",
+                  }}
+                  modifiersClassNames={{
+                    selected: "!bg-primary !text-primary-foreground rounded-xl",
+                  }}
                 />
               </PopoverContent>
             </Popover>
