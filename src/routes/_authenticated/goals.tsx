@@ -1008,10 +1008,6 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
     <div className="space-y-4">
       {/* Streak header — per checklist */}
       <div className="relative isolate flex items-center justify-between overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
-        {/* soft background wash */}
-        <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-teal-500/25 blur-3xl" />
-        <div className="pointer-events-none absolute -left-8 -bottom-10 h-32 w-32 rounded-full bg-emerald-500/15 blur-3xl" />
-
         <div className="relative min-w-0 flex-1">
           <p className="truncate text-[10px] uppercase tracking-widest text-teal-200/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
@@ -1030,23 +1026,9 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           // Stage 0 = day 1, then one stage every 2 days, capped at stage 9.
           const stage = lit ? Math.min(9, Math.floor((activeStreak - 1) / 2)) : 0;
           const intensity = stage / 9;
-          const scale = 0.6 + intensity * 0.4;
           return (
             <div className="relative mr-0 ml-6 h-20 w-20 shrink-0 translate-x-3">
-              {lit && (
-                <div
-                  className="pointer-events-none absolute rounded-full flame-halo"
-                  aria-hidden
-                  style={{
-                    left: `${(100 - 58 * scale) / 2}%`,
-                    top: `${(100 - 58 * scale) / 2 - 6}%`,
-                    width: `${58 * scale}%`,
-                    height: `${58 * scale}%`,
-                    background: `radial-gradient(circle, rgba(94,234,212,${0.4 + intensity * 0.3}) 0%, rgba(20,184,166,${0.22 + intensity * 0.25}) 45%, rgba(13,148,136,0) 75%)`,
-                    filter: `blur(${8 + intensity * 8}px)`,
-                  }}
-                />
-              )}
+
 
 
 
