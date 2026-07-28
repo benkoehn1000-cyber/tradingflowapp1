@@ -271,7 +271,28 @@ export function SharedTradeCard({
           </div>
         )}
 
+        {/* Logo — bottom-left free area */}
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            left: 18,
+            bottom: 10,
+            zIndex: 2,
+            display: "flex",
+            alignItems: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <img
+            src={logoSrc}
+            alt=""
+            style={{ width: 54, height: 54, objectFit: "contain", opacity: 0.95 }}
+          />
+        </div>
+
       </div>
+
 
       {showCta && (
         /* Bottom CTA — Download now (single row) */
