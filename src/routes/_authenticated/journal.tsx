@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown, Calendar as CalendarIcon, X, ArrowDownUp, Plus } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   DropdownMenu,
   DropdownMenuContent,
