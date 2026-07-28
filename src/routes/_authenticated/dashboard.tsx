@@ -320,10 +320,17 @@ function DashboardPage() {
     .filter((t) => now - new Date(t.traded_at).getTime() <= 7 * 86400_000)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
-  const best = validTrades.reduce<Trade | null>(
-    (a, t) => ((Number(t.pnl) || 0) > (Number(a?.pnl) || -Infinity) ? t : a),
+  const bestPositive = validTrades.reduce<Trade | null>(
+    (a, t) =>
+      (Number(t.pnl) || 0) > 0 && (Number(t.pnl) || 0) > (Number(a?.pnl) || 0) ? t : a,
     null,
   );
+  const worstNegative = validTrades.reduce<Trade | null>(
+    (a, t) =>
+      (Number(t.pnl) || 0) < 0 && (Number(t.pnl) || 0) < (a ? Number(a.pnl) || 0 : 0) ? t : a,
+    null,
+  );
+
 
   const streak = useMemo(() => {
     if (trades.length === 0) return { count: 0, kind: "none" as const };
