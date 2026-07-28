@@ -119,33 +119,8 @@ export function SharedTradeCard({
         </div>
       )}
 
-      {/* Watermark — transparent app logo, medium-sized, centered */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          pointerEvents: "none",
-          overflow: "hidden",
-          zIndex: 0,
-        }}
-      >
-        <img
-          src={logoSrc}
-          alt=""
-          style={{
-            width: 150,
-            height: 150,
-            objectFit: "contain",
-            opacity: 0.10,
-            transform: "rotate(45deg)",
-            filter: "grayscale(100%) brightness(2)",
-          }}
-        />
-      </div>
+      {/* Watermark removed — logo now sits bottom-left */}
+
 
 
 
@@ -296,7 +271,28 @@ export function SharedTradeCard({
           </div>
         )}
 
+        {/* Logo — bottom-left free area */}
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            left: 18,
+            bottom: 10,
+            zIndex: 2,
+            display: "flex",
+            alignItems: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <img
+            src={logoSrc}
+            alt=""
+            style={{ width: 54, height: 54, objectFit: "contain", opacity: 0.95 }}
+          />
+        </div>
+
       </div>
+
 
       {showCta && (
         /* Bottom CTA — Download now (single row) */
