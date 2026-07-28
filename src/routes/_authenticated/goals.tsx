@@ -1026,8 +1026,10 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           // Stage 0 = day 1, then one stage every 2 days, capped at stage 9.
           const stage = lit ? Math.min(9, Math.floor((activeStreak - 1) / 2)) : 0;
           const intensity = stage / 9;
+          const scale = 0.6 + intensity * 0.4;
           return (
             <div className="relative mr-0 ml-6 h-20 w-20 shrink-0 translate-x-3">
+
 
 
 
