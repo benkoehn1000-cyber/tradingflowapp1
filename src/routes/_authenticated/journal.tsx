@@ -198,8 +198,8 @@ function JournalPage() {
                       : "border-white/10 bg-card/60 text-muted-foreground"
                   }`}
                 >
-                  <CalendarIcon className="absolute left-3 h-4 w-4" />
-                  <span className="uppercase tracking-wider">
+                  <CalendarIcon className="absolute left-3.5 h-4 w-4" />
+                  <span className="truncate uppercase tracking-wider">
                     {dateFilter
                       ? new Date(dateFilter + "T00:00:00").toLocaleDateString(undefined, { day: "2-digit", month: "short" })
                       : t("journal.dateLabel", "Datum")}
