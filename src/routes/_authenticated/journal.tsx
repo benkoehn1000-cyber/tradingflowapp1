@@ -192,14 +192,14 @@ function JournalPage() {
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className={`relative flex h-11 w-[150px] shrink-0 items-center justify-center rounded-full border text-sm font-medium transition active:scale-95 ${
+                  className={`relative flex h-11 w-[170px] shrink-0 items-center justify-center gap-2 rounded-full border px-10 text-sm font-medium transition active:scale-95 ${
                     dateFilter
                       ? "border-primary/40 bg-primary/15 text-primary"
                       : "border-white/10 bg-card/60 text-muted-foreground"
                   }`}
                 >
-                  <CalendarIcon className="absolute left-3 h-4 w-4" />
-                  <span className="uppercase tracking-wider">
+                  <CalendarIcon className="absolute left-3.5 h-4 w-4" />
+                  <span className="truncate uppercase tracking-wider">
                     {dateFilter
                       ? new Date(dateFilter + "T00:00:00").toLocaleDateString(undefined, { day: "2-digit", month: "short" })
                       : t("journal.dateLabel", "Datum")}
@@ -233,6 +233,13 @@ function JournalPage() {
                     setExpanded(false);
                   }}
                   className="pointer-events-auto"
+                  classNames={{
+                    today: "rounded-xl bg-primary/15 text-primary font-semibold",
+                    day: "group/day relative aspect-square h-full w-full select-none p-0 text-center",
+                  }}
+                  modifiersClassNames={{
+                    selected: "!bg-primary !text-primary-foreground rounded-xl",
+                  }}
                 />
               </PopoverContent>
             </Popover>
