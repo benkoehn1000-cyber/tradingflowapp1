@@ -192,7 +192,7 @@ function JournalPage() {
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className={`relative flex h-11 w-[150px] shrink-0 items-center justify-center rounded-full border text-sm font-medium transition active:scale-95 ${
+                  className={`relative flex h-11 w-[170px] shrink-0 items-center justify-center gap-2 rounded-full border px-10 text-sm font-medium transition active:scale-95 ${
                     dateFilter
                       ? "border-primary/40 bg-primary/15 text-primary"
                       : "border-white/10 bg-card/60 text-muted-foreground"
