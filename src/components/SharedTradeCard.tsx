@@ -119,33 +119,8 @@ export function SharedTradeCard({
         </div>
       )}
 
-      {/* Watermark — transparent app logo, medium-sized, centered */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          pointerEvents: "none",
-          overflow: "hidden",
-          zIndex: 0,
-        }}
-      >
-        <img
-          src={logoSrc}
-          alt=""
-          style={{
-            width: 150,
-            height: 150,
-            objectFit: "contain",
-            opacity: 0.10,
-            transform: "rotate(45deg)",
-            filter: "grayscale(100%) brightness(2)",
-          }}
-        />
-      </div>
+      {/* Watermark removed — logo now sits bottom-left */}
+
 
 
 
