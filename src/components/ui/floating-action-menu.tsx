@@ -12,6 +12,8 @@ type FloatingActionMenuProps = {
     label: string;
     onClick: () => void;
     Icon?: React.ReactNode;
+    className?: string;
+    iconClassName?: string;
   }[];
   className?: string;
 };
