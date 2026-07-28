@@ -13,7 +13,7 @@ import {
 export const BRAND = {
   name: "Trading Flow",
   tagline: "AI Powered Trading Journey",
-  logoUrl: "https://tradingflow.store/__l5e/assets-v1/1fc4a993-b2b3-43aa-8511-d37e9b758ea0/logo.png",
+  logoUrl: "https://tradingflow.store/__l5e/assets-v1/5f4a3c46-8632-45c7-8973-7fe7c8457cb0/app-logo.png",
   siteUrl: "https://tradingflow.store",
   primary: "#00D4A5",
   text: "#0F1115",
