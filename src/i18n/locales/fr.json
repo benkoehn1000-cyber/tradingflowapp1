@@ -252,7 +252,10 @@
     "resetDeleteTradesHint": "Sans cette option, vos trades restent dans le journal et seul le tableau de bord repart à zéro.",
     "resetDoneDeleted": "Compte réinitialisé — trades du journal supprimés.",
     "resetDoneKept": "Compte réinitialisé — vos trades sont conservés.",
-    "reset": "Réinitialiser"
+    "reset": "Réinitialiser",
+    "bestTrade": "Meilleur trade",
+    "worstTrade": "Pire trade",
+    "noTrades": "Aucun trade"
   },
   "journal": {
     "title": "Journey",

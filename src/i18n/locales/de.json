@@ -252,7 +252,10 @@
     "resetDeleteTradesHint": "Ohne Haken bleiben deine Trades im Journal — nur das Dashboard startet neu.",
     "resetDoneDeleted": "Account zurückgesetzt — Journal-Trades gelöscht.",
     "resetDoneKept": "Account zurückgesetzt — deine Trades bleiben erhalten.",
-    "reset": "Zurücksetzen"
+    "reset": "Zurücksetzen",
+    "bestTrade": "Bester Trade",
+    "worstTrade": "Schlechtester Trade",
+    "noTrades": "Keine Trades"
   },
   "journal": {
     "title": "Journey",

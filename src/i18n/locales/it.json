@@ -252,7 +252,10 @@
     "resetDeleteTradesHint": "Se non selezionato, le operazioni restano nel diario e solo la dashboard riparte da zero.",
     "resetDoneDeleted": "Account reimpostato — operazioni del diario eliminate.",
     "resetDoneKept": "Account reimpostato — le tue operazioni restano.",
-    "reset": "Reimposta"
+    "reset": "Reimposta",
+    "bestTrade": "Miglior trade",
+    "worstTrade": "Peggior trade",
+    "noTrades": "Nessun trade"
   },
   "journal": {
     "title": "Journey",
