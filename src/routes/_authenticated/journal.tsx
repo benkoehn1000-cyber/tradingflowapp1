@@ -279,7 +279,7 @@ function JournalPage() {
                   onClick={() => setExpanded((e) => !e)}
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-card/60 px-5 py-3 text-xs font-semibold text-muted-foreground transition active:scale-[0.98] hover:text-foreground"
                 >
-                  {expanded ? "Weniger anzeigen" : `${hiddenCount} weitere anzeigen`}
+                  {expanded ? t("goals.showLess") : t("goals.showMore", { n: hiddenCount })}
                   <ChevronDown
                     className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
                   />
