@@ -252,7 +252,10 @@
     "resetDeleteTradesHint": "Si no lo marcas, tus operaciones seguirán en el diario y solo el panel empezará de cero.",
     "resetDoneDeleted": "Cuenta restablecida: operaciones del diario eliminadas.",
     "resetDoneKept": "Cuenta restablecida: tus operaciones se mantienen.",
-    "reset": "Restablecer"
+    "reset": "Restablecer",
+    "bestTrade": "Mejor operación",
+    "worstTrade": "Peor operación",
+    "noTrades": "Sin operaciones"
   },
   "journal": {
     "title": "Journey",

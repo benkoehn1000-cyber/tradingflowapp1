@@ -252,7 +252,10 @@
     "resetDeleteTradesHint": "If unchecked, your trades stay in the journal and only the dashboard starts fresh.",
     "resetDoneDeleted": "Account reset — journal trades deleted.",
     "resetDoneKept": "Account reset — your trades are kept.",
-    "reset": "Reset"
+    "reset": "Reset",
+    "bestTrade": "Best trade",
+    "worstTrade": "Worst trade",
+    "noTrades": "No trades"
   },
   "journal": {
     "title": "Journey",

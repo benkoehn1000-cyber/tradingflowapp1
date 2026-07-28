@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Area,
@@ -320,10 +320,17 @@ function DashboardPage() {
     .filter((t) => now - new Date(t.traded_at).getTime() <= 7 * 86400_000)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
-  const best = validTrades.reduce<Trade | null>(
-    (a, t) => ((Number(t.pnl) || 0) > (Number(a?.pnl) || -Infinity) ? t : a),
+  const bestPositive = validTrades.reduce<Trade | null>(
+    (a, t) =>
+      (Number(t.pnl) || 0) > 0 && (Number(t.pnl) || 0) > (Number(a?.pnl) || 0) ? t : a,
     null,
   );
+  const worstNegative = validTrades.reduce<Trade | null>(
+    (a, t) =>
+      (Number(t.pnl) || 0) < 0 && (Number(t.pnl) || 0) < (a ? Number(a.pnl) || 0 : 0) ? t : a,
+    null,
+  );
+
 
   const streak = useMemo(() => {
     if (trades.length === 0) return { count: 0, kind: "none" as const };
@@ -760,22 +767,15 @@ function DashboardPage() {
               : "—"
           }
         />
-        {(() => {
-          const bestPnl = Number(best?.pnl) || 0;
-          const isNeg = !!best && bestPnl < 0;
-          const isPos = !!best && bestPnl > 0;
-          const sign = isPos ? "+" : isNeg ? "-" : "";
-          return (
-            <StatTile
-              dotClass={isNeg ? "bg-destructive" : "bg-purple-400"}
-              label="Best trade"
-              value={best ? `${sign}${currencySymbol}${Math.abs(bestPnl).toFixed(0)}` : "—"}
-              sub={best?.asset ?? "No trades"}
-              valueClass={isNeg ? "text-destructive" : isPos ? "text-success" : ""}
-              tileClass={isNeg ? "border-destructive/30 bg-destructive/15" : ""}
-            />
-          );
-        })()}
+        <TradeExtremesTile
+          best={bestPositive}
+          worst={worstNegative}
+          currencySymbol={currencySymbol}
+          bestLabel={t("dashboard.bestTrade")}
+          worstLabel={t("dashboard.worstTrade")}
+          emptyLabel={t("dashboard.noTrades")}
+        />
+
       </section>
 
       {/* Performance bars */}
@@ -1111,7 +1111,100 @@ function DashboardPage() {
   );
 }
 
+function TradeExtremesTile({
+  best,
+  worst,
+  currencySymbol,
+  bestLabel,
+  worstLabel,
+  emptyLabel,
+}: {
+  best: Trade | null;
+  worst: Trade | null;
+  currencySymbol: string;
+  bestLabel: string;
+  worstLabel: string;
+  emptyLabel: string;
+}) {
+  const [page, setPage] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const slides = [
+    {
+      key: "best",
+      dotClass: "bg-success",
+      label: bestLabel,
+      value: best
+        ? `+${currencySymbol}${Math.abs(Number(best.pnl) || 0).toFixed(0)}`
+        : "—",
+      sub: best?.asset ?? emptyLabel,
+      valueClass: best ? "text-success" : "",
+      tileClass: "border-white/5 bg-card/40",
+    },
+    {
+      key: "worst",
+      dotClass: "bg-destructive",
+      label: worstLabel,
+      value: worst
+        ? `-${currencySymbol}${Math.abs(Number(worst.pnl) || 0).toFixed(0)}`
+        : "—",
+      sub: worst?.asset ?? emptyLabel,
+      valueClass: worst ? "text-destructive" : "",
+      tileClass: worst ? "border-destructive/30 bg-destructive/15" : "border-white/5 bg-card/40",
+    },
+  ];
+
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    setPage(Math.round(el.scrollLeft / el.clientWidth));
+  };
+
+  return (
+    <div className="relative">
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{ WebkitOverflowScrolling: "touch" }}
+      >
+        {slides.map((s) => (
+          <div key={s.key} className="w-full flex-none snap-center">
+            <div className={`rounded-2xl border p-4 pb-6 ${s.tileClass}`}>
+              <div className="mb-2 flex items-center gap-2">
+                <div className={`h-1.5 w-1.5 rounded-full ${s.dotClass}`} />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {s.label}
+                </span>
+              </div>
+              <div
+                className={`text-[22px] font-bold tabular-nums leading-tight tracking-tight ${s.valueClass}`}
+              >
+                {s.value}
+              </div>
+              <div className="mt-1 truncate text-[10px] font-medium text-muted-foreground">
+                {s.sub}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-center gap-1.5">
+        {slides.map((s, i) => (
+          <span
+            key={s.key}
+            className={`h-1.5 rounded-full transition-all ${
+              i === page ? "w-3 bg-foreground/70" : "w-1.5 bg-foreground/25"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function StatTile({
+
   dotClass,
   label,
   value,
