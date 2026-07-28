@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown, Calendar as CalendarIcon, X, ArrowDownUp, Plus } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -186,32 +188,55 @@ function JournalPage() {
         <>
           {/* Filter bar */}
           <div className="mb-4 flex items-center justify-between gap-2">
-            <div className="relative w-[150px] shrink-0">
-              <CalendarIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              {!dateFilter && (
-                <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-medium uppercase tracking-wider text-muted-foreground">
-                  Datum
-                </span>
-              )}
-              <input
-                type="date"
-                value={dateFilter}
-                onChange={(e) => {
-                  setDateFilter(e.target.value);
-                  setExpanded(false);
-                }}
-                className="h-11 w-full rounded-full border border-white/10 bg-card/60 py-0 pl-9 pr-8 text-center text-sm font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary [&::-webkit-calendar-picker-indicator]:opacity-0"
-              />
-              {dateFilter && (
+            <Popover>
+              <PopoverTrigger asChild>
                 <button
-                  onClick={() => setDateFilter("")}
-                  aria-label={t("journal.clearDate")}
-                  className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-muted-foreground hover:text-foreground"
+                  type="button"
+                  className={`relative flex h-11 w-[150px] shrink-0 items-center justify-center rounded-full border text-sm font-medium transition active:scale-95 ${
+                    dateFilter
+                      ? "border-primary/40 bg-primary/15 text-primary"
+                      : "border-white/10 bg-card/60 text-muted-foreground"
+                  }`}
                 >
-                  <X className="h-3 w-3" />
+                  <CalendarIcon className="absolute left-3 h-4 w-4" />
+                  <span className="uppercase tracking-wider">
+                    {dateFilter
+                      ? new Date(dateFilter + "T00:00:00").toLocaleDateString(undefined, { day: "2-digit", month: "short" })
+                      : t("journal.dateLabel", "Datum")}
+                  </span>
+                  {dateFilter && (
+                    <span
+                      role="button"
+                      aria-label={t("journal.clearDate")}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDateFilter("");
+                      }}
+                      className="absolute right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary/20 text-primary"
+                    >
+                      <X className="h-3 w-3" />
+                    </span>
+                  )}
                 </button>
-              )}
-            </div>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                className="w-auto rounded-3xl border-white/10 bg-card/95 p-2 backdrop-blur-xl"
+              >
+                <Calendar
+                  mode="single"
+                  selected={dateFilter ? new Date(dateFilter + "T00:00:00") : undefined}
+                  onSelect={(d) => {
+                    if (!d) return setDateFilter("");
+                    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                    setDateFilter(iso);
+                    setExpanded(false);
+                  }}
+                  className="pointer-events-auto"
+                />
+              </PopoverContent>
+            </Popover>
+
             <div>
 
               <DropdownMenu>
