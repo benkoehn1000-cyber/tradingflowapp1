@@ -1169,7 +1169,9 @@ function TradeExtremesTile({
         : "—",
       sub: best?.asset ?? emptyLabel,
       valueClass: best ? "text-success" : "",
-      tileClass: "border-white/5 bg-card/40",
+      tileClass: best
+        ? "border-success/30 bg-success/15"
+        : "border-white/5 bg-card/40",
     },
     {
       key: "worst",
