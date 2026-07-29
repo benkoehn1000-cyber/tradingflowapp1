@@ -5,7 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Area,
   AreaChart,
+  ReferenceLine,
   ResponsiveContainer,
+
   Tooltip,
   XAxis,
   YAxis,
