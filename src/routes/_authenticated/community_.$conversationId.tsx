@@ -8,6 +8,8 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
 import { useTranslation } from "react-i18next";
+import { CURRENCY_SYMBOL } from "@/lib/currency";
+import { useAccountCurrency } from "@/hooks/use-account-currency";
 
 export const Route = createFileRoute("/_authenticated/community_/$conversationId")({
   component: ConversationView,
@@ -17,6 +19,7 @@ const EMOJIS = ["👍", "❤️", "🔥", "😂", "🙏", "🚀", "💯", "😢"
 
 function ConversationView() {
   const { t } = useTranslation();
+  const { currency: chatCurrency } = useAccountCurrency();
   const { conversationId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -314,6 +317,7 @@ function ConversationView() {
                                     takeProfit={t.take_profit ?? t.take_profits?.[0]}
                                     username={t.shared_by ?? t.username}
                                     imageUrl={m.image_url}
+                                    currencySymbol={CURRENCY_SYMBOL(t.currency)}
                                     width={240}
                                     onImageClick={m.image_url ? () => setZoomImg(m.image_url!) : undefined}
                                   />
@@ -564,6 +568,7 @@ function ConversationView() {
                           rr: t.rr,
                           outcome: t.outcome,
                           traded_at: t.traded_at,
+                          currency: chatCurrency,
                         };
                         const content = `__trade__${JSON.stringify(payload)}`;
                         try {

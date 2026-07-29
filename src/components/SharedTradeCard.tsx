@@ -20,6 +20,7 @@ type SharedTradeCardProps = {
   leverage?: number | null;
   logoSrc?: string;
   showCta?: boolean;
+  currencySymbol?: string;
 };
 
 const APP_NAME = "Trading Flow";
@@ -43,6 +44,7 @@ export function SharedTradeCard({
   leverage,
   logoSrc = logoAsset.url,
   showCta = true,
+  currencySymbol = "€",
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
@@ -204,7 +206,7 @@ export function SharedTradeCard({
                     : "none",
               }}
             >
-              {`${positive ? "+" : ""}${numericPnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
+              {`${positive ? "+" : "−"}${currencySymbol}${Math.abs(numericPnl).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </div>
           </div>
         )}
