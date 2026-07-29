@@ -8,7 +8,8 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
 import { useTranslation } from "react-i18next";
-import { CURRENCY_SYMBOL, useAccountCurrency } from "@/lib/currency";
+import { CURRENCY_SYMBOL } from "@/lib/currency";
+import { useAccountCurrency } from "@/hooks/use-account-currency";
 
 export const Route = createFileRoute("/_authenticated/community_/$conversationId")({
   component: ConversationView,

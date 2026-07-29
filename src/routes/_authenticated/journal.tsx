@@ -9,7 +9,7 @@ import { TradingCalendar } from "@/components/TradingCalendar";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { removeTruncatedWords } from "@/lib/utils";
-import { useAccountCurrency } from "@/lib/currency";
+import { useAccountCurrency } from "@/hooks/use-account-currency";
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { removeTruncatedWords } from "@/lib/utils";
-import { useAccountCurrency } from "@/lib/currency";
+import { useAccountCurrency } from "@/hooks/use-account-currency";
 
 
 
