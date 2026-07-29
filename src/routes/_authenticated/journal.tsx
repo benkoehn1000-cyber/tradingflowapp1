@@ -8,6 +8,7 @@ import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { removeTruncatedWords } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -365,8 +366,8 @@ function TradeCard({ trade }: { trade: Trade }) {
         : "bg-white/10 text-muted-foreground";
 
   const headline = trade.asset
-    ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
-    : trade.title;
+    ? `${removeTruncatedWords(trade.asset)}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
+    : removeTruncatedWords(trade.title);
 
   return (
     <Link

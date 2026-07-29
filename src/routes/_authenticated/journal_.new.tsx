@@ -11,6 +11,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ProjectBanner } from "@/components/ui/project-banner";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
+import { removeTruncatedWords } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
