@@ -191,6 +191,7 @@ async function uploadTradeChart(file: File, userId: string) {
 
 function TradeDetailPage() {
   const { t } = useTranslation();
+  const { symbol: cur } = useAccountCurrency();
   const { tradeId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
