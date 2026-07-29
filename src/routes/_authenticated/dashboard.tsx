@@ -684,9 +684,8 @@ function DashboardPage() {
                       <YAxis hide domain={[min, max]} />
                       <ReferenceLine
                         y={base}
-                        stroke="oklch(1 0 0 / 0.28)"
-                        strokeDasharray="4 4"
-                        strokeWidth={1}
+                        stroke="oklch(1 0 0 / 0.16)"
+                        strokeWidth={0.5}
                       />
                       <Tooltip
                         cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
