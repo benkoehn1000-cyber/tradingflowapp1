@@ -206,7 +206,7 @@ export function SharedTradeCard({
                     : "none",
               }}
             >
-              {`${positive ? "+" : ""}${numericPnl.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
+              {`${positive ? "+" : "−"}${currencySymbol}${Math.abs(numericPnl).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </div>
           </div>
         )}
