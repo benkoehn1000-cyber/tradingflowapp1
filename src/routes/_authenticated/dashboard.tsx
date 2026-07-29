@@ -645,10 +645,15 @@ function DashboardPage() {
           <div className="mt-5 h-28">
             {equity.length > 1 ? (
               (() => {
-                const isUp = equity[equity.length - 1].value >= equity[0].value;
-                const lineColor = isUp ? "oklch(0.78 0.18 155)" : "oklch(0.68 0.22 25)";
-                const gradientId = isUp ? "heroFillUp" : "heroFillDown";
-                const lineId = isUp ? "heroLineUp" : "heroLineDown";
+                const green = "oklch(0.78 0.18 155)";
+                const red = "oklch(0.68 0.22 25)";
+                const values = equity.map((e) => e.value);
+                const base = startingBalance;
+                const max = Math.max(...values, base);
+                const min = Math.min(...values, base);
+                const span = max - min || 1;
+                // 0 = top of chart, 1 = bottom. Where the start balance sits:
+                const off = Math.min(1, Math.max(0, (max - base) / span));
                 return (
                   <div
                     key={`${activeAccount?.id ?? "account"}-${range}-${equity.length}-${equity[equity.length - 1]?.date ?? "end"}`}
@@ -660,25 +665,27 @@ function DashboardPage() {
                       margin={{ left: 0, right: 0, top: 4, bottom: 0 }}
                     >
                       <defs>
-                        <linearGradient id={lineId} x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor={lineColor} stopOpacity={0.35} />
-                          <stop offset="100%" stopColor={lineColor} stopOpacity={1} />
+                        {/* Line: green above start balance, red below */}
+                        <linearGradient id="heroLineSplit" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset={off} stopColor={green} />
+                          <stop offset={off} stopColor={red} />
                         </linearGradient>
-                        {/* Green: strong glow BELOW the line (top → bottom) */}
-                        <linearGradient id="heroFillUp" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={lineColor} stopOpacity={0.05} />
-                          <stop offset="60%" stopColor={lineColor} stopOpacity={0.35} />
-                          <stop offset="100%" stopColor={lineColor} stopOpacity={0.55} />
-                        </linearGradient>
-                        {/* Red: strong glow ABOVE the line (bottom → top of area, which sits above line via baseValue=dataMax) */}
-                        <linearGradient id="heroFillDown" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={lineColor} stopOpacity={0.55} />
-                          <stop offset="40%" stopColor={lineColor} stopOpacity={0.35} />
-                          <stop offset="100%" stopColor={lineColor} stopOpacity={0.05} />
+                        {/* Fill: green glow above the start line, red glow below */}
+                        <linearGradient id="heroFillSplit" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={green} stopOpacity={0.05} />
+                          <stop offset={off} stopColor={green} stopOpacity={0.45} />
+                          <stop offset={off} stopColor={red} stopOpacity={0.45} />
+                          <stop offset="100%" stopColor={red} stopOpacity={0.05} />
                         </linearGradient>
                       </defs>
                       <XAxis dataKey="date" hide />
-                      <YAxis hide domain={["dataMin", "dataMax"]} />
+                      <YAxis hide domain={[min, max]} />
+                      <ReferenceLine
+                        y={base}
+                        stroke="oklch(1 0 0 / 0.28)"
+                        strokeDasharray="4 4"
+                        strokeWidth={1}
+                      />
                       <Tooltip
                         cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
                         contentStyle={{
@@ -699,11 +706,11 @@ function DashboardPage() {
                       <Area
                         type="monotone"
                         dataKey="value"
-                        stroke={`url(#${lineId})`}
+                        stroke="url(#heroLineSplit)"
                         strokeWidth={3}
                         strokeLinecap="round"
-                        fill={`url(#${gradientId})`}
-                        baseValue={isUp ? "dataMin" : "dataMax"}
+                        fill="url(#heroFillSplit)"
+                        baseValue={base}
                         isAnimationActive={false}
                       />
                     </AreaChart>
@@ -711,6 +718,7 @@ function DashboardPage() {
                   </div>
                 );
               })()
+
             ) : (
               <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
                 Add a trade to see your curve.
