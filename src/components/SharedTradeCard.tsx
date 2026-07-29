@@ -44,6 +44,7 @@ export function SharedTradeCard({
   leverage,
   logoSrc = logoAsset.url,
   showCta = true,
+  currencySymbol = "€",
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
