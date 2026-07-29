@@ -20,6 +20,7 @@ type SharedTradeCardProps = {
   leverage?: number | null;
   logoSrc?: string;
   showCta?: boolean;
+  currencySymbol?: string;
 };
 
 const APP_NAME = "Trading Flow";
