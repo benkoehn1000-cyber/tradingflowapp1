@@ -1,5 +1,7 @@
 import type { MouseEvent } from "react";
 import logoAsset from "@/assets/logo.png.asset.json";
+import { removeTruncatedWords } from "@/lib/utils";
+
 
 type SharedTradeCardProps = {
   asset?: string | null;
