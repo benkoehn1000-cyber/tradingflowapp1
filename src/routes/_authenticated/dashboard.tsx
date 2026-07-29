@@ -713,7 +713,28 @@ function DashboardPage() {
                         fill="url(#heroFillSplit)"
                         baseValue={base}
                         isAnimationActive={false}
+                        dot={(props: { cx?: number; cy?: number; index?: number; payload?: { value: number } }) => {
+                          const { cx, cy, index, payload } = props;
+                          if (cx == null || cy == null) return <g key={`d-${index}`} />;
+                          const color = (payload?.value ?? base) >= base ? green : red;
+                          return (
+                            <circle
+                              key={`d-${index}`}
+                              cx={cx}
+                              cy={cy}
+                              r={equity.length > 40 ? 1.5 : 2.5}
+                              fill={color}
+                              fillOpacity={0.9}
+                            />
+                          );
+                        }}
+                        activeDot={{
+                          r: 4.5,
+                          strokeWidth: 2,
+                          stroke: "oklch(0.15 0.008 240)",
+                        }}
                       />
+
                     </AreaChart>
                   </ResponsiveContainer>
                   </div>
