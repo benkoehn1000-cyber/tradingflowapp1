@@ -1,5 +1,7 @@
 import type { MouseEvent } from "react";
 import logoAsset from "@/assets/logo.png.asset.json";
+import { removeTruncatedWords } from "@/lib/utils";
+
 
 type SharedTradeCardProps = {
   asset?: string | null;
@@ -159,7 +161,7 @@ export function SharedTradeCard({
       <div style={{ position: "relative", zIndex: 1, padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {/* Asset + direction — above chart */}
         <div style={{ position: "relative", zIndex: 3, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5 }}>{asset ?? "Trade"}</span>
+          <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5 }}>{removeTruncatedWords(asset) || "Trade"}</span>
           {direction && (
             <span
               style={{

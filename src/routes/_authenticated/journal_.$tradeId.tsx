@@ -21,6 +21,9 @@ import { VoiceNote } from "@/components/VoiceNote";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
+import { removeTruncatedWords } from "@/lib/utils";
+
+
 
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
@@ -354,8 +357,8 @@ function TradeDetailPage() {
   const color = isWin ? "text-success" : isLoss ? "text-destructive" : "text-muted-foreground";
 
   const headline = trade.asset
-    ? `${trade.asset}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
-    : trade.title;
+    ? `${removeTruncatedWords(trade.asset)}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
+    : removeTruncatedWords(trade.title);
 
 
 
@@ -806,7 +809,7 @@ function TradeDetailPage() {
             <AlertDialogTitle className="text-center">Delete this trade?</AlertDialogTitle>
             <AlertDialogDescription className="text-center">
               <span className="block font-semibold text-foreground">
-                {trade.asset} · {trade.direction ? trade.direction.charAt(0).toUpperCase() + trade.direction.slice(1) : "—"}
+              {removeTruncatedWords(trade.asset)} · {trade.direction ? trade.direction.charAt(0).toUpperCase() + trade.direction.slice(1) : "—"}
               </span>
               <span className="block text-xs text-muted-foreground mt-1">
                 {new Date(trade.traded_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}

@@ -11,6 +11,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ProjectBanner } from "@/components/ui/project-banner";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
+import { removeTruncatedWords } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/journal_/new")({ component: NewTradePage });
 
@@ -255,7 +256,8 @@ function NewTradePage() {
         },
       })) as Analysis & { take_profits?: number[] };
       setAnalysis(result);
-      if (result.asset) setAsset(result.asset);
+      const cleanAsset = removeTruncatedWords(result.asset);
+      if (cleanAsset) setAsset(cleanAsset);
 
       // Prefer AI-read prices; fall back to manual values already in state.
       const readEntry = result.entry;
@@ -289,7 +291,7 @@ function NewTradePage() {
 
       const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
       const dirCap = dir.charAt(0).toUpperCase() + dir.slice(1);
-      setTitle(`${result.asset ?? "Trade"} ${dirCap} ${dateStr}`.trim().replace(/\s+/g, " "));
+      setTitle(`${cleanAsset || "Trade"} ${dirCap} ${dateStr}`.trim().replace(/\s+/g, " "));
       setStage("done");
     } catch (err) {
       console.error("Chart scan failed", err);
