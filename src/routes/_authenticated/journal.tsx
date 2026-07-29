@@ -9,6 +9,7 @@ import { TradingCalendar } from "@/components/TradingCalendar";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { removeTruncatedWords } from "@/lib/utils";
+import { useAccountCurrency } from "@/lib/currency";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -327,6 +328,7 @@ function JournalPage() {
 }
 
 function TradeCard({ trade }: { trade: Trade }) {
+  const { symbol: cur } = useAccountCurrency();
   const pnl = trade.pnl ?? 0;
   const isNoTrade =
     !trade.asset && !trade.direction && trade.outcome == null && trade.pnl == null;
@@ -405,7 +407,7 @@ function TradeCard({ trade }: { trade: Trade }) {
           </div>
           {!isNoTrade && (
             <p className={`mt-1 text-xl font-extrabold tabular-nums ${color}`}>
-              {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
+              {trade.pnl != null ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}` : "—"}
             </p>
           )}
           <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">

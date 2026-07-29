@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { removeTruncatedWords } from "@/lib/utils";
+import { useAccountCurrency } from "@/lib/currency";
 
 
 
@@ -443,7 +444,7 @@ function TradeDetailPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <EditField label="P&L (€)" value={form.pnl} onChange={(v) => setForm({ ...form, pnl: v })} type="number" placeholder="e.g. 125" />
+            <EditField label={`P&L (${cur})`} value={form.pnl} onChange={(v) => setForm({ ...form, pnl: v })} type="number" placeholder="e.g. 125" />
             <EditField label="RR" value={form.rr} onChange={(v) => setForm({ ...form, rr: v })} type="number" placeholder="1.5" />
           </div>
           <div>
@@ -493,7 +494,7 @@ function TradeDetailPage() {
             <div className="flex items-center justify-end gap-1.5">
               <Icon className="h-5 w-5" />
               <span className="text-3xl font-extrabold tabular-nums">
-                {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
+                {trade.pnl != null ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}` : "—"}
               </span>
             </div>
             {trade.rr != null && (
@@ -735,6 +736,7 @@ function TradeDetailPage() {
                     entry={trade.entry}
                     takeProfit={trade.take_profits?.[0] ?? trade.take_profit}
                     username={profile?.username ?? profile?.display_name ?? null}
+                    currencySymbol={cur}
                     showCta={false}
                   />
                 </div>
@@ -817,7 +819,7 @@ function TradeDetailPage() {
                 {new Date(trade.traded_at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
               </span>
               <span className="block text-xs text-muted-foreground mt-1">
-                P&L: {trade.pnl != null ? `${trade.pnl > 0 ? "+" : ""}${trade.pnl}€` : "—"}
+                P&L: {trade.pnl != null ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}` : "—"}
               </span>
               This action cannot be undone.
             </AlertDialogDescription>
