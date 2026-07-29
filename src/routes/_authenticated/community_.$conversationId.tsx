@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
 import { useTranslation } from "react-i18next";
+import { CURRENCY_SYMBOL, useAccountCurrency } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated/community_/$conversationId")({
   component: ConversationView,
@@ -17,6 +18,7 @@ const EMOJIS = ["👍", "❤️", "🔥", "😂", "🙏", "🚀", "💯", "😢"
 
 function ConversationView() {
   const { t } = useTranslation();
+  const { currency: chatCurrency } = useAccountCurrency();
   const { conversationId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();

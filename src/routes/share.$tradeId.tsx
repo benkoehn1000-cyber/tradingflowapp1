@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { SharedTradeCard } from "@/components/SharedTradeCard";
 import { getSharedTrade } from "@/lib/share.functions";
+import { CURRENCY_SYMBOL } from "@/lib/currency";
 
 // App store links — replace with real URLs when live
 const APP_STORE_URL = "https://apps.apple.com/search?term=Trading%20Flow";
@@ -77,6 +78,7 @@ function SharePage() {
               entry={trade.entry}
               takeProfit={trade.take_profit}
               username={trade.shared_by}
+              currencySymbol={CURRENCY_SYMBOL(trade.currency)}
               width="100%"
             />
           </button>

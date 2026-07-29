@@ -14,6 +14,7 @@ export type PublicSharedTrade = {
   traded_at: string;
   image_url: string | null;
   shared_by: string | null;
+  currency: string | null;
 };
 
 export const getSharedTrade = createServerFn({ method: "GET" })
@@ -26,11 +27,22 @@ export const getSharedTrade = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<PublicSharedTrade | null> => {
     const { data: trade, error } = await supabaseAdmin
       .from("trades")
-      .select("id, asset, direction, pnl, rr, strategy, entry, stop_loss, take_profit, take_profits, traded_at, image_url, user_id")
+      .select("id, asset, direction, pnl, rr, strategy, entry, stop_loss, take_profit, take_profits, traded_at, image_url, user_id, account_id")
       .eq("id", data.tradeId)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!trade) return null;
+
+    let currency: string | null = null;
+    const accountId = (trade as { account_id?: string | null }).account_id ?? null;
+    if (accountId) {
+      const { data: account } = await supabaseAdmin
+        .from("accounts")
+        .select("currency")
+        .eq("id", accountId)
+        .maybeSingle();
+      currency = (account as { currency?: string | null } | null)?.currency ?? null;
+    }
 
     let sharedBy: string | null = null;
     const userId = (trade as { user_id?: string | null }).user_id ?? null;
@@ -58,5 +70,6 @@ export const getSharedTrade = createServerFn({ method: "GET" })
       traded_at: (trade as { traded_at: string }).traded_at,
       image_url: (trade as { image_url: string | null }).image_url,
       shared_by: sharedBy,
+      currency,
     };
   });
