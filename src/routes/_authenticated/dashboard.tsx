@@ -644,27 +644,30 @@ function DashboardPage() {
           </p>
 
           {/* Equity chart */}
-          <div className="mt-5 h-28">
+          <div className="mt-5 h-28 overflow-visible">
             {equity.length > 1 ? (
               (() => {
                 const green = "oklch(0.78 0.18 155)";
                 const red = "oklch(0.68 0.22 25)";
                 const values = equity.map((e) => e.value);
                 const base = startingBalance;
-                const max = Math.max(...values, base);
-                const min = Math.min(...values, base);
+                const rawMax = Math.max(...values, base);
+                const rawMin = Math.min(...values, base);
+                const pad = Math.max(1, (rawMax - rawMin) * 0.06);
+                const max = rawMax + pad;
+                const min = rawMin - pad;
                 const span = max - min || 1;
                 // 0 = top of chart, 1 = bottom. Where the start balance sits:
                 const off = Math.min(1, Math.max(0, (max - base) / span));
                 return (
                   <div
                     key={`${activeAccount?.id ?? "account"}-${range}-${equity.length}-${equity[equity.length - 1]?.date ?? "end"}`}
-                    className="dashboard-chart-reveal h-full w-full"
+                    className="dashboard-chart-reveal h-full w-full overflow-visible"
                   >
                   <ResponsiveContainer>
                     <AreaChart
                       data={equity}
-                      margin={{ left: 0, right: 0, top: 4, bottom: 0 }}
+                      margin={{ left: 10, right: 10, top: 10, bottom: 6 }}
                     >
                       <defs>
                         {/* Line: green above start balance, red below */}
@@ -708,7 +711,7 @@ function DashboardPage() {
                         type="natural"
                         dataKey="value"
                         stroke="url(#heroLineSplit)"
-                        strokeWidth={3}
+                        strokeWidth={2.5}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="url(#heroFillSplit)"
