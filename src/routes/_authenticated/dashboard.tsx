@@ -705,14 +705,16 @@ function DashboardPage() {
                         formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
                       />
                       <Area
-                        type="monotone"
+                        type="natural"
                         dataKey="value"
                         stroke="url(#heroLineSplit)"
                         strokeWidth={3}
                         strokeLinecap="round"
+                        strokeLinejoin="round"
                         fill="url(#heroFillSplit)"
                         baseValue={base}
                         isAnimationActive={false}
+
                         dot={(props: { cx?: number; cy?: number; index?: number; payload?: { value: number } }) => {
                           const { cx, cy, index, payload } = props;
                           if (cx == null || cy == null) return <g key={`d-${index}`} />;
