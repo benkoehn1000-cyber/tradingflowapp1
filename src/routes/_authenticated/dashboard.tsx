@@ -644,7 +644,7 @@ function DashboardPage() {
           </p>
 
           {/* Equity chart */}
-          <div className="mt-5 h-28 overflow-visible">
+          <div className="mt-5 h-32 overflow-visible">
             {equity.length > 1 ? (
               (() => {
                 const green = "oklch(0.78 0.18 155)";
@@ -653,7 +653,7 @@ function DashboardPage() {
                 const base = startingBalance;
                 const rawMax = Math.max(...values, base);
                 const rawMin = Math.min(...values, base);
-                const pad = Math.max(1, (rawMax - rawMin) * 0.06);
+                const pad = Math.max(1, (rawMax - rawMin) * 0.1);
                 const max = rawMax + pad;
                 const min = rawMin - pad;
                 const span = max - min || 1;
@@ -667,7 +667,7 @@ function DashboardPage() {
                   <ResponsiveContainer>
                     <AreaChart
                       data={equity}
-                      margin={{ left: 10, right: 10, top: 10, bottom: 6 }}
+                      margin={{ left: 10, right: 10, top: 12, bottom: 12 }}
                     >
                       <defs>
                         {/* Line: green above start balance, red below */}
@@ -711,7 +711,7 @@ function DashboardPage() {
                         type="natural"
                         dataKey="value"
                         stroke="url(#heroLineSplit)"
-                        strokeWidth={2.5}
+                        strokeWidth={2}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="url(#heroFillSplit)"
