@@ -299,6 +299,12 @@ button:active, a:active, [role="button"]:active, [role="tab"]:active {
   }
 }
 
+.dashboard-chart-reveal,
+.dashboard-chart-reveal .recharts-wrapper,
+.dashboard-chart-reveal .recharts-surface {
+  overflow: visible !important;
+}
+
 .dashboard-chart-reveal {
   transform-origin: left bottom;
   animation: dashboard-chart-window 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
