@@ -1067,6 +1067,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
   const safeIndex = Math.min(activeIndex, Math.max(0, groups.length - 1));
   const activeGroup = groups[safeIndex];
   const activeStreak = activeGroup ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq) : 0;
+  const activeMisses = activeGroup ? computeGroupMisses(byDate, activeGroup.items, activeGroup.freq) : 0;
 
   return (
     <div className="space-y-4">
@@ -1083,7 +1084,17 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
             {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
             {activeGroup ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}` : ""}
           </p>
+          {activeMisses > 0 && (
+            <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-destructive/80">
+              <XCircle className="h-3 w-3" />
+              <span className="tabular-nums">{activeMisses}×</span>
+              <span className="truncate normal-case tracking-normal">
+                {t("checklists.streakLost", { defaultValue: "streak lost" })}
+              </span>
+            </p>
+          )}
         </div>
+
 
         {(() => {
           const lit = activeStreak > 0;
