@@ -373,7 +373,8 @@
     "existing": "Existing",
     "pickToUse": "Pick to use as template",
     "useAsTemplate": "Use as template",
-    "editChecklist": "Edit checklist"
+    "editChecklist": "Edit checklist",
+    "streakLost": "streak lost"
   },
   "newTrade": {
     "imageReadFailed": "Image could not be read",

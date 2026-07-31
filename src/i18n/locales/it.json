@@ -373,7 +373,8 @@
     "existing": "Esistenti",
     "pickToUse": "Scegli una lista da usare come modello",
     "useAsTemplate": "Usa come modello",
-    "editChecklist": "Modifica lista"
+    "editChecklist": "Modifica lista",
+    "streakLost": "serie persa"
   },
   "newTrade": {
     "imageReadFailed": "Impossibile leggere l'immagine",

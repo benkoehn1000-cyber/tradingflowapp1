@@ -373,7 +373,8 @@
     "existing": "Vorhandene",
     "pickToUse": "Vorhandene als Vorlage wählen",
     "useAsTemplate": "Als Vorlage verwenden",
-    "editChecklist": "Checkliste bearbeiten"
+    "editChecklist": "Checkliste bearbeiten",
+    "streakLost": "Streak verloren"
   },
   "newTrade": {
     "imageReadFailed": "Bild konnte nicht gelesen werden",
