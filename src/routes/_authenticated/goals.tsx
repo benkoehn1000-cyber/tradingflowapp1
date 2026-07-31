@@ -877,13 +877,14 @@ function computeGroupMisses(
   if (ids.length === 0) return 0;
 
   // earliest date with any completion for this group
-  let first: string | null = null;
+  let firstFound: string | null = null;
   byDate.forEach((set, dateKey) => {
     if (ids.some((id) => set.has(id))) {
-      if (!first || dateKey < first) first = dateKey;
+      if (firstFound === null || dateKey < firstFound) firstFound = dateKey;
     }
   });
-  if (!first) return 0;
+  const first: string | null = firstFound;
+  if (first === null) return 0;
 
   let misses = 0;
   if (freq === "daily") {
