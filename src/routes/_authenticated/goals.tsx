@@ -863,6 +863,70 @@ function computeGroupStreak(
   return streak;
 }
 
+/**
+ * How many times the streak was broken: counts finished periods (days for
+ * daily lists, weeks/months otherwise) since the first completion where NOT
+ * every item of the group was checked. The current period is ignored.
+ */
+function computeGroupMisses(
+  byDate: Map<string, Set<string>>,
+  items: { id: string }[],
+  freq: ResetFrequency,
+): number {
+  const ids = items.map((i) => i.id);
+  if (ids.length === 0) return 0;
+
+  // earliest date with any completion for this group
+  const doneDates: string[] = [];
+  byDate.forEach((set, dateKey) => {
+    if (ids.some((id) => set.has(id))) doneDates.push(dateKey);
+  });
+  if (doneDates.length === 0) return 0;
+  doneDates.sort();
+  const first = doneDates[0];
+
+  let misses = 0;
+  if (freq === "daily") {
+    const cursor = new Date();
+    cursor.setDate(cursor.getDate() - 1); // skip today
+    for (let i = 0; i < 200; i++) {
+      const key = todayKey(cursor);
+      if (key < first) break;
+      if (!isWeekend(cursor)) {
+        const done = byDate.get(key) ?? new Set<string>();
+        if (!ids.every((id) => done.has(id))) misses += 1;
+      }
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return misses;
+  }
+
+  let cursor = periodStart(freq);
+  for (let i = 0; i < 120; i++) {
+    // move to previous period
+    cursor = new Date(cursor);
+    cursor.setDate(cursor.getDate() - 1);
+    const start = periodStart(freq, cursor);
+    const end = new Date(start);
+    if (freq === "weekly") end.setDate(end.getDate() + 7);
+    else end.setMonth(end.getMonth() + 1);
+    const startKey = todayKey(start);
+    const endKey = todayKey(end);
+    if (endKey <= first) break;
+    const doneIds = new Set<string>();
+    byDate.forEach((set, dateKey) => {
+      if (dateKey >= startKey && dateKey < endKey) {
+        set.forEach((id) => {
+          if (ids.includes(id)) doneIds.add(id);
+        });
+      }
+    });
+    if (!ids.every((id) => doneIds.has(id))) misses += 1;
+    cursor = start;
+  }
+  return misses;
+}
+
 
 
 
@@ -1003,6 +1067,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
   const safeIndex = Math.min(activeIndex, Math.max(0, groups.length - 1));
   const activeGroup = groups[safeIndex];
   const activeStreak = activeGroup ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq) : 0;
+  const activeMisses = activeGroup ? computeGroupMisses(byDate, activeGroup.items, activeGroup.freq) : 0;
 
   return (
     <div className="space-y-4">
@@ -1019,7 +1084,17 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
             {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
             {activeGroup ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}` : ""}
           </p>
+          {activeMisses > 0 && (
+            <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-destructive/80">
+              <XCircle className="h-3 w-3" />
+              <span className="tabular-nums">{activeMisses}×</span>
+              <span className="truncate normal-case tracking-normal">
+                {t("checklists.streakLost", { defaultValue: "streak lost" })}
+              </span>
+            </p>
+          )}
         </div>
+
 
         {(() => {
           const lit = activeStreak > 0;

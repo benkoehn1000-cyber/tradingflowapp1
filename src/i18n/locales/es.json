@@ -373,7 +373,8 @@
     "existing": "Existentes",
     "pickToUse": "Elige una para usar como plantilla",
     "useAsTemplate": "Usar como plantilla",
-    "editChecklist": "Editar lista"
+    "editChecklist": "Editar lista",
+    "streakLost": "racha perdida"
   },
   "newTrade": {
     "imageReadFailed": "No se pudo leer la imagen",
