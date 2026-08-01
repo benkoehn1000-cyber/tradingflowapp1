@@ -1060,17 +1060,27 @@ function EquityChart({
     const el = wrapRef.current;
     if (!el) return;
     let revealTimer: ReturnType<typeof setTimeout> | undefined;
+    let raf = 0;
+    const scheduleReveal = () => {
+      // Restart the timer on every layout change so the chart only appears
+      // once the container size has settled — otherwise it pops in fully
+      // rendered and the reveal animation looks like a flash.
+      if (revealTimer) clearTimeout(revealTimer);
+      setIsChartReady(false);
+      revealTimer = setTimeout(() => {
+        raf = requestAnimationFrame(() => setIsChartReady(true));
+      }, 120);
+    };
     const measure = () => {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
-        setSize((prev) =>
-          prev && Math.abs(prev.w - r.width) < 1 && Math.abs(prev.h - r.height) < 1
-            ? prev
-            : { w: r.width, h: r.height },
-        );
-        if (!revealTimer) {
-          revealTimer = setTimeout(() => setIsChartReady(true), 100);
-        }
+        setSize((prev) => {
+          if (prev && Math.abs(prev.w - r.width) < 1 && Math.abs(prev.h - r.height) < 1) {
+            return prev;
+          }
+          scheduleReveal();
+          return { w: r.width, h: r.height };
+        });
       }
     };
     measure();
@@ -1078,9 +1088,11 @@ function EquityChart({
     ro.observe(el);
     return () => {
       ro.disconnect();
+      cancelAnimationFrame(raf);
       if (revealTimer) clearTimeout(revealTimer);
     };
   }, []);
+
 
   const green = "oklch(0.78 0.18 155)";
   const red = "oklch(0.68 0.22 25)";
