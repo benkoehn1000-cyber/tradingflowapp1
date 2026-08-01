@@ -1043,6 +1043,139 @@ function DashboardPage() {
   );
 }
 
+function EquityChart({
+  equity,
+  startingBalance,
+  currencySymbol,
+}: {
+  equity: { date: string; value: number }[];
+  startingBalance: number;
+  currencySymbol: string;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        setSize((prev) =>
+          prev && Math.abs(prev.w - r.width) < 1 && Math.abs(prev.h - r.height) < 1
+            ? prev
+            : { w: r.width, h: r.height },
+        );
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const green = "oklch(0.78 0.18 155)";
+  const red = "oklch(0.68 0.22 25)";
+  const base = startingBalance;
+  const values = equity.map((e) => e.value);
+  const rawMax = Math.max(...values, base);
+  const rawMin = Math.min(...values, base);
+  const pad = Math.max(1, (rawMax - rawMin) * 0.1);
+  const max = rawMax + pad;
+  const min = rawMin - pad;
+  const span = max - min || 1;
+  const off = Math.min(1, Math.max(0, (max - base) / span));
+
+  return (
+    <div ref={wrapRef} className="mt-5 h-32 overflow-visible">
+      {equity.length <= 1 ? (
+        <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
+          Add a trade to see your curve.
+        </div>
+      ) : size ? (
+        <div className="dashboard-chart-reveal h-full w-full overflow-visible">
+          <AreaChart
+            width={size.w}
+            height={size.h}
+            data={equity}
+            margin={{ left: 10, right: 10, top: 12, bottom: 12 }}
+          >
+            <defs>
+              <linearGradient id="heroLineSplit" x1="0" y1="0" x2="0" y2="1">
+                <stop offset={off} stopColor={green} />
+                <stop offset={off} stopColor={red} />
+              </linearGradient>
+              <linearGradient id="heroFillSplit" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={green} stopOpacity={0.05} />
+                <stop offset={off} stopColor={green} stopOpacity={0.45} />
+                <stop offset={off} stopColor={red} stopOpacity={0.45} />
+                <stop offset="100%" stopColor={red} stopOpacity={0.05} />
+              </linearGradient>
+            </defs>
+            <XAxis dataKey="date" hide />
+            <YAxis hide domain={[min, max]} />
+            <ReferenceLine y={base} stroke="oklch(1 0 0 / 0.16)" strokeWidth={0.5} />
+            <Tooltip
+              cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
+              contentStyle={{
+                background: "oklch(0.15 0.008 240 / 0.95)",
+                border: "1px solid oklch(1 0 0 / 0.1)",
+                borderRadius: 10,
+                fontSize: 11,
+                padding: "6px 10px",
+              }}
+              labelFormatter={(d) =>
+                new Date(d as string).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                })
+              }
+              formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
+            />
+            <Area
+              type="natural"
+              dataKey="value"
+              stroke="url(#heroLineSplit)"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="url(#heroFillSplit)"
+              baseValue={base}
+              isAnimationActive={false}
+              dot={(props: {
+                cx?: number;
+                cy?: number;
+                index?: number;
+                payload?: { value: number };
+              }) => {
+                const { cx, cy, index, payload } = props;
+                if (cx == null || cy == null) return <g key={`d-${index}`} />;
+                const color = (payload?.value ?? base) >= base ? green : red;
+                return (
+                  <circle
+                    key={`d-${index}`}
+                    cx={cx}
+                    cy={cy}
+                    r={equity.length > 40 ? 1.5 : 2.5}
+                    fill={color}
+                    fillOpacity={0.9}
+                  />
+                );
+              }}
+              activeDot={{
+                r: 4.5,
+                strokeWidth: 2,
+                stroke: "oklch(0.15 0.008 240)",
+              }}
+            />
+          </AreaChart>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+
 function TradeExtremesTile({
   best,
   worst,
