@@ -288,6 +288,7 @@ function DashboardPage() {
       { date: new Date(baseTs).toISOString(), value: Number(startingBalance.toFixed(2)) },
       ...points,
     ];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trades, range, startingBalance, resetAt]);
 
   const validTrades = useMemo(

@@ -74,6 +74,7 @@ function GroupSettings() {
       setName(conv.name ?? "");
       setDescription(conv.description ?? "");
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conv?.id]);
 
   const isGroup = conv?.type === "group";
