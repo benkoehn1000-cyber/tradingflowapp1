@@ -99,7 +99,7 @@ function LoginPage() {
   const resendCooldown = useResendCooldown(60);
 
   // Apple sign-in is temporarily hidden but kept re-enableable.
-  const APPLE_AUTH_ENABLED = false;
+  const APPLE_AUTH_ENABLED = true;
 
   useEffect(() => {
     preserveCurrentProtectedUrl();
