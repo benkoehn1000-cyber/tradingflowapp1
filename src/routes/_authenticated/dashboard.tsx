@@ -6,7 +6,7 @@ import {
   Area,
   AreaChart,
   ReferenceLine,
-  ResponsiveContainer,
+  
   Tooltip,
   XAxis,
   YAxis,
