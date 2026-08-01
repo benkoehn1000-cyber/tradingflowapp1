@@ -39,7 +39,16 @@ async function fetchOne(symbol: string): Promise<Quote | null> {
     );
     if (!res.ok) return null;
     const json = (await res.json()) as {
-      chart?: { result?: Array<{ meta?: { regularMarketPrice?: number; chartPreviousClose?: number; previousClose?: number; currency?: string } }> };
+      chart?: {
+        result?: Array<{
+          meta?: {
+            regularMarketPrice?: number;
+            chartPreviousClose?: number;
+            previousClose?: number;
+            currency?: string;
+          };
+        }>;
+      };
     };
     const meta = json.chart?.result?.[0]?.meta;
     if (!meta || typeof meta.regularMarketPrice !== "number") return null;

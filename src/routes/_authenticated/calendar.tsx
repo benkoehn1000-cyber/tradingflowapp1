@@ -19,7 +19,9 @@ function CalendarPage() {
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div className="flex-1">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Trading Kalender</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            Trading Kalender
+          </p>
           <h1 className="text-xl font-bold tracking-tight">Performance</h1>
         </div>
       </div>

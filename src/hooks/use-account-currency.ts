@@ -15,7 +15,11 @@ export function useAccountCurrency() {
         .eq("id", u.user.id)
         .maybeSingle();
       const activeId = (profile as { active_account_id?: string | null } | null)?.active_account_id;
-      const query = supabase.from("accounts").select("id,currency").order("created_at", { ascending: true }).limit(1);
+      const query = supabase
+        .from("accounts")
+        .select("id,currency")
+        .order("created_at", { ascending: true })
+        .limit(1);
       const { data: acc } = activeId
         ? await supabase.from("accounts").select("id,currency").eq("id", activeId).maybeSingle()
         : await query.maybeSingle();
@@ -25,4 +29,3 @@ export function useAccountCurrency() {
   const currency = data ?? "EUR";
   return { currency, symbol: CURRENCY_SYMBOL(currency) };
 }
-

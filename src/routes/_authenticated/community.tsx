@@ -1,8 +1,24 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, Plus, Users, MessageCircle, Globe2, ChevronRight, Hash, Crown } from "lucide-react";
-import { useMyConversations, useCurrentUser, usePresence, type Conversation, type Message, type Profile } from "@/hooks/use-community";
+import {
+  Search,
+  Plus,
+  Users,
+  MessageCircle,
+  Globe2,
+  ChevronRight,
+  Hash,
+  Crown,
+} from "lucide-react";
+import {
+  useMyConversations,
+  useCurrentUser,
+  usePresence,
+  type Conversation,
+  type Message,
+  type Profile,
+} from "@/hooks/use-community";
 import { useSubscription, openPaywall } from "@/hooks/use-subscription";
 import { formatDistanceToNow } from "date-fns";
 
@@ -22,7 +38,10 @@ function CommunityHome() {
   const navigate = useNavigate();
   const { isPro } = useSubscription();
   const goCreateGroup = () => {
-    if (!isPro) { openPaywall("generic"); return; }
+    if (!isPro) {
+      openPaywall("generic");
+      return;
+    }
     navigate({ to: "/community/create-group" });
   };
 
@@ -35,8 +54,13 @@ function CommunityHome() {
     if (!q.trim()) return list;
     const s = q.toLowerCase();
     return list.filter((c) => {
-      const label = c.type === "dm" ? c.otherProfile?.display_name ?? c.otherProfile?.username ?? "" : c.name ?? "";
-      return label.toLowerCase().includes(s) || (c.lastMessage?.content ?? "").toLowerCase().includes(s);
+      const label =
+        c.type === "dm"
+          ? (c.otherProfile?.display_name ?? c.otherProfile?.username ?? "")
+          : (c.name ?? "");
+      return (
+        label.toLowerCase().includes(s) || (c.lastMessage?.content ?? "").toLowerCase().includes(s)
+      );
     });
   }, [tab, q, global, dms, groups]);
 
@@ -47,11 +71,11 @@ function CommunityHome() {
       {/* Header */}
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">{t("community.title")}</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">
+            {t("community.title")}
+          </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight">{t("nav.chat")}</h1>
-          {totalUnread > 0 && (
-            <p className="mt-1 text-xs text-primary">{totalUnread}</p>
-          )}
+          {totalUnread > 0 && <p className="mt-1 text-xs text-primary">{totalUnread}</p>}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -84,11 +108,13 @@ function CommunityHome() {
 
       {/* Tabs */}
       <div className="glass mb-5 flex rounded-2xl p-1">
-        {([
-          { key: "global", label: t("community.global"), icon: Globe2 },
-          { key: "private", label: t("community.directMessages"), icon: MessageCircle },
-          { key: "groups", label: t("community.groups"), icon: Users },
-        ] as const).map(({ key, label, icon: Icon }) => {
+        {(
+          [
+            { key: "global", label: t("community.global"), icon: Globe2 },
+            { key: "private", label: t("community.directMessages"), icon: MessageCircle },
+            { key: "groups", label: t("community.groups"), icon: Users },
+          ] as const
+        ).map(({ key, label, icon: Icon }) => {
           const active = tab === key;
           return (
             <button
@@ -113,7 +139,11 @@ function CommunityHome() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <EmptyState tab={tab} onCreate={goCreateGroup} onNewDM={() => navigate({ to: "/community/new" })} />
+        <EmptyState
+          tab={tab}
+          onCreate={goCreateGroup}
+          onNewDM={() => navigate({ to: "/community/new" })}
+        />
       ) : (
         <ul className="space-y-2 animate-fade-in">
           {filtered.map((c) => (
@@ -125,12 +155,18 @@ function CommunityHome() {
   );
 }
 
-function ChatRow({ conv, currentUserId }: { conv: Conversation & { lastMessage?: Message; unread: number; otherProfile?: Profile | null }; currentUserId: string | null }) {
+function ChatRow({
+  conv,
+  currentUserId,
+}: {
+  conv: Conversation & { lastMessage?: Message; unread: number; otherProfile?: Profile | null };
+  currentUserId: string | null;
+}) {
   const isDM = conv.type === "dm";
   const isGlobal = conv.type === "global";
   const title = isDM
-    ? conv.otherProfile?.display_name ?? conv.otherProfile?.username ?? "Direct Message"
-    : conv.name ?? "Group";
+    ? (conv.otherProfile?.display_name ?? conv.otherProfile?.username ?? "Direct Message")
+    : (conv.name ?? "Group");
   const avatar = isDM ? conv.otherProfile?.avatar_url : conv.image_url;
   const initial = (title || "?").charAt(0).toUpperCase();
   const lastTxt = conv.lastMessage?.deleted_at
@@ -139,7 +175,9 @@ function ChatRow({ conv, currentUserId }: { conv: Conversation & { lastMessage?:
       ? (conv.lastMessage.sender_id === currentUserId ? "You: " : "") + conv.lastMessage.content
       : conv.lastMessage?.image_url
         ? "📷 Photo"
-        : isGlobal ? "Open community chat" : "No messages yet";
+        : isGlobal
+          ? "Open community chat"
+          : "No messages yet";
   const time = conv.lastMessage?.created_at
     ? formatDistanceToNow(new Date(conv.lastMessage.created_at), { addSuffix: false })
     : "";
@@ -192,14 +230,32 @@ function ChatRow({ conv, currentUserId }: { conv: Conversation & { lastMessage?:
   );
 }
 
-function EmptyState({ tab, onCreate, onNewDM }: { tab: Tab; onCreate: () => void; onNewDM: () => void }) {
+function EmptyState({
+  tab,
+  onCreate,
+  onNewDM,
+}: {
+  tab: Tab;
+  onCreate: () => void;
+  onNewDM: () => void;
+}) {
   return (
     <div className="glass mt-10 flex flex-col items-center gap-3 rounded-3xl px-6 py-10 text-center">
       <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/15">
-        {tab === "private" ? <MessageCircle className="h-6 w-6 text-primary" /> : tab === "groups" ? <Users className="h-6 w-6 text-primary" /> : <Globe2 className="h-6 w-6 text-primary" />}
+        {tab === "private" ? (
+          <MessageCircle className="h-6 w-6 text-primary" />
+        ) : tab === "groups" ? (
+          <Users className="h-6 w-6 text-primary" />
+        ) : (
+          <Globe2 className="h-6 w-6 text-primary" />
+        )}
       </div>
       <h3 className="text-base font-semibold">
-        {tab === "private" ? "No direct messages yet" : tab === "groups" ? "No groups yet" : "Join the Global Chat"}
+        {tab === "private"
+          ? "No direct messages yet"
+          : tab === "groups"
+            ? "No groups yet"
+            : "Join the Global Chat"}
       </h3>
       <p className="max-w-xs text-xs text-muted-foreground">
         {tab === "private"

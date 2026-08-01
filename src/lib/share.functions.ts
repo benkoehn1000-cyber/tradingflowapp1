@@ -27,7 +27,9 @@ export const getSharedTrade = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<PublicSharedTrade | null> => {
     const { data: trade, error } = await supabaseAdmin
       .from("trades")
-      .select("id, asset, direction, pnl, rr, strategy, entry, stop_loss, take_profit, take_profits, traded_at, image_url, user_id, account_id")
+      .select(
+        "id, asset, direction, pnl, rr, strategy, entry, stop_loss, take_profit, take_profits, traded_at, image_url, user_id, account_id",
+      )
       .eq("id", data.tradeId)
       .maybeSingle();
     if (error) throw new Error(error.message);

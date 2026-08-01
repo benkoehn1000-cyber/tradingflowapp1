@@ -21,7 +21,11 @@ type Props = {
   completeOnboardingOnSubscribe?: boolean;
 };
 
-export function HardPaywall({ onSubscribed, showSignOut = true, completeOnboardingOnSubscribe = false }: Props) {
+export function HardPaywall({
+  onSubscribed,
+  showSignOut = true,
+  completeOnboardingOnSubscribe = false,
+}: Props) {
   const queryClient = useQueryClient();
   const grantPro = useServerFn(grantProSubscription);
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
@@ -84,15 +88,15 @@ export function HardPaywall({ onSubscribed, showSignOut = true, completeOnboardi
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-primary">
                 <Icon className="h-4 w-4" />
               </div>
-              <span className="text-[10px] font-medium leading-tight text-foreground">{f.text}</span>
+              <span className="text-[10px] font-medium leading-tight text-foreground">
+                {f.text}
+              </span>
             </div>
           );
         })}
       </div>
 
-
       <div className="mt-4 space-y-2">
-
         <button
           onClick={() => setPlan("yearly")}
           className={`relative w-full rounded-xl border p-3 text-left transition-all active:scale-[0.99] ${

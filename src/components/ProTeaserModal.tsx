@@ -66,9 +66,7 @@ function Pill({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
     <div className="flex items-center gap-1 rounded-lg border border-white/5 bg-white/[0.025] px-2 py-1">
       <span className="text-primary">{icon}</span>
-      <span className="text-[9px] font-semibold tracking-wide text-foreground/80">
-        {label}
-      </span>
+      <span className="text-[9px] font-semibold tracking-wide text-foreground/80">{label}</span>
     </div>
   );
 }

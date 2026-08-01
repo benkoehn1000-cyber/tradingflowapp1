@@ -11,18 +11,13 @@ interface EmailChangeEmailProps {
   token?: string;
 }
 
-export const EmailChangeEmail = ({
-  oldEmail,
-  newEmail,
-  token,
-}: EmailChangeEmailProps) => (
+export const EmailChangeEmail = ({ oldEmail, newEmail, token }: EmailChangeEmailProps) => (
   <BrandedEmail preview="E-Mail-Änderung bestätigen">
     <Text style={styles.heading}>E-Mail-Änderung bestätigen</Text>
     <Text style={styles.paragraph}>
-      Änderung von{" "}
-      <strong style={{ color: BRAND.text }}>{oldEmail}</strong> zu{" "}
-      <strong style={{ color: BRAND.text }}>{newEmail}</strong>. Gib den
-      folgenden 6-stelligen Code in der App ein, um die Änderung zu bestätigen.
+      Änderung von <strong style={{ color: BRAND.text }}>{oldEmail}</strong> zu{" "}
+      <strong style={{ color: BRAND.text }}>{newEmail}</strong>. Gib den folgenden 6-stelligen Code
+      in der App ein, um die Änderung zu bestätigen.
     </Text>
     {token ? (
       <>

@@ -7,7 +7,6 @@ import {
   AreaChart,
   ReferenceLine,
   ResponsiveContainer,
-
   Tooltip,
   XAxis,
   YAxis,
@@ -26,7 +25,6 @@ import {
   Pencil,
   Trash2,
   Banknote,
-  
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { COUNTRIES } from "@/i18n/countries";
@@ -113,7 +111,6 @@ function DashboardPage() {
   const [busy, setBusy] = useState(false);
   const { isPro } = useSubscription();
 
-
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["profile", "me"],
     queryFn: async (): Promise<Profile | null> => {
@@ -142,7 +139,6 @@ function DashboardPage() {
   const activeAccount =
     accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null;
   const accountLimit = Math.max(5, profile?.account_limit ?? 5);
-
 
   const hasAccount = !!activeAccount;
   const currency = activeAccount?.currency ?? "EUR";
@@ -217,7 +213,6 @@ function DashboardPage() {
     queryClient.invalidateQueries({ queryKey: ["trades"] });
   };
 
-
   const handleChangeStartingBalance = async () => {
     if (!activeAccount) return;
     const v = Number(changeBalanceValue.replace(",", "."));
@@ -269,8 +264,6 @@ function DashboardPage() {
     queryClient.invalidateQueries({ queryKey: ["trades"] });
   };
 
-
-
   const now = Date.now();
   const ms: Record<Range, number> = {
     "1W": 7 * 86400_000,
@@ -291,7 +284,10 @@ function DashboardPage() {
     // Prepend a baseline point so a single trade still draws a line/area
     const firstTs = new Date(points[0].date).getTime();
     const baseTs = Math.max(resetAt || firstTs - 86_400_000, firstTs - 86_400_000);
-    return [{ date: new Date(baseTs).toISOString(), value: Number(startingBalance.toFixed(2)) }, ...points];
+    return [
+      { date: new Date(baseTs).toISOString(), value: Number(startingBalance.toFixed(2)) },
+      ...points,
+    ];
   }, [trades, range, startingBalance, resetAt]);
 
   const validTrades = useMemo(
@@ -323,8 +319,7 @@ function DashboardPage() {
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
   const bestPositive = validTrades.reduce<Trade | null>(
-    (a, t) =>
-      (Number(t.pnl) || 0) > 0 && (Number(t.pnl) || 0) > (Number(a?.pnl) || 0) ? t : a,
+    (a, t) => ((Number(t.pnl) || 0) > 0 && (Number(t.pnl) || 0) > (Number(a?.pnl) || 0) ? t : a),
     null,
   );
   const worstNegative = validTrades.reduce<Trade | null>(
@@ -332,7 +327,6 @@ function DashboardPage() {
       (Number(t.pnl) || 0) < 0 && (Number(t.pnl) || 0) < (a ? Number(a.pnl) || 0 : 0) ? t : a,
     null,
   );
-
 
   const streak = useMemo(() => {
     if (trades.length === 0) return { count: 0, kind: "none" as const };
@@ -356,13 +350,16 @@ function DashboardPage() {
       alive = true;
     } else {
       const dow = today.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
-      if (dow === 1) { // Monday: check Friday (weekend bridge)
+      if (dow === 1) {
+        // Monday: check Friday (weekend bridge)
         const friday = new Date(today.getTime() - 3 * 86400_000);
         if (days.has(friday.getTime())) alive = true;
-      } else if (dow === 6) { // Saturday: check Friday
+      } else if (dow === 6) {
+        // Saturday: check Friday
         const friday = new Date(today.getTime() - 86400_000);
         if (days.has(friday.getTime())) alive = true;
-      } else if (dow === 0) { // Sunday: check Saturday or Friday
+      } else if (dow === 0) {
+        // Sunday: check Saturday or Friday
         const saturday = new Date(today.getTime() - 86400_000);
         const friday = new Date(today.getTime() - 2 * 86400_000);
         if (days.has(saturday.getTime()) || days.has(friday.getTime())) alive = true;
@@ -409,7 +406,11 @@ function DashboardPage() {
         const d = new Date();
         d.setHours(0, 0, 0, 0);
         d.setDate(d.getDate() - (6 - i));
-        return { key: d.getTime(), label: d.toLocaleDateString("en-US", { weekday: "narrow" }), pnl: 0 };
+        return {
+          key: d.getTime(),
+          label: d.toLocaleDateString("en-US", { weekday: "narrow" }),
+          pnl: 0,
+        };
       });
       for (const t of trades) {
         const td = new Date(t.traded_at);
@@ -447,7 +448,6 @@ function DashboardPage() {
   }, [trades, barPeriod]);
 
   const maxAbs = Math.max(1, ...bars.map((d) => Math.abs(d.pnl)));
-
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -546,9 +546,7 @@ function DashboardPage() {
                 }
               >
                 <Plus className="mr-2 h-4 w-4" />
-                {atLimit && accounts.length >= 5
-                  ? "Unlock more for €0.49"
-                  : "Create new account"}
+                {atLimit && accounts.length >= 5 ? "Unlock more for €0.49" : "Create new account"}
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={(e) => {
@@ -626,7 +624,9 @@ function DashboardPage() {
                     : "border-destructive/20 bg-destructive/10 text-destructive"
               }`}
             >
-              {todayPnl === 0 ? "" : todayPnl > 0 ? "+" : "−"}{currencySymbol}{Math.abs(todayPnl).toFixed(0)} TODAY
+              {todayPnl === 0 ? "" : todayPnl > 0 ? "+" : "−"}
+              {currencySymbol}
+              {Math.abs(todayPnl).toFixed(0)} TODAY
             </div>
           </div>
 
@@ -637,9 +637,12 @@ function DashboardPage() {
             </span>
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
-            Start {currencySymbol}{startingBalance.toLocaleString("en-US", { maximumFractionDigits: 0 })} ·{" "}
+            Start {currencySymbol}
+            {startingBalance.toLocaleString("en-US", { maximumFractionDigits: 0 })} ·{" "}
             <span className={totalPnl >= 0 ? "text-success" : "text-destructive"}>
-              {totalPnl >= 0 ? "+" : "−"}{currencySymbol}{Math.abs(totalPnl).toFixed(0)} P&amp;L
+              {totalPnl >= 0 ? "+" : "−"}
+              {currencySymbol}
+              {Math.abs(totalPnl).toFixed(0)} P&amp;L
             </span>
           </p>
 
@@ -664,95 +667,92 @@ function DashboardPage() {
                     key={`${activeAccount?.id ?? "account"}-${range}-${equity.length}-${equity[equity.length - 1]?.date ?? "end"}`}
                     className="dashboard-chart-reveal h-full w-full overflow-visible"
                   >
-                  <ResponsiveContainer>
-                    <AreaChart
-                      data={equity}
-                      margin={{ left: 10, right: 10, top: 12, bottom: 12 }}
-                    >
-                      <defs>
-                        {/* Line: green above start balance, red below */}
-                        <linearGradient id="heroLineSplit" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset={off} stopColor={green} />
-                          <stop offset={off} stopColor={red} />
-                        </linearGradient>
-                        {/* Fill: green glow above the start line, red glow below */}
-                        <linearGradient id="heroFillSplit" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={green} stopOpacity={0.05} />
-                          <stop offset={off} stopColor={green} stopOpacity={0.45} />
-                          <stop offset={off} stopColor={red} stopOpacity={0.45} />
-                          <stop offset="100%" stopColor={red} stopOpacity={0.05} />
-                        </linearGradient>
-                      </defs>
-                      <XAxis dataKey="date" hide />
-                      <YAxis hide domain={[min, max]} />
-                      <ReferenceLine
-                        y={base}
-                        stroke="oklch(1 0 0 / 0.16)"
-                        strokeWidth={0.5}
-                      />
-                      <Tooltip
-                        cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
-                        contentStyle={{
-                          background: "oklch(0.15 0.008 240 / 0.95)",
-                          border: "1px solid oklch(1 0 0 / 0.1)",
-                          borderRadius: 10,
-                          fontSize: 11,
-                          padding: "6px 10px",
-                        }}
-                        labelFormatter={(d) =>
-                          new Date(d as string).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                          })
-                        }
-                        formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
-                      />
-                      <Area
-                        type="natural"
-                        dataKey="value"
-                        stroke="url(#heroLineSplit)"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        fill="url(#heroFillSplit)"
-                        baseValue={base}
-                        isAnimationActive={false}
-
-                        dot={(props: { cx?: number; cy?: number; index?: number; payload?: { value: number } }) => {
-                          const { cx, cy, index, payload } = props;
-                          if (cx == null || cy == null) return <g key={`d-${index}`} />;
-                          const color = (payload?.value ?? base) >= base ? green : red;
-                          return (
-                            <circle
-                              key={`d-${index}`}
-                              cx={cx}
-                              cy={cy}
-                              r={equity.length > 40 ? 1.5 : 2.5}
-                              fill={color}
-                              fillOpacity={0.9}
-                            />
-                          );
-                        }}
-                        activeDot={{
-                          r: 4.5,
-                          strokeWidth: 2,
-                          stroke: "oklch(0.15 0.008 240)",
-                        }}
-                      />
-
-                    </AreaChart>
-                  </ResponsiveContainer>
+                    <ResponsiveContainer>
+                      <AreaChart
+                        data={equity}
+                        margin={{ left: 10, right: 10, top: 12, bottom: 12 }}
+                      >
+                        <defs>
+                          {/* Line: green above start balance, red below */}
+                          <linearGradient id="heroLineSplit" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset={off} stopColor={green} />
+                            <stop offset={off} stopColor={red} />
+                          </linearGradient>
+                          {/* Fill: green glow above the start line, red glow below */}
+                          <linearGradient id="heroFillSplit" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={green} stopOpacity={0.05} />
+                            <stop offset={off} stopColor={green} stopOpacity={0.45} />
+                            <stop offset={off} stopColor={red} stopOpacity={0.45} />
+                            <stop offset="100%" stopColor={red} stopOpacity={0.05} />
+                          </linearGradient>
+                        </defs>
+                        <XAxis dataKey="date" hide />
+                        <YAxis hide domain={[min, max]} />
+                        <ReferenceLine y={base} stroke="oklch(1 0 0 / 0.16)" strokeWidth={0.5} />
+                        <Tooltip
+                          cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
+                          contentStyle={{
+                            background: "oklch(0.15 0.008 240 / 0.95)",
+                            border: "1px solid oklch(1 0 0 / 0.1)",
+                            borderRadius: 10,
+                            fontSize: 11,
+                            padding: "6px 10px",
+                          }}
+                          labelFormatter={(d) =>
+                            new Date(d as string).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })
+                          }
+                          formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
+                        />
+                        <Area
+                          type="natural"
+                          dataKey="value"
+                          stroke="url(#heroLineSplit)"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          fill="url(#heroFillSplit)"
+                          baseValue={base}
+                          isAnimationActive={false}
+                          dot={(props: {
+                            cx?: number;
+                            cy?: number;
+                            index?: number;
+                            payload?: { value: number };
+                          }) => {
+                            const { cx, cy, index, payload } = props;
+                            if (cx == null || cy == null) return <g key={`d-${index}`} />;
+                            const color = (payload?.value ?? base) >= base ? green : red;
+                            return (
+                              <circle
+                                key={`d-${index}`}
+                                cx={cx}
+                                cy={cy}
+                                r={equity.length > 40 ? 1.5 : 2.5}
+                                fill={color}
+                                fillOpacity={0.9}
+                              />
+                            );
+                          }}
+                          activeDot={{
+                            r: 4.5,
+                            strokeWidth: 2,
+                            stroke: "oklch(0.15 0.008 240)",
+                          }}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
                   </div>
                 );
               })()
-
             ) : (
               <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
                 Add a trade to see your curve.
               </div>
             )}
           </div>
-
 
           {/* Range selector */}
           <div className="mt-4 flex justify-between rounded-xl border border-white/5 bg-black/40 p-1">
@@ -772,7 +772,6 @@ function DashboardPage() {
           </div>
         </section>
       </div>
-
 
       {/* Stats bento grid */}
 
@@ -795,11 +794,7 @@ function DashboardPage() {
           value={`${streak.count}`}
           subClass={streak.kind === "active" ? "text-orange-400" : ""}
           sub={
-            streak.kind === "active"
-              ? streak.count === 1
-                ? "1 DAY"
-                : `${streak.count} DAYS`
-              : "—"
+            streak.kind === "active" ? (streak.count === 1 ? "1 DAY" : `${streak.count} DAYS`) : "—"
           }
         />
         <TradeExtremesTile
@@ -810,14 +805,17 @@ function DashboardPage() {
           worstLabel={t("dashboard.worstTrade")}
           emptyLabel={t("dashboard.noTrades")}
         />
-
       </section>
 
       {/* Performance bars */}
       <section className="mb-6">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="text-[14px] font-bold tracking-tight">
-            {barPeriod === "week" ? "Last 7 days" : barPeriod === "month" ? "This year" : "Last 6 years"}
+            {barPeriod === "week"
+              ? "Last 7 days"
+              : barPeriod === "month"
+                ? "This year"
+                : "Last 6 years"}
           </h3>
           <div className="flex rounded-lg border border-white/5 bg-black/40 p-0.5">
             {(["week", "month", "year"] as const).map((p) => (
@@ -825,9 +823,7 @@ function DashboardPage() {
                 key={p}
                 onClick={() => setBarPeriod(p)}
                 className={`rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-all ${
-                  barPeriod === p
-                    ? "bg-secondary text-foreground"
-                    : "text-muted-foreground"
+                  barPeriod === p ? "bg-secondary text-foreground" : "text-muted-foreground"
                 }`}
               >
                 {p}
@@ -848,22 +844,19 @@ function DashboardPage() {
                     d.pnl === 0
                       ? "bg-secondary/60"
                       : up
-                      ? isLast
-                        ? "bg-success/80 shadow-[0_0_12px_oklch(0.78_0.18_155/0.4)]"
-                        : "bg-success/40"
-                      : "bg-destructive/50"
+                        ? isLast
+                          ? "bg-success/80 shadow-[0_0_12px_oklch(0.78_0.18_155/0.4)]"
+                          : "bg-success/40"
+                        : "bg-destructive/50"
                   }`}
                   style={{ height: `${h}px` }}
                 />
-                <span className="text-[9px] font-medium text-muted-foreground">
-                  {d.label}
-                </span>
+                <span className="text-[9px] font-medium text-muted-foreground">{d.label}</span>
               </div>
             );
           })}
         </div>
       </section>
-
 
       <AlertDialog
         open={confirmReset}
@@ -911,13 +904,13 @@ function DashboardPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-
       <AlertDialog open={changeBalanceOpen} onOpenChange={setChangeBalanceOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Change starting balance</AlertDialogTitle>
             <AlertDialogDescription>
-              Set a new starting balance for "{activeAccount?.name}". Your existing trades stay and their P&amp;L keeps applying on top.
+              Set a new starting balance for "{activeAccount?.name}". Your existing trades stay and
+              their P&amp;L keeps applying on top.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="relative mt-2">
@@ -938,7 +931,13 @@ function DashboardPage() {
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={(e) => { e.preventDefault(); handleChangeStartingBalance(); }} disabled={busy}>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleChangeStartingBalance();
+              }}
+              disabled={busy}
+            >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -950,7 +949,8 @@ function DashboardPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Remove balance (payout)</AlertDialogTitle>
             <AlertDialogDescription>
-              Record a payout from "{activeAccount?.name}". The amount is subtracted from your balance and shown in your journal as "Payout".
+              Record a payout from "{activeAccount?.name}". The amount is subtracted from your
+              balance and shown in your journal as "Payout".
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="relative mt-2">
@@ -972,7 +972,10 @@ function DashboardPage() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={(e) => { e.preventDefault(); handleRemoveBalance(); }}
+              onClick={(e) => {
+                e.preventDefault();
+                handleRemoveBalance();
+              }}
               disabled={busy}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
@@ -981,8 +984,6 @@ function DashboardPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-md p-0">
@@ -1033,12 +1034,11 @@ function DashboardPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this account?</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently deletes the account
-              {" "}
+              This permanently deletes the account{" "}
               <span className="font-semibold text-foreground">
                 "{accounts.find((a) => a.id === deleteAccountId)?.name}"
-              </span>
-              {" "}together with every trade saved in its journal. This cannot be undone.
+              </span>{" "}
+              together with every trade saved in its journal. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <label className="mt-2 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-left text-sm">
@@ -1064,10 +1064,7 @@ function DashboardPage() {
                 if (!id) return;
                 const { data: u } = await supabase.auth.getUser();
                 if (!u.user) return;
-                const { error: tErr } = await supabase
-                  .from("trades")
-                  .delete()
-                  .eq("account_id", id);
+                const { error: tErr } = await supabase.from("trades").delete().eq("account_id", id);
                 if (tErr) return toast.error(tErr.message);
                 if (profile?.active_account_id === id) {
                   const next = accounts.find((a) => a.id !== id);
@@ -1094,8 +1091,6 @@ function DashboardPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-
 
       <Dialog open={unlockOpen} onOpenChange={setUnlockOpen}>
         <DialogContent className="overflow-hidden border-white/10 bg-card p-0 sm:max-w-sm">
@@ -1169,22 +1164,16 @@ function TradeExtremesTile({
       key: "best",
       dotClass: "bg-success",
       label: bestLabel,
-      value: best
-        ? `+${currencySymbol}${Math.abs(Number(best.pnl) || 0).toFixed(0)}`
-        : "—",
+      value: best ? `+${currencySymbol}${Math.abs(Number(best.pnl) || 0).toFixed(0)}` : "—",
       sub: best?.asset ?? emptyLabel,
       valueClass: best ? "text-success" : "",
-      tileClass: best
-        ? "border-success/30 bg-success/15"
-        : "border-white/5 bg-card/40",
+      tileClass: best ? "border-success/30 bg-success/15" : "border-white/5 bg-card/40",
     },
     {
       key: "worst",
       dotClass: "bg-destructive",
       label: worstLabel,
-      value: worst
-        ? `-${currencySymbol}${Math.abs(Number(worst.pnl) || 0).toFixed(0)}`
-        : "—",
+      value: worst ? `-${currencySymbol}${Math.abs(Number(worst.pnl) || 0).toFixed(0)}` : "—",
       sub: worst?.asset ?? emptyLabel,
       valueClass: worst ? "text-destructive" : "",
       tileClass: worst ? "border-destructive/30 bg-destructive/15" : "border-white/5 bg-card/40",
@@ -1241,7 +1230,6 @@ function TradeExtremesTile({
 }
 
 function StatTile({
-
   dotClass,
   label,
   value,
@@ -1266,14 +1254,15 @@ function StatTile({
           {label}
         </span>
       </div>
-      <div className={`text-[22px] font-bold tabular-nums leading-tight tracking-tight ${valueClass}`}>
+      <div
+        className={`text-[22px] font-bold tabular-nums leading-tight tracking-tight ${valueClass}`}
+      >
         {value}
       </div>
       <div className={`mt-1 text-[10px] font-medium ${subClass}`}>{sub}</div>
     </div>
   );
 }
-
 
 const CURRENCIES = [
   { code: "EUR", symbol: "€" },
@@ -1335,12 +1324,16 @@ function AccountSetup({ onDone, embedded = false }: { onDone: () => void; embedd
           </div>
         </div>
         <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Just the basics — your past trades stay safe.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Just the basics — your past trades stay safe.
+        </p>
       </div>
 
       <div className="space-y-5">
         <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Account name</label>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Account name
+          </label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -1350,7 +1343,9 @@ function AccountSetup({ onDone, embedded = false }: { onDone: () => void; embedd
         </div>
 
         <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Starting balance</label>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Starting balance
+          </label>
           <input
             value={balance}
             onChange={(e) => setBalance(e.target.value.replace(/[^\d.]/g, ""))}
@@ -1361,7 +1356,9 @@ function AccountSetup({ onDone, embedded = false }: { onDone: () => void; embedd
         </div>
 
         <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">Currency</label>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Currency
+          </label>
           <div className="grid grid-cols-5 gap-2">
             {CURRENCIES.map((c) => (
               <button
@@ -1391,7 +1388,6 @@ function AccountSetup({ onDone, embedded = false }: { onDone: () => void; embedd
     </div>
   );
 }
-
 
 function ProfileSetup({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
@@ -1463,7 +1459,9 @@ function ProfileSetup({ onDone }: { onDone: () => void }) {
 
       <div className="space-y-5">
         <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("profile.username")}</label>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {t("profile.username")}
+          </label>
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -1477,7 +1475,9 @@ function ProfileSetup({ onDone }: { onDone: () => void }) {
         </div>
 
         <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("profile.birthdate")}</label>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {t("profile.birthdate")}
+          </label>
           <input
             type="date"
             value={birthdate}
@@ -1488,7 +1488,9 @@ function ProfileSetup({ onDone }: { onDone: () => void }) {
         </div>
 
         <div>
-          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("profile.country")}</label>
+          <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {t("profile.country")}
+          </label>
           <select
             value={country}
             onChange={(e) => setCountry(e.target.value)}
@@ -1496,7 +1498,9 @@ function ProfileSetup({ onDone }: { onDone: () => void }) {
           >
             <option value="">{t("profile.selectCountry")}</option>
             {COUNTRIES.map((c) => (
-              <option key={c.code} value={c.name}>{c.flag} {c.name}</option>
+              <option key={c.code} value={c.name}>
+                {c.flag} {c.name}
+              </option>
             ))}
           </select>
         </div>
@@ -1541,10 +1545,7 @@ function ManageAccountRow({
       return;
     }
     setSaving(true);
-    const { error } = await supabase
-      .from("accounts")
-      .update({ name: value })
-      .eq("id", account.id);
+    const { error } = await supabase.from("accounts").update({ name: value }).eq("id", account.id);
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Account renamed");
@@ -1576,7 +1577,15 @@ function ManageAccountRow({
       </div>
       {editing ? (
         <>
-          <Button size="sm" variant="ghost" onClick={() => { setEditing(false); setName(account.name); }} disabled={saving}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setEditing(false);
+              setName(account.name);
+            }}
+            disabled={saving}
+          >
             Cancel
           </Button>
           <Button size="sm" onClick={save} disabled={saving}>

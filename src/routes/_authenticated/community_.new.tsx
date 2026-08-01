@@ -17,7 +17,10 @@ function NewDM() {
   useEffect(() => {
     if (!userId) return;
     const t = setTimeout(async () => {
-      if (!q.trim()) { setResults([]); return; }
+      if (!q.trim()) {
+        setResults([]);
+        return;
+      }
       setLoading(true);
       const r = await searchUsers(q, userId);
       setResults(r);
@@ -35,7 +38,10 @@ function NewDM() {
   return (
     <div className="px-5 pt-14 pb-32 min-h-screen">
       <div className="mb-5 flex items-center gap-3">
-        <button onClick={() => navigate({ to: "/community" })} className="flex h-9 w-9 items-center justify-center rounded-full glass">
+        <button
+          onClick={() => navigate({ to: "/community" })}
+          className="flex h-9 w-9 items-center justify-center rounded-full glass"
+        >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <h1 className="text-xl font-bold">New chat</h1>
@@ -54,7 +60,9 @@ function NewDM() {
       </div>
 
       {q.trim() === "" ? (
-        <p className="mt-10 text-center text-xs text-muted-foreground">Start typing to find traders</p>
+        <p className="mt-10 text-center text-xs text-muted-foreground">
+          Start typing to find traders
+        </p>
       ) : results.length === 0 && !loading ? (
         <p className="mt-10 text-center text-xs text-muted-foreground">No users found</p>
       ) : (
@@ -67,17 +75,25 @@ function NewDM() {
               >
                 <div className="relative">
                   {p.avatar_url ? (
-                    <img src={p.avatar_url} alt="" className="h-11 w-11 rounded-full object-cover" />
+                    <img
+                      src={p.avatar_url}
+                      alt=""
+                      className="h-11 w-11 rounded-full object-cover"
+                    />
                   ) : (
                     <div className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-sm font-semibold">
                       {(p.display_name ?? p.username ?? "?").charAt(0).toUpperCase()}
                     </div>
                   )}
-                  {p.is_online && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-emerald-500" />}
+                  {p.is_online && (
+                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-emerald-500" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1 text-left">
                   <p className="truncate text-sm font-semibold">{p.display_name ?? "Trader"}</p>
-                  {p.username && <p className="truncate text-xs text-muted-foreground">@{p.username}</p>}
+                  {p.username && (
+                    <p className="truncate text-xs text-muted-foreground">@{p.username}</p>
+                  )}
                 </div>
               </button>
             </li>

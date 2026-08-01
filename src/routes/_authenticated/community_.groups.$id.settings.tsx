@@ -243,11 +243,7 @@ function GroupSettings() {
       <div className="glass mb-5 rounded-3xl p-5 text-center">
         <div className="relative mx-auto h-20 w-20">
           {conv?.image_url ? (
-            <img
-              src={conv.image_url}
-              alt=""
-              className="h-20 w-20 rounded-3xl object-cover"
-            />
+            <img src={conv.image_url} alt="" className="h-20 w-20 rounded-3xl object-cover" />
           ) : (
             <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-secondary text-2xl font-bold">
               {conv?.name?.charAt(0) ?? "G"}
@@ -376,9 +372,7 @@ function GroupSettings() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold">Generate invite link</p>
-              <p className="text-xs text-muted-foreground">
-                Share with anyone to let them join
-              </p>
+              <p className="text-xs text-muted-foreground">Share with anyone to let them join</p>
             </div>
           </button>
           {invite && (
@@ -459,11 +453,7 @@ function GroupSettings() {
           >
             <ArrowRightLeft className="mr-2 h-4 w-4" /> Transfer ownership
           </Button>
-          <Button
-            variant="destructive"
-            className="w-full"
-            onClick={() => setDeleteOpen(true)}
-          >
+          <Button variant="destructive" className="w-full" onClick={() => setDeleteOpen(true)}>
             <Trash2 className="mr-2 h-4 w-4" /> Delete group
           </Button>
           <p className="text-center text-[10px] text-muted-foreground">
@@ -514,9 +504,7 @@ function GroupSettings() {
                   <span className="flex-1 truncate text-sm font-semibold">
                     {m.profile?.display_name ?? m.profile?.username ?? "Trader"}
                   </span>
-                  {transferTarget === m.user_id && (
-                    <Check className="h-4 w-4 text-primary" />
-                  )}
+                  {transferTarget === m.user_id && <Check className="h-4 w-4 text-primary" />}
                 </button>
               ))}
             </div>
@@ -556,7 +544,8 @@ function GroupSettings() {
               <h2 className="text-lg font-bold">Delete this group?</h2>
             </div>
             <p className="text-sm text-muted-foreground">
-              This will permanently delete the group, all messages and memberships. This cannot be undone. If you only want to leave, transfer ownership first.
+              This will permanently delete the group, all messages and memberships. This cannot be
+              undone. If you only want to leave, transfer ownership first.
             </p>
             <SwipeConfirm
               label="→ Swipe to delete group"

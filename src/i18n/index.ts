@@ -44,9 +44,10 @@ export function setAppLanguage(lang: Lang) {
     window.localStorage.setItem(STORAGE_KEY, lang);
   } catch {}
   // Best-effort: sync language to push subscription so server pushes are localized.
-  import("@/lib/push").then(({ updatePushPrefs }) => updatePushPrefs({ language: lang })).catch(() => {});
+  import("@/lib/push")
+    .then(({ updatePushPrefs }) => updatePushPrefs({ language: lang }))
+    .catch(() => {});
 }
-
 
 export function getAppLanguage(): Lang {
   return (i18n.language?.slice(0, 2) as Lang) || "en";

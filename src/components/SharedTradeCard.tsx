@@ -2,7 +2,6 @@ import type { MouseEvent } from "react";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { removeTruncatedWords } from "@/lib/utils";
 
-
 type SharedTradeCardProps = {
   asset?: string | null;
   direction?: "long" | "short" | null;
@@ -28,7 +27,10 @@ const APP_NAME = "Trading Flow";
 const formatPrice = (n: number) => {
   const abs = Math.abs(n);
   const digits = abs >= 1000 ? 2 : abs >= 1 ? 4 : 5;
-  return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return n.toLocaleString("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
 };
 
 export function SharedTradeCard({
@@ -125,9 +127,6 @@ export function SharedTradeCard({
 
       {/* Watermark removed — logo now sits bottom-left */}
 
-
-
-
       {/* Top bar — logo + site name left, @username right */}
       <div
         style={{
@@ -148,7 +147,13 @@ export function SharedTradeCard({
           />
           <span style={{ fontSize: 15, fontWeight: 800, letterSpacing: 0.3, color: "#fafafa" }}>
             Trading
-            <span style={{ marginLeft: 4, color: "#5eead4", textShadow: "0 0 6px rgba(94,234,212,0.35)" }}>
+            <span
+              style={{
+                marginLeft: 4,
+                color: "#5eead4",
+                textShadow: "0 0 6px rgba(94,234,212,0.35)",
+              }}
+            >
               Flow
             </span>
           </span>
@@ -158,12 +163,33 @@ export function SharedTradeCard({
         </span>
       </div>
 
-
       {/* Main content */}
-      <div style={{ position: "relative", zIndex: 1, padding: "36px 18px 8px", flex: "1 1 0", minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1,
+          padding: "36px 18px 8px",
+          flex: "1 1 0",
+          minHeight: 0,
+          overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
         {/* Asset + direction — above chart */}
-        <div style={{ position: "relative", zIndex: 3, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5 }}>{removeTruncatedWords(asset) || "Trade"}</span>
+        <div
+          style={{
+            position: "relative",
+            zIndex: 3,
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            flexWrap: "wrap",
+          }}
+        >
+          <span style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.5 }}>
+            {removeTruncatedWords(asset) || "Trade"}
+          </span>
           {direction && (
             <span
               style={{
@@ -178,16 +204,24 @@ export function SharedTradeCard({
                 whiteSpace: "nowrap",
               }}
             >
-              {direction}{leverage ? ` ${leverage}x` : ""}
+              {direction}
+              {leverage ? ` ${leverage}x` : ""}
             </span>
           )}
         </div>
 
-
         {/* PnL — above chart */}
         {numericPnl != null && (
           <div style={{ position: "relative", zIndex: 3, marginTop: 14 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, textTransform: "uppercase", opacity: 0.6 }}>
+            <div
+              style={{
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: 1.4,
+                textTransform: "uppercase",
+                opacity: 0.6,
+              }}
+            >
               Profit
             </div>
             <div
@@ -211,13 +245,33 @@ export function SharedTradeCard({
           </div>
         )}
 
-
         {/* Entry / Exit — sits ABOVE the chart image */}
-        <div style={{ position: "relative", zIndex: 2, marginTop: 16, display: "flex", flexDirection: "column", gap: 12, maxWidth: "65%" }}>
+        <div
+          style={{
+            position: "relative",
+            zIndex: 2,
+            marginTop: 16,
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            maxWidth: "65%",
+          }}
+        >
           {entry != null && Number.isFinite(Number(entry)) && (
             <div>
-              <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7, textTransform: "none" }}>Entry Price</div>
-              <div style={{ marginTop: 3, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+              <div
+                style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7, textTransform: "none" }}
+              >
+                Entry Price
+              </div>
+              <div
+                style={{
+                  marginTop: 3,
+                  fontSize: 20,
+                  fontWeight: 800,
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
                 {formatPrice(Number(entry))}
               </div>
             </div>
@@ -225,7 +279,14 @@ export function SharedTradeCard({
           {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
             <div>
               <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7 }}>Exit Price</div>
-              <div style={{ marginTop: 3, fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+              <div
+                style={{
+                  marginTop: 3,
+                  fontSize: 20,
+                  fontWeight: 800,
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
                 {formatPrice(Number(takeProfit))}
               </div>
             </div>
@@ -294,9 +355,7 @@ export function SharedTradeCard({
             style={{ width: 54, height: 54, objectFit: "contain", opacity: 0.95 }}
           />
         </div>
-
       </div>
-
 
       {showCta && (
         /* Bottom CTA — Download now (single row) */
@@ -316,12 +375,33 @@ export function SharedTradeCard({
             boxShadow: "0 10px 24px rgba(94,234,212,0.45)",
           }}
         >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden
+          >
             <path d="M12 3v12" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
-            <path d="M6 11l6 6 6-6" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M6 11l6 6 6-6"
+              stroke="#04201c"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
             <path d="M5 20h14" stroke="#04201c" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
-          <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: 0.4, lineHeight: 1, whiteSpace: "nowrap" }}>
+          <span
+            style={{
+              fontSize: 14,
+              fontWeight: 900,
+              letterSpacing: 0.4,
+              lineHeight: 1,
+              whiteSpace: "nowrap",
+            }}
+          >
             Download now
           </span>
         </div>

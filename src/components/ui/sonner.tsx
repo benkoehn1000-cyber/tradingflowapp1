@@ -30,16 +30,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast:
             "pointer-events-auto mx-auto mt-2 flex w-auto max-w-[95vw] flex-row items-center gap-2 rounded-2xl p-3 pr-4 shadow-[0_4px_14px_rgba(0,0,0,0.08)]",
           content: "flex flex-1 flex-col items-start justify-center gap-0.5 min-w-0",
-          title:
-            "text-sm font-semibold text-left leading-snug",
+          title: "text-sm font-semibold text-left leading-snug",
           description: "text-xs text-left opacity-80 leading-snug",
           icon: "flex items-center shrink-0",
           actionButton: "shrink-0 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold",
           cancelButton: "shrink-0 rounded-full bg-white/50 px-3 py-1 text-xs font-semibold",
           info: "!bg-sky-100 [&_[data-title]]:!text-sky-700 [&_[data-description]]:!text-sky-700/80",
-          warning: "!bg-amber-100 [&_[data-title]]:!text-amber-800 [&_[data-description]]:!text-amber-800/80",
-          error: "!bg-red-100 [&_[data-title]]:!text-red-700 [&_[data-description]]:!text-red-700/80",
-          success: "!bg-emerald-100 [&_[data-title]]:!text-emerald-700 [&_[data-description]]:!text-emerald-700/80",
+          warning:
+            "!bg-amber-100 [&_[data-title]]:!text-amber-800 [&_[data-description]]:!text-amber-800/80",
+          error:
+            "!bg-red-100 [&_[data-title]]:!text-red-700 [&_[data-description]]:!text-red-700/80",
+          success:
+            "!bg-emerald-100 [&_[data-title]]:!text-emerald-700 [&_[data-description]]:!text-emerald-700/80",
         },
       }}
       {...props}

@@ -35,7 +35,9 @@ export function MicPermissionPrompt() {
   }, []);
 
   const dismiss = () => {
-    try { localStorage.setItem(DISMISS_KEY, "1"); } catch {}
+    try {
+      localStorage.setItem(DISMISS_KEY, "1");
+    } catch {}
     setOpen(false);
   };
 

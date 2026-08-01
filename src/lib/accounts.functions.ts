@@ -12,7 +12,9 @@ export const unlockAccountSlots = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     if (process.env.ALLOW_DEV_SLOT_GRANT !== "1") {
-      throw new Error("Additional account slots require a verified payment. This endpoint is disabled.");
+      throw new Error(
+        "Additional account slots require a verified payment. This endpoint is disabled.",
+      );
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin

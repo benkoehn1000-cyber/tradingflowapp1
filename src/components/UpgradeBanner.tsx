@@ -5,7 +5,6 @@ export function UpgradeBanner() {
   const { isPro, loading } = useSubscription();
   if (loading || isPro) return null;
 
-
   return (
     <button
       onClick={() => openPaywall("generic")}

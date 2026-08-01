@@ -45,7 +45,9 @@ export function NotificationPrompt() {
   }, []);
 
   const dismiss = () => {
-    try { localStorage.setItem(DISMISS_KEY, "1"); } catch {}
+    try {
+      localStorage.setItem(DISMISS_KEY, "1");
+    } catch {}
     setOpen(false);
   };
 
@@ -53,7 +55,9 @@ export function NotificationPrompt() {
     setBusy(true);
     try {
       // Save all local prefs ON
-      try { localStorage.setItem("notifPrefs", JSON.stringify(DEFAULT_PREFS)); } catch {}
+      try {
+        localStorage.setItem("notifPrefs", JSON.stringify(DEFAULT_PREFS));
+      } catch {}
       const reg = await subscribeForPush({ daily: true, weekly: true, goalReminders: true });
       if (Notification.permission === "granted") {
         try {
@@ -86,7 +90,8 @@ export function NotificationPrompt() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">Turn on notifications</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Get your daily recap, news and goal reminders. You can change this anytime in settings.
+              Get your daily recap, news and goal reminders. You can change this anytime in
+              settings.
             </p>
             <div className="mt-3 flex gap-2">
               <Button size="sm" onClick={enable} disabled={busy} className="flex-1">

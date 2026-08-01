@@ -4,13 +4,38 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Check, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Target, Sparkles, Flame, Plus, X, Trophy, XCircle, Pencil,
+  Check,
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  Target,
+  Sparkles,
+  Flame,
+  Plus,
+  X,
+  Trophy,
+  XCircle,
+  Pencil,
 } from "lucide-react";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
@@ -18,8 +43,6 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { haptic } from "@/hooks/use-haptics";
-
-
 
 export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
 
@@ -42,7 +65,6 @@ type DailyCompletion = {
   completed_date: string;
 };
 
-
 type UserGoal = {
   id: string;
   title: string;
@@ -52,8 +74,6 @@ type UserGoal = {
   created_at: string;
 };
 
-
-
 function GoalsPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -61,13 +81,13 @@ function GoalsPage() {
   const { data: userGoals = [] } = useQuery({
     queryKey: ["user_goals"],
     queryFn: async (): Promise<UserGoal[]> => {
-      const { data } = await supabase.from("user_goals").select("*").order("created_at", { ascending: false });
+      const { data } = await supabase
+        .from("user_goals")
+        .select("*")
+        .order("created_at", { ascending: false });
       return (data ?? []) as UserGoal[];
     },
   });
-
-
-
 
   const { data: mission } = useQuery({
     queryKey: ["onboarding_goal"],
@@ -81,7 +101,9 @@ function GoalsPage() {
   });
 
   const completeMission = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return;
     haptic("success");
     await supabase
@@ -93,7 +115,9 @@ function GoalsPage() {
 
   const missionText = mission?.custom_goal_text ?? null;
   const missionDays = mission?.custom_goal_days ?? null;
-  const missionStart = mission?.custom_goal_started_at ? new Date(mission.custom_goal_started_at) : null;
+  const missionStart = mission?.custom_goal_started_at
+    ? new Date(mission.custom_goal_started_at)
+    : null;
   let missionDaysLeft: number | null = null;
   let missionPct = 0;
   if (missionStart && missionDays) {
@@ -112,48 +136,62 @@ function GoalsPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
-    const openGoal = () => { setAddOpen(true); };
+    const openGoal = () => {
+      setAddOpen(true);
+    };
     window.addEventListener("open-new-goal", openGoal);
     return () => {
       window.removeEventListener("open-new-goal", openGoal);
     };
   }, []);
 
-
-
   const addGoal = async () => {
     setSaving(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setSaving(false); return; }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setSaving(false);
+      return;
+    }
 
-    if (!newTitle.trim()) { setSaving(false); return; }
+    if (!newTitle.trim()) {
+      setSaving(false);
+      return;
+    }
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
-    const { error } = await supabase.from("user_goals").insert({ user_id: user.id, title: newTitle.trim(), target_days: days });
+    const { error } = await supabase
+      .from("user_goals")
+      .insert({ user_id: user.id, title: newTitle.trim(), target_days: days });
     setSaving(false);
     if (error) return toast.error(error.message);
-    setNewTitle(""); setNewDays("30"); setAddOpen(false);
+    setNewTitle("");
+    setNewDays("30");
+    setAddOpen(false);
     haptic("success");
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
-
 
   const completeGoal = async (id: string) => {
     haptic("success");
     setCompletingId(id);
     setExpandedId(null);
-    
-
-
 
     setTimeout(async () => {
-      await supabase.from("user_goals").update({ completed_at: new Date().toISOString(), archived_at: new Date().toISOString() }).eq("id", id);
+      await supabase
+        .from("user_goals")
+        .update({ completed_at: new Date().toISOString(), archived_at: new Date().toISOString() })
+        .eq("id", id);
       await qc.invalidateQueries({ queryKey: ["user_goals"] });
       setCompletingId(null);
     }, 900);
   };
 
   const deleteGoal = async (id: string) => {
-    await supabase.from("user_goals").update({ archived_at: new Date().toISOString() }).eq("id", id);
+    await supabase
+      .from("user_goals")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", id);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
@@ -185,35 +223,46 @@ function GoalsPage() {
         <div className="relative isolate flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-success/30 bg-gradient-to-br from-success/20 via-success/10 to-success/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-success/30 blur-2xl" />
           <div className="flex items-start justify-between">
-            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-success/90">{t("goals.completed", { defaultValue: "Done" })}</p>
+            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-success/90">
+              {t("goals.completed", { defaultValue: "Done" })}
+            </p>
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success/25 text-success shadow-sm ring-1 ring-success/30">
               <Trophy className="h-3 w-3" />
             </div>
           </div>
-          <p className="text-2xl font-bold tabular-nums leading-none text-success">{completedCount}</p>
+          <p className="text-2xl font-bold tabular-nums leading-none text-success">
+            {completedCount}
+          </p>
         </div>
         <div className="relative isolate flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-destructive/30 bg-gradient-to-br from-destructive/20 via-destructive/10 to-destructive/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-destructive/30 blur-2xl" />
           <div className="flex items-start justify-between">
-            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-destructive/90">{t("goals.failed", { defaultValue: "Failed" })}</p>
+            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-destructive/90">
+              {t("goals.failed", { defaultValue: "Failed" })}
+            </p>
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-destructive/25 text-destructive shadow-sm ring-1 ring-destructive/30">
               <XCircle className="h-3 w-3" />
             </div>
           </div>
-          <p className="text-2xl font-bold tabular-nums leading-none text-destructive">{failedCount}</p>
+          <p className="text-2xl font-bold tabular-nums leading-none text-destructive">
+            {failedCount}
+          </p>
         </div>
         <div className="relative isolate flex min-h-[76px] flex-col justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-warning/30 bg-gradient-to-br from-warning/20 via-warning/10 to-warning/5 p-2.5 backdrop-blur-xl">
           <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-warning/30 blur-2xl" />
           <div className="flex items-start justify-between">
-            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-warning/90">{t("goals.inProgress", { defaultValue: "Active" })}</p>
+            <p className="max-w-[60%] text-[8px] font-semibold uppercase leading-tight tracking-wider text-warning/90">
+              {t("goals.inProgress", { defaultValue: "Active" })}
+            </p>
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-warning/25 text-warning shadow-sm ring-1 ring-warning/30">
               <Flame className="h-3 w-3" />
             </div>
           </div>
-          <p className="text-2xl font-bold tabular-nums leading-none text-warning">{inProgressCount}</p>
+          <p className="text-2xl font-bold tabular-nums leading-none text-warning">
+            {inProgressCount}
+          </p>
         </div>
       </div>
-
 
       {missionText && (
         <div className="mb-3">
@@ -223,7 +272,10 @@ function GoalsPage() {
             targetDays={missionDays ?? 0}
             pct={missionPct}
             expanded={expandedId === "__mission__"}
-            onToggle={() => { haptic("selection"); setExpandedId(expandedId === "__mission__" ? null : "__mission__"); }}
+            onToggle={() => {
+              haptic("selection");
+              setExpandedId(expandedId === "__mission__" ? null : "__mission__");
+            }}
             onComplete={completeMission}
           />
         </div>
@@ -233,18 +285,22 @@ function GoalsPage() {
         <div className="glass mt-4 rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
           <button
             type="button"
-            onClick={() => { haptic("selection"); setAddOpen(true); }}
+            onClick={() => {
+              haptic("selection");
+              setAddOpen(true);
+            }}
             className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
             aria-label={t("goals.add", { defaultValue: "Add goal" })}
           >
             <Plus className="h-7 w-7" strokeWidth={2.5} />
           </button>
-          <p className="text-base font-semibold text-foreground/90">{t("goals.empty", { defaultValue: "No active goals" })}</p>
+          <p className="text-base font-semibold text-foreground/90">
+            {t("goals.empty", { defaultValue: "No active goals" })}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("goals.emptyHint", { defaultValue: "Tap + to create your first goal." })}
           </p>
         </div>
-
       ) : (
         <div className="space-y-3">
           {activeGoals.map((g) => (
@@ -253,7 +309,10 @@ function GoalsPage() {
               goal={g}
               expanded={expandedId === g.id}
               completing={completingId === g.id}
-              onToggle={() => { haptic("selection"); setExpandedId(expandedId === g.id ? null : g.id); }}
+              onToggle={() => {
+                haptic("selection");
+                setExpandedId(expandedId === g.id ? null : g.id);
+              }}
               onComplete={() => completeGoal(g.id)}
               onDelete={() => deleteGoal(g.id)}
               onAddDays={(extra) => addDaysToGoal(g.id, g.target_days, extra)}
@@ -265,12 +324,19 @@ function GoalsPage() {
       {historyGoals.length > 0 && (
         <div className="mt-8">
           <button
-            onClick={() => { haptic("selection"); setHistoryOpen((v) => !v); }}
+            onClick={() => {
+              haptic("selection");
+              setHistoryOpen((v) => !v);
+            }}
             className="mb-3 flex w-full items-end justify-between"
           >
             <div className="text-left">
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">{t("goals.history", { defaultValue: "History" })}</p>
-              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">{t("goals.history", { defaultValue: "History" })}</h2>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground/80">
+                {t("goals.history", { defaultValue: "History" })}
+              </p>
+              <h2 className="mt-0.5 text-lg font-semibold tracking-tight">
+                {t("goals.history", { defaultValue: "History" })}
+              </h2>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{historyGoals.length}</span>
@@ -290,10 +356,18 @@ function GoalsPage() {
               </div>
               {historyGoals.length > 3 && (
                 <button
-                  onClick={() => { haptic("selection"); setShowAllCompleted((v) => !v); }}
+                  onClick={() => {
+                    haptic("selection");
+                    setShowAllCompleted((v) => !v);
+                  }}
                   className="mt-3 w-full rounded-2xl border border-border/40 bg-card/40 py-2.5 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/70 active:scale-[0.98]"
                 >
-                  {showAllCompleted ? t("goals.showLess", { defaultValue: "Show less" }) : t("goals.showMore", { defaultValue: "Show more ({{n}})", n: historyGoals.length - 3 })}
+                  {showAllCompleted
+                    ? t("goals.showLess", { defaultValue: "Show less" })
+                    : t("goals.showMore", {
+                        defaultValue: "Show more ({{n}})",
+                        n: historyGoals.length - 3,
+                      })}
                 </button>
               )}
             </>
@@ -332,7 +406,10 @@ function GoalsPage() {
                   <button
                     key={d}
                     type="button"
-                    onClick={() => { haptic("selection"); setNewDays(d); }}
+                    onClick={() => {
+                      haptic("selection");
+                      setNewDays(d);
+                    }}
                     className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                       newDays === d
                         ? "border-primary/40 bg-primary/15 text-primary"
@@ -346,8 +423,12 @@ function GoalsPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setAddOpen(false)}>{t("common.cancel")}</Button>
-            <Button onClick={addGoal} disabled={saving || !newTitle.trim()}>{t("common.add")}</Button>
+            <Button variant="ghost" onClick={() => setAddOpen(false)}>
+              {t("common.cancel")}
+            </Button>
+            <Button onClick={addGoal} disabled={saving || !newTitle.trim()}>
+              {t("common.add")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -355,9 +436,14 @@ function GoalsPage() {
   );
 }
 
-
 function GoalCard({
-  goal, expanded, completing, onToggle, onComplete, onDelete, onAddDays,
+  goal,
+  expanded,
+  completing,
+  onToggle,
+  onComplete,
+  onDelete,
+  onAddDays,
 }: {
   goal: UserGoal;
   expanded: boolean;
@@ -404,8 +490,12 @@ function GoalCard({
       : "bg-gradient-to-r from-primary via-primary to-success";
 
   return (
-    <div className={`group relative isolate overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] border transition-all duration-700 ${stateBg}`}>
-      <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl transition-opacity duration-500 ${glow}`} />
+    <div
+      className={`group relative isolate overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] border transition-all duration-700 ${stateBg}`}
+    >
+      <div
+        className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl transition-opacity duration-500 ${glow}`}
+      />
 
       {completing && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
@@ -420,7 +510,9 @@ function GoalCard({
 
       <button onClick={onToggle} className="relative w-full p-5 text-left" disabled={completing}>
         <div className="flex items-center gap-3">
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${iconStyle}`}>
+          <div
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${iconStyle}`}
+          >
             <Target className="h-5 w-5" strokeWidth={2.5} />
           </div>
           <div className="min-w-0 flex-1">
@@ -430,16 +522,30 @@ function GoalCard({
                 <span className="font-semibold text-destructive">Time's up</span>
               ) : (
                 <>
-                  <span className="font-medium tabular-nums text-foreground/80">{Math.min(goal.target_days, Math.floor(elapsedDays) + 1)}</span>
+                  <span className="font-medium tabular-nums text-foreground/80">
+                    {Math.min(goal.target_days, Math.floor(elapsedDays) + 1)}
+                  </span>
                   <span>of {goal.target_days} days</span>
                 </>
               )}
-              <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
-                expired ? "bg-destructive/20 text-destructive" : warning ? "bg-warning/20 text-warning" : "bg-secondary"
-              }`}>{Math.round(pct)}%</span>
+              <span
+                className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
+                  expired
+                    ? "bg-destructive/20 text-destructive"
+                    : warning
+                      ? "bg-warning/20 text-warning"
+                      : "bg-secondary"
+                }`}
+              >
+                {Math.round(pct)}%
+              </span>
             </div>
           </div>
-          {expanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+          {expanded ? (
+            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          )}
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary/60">
           <div
@@ -496,7 +602,10 @@ function GoalCard({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={onDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={onDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -514,16 +623,20 @@ function HistoryGoalRow({ goal }: { goal: UserGoal }) {
     ? Math.max(1, Math.ceil((archivedAt.getTime() - createdAt.getTime()) / 86400000))
     : 0;
   return (
-    <div className={`animate-fade-in group flex items-center gap-3 rounded-2xl border px-4 py-3 ${
-      isSuccess
-        ? "border-success/20 bg-gradient-to-r from-success/10 to-transparent"
-        : "border-destructive/20 bg-gradient-to-r from-destructive/10 to-transparent"
-    }`}>
-      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ring-1 ${
+    <div
+      className={`animate-fade-in group flex items-center gap-3 rounded-2xl border px-4 py-3 ${
         isSuccess
-          ? "bg-success/20 text-success ring-success/30"
-          : "bg-destructive/20 text-destructive ring-destructive/30"
-      }`}>
+          ? "border-success/20 bg-gradient-to-r from-success/10 to-transparent"
+          : "border-destructive/20 bg-gradient-to-r from-destructive/10 to-transparent"
+      }`}
+    >
+      <div
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ring-1 ${
+          isSuccess
+            ? "bg-success/20 text-success ring-success/30"
+            : "bg-destructive/20 text-destructive ring-destructive/30"
+        }`}
+      >
         {isSuccess ? (
           <Check className="h-4 w-4" strokeWidth={3} />
         ) : (
@@ -531,9 +644,15 @@ function HistoryGoalRow({ goal }: { goal: UserGoal }) {
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className={`truncate text-sm font-semibold ${isSuccess ? "line-through decoration-success/40" : ""}`}>{goal.title}</p>
+        <p
+          className={`truncate text-sm font-semibold ${isSuccess ? "line-through decoration-success/40" : ""}`}
+        >
+          {goal.title}
+        </p>
         <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-          {isSuccess ? `Completed in ${elapsedDays}/${goal.target_days} days` : `Expired — ${elapsedDays}/${goal.target_days} days`}
+          {isSuccess
+            ? `Completed in ${elapsedDays}/${goal.target_days} days`
+            : `Expired — ${elapsedDays}/${goal.target_days} days`}
         </p>
       </div>
     </div>
@@ -541,7 +660,13 @@ function HistoryGoalRow({ goal }: { goal: UserGoal }) {
 }
 
 function MissionCard({
-  title, daysLeft, targetDays, pct, expanded, onToggle, onComplete,
+  title,
+  daysLeft,
+  targetDays,
+  pct,
+  expanded,
+  onToggle,
+  onComplete,
 }: {
   title: string;
   daysLeft: number;
@@ -568,13 +693,19 @@ function MissionCard({
               </p>
             )}
           </div>
-          {expanded ? <ChevronUp className="ml-3 h-4 w-4 text-muted-foreground" /> : <ChevronDown className="ml-3 h-4 w-4 text-muted-foreground" />}
+          {expanded ? (
+            <ChevronUp className="ml-3 h-4 w-4 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="ml-3 h-4 w-4 text-muted-foreground" />
+          )}
         </div>
         {targetDays > 0 && (
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                urgent ? "bg-gradient-to-r from-primary to-destructive" : "bg-gradient-to-r from-primary to-success"
+                urgent
+                  ? "bg-gradient-to-r from-primary to-destructive"
+                  : "bg-gradient-to-r from-primary to-success"
               }`}
               style={{ width: `${pct}%` }}
             />
@@ -600,7 +731,9 @@ function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
   const widthRef = useRef(0);
   const THRESHOLD = 0.7;
 
-  useEffect(() => { if (ref.current) widthRef.current = ref.current.offsetWidth; }, []);
+  useEffect(() => {
+    if (ref.current) widthRef.current = ref.current.offsetWidth;
+  }, []);
 
   const onDown = (x: number) => {
     startX.current = x;
@@ -636,13 +769,20 @@ function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
       onTouchMove={(e) => onMove(e.touches[0].clientX)}
       onTouchEnd={onUp}
       onMouseDown={(e) => onDown(e.clientX)}
-      onMouseMove={(e) => { if (startX.current !== null) onMove(e.clientX); }}
+      onMouseMove={(e) => {
+        if (startX.current !== null) onMove(e.clientX);
+      }}
       onMouseUp={onUp}
-      onMouseLeave={() => { if (startX.current !== null) onUp(); }}
+      onMouseLeave={() => {
+        if (startX.current !== null) onUp();
+      }}
     >
       <div
         className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-success/50 to-success/80"
-        style={{ width: `${pct * 100}%`, transition: startX.current === null ? "width 350ms ease-out" : "none" }}
+        style={{
+          width: `${pct * 100}%`,
+          transition: startX.current === null ? "width 350ms ease-out" : "none",
+        }}
       />
       <div className="relative flex h-full items-center justify-center select-none text-success">
         {reached ? (
@@ -679,7 +819,9 @@ function SwipeDeleteBar({ onConfirm }: { onConfirm: () => void }) {
   const widthRef = useRef(0);
   const THRESHOLD = 0.7;
 
-  useEffect(() => { if (ref.current) widthRef.current = ref.current.offsetWidth; }, []);
+  useEffect(() => {
+    if (ref.current) widthRef.current = ref.current.offsetWidth;
+  }, []);
 
   const onDown = (x: number) => {
     startX.current = x;
@@ -715,13 +857,20 @@ function SwipeDeleteBar({ onConfirm }: { onConfirm: () => void }) {
       onTouchMove={(e) => onMove(e.touches[0].clientX)}
       onTouchEnd={onUp}
       onMouseDown={(e) => onDown(e.clientX)}
-      onMouseMove={(e) => { if (startX.current !== null) onMove(e.clientX); }}
+      onMouseMove={(e) => {
+        if (startX.current !== null) onMove(e.clientX);
+      }}
       onMouseUp={onUp}
-      onMouseLeave={() => { if (startX.current !== null) onUp(); }}
+      onMouseLeave={() => {
+        if (startX.current !== null) onUp();
+      }}
     >
       <div
         className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-destructive/50 to-destructive/80"
-        style={{ width: `${pct * 100}%`, transition: startX.current === null ? "width 350ms ease-out" : "none" }}
+        style={{
+          width: `${pct * 100}%`,
+          transition: startX.current === null ? "width 350ms ease-out" : "none",
+        }}
       />
       <div className="relative flex h-full items-center justify-center select-none text-destructive">
         {reached ? (
@@ -730,7 +879,9 @@ function SwipeDeleteBar({ onConfirm }: { onConfirm: () => void }) {
             <p className="text-sm font-bold uppercase tracking-wider">{t("checklists.deleted")}</p>
           </div>
         ) : (
-          <p className="text-sm font-bold uppercase tracking-wider">{t("checklists.swipeDelete")}</p>
+          <p className="text-sm font-bold uppercase tracking-wider">
+            {t("checklists.swipeDelete")}
+          </p>
         )}
       </div>
       <div
@@ -810,7 +961,6 @@ export function computeDailyStreak(
   }
   return streak;
 }
-
 
 /**
  * Per-group streak. For daily lists: consecutive weekdays where every item
@@ -927,15 +1077,14 @@ function computeGroupMisses(
   return misses;
 }
 
-
-
-
-export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all" | ResetFrequency; onEditList?: (listId: string) => void } = {}) {
+export function DailyTab({
+  filterFreq = "all",
+  onEditList,
+}: { filterFreq?: "all" | ResetFrequency; onEditList?: (listId: string) => void } = {}) {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const today = todayKey();
   const [activeIndex, setActiveIndex] = useState(0);
-
 
   const { data: tasks = [] } = useQuery({
     queryKey: ["daily_tasks"],
@@ -963,14 +1112,16 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
     },
   });
 
-  const visibleTasks = filterFreq === "all"
-    ? tasks
-    : tasks.filter((t) => (t.reset_frequency ?? "daily") === filterFreq);
+  const visibleTasks =
+    filterFreq === "all"
+      ? tasks
+      : tasks.filter((t) => (t.reset_frequency ?? "daily") === filterFreq);
 
   // Build per-task period-done map. A task counts as "done" if there is any
   // completion on or after the start of its list's current reset period.
   const taskFreq = new Map<string, ResetFrequency>();
-  for (const tk of visibleTasks) taskFreq.set(tk.id, (tk.reset_frequency as ResetFrequency) ?? "daily");
+  for (const tk of visibleTasks)
+    taskFreq.set(tk.id, (tk.reset_frequency as ResetFrequency) ?? "daily");
   const periodStartKey: Record<ResetFrequency, string> = {
     daily: todayKey(periodStart("daily")),
     weekly: todayKey(periodStart("weekly")),
@@ -987,13 +1138,16 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
     if (!byDate.has(c.completed_date)) byDate.set(c.completed_date, new Set());
     byDate.get(c.completed_date)!.add(c.task_id);
   }
-  const dailyTaskIds = tasks.filter((t) => (t.reset_frequency ?? "daily") === "daily").map((t) => t.id);
+  const dailyTaskIds = tasks
+    .filter((t) => (t.reset_frequency ?? "daily") === "daily")
+    .map((t) => t.id);
   const streak = computeDailyStreak(byDate, dailyTaskIds);
-
 
   const toggleTask = async (taskId: string, done: boolean) => {
     haptic("selection");
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return;
     const freq = taskFreq.get(taskId) ?? "daily";
     const startKey = periodStartKey[freq];
@@ -1037,7 +1191,9 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
   const completeItems = async (items: DailyTask[]) => {
     if (items.length === 0) return;
     haptic("success");
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return;
     const missing = items.filter((t) => !periodDone.has(t.id));
     if (missing.length === 0) return;
@@ -1050,9 +1206,13 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
     qc.invalidateQueries({ queryKey: ["daily_completions"] });
   };
 
-
   // Group tasks by list_id (null = legacy standalone items)
-  const groups: { listId: string | null; title: string | null; freq: ResetFrequency; items: DailyTask[] }[] = [];
+  const groups: {
+    listId: string | null;
+    title: string | null;
+    freq: ResetFrequency;
+    items: DailyTask[];
+  }[] = [];
   const groupMap = new Map<string, number>();
   for (const t of visibleTasks) {
     const key = t.list_id ?? `__solo_${t.id}`;
@@ -1060,7 +1220,12 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
       groups[groupMap.get(key)!].items.push(t);
     } else {
       groupMap.set(key, groups.length);
-      groups.push({ listId: t.list_id, title: t.list_title, freq: (t.reset_frequency as ResetFrequency) ?? "daily", items: [t] });
+      groups.push({
+        listId: t.list_id,
+        title: t.list_title,
+        freq: (t.reset_frequency as ResetFrequency) ?? "daily",
+        items: [t],
+      });
     }
   }
 
@@ -1068,7 +1233,10 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
   const freqRank: Record<ResetFrequency, number> = { daily: 0, weekly: 1, monthly: 2 };
   const streakOf = new Map<string, number>();
   for (const g of groups) {
-    streakOf.set(g.listId ?? `__solo_${g.items[0]?.id}`, computeGroupStreak(byDate, g.items, g.freq));
+    streakOf.set(
+      g.listId ?? `__solo_${g.items[0]?.id}`,
+      computeGroupStreak(byDate, g.items, g.freq),
+    );
   }
   groups.sort((a, b) => {
     const fr = freqRank[a.freq] - freqRank[b.freq];
@@ -1080,8 +1248,12 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
 
   const safeIndex = Math.min(activeIndex, Math.max(0, groups.length - 1));
   const activeGroup = groups[safeIndex];
-  const activeStreak = activeGroup ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq) : 0;
-  const activeMisses = activeGroup ? computeGroupMisses(byDate, activeGroup.items, activeGroup.freq) : 0;
+  const activeStreak = activeGroup
+    ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq)
+    : 0;
+  const activeMisses = activeGroup
+    ? computeGroupMisses(byDate, activeGroup.items, activeGroup.freq)
+    : 0;
 
   return (
     <div className="space-y-4">
@@ -1091,12 +1263,12 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           <p className="truncate text-[10px] uppercase tracking-widest text-teal-200/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-1 text-4xl font-black tabular-nums text-white">
-            {activeStreak}
-          </p>
+          <p className="mt-1 text-4xl font-black tabular-nums text-white">{activeStreak}</p>
           <p className="text-xs text-muted-foreground">
             {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
-            {activeGroup ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}` : ""}
+            {activeGroup
+              ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}`
+              : ""}
           </p>
           {activeMisses > 0 && (
             <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-destructive/80">
@@ -1109,7 +1281,6 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           )}
         </div>
 
-
         {(() => {
           const lit = activeStreak > 0;
           // Stage 0 = day 1, then one stage every 2 days, capped at stage 9.
@@ -1118,11 +1289,6 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           const scale = 0.6 + intensity * 0.4;
           return (
             <div className="relative mr-0 ml-6 h-20 w-20 shrink-0 translate-x-3">
-
-
-
-
-
               <svg
                 viewBox="0 0 48 64"
                 className={`relative h-full w-full ${lit ? "flame-anim" : ""}`}
@@ -1204,10 +1370,7 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
             </div>
           );
         })()}
-
       </div>
-
-
 
       {/* Task list */}
       {visibleTasks.length === 0 ? (
@@ -1223,16 +1386,9 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           >
             <Plus className="h-7 w-7" strokeWidth={2.5} />
           </button>
-          <p className="text-base font-semibold text-foreground/90">
-            {t("checklists.empty")}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("checklists.emptyHint")}
-          </p>
+          <p className="text-base font-semibold text-foreground/90">{t("checklists.empty")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("checklists.emptyHint")}</p>
         </div>
-
-
-
       ) : (
         <ChecklistCarousel
           groups={groups}
@@ -1247,13 +1403,16 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
           onCompleteGroup={completeItems}
         />
       )}
-
-
     </div>
   );
 }
 
-type ChecklistGroup = { listId: string | null; title: string | null; freq: ResetFrequency; items: DailyTask[] };
+type ChecklistGroup = {
+  listId: string | null;
+  title: string | null;
+  freq: ResetFrequency;
+  items: DailyTask[];
+};
 
 function ChecklistCarousel({
   groups,
@@ -1292,8 +1451,13 @@ function ChecklistCarousel({
   useEffect(() => {
     if (!multi) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") { haptic("selection"); onIndexChange(Math.min(groups.length - 1, index + 1)); }
-      else if (e.key === "ArrowLeft") { haptic("selection"); onIndexChange(Math.max(0, index - 1)); }
+      if (e.key === "ArrowRight") {
+        haptic("selection");
+        onIndexChange(Math.min(groups.length - 1, index + 1));
+      } else if (e.key === "ArrowLeft") {
+        haptic("selection");
+        onIndexChange(Math.max(0, index - 1));
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -1306,12 +1470,17 @@ function ChecklistCarousel({
   const onTouchEnd = (e: React.TouchEvent) => {
     if (touchStartX.current === null) return;
     const dx = e.changedTouches[0].clientX - touchStartX.current;
-    const dy = (touchStartY.current !== null) ? e.changedTouches[0].clientY - touchStartY.current : 0;
+    const dy = touchStartY.current !== null ? e.changedTouches[0].clientY - touchStartY.current : 0;
     touchStartX.current = null;
     touchStartY.current = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
-    if (dx < 0) { haptic("selection"); onIndexChange(Math.min(groups.length - 1, index + 1)); }
-    else { haptic("selection"); onIndexChange(Math.max(0, index - 1)); }
+    if (dx < 0) {
+      haptic("selection");
+      onIndexChange(Math.min(groups.length - 1, index + 1));
+    } else {
+      haptic("selection");
+      onIndexChange(Math.max(0, index - 1));
+    }
   };
 
   const renderGroup = (g: ChecklistGroup, gi: number) => {
@@ -1349,7 +1518,10 @@ function ChecklistCarousel({
           {g.listId && onEditList && (
             <button
               type="button"
-              onClick={() => { haptic("selection"); onEditList(g.listId!); }}
+              onClick={() => {
+                haptic("selection");
+                onEditList(g.listId!);
+              }}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/40 transition-all hover:bg-primary/25 active:scale-90"
               aria-label={t("common.edit", { defaultValue: "Edit" })}
             >
@@ -1369,9 +1541,13 @@ function ChecklistCarousel({
               </AlertDialogTrigger>
               <AlertDialogContent className="rounded-3xl">
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{t("checklists.deleteConfirmTitle", { defaultValue: "Delete checklist?" })}</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    {t("checklists.deleteConfirmTitle", { defaultValue: "Delete checklist?" })}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    {t("checklists.deleteConfirmDesc", { defaultValue: "This checklist and all its items will be permanently removed." })}
+                    {t("checklists.deleteConfirmDesc", {
+                      defaultValue: "This checklist and all its items will be permanently removed.",
+                    })}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -1398,7 +1574,9 @@ function ChecklistCarousel({
                 role="button"
                 tabIndex={0}
                 className={`group flex cursor-pointer items-center ${gap} rounded-2xl border ${itemPad} transition-all active:scale-[0.99] ${
-                  done ? "border-success/40 bg-success/10" : "border-border/30 bg-card/40 hover:border-primary/40"
+                  done
+                    ? "border-success/40 bg-success/10"
+                    : "border-border/30 bg-card/40 hover:border-primary/40"
                 }`}
               >
                 <div
@@ -1411,12 +1589,17 @@ function ChecklistCarousel({
                 >
                   {done && <Check className={boxIcon} strokeWidth={3} />}
                 </div>
-                <p className={`min-w-0 flex-1 truncate ${itemText} font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
+                <p
+                  className={`min-w-0 flex-1 truncate ${itemText} font-medium ${done ? "text-muted-foreground line-through" : ""}`}
+                >
                   {tsk.title}
                 </p>
                 {!g.listId && (
                   <button
-                    onClick={(e) => { e.stopPropagation(); onDeleteTask(tsk.id); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteTask(tsk.id);
+                    }}
                     className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
                     aria-label="Delete task"
                   >
@@ -1445,7 +1628,6 @@ function ChecklistCarousel({
     );
   };
 
-
   if (!multi) {
     return <div className="space-y-3">{groups.map((g, gi) => renderGroup(g, gi))}</div>;
   }
@@ -1457,7 +1639,10 @@ function ChecklistCarousel({
       {/* Navigation arrows + dots at the top */}
       <div className="flex items-center justify-between px-1">
         <button
-          onClick={() => { haptic("selection"); onIndexChange(Math.max(0, safeIndex - 1)); }}
+          onClick={() => {
+            haptic("selection");
+            onIndexChange(Math.max(0, safeIndex - 1));
+          }}
           disabled={safeIndex === 0}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
           aria-label="Previous"
@@ -1469,7 +1654,10 @@ function ChecklistCarousel({
           {groups.map((_, i) => (
             <button
               key={i}
-              onClick={() => { haptic("selection"); onIndexChange(i); }}
+              onClick={() => {
+                haptic("selection");
+                onIndexChange(i);
+              }}
               className={`h-1.5 rounded-full transition-all ${
                 i === safeIndex ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"
               }`}
@@ -1479,7 +1667,10 @@ function ChecklistCarousel({
         </div>
 
         <button
-          onClick={() => { haptic("selection"); onIndexChange(Math.min(groups.length - 1, safeIndex + 1)); }}
+          onClick={() => {
+            haptic("selection");
+            onIndexChange(Math.min(groups.length - 1, safeIndex + 1));
+          }}
           disabled={safeIndex === groups.length - 1}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
           aria-label="Next"
@@ -1488,11 +1679,7 @@ function ChecklistCarousel({
         </button>
       </div>
 
-      <div
-        className="relative overflow-hidden"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
+      <div className="relative overflow-hidden" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div
           className="flex transition-transform duration-300 ease-out"
           style={{ transform: `translateX(-${safeIndex * 100}%)` }}
@@ -1507,5 +1694,3 @@ function ChecklistCarousel({
     </div>
   );
 }
-
-

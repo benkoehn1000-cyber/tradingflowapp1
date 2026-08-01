@@ -4,7 +4,6 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -24,7 +23,10 @@ function NotFoundComponent() {
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
         <h1 className="text-6xl font-bold text-gradient">404</h1>
         <p className="mt-3 text-sm text-muted-foreground">This page does not exist.</p>
-        <Link to="/" className="mt-6 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
+        <Link
+          to="/"
+          className="mt-6 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
+        >
           Back
         </Link>
       </div>
@@ -45,7 +47,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
       msg.includes("failed to fetch dynamically imported module") ||
       msg.includes("error loading dynamically imported module") ||
       msg.includes("import error") ||
-      (error?.name === "ChunkLoadError");
+      error?.name === "ChunkLoadError";
     if (!isChunkError || typeof window === "undefined") return;
     const KEY = "tj_chunk_reload_at";
     const last = Number(sessionStorage.getItem(KEY) || 0);
@@ -60,7 +62,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <h1 className="text-lg font-semibold">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
         <button
-          onClick={() => { router.invalidate(); reset(); }}
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
           className="mt-6 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
         >
           Try again
@@ -74,7 +79,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" },
+      {
+        name: "viewport",
+        content:
+          "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no",
+      },
       { name: "theme-color", content: "#0a0a0f" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
@@ -82,13 +91,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-title", content: "Trading Flow" },
       { name: "format-detection", content: "telephone=no" },
       { title: "Trading Flow" },
-      { name: "description", content: "AI-powered trading journal with chart analysis, stats, goals and coaching." },
+      {
+        name: "description",
+        content: "AI-powered trading journal with chart analysis, stats, goals and coaching.",
+      },
       { property: "og:title", content: "Trading Flow" },
       { name: "twitter:title", content: "Trading Flow" },
-      { property: "og:description", content: "AI-powered trading journal with chart analysis, stats, goals and coaching." },
-      { name: "twitter:description", content: "AI-powered trading journal with chart analysis, stats, goals and coaching." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0939d72f-2050-4d79-bf4e-4dd080e4ea9e/id-preview-dc1e5993--e879e232-513e-4302-beaf-232875a9b404.lovable.app-1779605710245.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0939d72f-2050-4d79-bf4e-4dd080e4ea9e/id-preview-dc1e5993--e879e232-513e-4302-beaf-232875a9b404.lovable.app-1779605710245.png" },
+      {
+        property: "og:description",
+        content: "AI-powered trading journal with chart analysis, stats, goals and coaching.",
+      },
+      {
+        name: "twitter:description",
+        content: "AI-powered trading journal with chart analysis, stats, goals and coaching.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0939d72f-2050-4d79-bf4e-4dd080e4ea9e/id-preview-dc1e5993--e879e232-513e-4302-beaf-232875a9b404.lovable.app-1779605710245.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0939d72f-2050-4d79-bf4e-4dd080e4ea9e/id-preview-dc1e5993--e879e232-513e-4302-beaf-232875a9b404.lovable.app-1779605710245.png",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:type", content: "website" },
     ],
@@ -141,7 +167,6 @@ function AuthSync() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  
 
   useEffect(() => {
     import("@/lib/register-sw").then(({ registerSW }) => registerSW());
@@ -157,4 +182,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-

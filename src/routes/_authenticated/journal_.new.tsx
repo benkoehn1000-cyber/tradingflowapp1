@@ -4,7 +4,18 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeChart } from "@/lib/ai.functions";
 import { toast } from "sonner";
-import { ArrowLeft, Camera, ImageIcon, Loader2, Sparkles, Check, RotateCcw, Plus, X, AlertCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Camera,
+  ImageIcon,
+  Loader2,
+  Sparkles,
+  Check,
+  RotateCcw,
+  Plus,
+  X,
+  AlertCircle,
+} from "lucide-react";
 import { VoiceNote } from "@/components/VoiceNote";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -40,7 +51,9 @@ const readBlobAsDataUrl = (blob: Blob) =>
 
 async function fileToAnalysisDataUrl(file: File) {
   try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+    const bitmap = await createImageBitmap(file, {
+      imageOrientation: "from-image",
+    } as ImageBitmapOptions);
     const maxEdge = 1400;
     const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
@@ -48,7 +61,9 @@ async function fileToAnalysisDataUrl(file: File) {
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.82),
+    );
     if (!blob) throw new Error(i18n.t("newTrade.imagePrepFailed"));
     return readBlobAsDataUrl(blob);
   } catch {
@@ -106,7 +121,8 @@ async function createMarkedAnalysisDataUrl(
 }
 
 async function uploadTradeChart(file: File, userId: string) {
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const ext =
+    (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
   const { error: upErr } = await supabase.storage
     .from("trade-charts")
@@ -245,7 +261,11 @@ function NewTradePage() {
       const markedDataUrl = await createMarkedAnalysisDataUrl(pendingDataUrl, [
         { pct: entryPct, color: "#3b82f6", label: "ENTRY" },
         { pct: slPct, color: "#ef4444", label: "STOP LOSS" },
-        ...tpPcts.map((pct, index) => ({ pct, color: "#10b981", label: tpPcts.length > 1 ? `TP ${index + 1}` : "TAKE PROFIT" })),
+        ...tpPcts.map((pct, index) => ({
+          pct,
+          color: "#10b981",
+          label: tpPcts.length > 1 ? `TP ${index + 1}` : "TAKE PROFIT",
+        })),
       ]);
       const result = (await analyze({
         data: {
@@ -265,8 +285,8 @@ function NewTradePage() {
       const readTps = Array.isArray(result.take_profits)
         ? result.take_profits
         : result.take_profit != null
-        ? [result.take_profit]
-        : [];
+          ? [result.take_profit]
+          : [];
       if (readEntry != null) setEntry(String(readEntry));
       if (readSl != null) setStopLoss(String(readSl));
       if (readTps.length) setTakeProfits(readTps.map((n) => String(n)));
@@ -289,7 +309,11 @@ function NewTradePage() {
         if (risk > 0) setRr((reward / risk).toFixed(2));
       }
 
-      const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const dateStr = new Date().toLocaleDateString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
       const dirCap = dir.charAt(0).toUpperCase() + dir.slice(1);
       setTitle(`${cleanAsset || "Trade"} ${dirCap} ${dateStr}`.trim().replace(/\s+/g, " "));
       setStage("done");
@@ -300,10 +324,11 @@ function NewTradePage() {
     }
   };
 
-
-  const updateTp = (i: number, v: string) => setTakeProfits((p) => p.map((x, idx) => (idx === i ? v : x)));
+  const updateTp = (i: number, v: string) =>
+    setTakeProfits((p) => p.map((x, idx) => (idx === i ? v : x)));
   const addTp = () => setTakeProfits((p) => [...p, ""]);
-  const removeTp = (i: number) => setTakeProfits((p) => (p.length === 1 ? [""] : p.filter((_, idx) => idx !== i)));
+  const removeTp = (i: number) =>
+    setTakeProfits((p) => (p.length === 1 ? [""] : p.filter((_, idx) => idx !== i)));
 
   const addTag = () => {
     const v = tagInput.trim();
@@ -315,7 +340,9 @@ function NewTradePage() {
   const uploadAudio = async (blob: Blob, userId: string, kind: string): Promise<string | null> => {
     const ext = (blob.type.split("/")[1] || "webm").split(";")[0].split(":")[0] || "webm";
     const path = `${userId}/${Date.now()}-${kind}.${ext}`;
-    const { error } = await supabase.storage.from("trade-audio").upload(path, blob, { contentType: blob.type, upsert: false });
+    const { error } = await supabase.storage
+      .from("trade-audio")
+      .upload(path, blob, { contentType: blob.type, upsert: false });
     if (error) {
       console.error("Voice memo upload failed:", error);
       toast.error(`Voice memo (${kind}) konnte nicht gespeichert werden`);
@@ -335,7 +362,10 @@ function NewTradePage() {
   const handleSave = async () => {
     if (!title) return toast.error("Titel fehlt");
     if (!skipChart && !pnl.trim()) return toast.error("P&L fehlt");
-    if (!canAddTrade) { openPaywall("trades"); return; }
+    if (!canAddTrade) {
+      openPaywall("trades");
+      return;
+    }
     setSaving(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
@@ -363,7 +393,9 @@ function NewTradePage() {
       const tps = takeProfits.map((t) => Number(t)).filter((n) => !isNaN(n) && n !== 0);
       const [notesAudioUrl, emotionAudioUrl] = await Promise.all([
         notesAudio ? uploadAudio(notesAudio, userData.user.id, "notes") : Promise.resolve(null),
-        emotionAudio ? uploadAudio(emotionAudio, userData.user.id, "emotion") : Promise.resolve(null),
+        emotionAudio
+          ? uploadAudio(emotionAudio, userData.user.id, "emotion")
+          : Promise.resolve(null),
       ]);
       const { error } = await supabase.from("trades").insert({
         user_id: userData.user.id,
@@ -375,15 +407,15 @@ function NewTradePage() {
         emotion_audio_url: emotionAudioUrl,
         mood,
         outcome: skipChart ? null : outcome,
-        rr: skipChart ? null : (rr ? Number(rr) : null),
+        rr: skipChart ? null : rr ? Number(rr) : null,
         pnl: skipChart ? null : signedPnl(Number(pnl), outcome),
         image_url: skipChart ? null : imageUrl,
-        asset: skipChart ? null : (asset || null),
+        asset: skipChart ? null : asset || null,
         direction: skipChart ? null : direction,
-        entry: skipChart ? null : (entry ? Number(entry) : null),
-        stop_loss: skipChart ? null : (stopLoss ? Number(stopLoss) : null),
+        entry: skipChart ? null : entry ? Number(entry) : null,
+        stop_loss: skipChart ? null : stopLoss ? Number(stopLoss) : null,
         take_profit: skipChart ? null : (tps[0] ?? null),
-        take_profits: skipChart ? null : (tps.length ? tps : null),
+        take_profits: skipChart ? null : tps.length ? tps : null,
         strategy,
         tags: tags.length ? tags : null,
         ai_analysis: skipChart ? null : analysis,
@@ -409,7 +441,11 @@ function NewTradePage() {
   };
 
   const continueWithoutData = () => {
-    const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const dateStr = new Date().toLocaleDateString("de-DE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
     setTitle(`Trade ${dateStr}`);
     setNoDataReason(null);
     setSkipChart(true);
@@ -427,7 +463,10 @@ function NewTradePage() {
 
   return (
     <div className="px-5 pt-12 pb-8">
-      <button onClick={() => navigate({ to: "/journal" })} className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl glass">
+      <button
+        onClick={() => navigate({ to: "/journal" })}
+        className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl glass"
+      >
         <ArrowLeft className="h-4 w-4" />
       </button>
       <h1 className="text-2xl font-bold">New Trade</h1>
@@ -439,8 +478,21 @@ function NewTradePage() {
         {stage === "done" && "Review data, add tags & strategy"}
       </p>
 
-      <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
-      <input ref={galleryInputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleFile}
+        className="hidden"
+      />
+      <input
+        ref={galleryInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFile}
+        className="hidden"
+      />
 
       {stage !== "mark" && stage !== "done" && (
         <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
@@ -493,20 +545,34 @@ function NewTradePage() {
       {stage === "capture" && (
         <>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={() => cameraInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
+            <button
+              onClick={() => cameraInputRef.current?.click()}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]"
+            >
               <Camera className="h-4 w-4" /> Take photo
             </button>
-            <button onClick={() => galleryInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
+            <button
+              onClick={() => galleryInputRef.current?.click()}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]"
+            >
               <ImageIcon className="h-4 w-4" /> From gallery
             </button>
           </div>
-          <button onClick={continueWithoutData} className="mt-2 w-full rounded-2xl border border-border bg-transparent py-3 text-sm font-semibold text-muted-foreground active:scale-[0.98]">
+          <button
+            onClick={continueWithoutData}
+            className="mt-2 w-full rounded-2xl border border-border bg-transparent py-3 text-sm font-semibold text-muted-foreground active:scale-[0.98]"
+          >
             Continue without a trade
           </button>
         </>
       )}
 
-      <Dialog open={stage === "no_data"} onOpenChange={(open) => { if (!open) reset(); }}>
+      <Dialog
+        open={stage === "no_data"}
+        onOpenChange={(open) => {
+          if (!open) reset();
+        }}
+      >
         <DialogContent className="max-w-sm rounded-3xl p-5">
           <div className="flex flex-col items-center text-center">
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
@@ -520,10 +586,16 @@ function NewTradePage() {
               <ProjectBanner variant="error" label={noDataReason ?? t("newTrade.noTradeInfo")} />
             </div>
             <div className="mt-5 grid w-full grid-cols-1 gap-2">
-              <button onClick={retakePhoto} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]">
+              <button
+                onClick={retakePhoto}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]"
+              >
                 <Camera className="h-4 w-4" /> {t("newTrade.newPhoto")}
               </button>
-              <button onClick={continueWithoutData} className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]">
+              <button
+                onClick={continueWithoutData}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]"
+              >
                 Continue without a trade
               </button>
             </div>
@@ -531,147 +603,182 @@ function NewTradePage() {
         </DialogContent>
       </Dialog>
 
-
       {stage === "done" && (
         <>
           {/* Chart image stays visible at top */}
           {!skipChart && (imageUrl || previewUrl) && (
             <div className="relative mt-4 flex h-48 items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border sm:h-52">
-              <img src={imageUrl || previewUrl || undefined} alt="Chart" className="h-full w-full object-cover" draggable={false} />
+              <img
+                src={imageUrl || previewUrl || undefined}
+                alt="Chart"
+                className="h-full w-full object-cover"
+                draggable={false}
+              />
             </div>
           )}
 
           {/* AI-extracted data — hidden when continuing without a picture */}
           {!skipChart && (
-          <div className="mt-4 glass rounded-3xl p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <Sparkles className="h-4 w-4 text-primary" />
-                Detected by AI
+            <div className="mt-4 glass rounded-3xl p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  Detected by AI
+                </div>
+                {typeof analysis?.confidence === "number" && (
+                  <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
+                    {Math.min(99, Math.round((analysis.confidence ?? 0) * 100))}%
+                  </span>
+                )}
               </div>
-              {typeof analysis?.confidence === "number" && (
-                <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-semibold text-primary">
-                  {Math.min(99, Math.round((analysis.confidence ?? 0) * 100))}%
-                </span>
+
+              <div className="space-y-3">
+                <Field label="Asset" value={asset} onChange={setAsset} placeholder="BTCUSD" />
+
+                <div>
+                  <Label>Direction</Label>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {(["long", "short"] as const).map((d) => (
+                      <button
+                        key={d}
+                        onClick={() => setDirection(d)}
+                        className={`rounded-2xl py-2.5 text-sm font-semibold capitalize transition-all ${
+                          direction === d
+                            ? d === "long"
+                              ? "bg-success text-success-foreground"
+                              : "bg-destructive text-destructive-foreground"
+                            : "bg-secondary text-muted-foreground"
+                        }`}
+                      >
+                        {d}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Entry" value={entry} onChange={setEntry} type="number" />
+                  <Field label="Stop Loss" value={stopLoss} onChange={setStopLoss} type="number" />
+                </div>
+
+                <div>
+                  <Label>Take Profits</Label>
+                  <div className="mt-2 space-y-2">
+                    {takeProfits.map((tp, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <span className="w-10 text-xs font-semibold text-muted-foreground">
+                          TP{i + 1}
+                        </span>
+                        <input
+                          type="number"
+                          value={tp}
+                          onChange={(e) => updateTp(i, e.target.value)}
+                          placeholder="0.00"
+                          className="flex-1 rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
+                        />
+                        <button
+                          onClick={() => removeTp(i)}
+                          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary text-muted-foreground active:scale-95"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      onClick={addTp}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border py-2.5 text-xs font-medium text-muted-foreground active:scale-[0.98]"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add another TP
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field
+                    label="P&L"
+                    value={pnl}
+                    onChange={(v) => setPnl(applyOutcomeSign(v, outcome))}
+                    type="number"
+                    placeholder="e.g. 125"
+                  />
+                  <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
+                </div>
+
+                <div>
+                  <Label>Outcome</Label>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {(["win", "loss", "breakeven"] as const).map((o) => (
+                      <button
+                        key={o}
+                        onClick={() => {
+                          setOutcome(o);
+                          const n = Number(pnl);
+                          if (o === "breakeven") {
+                            setPnl("0");
+                          } else if (o === "loss") {
+                            if (!pnl.trim() || Number.isNaN(n)) setPnl("-");
+                            else if (n > 0) setPnl(String(-n));
+                          } else if (o === "win") {
+                            if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
+                          }
+                        }}
+                        className={`rounded-xl py-2.5 text-xs font-semibold capitalize transition-all ${
+                          outcome === o
+                            ? o === "win"
+                              ? "bg-success text-success-foreground"
+                              : o === "loss"
+                                ? "bg-destructive text-destructive-foreground"
+                                : "bg-primary text-primary-foreground"
+                            : "bg-secondary text-muted-foreground"
+                        }`}
+                      >
+                        {o === "breakeven" ? "BE" : o}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {analysis?.reasoning && (
+                <p className="mt-3 rounded-2xl bg-secondary/40 p-3 text-xs leading-relaxed text-muted-foreground">
+                  {analysis.reasoning}
+                </p>
               )}
             </div>
-
-            <div className="space-y-3">
-              <Field label="Asset" value={asset} onChange={setAsset} placeholder="BTCUSD" />
-
-              <div>
-                <Label>Direction</Label>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {(["long", "short"] as const).map((d) => (
-                    <button
-                      key={d}
-                      onClick={() => setDirection(d)}
-                      className={`rounded-2xl py-2.5 text-sm font-semibold capitalize transition-all ${
-                        direction === d
-                          ? d === "long"
-                            ? "bg-success text-success-foreground"
-                            : "bg-destructive text-destructive-foreground"
-                          : "bg-secondary text-muted-foreground"
-                      }`}
-                    >
-                      {d}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Entry" value={entry} onChange={setEntry} type="number" />
-                <Field label="Stop Loss" value={stopLoss} onChange={setStopLoss} type="number" />
-              </div>
-
-              <div>
-                <Label>Take Profits</Label>
-                <div className="mt-2 space-y-2">
-                  {takeProfits.map((tp, i) => (
-                    <div key={i} className="flex items-center gap-2">
-                      <span className="w-10 text-xs font-semibold text-muted-foreground">TP{i + 1}</span>
-                      <input
-                        type="number"
-                        value={tp}
-                        onChange={(e) => updateTp(i, e.target.value)}
-                        placeholder="0.00"
-                        className="flex-1 rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
-                      />
-                      <button onClick={() => removeTp(i)} className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary text-muted-foreground active:scale-95">
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                  <button onClick={addTp} className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border py-2.5 text-xs font-medium text-muted-foreground active:scale-[0.98]">
-                    <Plus className="h-3.5 w-3.5" /> Add another TP
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="P&L" value={pnl} onChange={(v) => setPnl(applyOutcomeSign(v, outcome))} type="number" placeholder="e.g. 125" />
-                <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
-              </div>
-
-              <div>
-                <Label>Outcome</Label>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {(["win", "loss", "breakeven"] as const).map((o) => (
-                    <button
-                      key={o}
-                      onClick={() => {
-                        setOutcome(o);
-                        const n = Number(pnl);
-                        if (o === "breakeven") {
-                          setPnl("0");
-                        } else if (o === "loss") {
-                          if (!pnl.trim() || Number.isNaN(n)) setPnl("-");
-                          else if (n > 0) setPnl(String(-n));
-                        } else if (o === "win") {
-                          if (!Number.isNaN(n) && n < 0) setPnl(String(Math.abs(n)));
-                        }
-                      }}
-                      className={`rounded-xl py-2.5 text-xs font-semibold capitalize transition-all ${
-                        outcome === o
-                          ? o === "win"
-                            ? "bg-success text-success-foreground"
-                            : o === "loss"
-                            ? "bg-destructive text-destructive-foreground"
-                            : "bg-primary text-primary-foreground"
-                          : "bg-secondary text-muted-foreground"
-                      }`}
-                    >
-                      {o === "breakeven" ? "BE" : o}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {analysis?.reasoning && (
-              <p className="mt-3 rounded-2xl bg-secondary/40 p-3 text-xs leading-relaxed text-muted-foreground">
-                {analysis.reasoning}
-              </p>
-            )}
-          </div>
           )}
 
           {/* User-only fields */}
           <div className="mt-4 space-y-4">
-            <Field label="Title" value={title} onChange={setTitle} placeholder="e.g. BTC Long Breakout" />
-            <VoiceNote label="Notes" value={notes} onChange={setNotes} onAudioChange={setNotesAudio} placeholder="What did you see? Type or speak…" />
-            <VoiceNote label="Emotion" value={emotion ?? ""} onChange={(v) => setEmotion(v || null)} onAudioChange={setEmotionAudio} placeholder="How did you feel?" />
+            <Field
+              label="Title"
+              value={title}
+              onChange={setTitle}
+              placeholder="e.g. BTC Long Breakout"
+            />
+            <VoiceNote
+              label="Notes"
+              value={notes}
+              onChange={setNotes}
+              onAudioChange={setNotesAudio}
+              placeholder="What did you see? Type or speak…"
+            />
+            <VoiceNote
+              label="Emotion"
+              value={emotion ?? ""}
+              onChange={(v) => setEmotion(v || null)}
+              onAudioChange={setEmotionAudio}
+              placeholder="How did you feel?"
+            />
 
             {/* Mood rating */}
             <div>
               <Label>Rate your trade</Label>
               <div className="mt-3 grid grid-cols-3 gap-3">
-                {([
+                {[
                   { key: "positive" as const, color: "#10b981", mouth: "smile" },
                   { key: "neutral" as const, color: "#f59e0b", mouth: "flat" },
                   { key: "negative" as const, color: "#ef4444", mouth: "frown" },
-                ]).map((item) => {
+                ].map((item) => {
                   const active = mood === item.key;
                   return (
                     <button
@@ -688,13 +795,30 @@ function NewTradePage() {
                         <circle cx="14" cy="16" r="2" fill="#0b0b0b" />
                         <circle cx="26" cy="16" r="2" fill="#0b0b0b" />
                         {item.mouth === "smile" && (
-                          <path d="M13 24 Q20 30 27 24" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+                          <path
+                            d="M13 24 Q20 30 27 24"
+                            stroke="#0b0b0b"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            fill="none"
+                          />
                         )}
                         {item.mouth === "flat" && (
-                          <path d="M13 25 L27 25" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" />
+                          <path
+                            d="M13 25 L27 25"
+                            stroke="#0b0b0b"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                          />
                         )}
                         {item.mouth === "frown" && (
-                          <path d="M13 27 Q20 21 27 27" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+                          <path
+                            d="M13 27 Q20 21 27 27"
+                            stroke="#0b0b0b"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            fill="none"
+                          />
                         )}
                       </svg>
                     </button>
@@ -702,16 +826,25 @@ function NewTradePage() {
                 })}
               </div>
             </div>
-
           </div>
 
-
           <div className="mt-6 grid grid-cols-[auto_1fr] gap-2">
-            <button onClick={reset} className="flex items-center justify-center gap-2 rounded-2xl glass px-4 py-4 text-sm font-semibold active:scale-[0.98]">
+            <button
+              onClick={reset}
+              className="flex items-center justify-center gap-2 rounded-2xl glass px-4 py-4 text-sm font-semibold active:scale-[0.98]"
+            >
               <RotateCcw className="h-4 w-4" />
             </button>
-            <button onClick={handleSave} disabled={saving} className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98] disabled:opacity-50">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+            <button
+              onClick={handleSave}
+              disabled={saving}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-4 font-semibold text-primary-foreground glow active:scale-[0.98] disabled:opacity-50"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
               Save trade
             </button>
           </div>
@@ -722,13 +855,25 @@ function NewTradePage() {
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <label className="text-xs uppercase tracking-wider text-muted-foreground">{children}</label>;
+  return (
+    <label className="text-xs uppercase tracking-wider text-muted-foreground">{children}</label>
+  );
 }
 
 function Field({
-  label, value, onChange, placeholder, textarea, type = "text",
+  label,
+  value,
+  onChange,
+  placeholder,
+  textarea,
+  type = "text",
 }: {
-  label: string; value: string; onChange: (v: string) => void; placeholder?: string; textarea?: boolean; type?: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  textarea?: boolean;
+  type?: string;
 }) {
   return (
     <div>
@@ -802,7 +947,9 @@ function ChartMarker(props: ChartMarkerProps) {
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => updateFromClientY(e.clientY);
-    const onUp = () => { draggingRef.current = null; };
+    const onUp = () => {
+      draggingRef.current = null;
+    };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     return () => {
@@ -812,14 +959,35 @@ function ChartMarker(props: ChartMarkerProps) {
   }, []);
 
   // Show only lines for steps already completed or current
-  const visible: Array<{ key: string; label: string; color: string; pct: number; target: DragTarget; active: boolean }> = [];
+  const visible: Array<{
+    key: string;
+    label: string;
+    color: string;
+    pct: number;
+    target: DragTarget;
+    active: boolean;
+  }> = [];
   const stepOrder: MarkStep[] = ["entry", "sl", "tp"];
   const currentIdx = stepOrder.indexOf(props.step);
   if (currentIdx >= 0) {
-    visible.push({ key: "entry", label: "Entry", color: "#3b82f6", pct: props.entryPct, target: { kind: "entry" }, active: props.step === "entry" });
+    visible.push({
+      key: "entry",
+      label: "Entry",
+      color: "#3b82f6",
+      pct: props.entryPct,
+      target: { kind: "entry" },
+      active: props.step === "entry",
+    });
   }
   if (currentIdx >= 1) {
-    visible.push({ key: "sl", label: "SL", color: "#ef4444", pct: props.slPct, target: { kind: "sl" }, active: props.step === "sl" });
+    visible.push({
+      key: "sl",
+      label: "SL",
+      color: "#ef4444",
+      pct: props.slPct,
+      target: { kind: "sl" },
+      active: props.step === "sl",
+    });
   }
   if (currentIdx >= 2) {
     props.tpPcts.forEach((pct, i) => {
@@ -851,7 +1019,9 @@ function ChartMarker(props: ChartMarkerProps) {
       {/* Step indicator + title in one row */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-bold" style={{ color: meta.color }}>{t(meta.title)}</h2>
+          <h2 className="truncate text-sm font-bold" style={{ color: meta.color }}>
+            {t(meta.title)}
+          </h2>
           <p className="truncate text-[11px] text-muted-foreground">{t(meta.hint)}</p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -869,7 +1039,12 @@ function ChartMarker(props: ChartMarkerProps) {
         ref={containerRef}
         className="relative overflow-hidden rounded-2xl glass border border-border touch-none select-none bg-black/40"
       >
-        <img src={props.imageUrl} alt="" className="block w-full h-auto max-h-[46vh] object-contain mx-auto" draggable={false} />
+        <img
+          src={props.imageUrl}
+          alt=""
+          className="block w-full h-auto max-h-[46vh] object-contain mx-auto"
+          draggable={false}
+        />
         {visible.map((l) => (
           <div
             key={l.key}
@@ -880,7 +1055,11 @@ function ChartMarker(props: ChartMarkerProps) {
               updateFromClientY(e.clientY);
             }}
             className={`absolute left-0 right-0 ${l.active ? "cursor-ns-resize" : "pointer-events-none"}`}
-            style={{ top: `${l.pct}%`, transform: "translateY(-50%)", opacity: l.active ? 1 : 0.55 }}
+            style={{
+              top: `${l.pct}%`,
+              transform: "translateY(-50%)",
+              opacity: l.active ? 1 : 0.55,
+            }}
           >
             <div
               className="w-full"
@@ -909,7 +1088,12 @@ function ChartMarker(props: ChartMarkerProps) {
       {props.step === "tp" && (
         <div className="flex items-center justify-center gap-2">
           <button
-            onClick={() => props.onTpPctsChange((prev) => [...prev, Math.max(2, Math.min(98, (prev[prev.length - 1] ?? 25) - 8))])}
+            onClick={() =>
+              props.onTpPctsChange((prev) => [
+                ...prev,
+                Math.max(2, Math.min(98, (prev[prev.length - 1] ?? 25) - 8)),
+              ])
+            }
             className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold active:scale-95"
           >
             <Plus className="h-3 w-3" /> TP
@@ -930,14 +1114,24 @@ function ChartMarker(props: ChartMarkerProps) {
           onClick={props.step === "entry" ? props.onRetake : back}
           className="flex items-center justify-center gap-2 rounded-xl glass px-4 py-2.5 text-sm font-semibold active:scale-[0.98]"
         >
-          {props.step === "entry" ? <RotateCcw className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />}
+          {props.step === "entry" ? (
+            <RotateCcw className="h-4 w-4" />
+          ) : (
+            <ArrowLeft className="h-4 w-4" />
+          )}
         </button>
         <button
           onClick={next}
           className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-primary-foreground glow active:scale-[0.98]"
           style={{ background: meta.color }}
         >
-          {props.step === "tp" ? <><Sparkles className="h-4 w-4" /> {t("newTrade.startScan")}</> : <>{t("common.continue")}</>}
+          {props.step === "tp" ? (
+            <>
+              <Sparkles className="h-4 w-4" /> {t("newTrade.startScan")}
+            </>
+          ) : (
+            <>{t("common.continue")}</>
+          )}
         </button>
       </div>
     </div>

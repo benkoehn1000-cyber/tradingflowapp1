@@ -12,15 +12,13 @@ export const InviteEmail = ({ confirmationUrl }: InviteEmailProps) => (
   <BrandedEmail preview="Du wurdest zu Trading Flow eingeladen">
     <Text style={styles.heading}>Du wurdest eingeladen</Text>
     <Text style={styles.paragraph}>
-      Jemand hat dich eingeladen, Trading Flow beizutreten. Klicke unten, um
-      deinen Account zu erstellen.
+      Jemand hat dich eingeladen, Trading Flow beizutreten. Klicke unten, um deinen Account zu
+      erstellen.
     </Text>
     <Button href={confirmationUrl} style={styles.button}>
       Einladung annehmen
     </Button>
-    <Text style={styles.small}>
-      Du hast die Einladung nicht erwartet? Ignoriere diese E-Mail.
-    </Text>
+    <Text style={styles.small}>Du hast die Einladung nicht erwartet? Ignoriere diese E-Mail.</Text>
   </BrandedEmail>
 );
 

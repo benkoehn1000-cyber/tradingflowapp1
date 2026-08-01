@@ -6,10 +6,7 @@
 // the `web-push` CLI produces (base64url raw 65-byte public, base64url raw
 // 32-byte private) and converted to CryptoKey via JWK import.
 
-import {
-  ApplicationServerKeys,
-  generatePushHTTPRequest,
-} from "webpush-webcrypto";
+import { ApplicationServerKeys, generatePushHTTPRequest } from "webpush-webcrypto";
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -34,11 +31,7 @@ async function getApplicationKeys(
   publicKeyB64Url: string,
   privateKeyB64Url: string,
 ): Promise<ApplicationServerKeys> {
-  if (
-    cachedKeys &&
-    cachedPublic === publicKeyB64Url &&
-    cachedPrivate === privateKeyB64Url
-  ) {
+  if (cachedKeys && cachedPublic === publicKeyB64Url && cachedPrivate === privateKeyB64Url) {
     return cachedKeys;
   }
 

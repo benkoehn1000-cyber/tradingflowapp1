@@ -24,10 +24,7 @@ export const grantProSubscription = createServerFn({ method: "POST" })
       subscription_tier: "pro",
     };
     if (data.completeOnboarding) patch.onboarding_completed = true;
-    const { error } = await supabaseAdmin
-      .from("profiles")
-      .update(patch)
-      .eq("id", context.userId);
+    const { error } = await supabaseAdmin.from("profiles").update(patch).eq("id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

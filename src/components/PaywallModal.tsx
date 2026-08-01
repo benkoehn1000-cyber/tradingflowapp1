@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Check, Crown, Sparkles, Infinity as InfinityIcon, Camera, Brain, Wallet, Apple, Loader2 } from "lucide-react";
+import {
+  Check,
+  Crown,
+  Sparkles,
+  Infinity as InfinityIcon,
+  Camera,
+  Brain,
+  Wallet,
+  Apple,
+  Loader2,
+} from "lucide-react";
 import { subscribePaywall } from "@/hooks/use-subscription";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -32,20 +42,22 @@ export function PaywallModal() {
     reason === "trades"
       ? "Daily trade limit reached"
       : reason === "accounts"
-      ? "Account limit reached"
-      : "Unlock the full journal";
+        ? "Account limit reached"
+        : "Unlock the full journal";
 
   const sub =
     reason === "trades"
       ? "Free plan: 1 trade per day. Go Pro for unlimited."
       : reason === "accounts"
-      ? "Free plan: 1 trading account. Go Pro for unlimited."
-      : "Take your trading journal to the next level.";
+        ? "Free plan: 1 trading account. Go Pro for unlimited."
+        : "Take your trading journal to the next level.";
 
   const handleApplePay = async () => {
     setLoading(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) {
         toast.error("Please sign in first");
         return;

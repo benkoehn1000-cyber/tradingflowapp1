@@ -62,7 +62,8 @@ function AuthLayout() {
       const done = profile?.onboarding_completed ?? false;
       // Sync language from country if no manual override saved yet
       try {
-        const override = typeof window !== "undefined" ? window.localStorage.getItem("app.language") : null;
+        const override =
+          typeof window !== "undefined" ? window.localStorage.getItem("app.language") : null;
         if (!override && profile?.country) {
           setAppLanguage(langForCountry(profile.country));
         }
@@ -108,11 +109,13 @@ function AuthLayout() {
   void refresh;
 
   return (
-    <div className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}>
+    <div
+      className={`min-h-screen-safe ${isOnboarding || isConversation ? "" : "pb-28 md:pb-8 md:pl-64"}`}
+    >
       <Outlet />
       {!isOnboarding && !needsOnboarding && !isConversation && <BottomNav />}
       {!isOnboarding && !needsOnboarding && !isConversation && !isTradeDetail && <ProfileButton />}
-      
+
       {!isOnboarding && !needsOnboarding && <MicPermissionPrompt />}
       {PAYWALL_ENABLED && <PaywallModal />}
       {PAYWALL_ENABLED && <ProTeaserModal />}

@@ -20,11 +20,12 @@ export async function registerSW() {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(
         regs.map((reg) => {
-          const scriptUrl = reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL || "";
+          const scriptUrl =
+            reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL || "";
           if (scriptUrl.endsWith("/sw.js") || scriptUrl.endsWith("/service-worker.js")) {
             return reg.unregister();
           }
-        })
+        }),
       );
     }
     return;
@@ -34,15 +35,18 @@ export async function registerSW() {
     const regs = await navigator.serviceWorker.getRegistrations();
     await Promise.all(
       regs.map((reg) => {
-        const scriptUrl = reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL || "";
+        const scriptUrl =
+          reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL || "";
         if (scriptUrl.endsWith("/sw.js") || scriptUrl.endsWith("/service-worker.js")) {
           return reg.unregister();
         }
-      })
+      }),
     );
 
     // Always register the push SW so showNotification() works for local feedback.
     // The push subscription itself is created in subscribeForPush() after permission.
-    try { await navigator.serviceWorker.register("/push-sw.js", { scope: "/" }); } catch {}
+    try {
+      await navigator.serviceWorker.register("/push-sw.js", { scope: "/" });
+    } catch {}
   }
 }

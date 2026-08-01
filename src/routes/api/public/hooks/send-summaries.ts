@@ -45,9 +45,7 @@ async function run(request: Request) {
     }
     const vapid = { publicKey, privateKey, subject };
 
-    const { data: subs, error } = await supabaseAdmin
-      .from("push_subscriptions")
-      .select("*");
+    const { data: subs, error } = await supabaseAdmin.from("push_subscriptions").select("*");
     if (error) throw error;
 
     if (isTest) {
@@ -72,11 +70,14 @@ async function run(request: Request) {
           }
         }
       }
-      return Response.json({ ok: true, test: true, sent: testSent, checked: subs?.length ?? 0, errors });
+      return Response.json({
+        ok: true,
+        test: true,
+        sent: testSent,
+        checked: subs?.length ?? 0,
+        errors,
+      });
     }
-
-
-
 
     const now = new Date();
     let sent = 0;
@@ -110,21 +111,17 @@ async function run(request: Request) {
       const wantDaily =
         doDaily &&
         s.daily_enabled &&
-        (!s.last_daily_at ||
-          dateKeyInTz(new Date(s.last_daily_at), tz) !== localDateKey);
+        (!s.last_daily_at || dateKeyInTz(new Date(s.last_daily_at), tz) !== localDateKey);
 
       const wantWeekly =
         doDaily &&
         s.weekly_enabled &&
         localWeekday === 0 &&
         (!s.last_weekly_at ||
-          isoWeekKeyInTz(new Date(s.last_weekly_at), tz) !==
-            isoWeekKeyInTz(now, tz));
+          isoWeekKeyInTz(new Date(s.last_weekly_at), tz) !== isoWeekKeyInTz(now, tz));
 
       const wantNews =
-        doNews &&
-        (!s.last_news_at ||
-          dateKeyInTz(new Date(s.last_news_at), tz) !== localDateKey);
+        doNews && (!s.last_news_at || dateKeyInTz(new Date(s.last_news_at), tz) !== localDateKey);
 
       const wantGoals = doDaily && s.goal_reminders_enabled;
 
@@ -145,9 +142,7 @@ async function run(request: Request) {
 
       const all = trades ?? [];
       const dayTrades = all.filter(
-        (t) =>
-          new Date(t.traded_at) >= dayStartUtc &&
-          new Date(t.traded_at) < dayEndUtc,
+        (t) => new Date(t.traded_at) >= dayStartUtc && new Date(t.traded_at) < dayEndUtc,
       );
 
       const send = async (title: string, body: string, url: string = "/dashboard") => {
@@ -161,16 +156,12 @@ async function run(request: Request) {
           return true;
         }
         if (res.status === 404 || res.status === 410) {
-          await supabaseAdmin
-            .from("push_subscriptions")
-            .delete()
-            .eq("endpoint", s.endpoint);
+          await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
         } else {
           console.error("push send failed", res.status, res.body);
         }
         return false;
       };
-
 
       if (wantDaily) {
         const pnl = sum(dayTrades.map((t) => Number(t.pnl) || 0));
@@ -209,7 +200,6 @@ async function run(request: Request) {
             .eq("endpoint", s.endpoint);
         }
       }
-
 
       if (wantWeekly) {
         const pnl = sum(all.map((t) => Number(t.pnl) || 0));
@@ -260,7 +250,8 @@ async function run(request: Request) {
           // Final-stretch reminder: <=10% time left (rounded up), once per day
           const threshold = Math.max(1, Math.ceil(g.target_days * 0.1));
           if (daysLeft > threshold) continue;
-          if (g.last_reminder_at && dateKeyInTz(new Date(g.last_reminder_at), tz) === localDateKey) continue;
+          if (g.last_reminder_at && dateKeyInTz(new Date(g.last_reminder_at), tz) === localDateKey)
+            continue;
 
           const title =
             daysLeft === 1
@@ -273,10 +264,8 @@ async function run(request: Request) {
             .update({ last_reminder_at: now.toISOString() })
             .eq("id", g.id);
         }
-
       }
     }
-
 
     return Response.json({ ok: true, sent, checked: subs?.length ?? 0 });
   } catch (err: any) {
@@ -325,7 +314,13 @@ function isoWeekKeyInTz(date: Date, tz: string) {
   dt.setUTCDate(dt.getUTCDate() - dayNum + 3);
   const firstThursday = new Date(Date.UTC(dt.getUTCFullYear(), 0, 4));
   const week =
-    1 + Math.round(((dt.getTime() - firstThursday.getTime()) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+    1 +
+    Math.round(
+      ((dt.getTime() - firstThursday.getTime()) / 86400000 -
+        3 +
+        ((firstThursday.getUTCDay() + 6) % 7)) /
+        7,
+    );
   return `${dt.getUTCFullYear()}-W${week}`;
 }
 
@@ -344,14 +339,15 @@ function startOfLocalDayUtc(now: Date, tz: string, dayOffset: number) {
   // Start from midnight UTC of that local calendar day, then correct by tz offset
   const localMidnightAsUtc = new Date(Date.UTC(y, m - 1, d + dayOffset, 0, 0, 0));
   // What is "localMidnightAsUtc" rendered as in tz? compute offset diff.
-  const tzString = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz,
-    hour: "numeric",
-    hour12: false,
-    timeZoneName: "shortOffset",
-  })
-    .formatToParts(localMidnightAsUtc)
-    .find((p) => p.type === "timeZoneName")?.value || "GMT";
+  const tzString =
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      hour: "numeric",
+      hour12: false,
+      timeZoneName: "shortOffset",
+    })
+      .formatToParts(localMidnightAsUtc)
+      .find((p) => p.type === "timeZoneName")?.value || "GMT";
   const match = /GMT([+-]\d{1,2})(?::?(\d{2}))?/.exec(tzString);
   let offsetMin = 0;
   if (match) {

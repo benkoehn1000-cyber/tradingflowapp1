@@ -31,10 +31,7 @@ export const resolveAuthOtpCode = createServerFn({ method: "POST" })
     if (error) throw new Error("Code konnte nicht geprüft werden");
 
     if (alias?.id) {
-      await db
-        .from("auth_otp_aliases")
-        .update({ consumed_at: now })
-        .eq("id", alias.id);
+      await db.from("auth_otp_aliases").update({ consumed_at: now }).eq("id", alias.id);
     }
 
     return { token: alias?.provider_token ?? data.token };
