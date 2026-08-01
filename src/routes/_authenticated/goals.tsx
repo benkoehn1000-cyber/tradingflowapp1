@@ -1064,6 +1064,20 @@ export function DailyTab({ filterFreq = "all", onEditList }: { filterFreq?: "all
     }
   }
 
+  // Sort: daily → weekly → monthly, and inside each group most flames first
+  const freqRank: Record<ResetFrequency, number> = { daily: 0, weekly: 1, monthly: 2 };
+  const streakOf = new Map<string, number>();
+  for (const g of groups) {
+    streakOf.set(g.listId ?? `__solo_${g.items[0]?.id}`, computeGroupStreak(byDate, g.items, g.freq));
+  }
+  groups.sort((a, b) => {
+    const fr = freqRank[a.freq] - freqRank[b.freq];
+    if (fr !== 0) return fr;
+    const sa = streakOf.get(a.listId ?? `__solo_${a.items[0]?.id}`) ?? 0;
+    const sb = streakOf.get(b.listId ?? `__solo_${b.items[0]?.id}`) ?? 0;
+    return sb - sa;
+  });
+
   const safeIndex = Math.min(activeIndex, Math.max(0, groups.length - 1));
   const activeGroup = groups[safeIndex];
   const activeStreak = activeGroup ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq) : 0;
