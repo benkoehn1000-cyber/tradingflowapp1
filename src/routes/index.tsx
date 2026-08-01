@@ -43,7 +43,7 @@ function IndexRedirect() {
       const { data } = await supabase.auth.getSession();
       if (cancelled) return;
       if (!data.session) {
-        navigate({ to: "/login", replace: true });
+        navigate({ to: "/login", search: { redirect: undefined }, replace: true });
         return;
       }
 

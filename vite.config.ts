@@ -37,7 +37,7 @@ export default defineConfig({
       manifest: false,
       workbox: {
         navigateFallback: "/",
-        navigateFallbackDenylist: [/^\/\~oauth/, /^\/lovable\//],
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/lovable\//],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.mode === "navigate",

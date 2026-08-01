@@ -690,7 +690,7 @@ function NoteEditor({
 
   const cleanupMic = () => {
     try {
-      mediaRecRef.current?.state === "recording" && mediaRecRef.current?.stop();
+      if (mediaRecRef.current?.state === "recording") mediaRecRef.current.stop();
     } catch {}
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;

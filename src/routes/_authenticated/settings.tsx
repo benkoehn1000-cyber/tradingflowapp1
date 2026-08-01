@@ -295,7 +295,7 @@ function SettingsPage() {
 
   const signOut = async () => {
     await supabase.auth.signOut();
-    navigate({ to: "/login" });
+    navigate({ to: "/login", search: { redirect: undefined } });
   };
 
   const openDelete = () => {
@@ -349,7 +349,7 @@ function SettingsPage() {
     }
     await supabase.auth.signOut();
     toast.success("Account deleted");
-    navigate({ to: "/login" });
+    navigate({ to: "/login", search: { redirect: undefined } });
   };
 
   const otpTitle =
