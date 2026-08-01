@@ -291,16 +291,6 @@ function DashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trades, range, startingBalance, resetAt]);
 
-  // Replay the chart reveal animation once the chart is actually painted
-  // (e.g. when arriving from Journal with cached data).
-  const hasEquity = equity.length > 1;
-  const [revealKey, setRevealKey] = useState(0);
-  useEffect(() => {
-    if (!hasEquity) return;
-    const id = requestAnimationFrame(() => setRevealKey((k) => k + 1));
-    return () => cancelAnimationFrame(id);
-  }, [hasEquity]);
-
   const validTrades = useMemo(
     () => trades.filter((t) => t.outcome === "win" || t.outcome === "loss"),
     [trades],
@@ -675,7 +665,7 @@ function DashboardPage() {
                 const off = Math.min(1, Math.max(0, (max - base) / span));
                 return (
                   <div
-                    key={`${activeAccount?.id ?? "account"}-${range}-${equity.length}-${equity[equity.length - 1]?.date ?? "end"}-${revealKey}`}
+                    key={`${activeAccount?.id ?? "account"}-${range}-${equity.length}-${equity[equity.length - 1]?.date ?? "end"}`}
                     className="dashboard-chart-reveal h-full w-full overflow-visible"
                   >
                     <ResponsiveContainer>
