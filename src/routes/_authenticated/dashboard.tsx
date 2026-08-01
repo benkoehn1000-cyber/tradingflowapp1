@@ -1113,7 +1113,10 @@ function EquityChart({
           Add a trade to see your curve.
         </div>
       ) : size && isChartReady ? (
-        <div className="dashboard-chart-reveal h-full w-full overflow-visible">
+        <div
+          key={`${Math.round(size.w)}x${Math.round(size.h)}`}
+          className="dashboard-chart-reveal h-full w-full overflow-visible"
+        >
           <AreaChart
             width={size.w}
             height={size.h}
