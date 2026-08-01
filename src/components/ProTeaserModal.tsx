@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Crown, Infinity, Brain, Wrench, ArrowRight } from "lucide-react";
+import { Crown, Infinity as InfinityIcon, Brain, Wrench, ArrowRight } from "lucide-react";
 import { openPaywall } from "@/hooks/use-subscription";
 
 export function ProTeaserModal() {
@@ -42,7 +42,7 @@ export function ProTeaserModal() {
 
         {/* Mini feature pills */}
         <div className="flex flex-wrap justify-center gap-1.5 px-5">
-          <Pill icon={<Infinity className="h-2.5 w-2.5" />} label="Unlimited Trades" />
+          <Pill icon={<InfinityIcon className="h-2.5 w-2.5" />} label="Unlimited Trades" />
           <Pill icon={<Brain className="h-2.5 w-2.5" />} label="AI Assistant" />
           <Pill icon={<Wrench className="h-2.5 w-2.5" />} label="More Tools" />
         </div>
@@ -66,9 +66,7 @@ function Pill({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
     <div className="flex items-center gap-1 rounded-lg border border-white/5 bg-white/[0.025] px-2 py-1">
       <span className="text-primary">{icon}</span>
-      <span className="text-[9px] font-semibold tracking-wide text-foreground/80">
-        {label}
-      </span>
+      <span className="text-[9px] font-semibold tracking-wide text-foreground/80">{label}</span>
     </div>
   );
 }

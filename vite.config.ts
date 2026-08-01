@@ -17,9 +17,15 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: {
-        "entities/lib/decode.js": path.resolve(process.cwd(), "node_modules/entities/lib/decode.js"),
-        "entities/lib/encode.js": path.resolve(process.cwd(), "node_modules/entities/lib/encode.js"),
-        "entities": path.resolve(process.cwd(), "node_modules/entities"),
+        "entities/lib/decode.js": path.resolve(
+          process.cwd(),
+          "node_modules/entities/lib/decode.js",
+        ),
+        "entities/lib/encode.js": path.resolve(
+          process.cwd(),
+          "node_modules/entities/lib/encode.js",
+        ),
+        entities: path.resolve(process.cwd(), "node_modules/entities"),
       },
     },
   },
@@ -31,7 +37,7 @@ export default defineConfig({
       manifest: false,
       workbox: {
         navigateFallback: "/",
-        navigateFallbackDenylist: [/^\/\~oauth/, /^\/lovable\//],
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/lovable\//],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.mode === "navigate",

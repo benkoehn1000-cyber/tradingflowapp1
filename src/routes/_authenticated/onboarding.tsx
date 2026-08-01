@@ -30,7 +30,6 @@ import { VoiceNote } from "@/components/VoiceNote";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeChart } from "@/lib/ai.functions";
 
-
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
 type Question = {
@@ -43,11 +42,36 @@ type Question = {
 // Questions defined as keys; options are translation keys under onboarding.q.<key>.optN
 const QUESTIONS: Question[] = [
   { key: "experience", section: "1", multi: true, options: ["opt1", "opt2", "opt3", "opt4"] },
-  { key: "markets", section: "1", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5", "opt6"] },
-  { key: "biggest_challenge", section: "2", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
-  { key: "frequent_mistake", section: "2", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
-  { key: "discipline", section: "2", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
-  { key: "after_loss", section: "2", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
+  {
+    key: "markets",
+    section: "1",
+    multi: true,
+    options: ["opt1", "opt2", "opt3", "opt4", "opt5", "opt6"],
+  },
+  {
+    key: "biggest_challenge",
+    section: "2",
+    multi: true,
+    options: ["opt1", "opt2", "opt3", "opt4", "opt5"],
+  },
+  {
+    key: "frequent_mistake",
+    section: "2",
+    multi: true,
+    options: ["opt1", "opt2", "opt3", "opt4", "opt5"],
+  },
+  {
+    key: "discipline",
+    section: "2",
+    multi: true,
+    options: ["opt1", "opt2", "opt3", "opt4", "opt5"],
+  },
+  {
+    key: "after_loss",
+    section: "2",
+    multi: true,
+    options: ["opt1", "opt2", "opt3", "opt4", "opt5"],
+  },
   { key: "identity", section: "4", multi: true, options: ["opt1", "opt2", "opt3", "opt4", "opt5"] },
 ];
 
@@ -137,7 +161,7 @@ function OnboardingPage() {
     !isUsernameStep && !isCountryStep && !isRateStep && !isChartStep && !isGoalStep
       ? QUESTIONS[currentQuestionIndex]
       : null;
-  const selected = current ? answers[current.key] ?? [] : [];
+  const selected = current ? (answers[current.key] ?? []) : [];
 
   const usernameValid = /^[a-z0-9_]{3,20}$/.test(username);
 
@@ -169,7 +193,9 @@ function OnboardingPage() {
   const filteredCountries = useMemo(() => {
     const q = countrySearch.trim().toLowerCase();
     if (!q) return COUNTRIES;
-    return COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+    return COUNTRIES.filter(
+      (c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q),
+    );
   }, [countrySearch]);
 
   const toggle = (opt: string) => {
@@ -220,34 +246,34 @@ function OnboardingPage() {
       if (!userData.user) throw new Error("Not authenticated");
       const uid = userData.user.id;
 
-      const { error: pErr } = await supabase
-        .from("profiles")
-        .upsert({
+      const { error: pErr } = await supabase.from("profiles").upsert(
+        {
           id: uid,
           onboarding_completed: true,
           onboarding_data: answers,
           country: country ?? undefined,
-        }, { onConflict: "id" });
+        },
+        { onConflict: "id" },
+      );
       if (pErr) throw pErr;
 
-      const { error: gErr } = await supabase
-        .from("goals")
-        .upsert({
+      const { error: gErr } = await supabase.from("goals").upsert(
+        {
           user_id: uid,
           custom_goal_text: goalText.trim(),
           custom_goal_days: goalDays,
           custom_goal_started_at: new Date().toISOString(),
-        }, { onConflict: "user_id" });
+        },
+        { onConflict: "user_id" },
+      );
       if (gErr) throw gErr;
 
       // Also surface the onboarding goal as a regular goal card on the Goals page
-      const { error: ugErr } = await supabase
-        .from("user_goals")
-        .insert({
-          user_id: uid,
-          title: goalText.trim(),
-          target_days: goalDays,
-        });
+      const { error: ugErr } = await supabase.from("user_goals").insert({
+        user_id: uid,
+        title: goalText.trim(),
+        target_days: goalDays,
+      });
       if (ugErr) console.warn("user_goals insert failed", ugErr);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");
@@ -263,7 +289,9 @@ function OnboardingPage() {
       setUsernameChecking(true);
       try {
         const uname = username.trim().toLowerCase();
-        const { data: avail, error: availErr } = await supabase.rpc("username_available", { _username: uname });
+        const { data: avail, error: availErr } = await supabase.rpc("username_available", {
+          _username: uname,
+        });
         if (availErr) throw availErr;
         if (!avail) {
           toast.error("Username ist bereits vergeben");
@@ -358,7 +386,12 @@ function OnboardingPage() {
   }, []);
 
   if (showPaywall) {
-    return <HardPaywall completeOnboardingOnSubscribe onSubscribed={() => navigate({ to: "/dashboard" })} />;
+    return (
+      <HardPaywall
+        completeOnboardingOnSubscribe
+        onSubscribed={() => navigate({ to: "/dashboard" })}
+      />
+    );
   }
 
   if (finalizing) {
@@ -398,14 +431,20 @@ function OnboardingPage() {
             </div>
             <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
               <span>{progress}%</span>
-              <span>{t("onboarding.finalizing.step", { current: Math.min(buildIndex + 1, total), total })}</span>
+              <span>
+                {t("onboarding.finalizing.step", {
+                  current: Math.min(buildIndex + 1, total),
+                  total,
+                })}
+              </span>
             </div>
           </div>
 
           <div className="mt-10 space-y-3">
             {BUILD_STEPS.map((s, i) => {
               const Icon = s.icon;
-              const state = i < buildIndex || buildDone ? "done" : i === buildIndex ? "active" : "pending";
+              const state =
+                i < buildIndex || buildDone ? "done" : i === buildIndex ? "active" : "pending";
               return (
                 <div
                   key={s.key}
@@ -479,7 +518,9 @@ function OnboardingPage() {
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
           {sectionInfo.num}
         </span>
-        <p className="text-xs uppercase tracking-widest text-muted-foreground">{sectionInfo.label}</p>
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">
+          {sectionInfo.label}
+        </p>
       </div>
 
       <div key={step} className="animate-fade-in">
@@ -490,7 +531,8 @@ function OnboardingPage() {
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("onboarding.username.subtitle", {
-                defaultValue: "3–20 Zeichen, nur a–z, 0–9 und _. Andere Trader sehen dich darunter.",
+                defaultValue:
+                  "3–20 Zeichen, nur a–z, 0–9 und _. Andere Trader sehen dich darunter.",
               })}
             </p>
 
@@ -500,7 +542,12 @@ function OnboardingPage() {
                 autoFocus
                 value={username}
                 onChange={(e) =>
-                  setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))
+                  setUsername(
+                    e.target.value
+                      .toLowerCase()
+                      .replace(/[^a-z0-9_]/g, "")
+                      .slice(0, 20),
+                  )
                 }
                 placeholder="trader_123"
                 className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none"
@@ -533,7 +580,9 @@ function OnboardingPage() {
           </>
         ) : isCountryStep ? (
           <>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">{t("onboarding.country.title")}</h1>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">
+              {t("onboarding.country.title")}
+            </h1>
             <p className="mt-2 text-sm text-muted-foreground">{t("onboarding.country.subtitle")}</p>
 
             <div className="relative mt-6">
@@ -547,32 +596,36 @@ function OnboardingPage() {
             </div>
 
             <div className="mt-4 space-y-2">
-              {filteredCountries.slice(0, countryExpanded ? filteredCountries.length : 3).map((c) => {
-                const active = country === c.code;
-                return (
-                  <button
-                    key={c.code}
-                    onClick={() => pickCountry(c.code)}
-                    className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition-all active:scale-[0.98] ${
-                      active
-                        ? "border-primary bg-primary/10 text-foreground"
-                        : "border-border bg-secondary/40 text-muted-foreground"
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span className="text-xl leading-none">{c.flag}</span>
-                      <span>{c.name}</span>
-                    </span>
-                    <span
-                      className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
-                        active ? "border-primary bg-primary text-primary-foreground" : "border-border"
+              {filteredCountries
+                .slice(0, countryExpanded ? filteredCountries.length : 3)
+                .map((c) => {
+                  const active = country === c.code;
+                  return (
+                    <button
+                      key={c.code}
+                      onClick={() => pickCountry(c.code)}
+                      className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition-all active:scale-[0.98] ${
+                        active
+                          ? "border-primary bg-primary/10 text-foreground"
+                          : "border-border bg-secondary/40 text-muted-foreground"
                       }`}
                     >
-                      {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span className="flex items-center gap-3">
+                        <span className="text-xl leading-none">{c.flag}</span>
+                        <span>{c.name}</span>
+                      </span>
+                      <span
+                        className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
+                          active
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border"
+                        }`}
+                      >
+                        {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                      </span>
+                    </button>
+                  );
+                })}
               {filteredCountries.length > 3 && (
                 <button
                   onClick={() => setCountryExpanded((e) => !e)}
@@ -580,7 +633,9 @@ function OnboardingPage() {
                 >
                   {countryExpanded
                     ? t("onboarding.less", { defaultValue: "Weniger anzeigen" })
-                    : t("onboarding.showAll", { defaultValue: `+${filteredCountries.length - 3} mehr anzeigen` })}
+                    : t("onboarding.showAll", {
+                        defaultValue: `+${filteredCountries.length - 3} mehr anzeigen`,
+                      })}
                 </button>
               )}
             </div>
@@ -628,9 +683,7 @@ function OnboardingPage() {
                     >
                       <Star
                         className={`h-8 w-8 transition-colors ${
-                          active
-                            ? "fill-yellow-400 text-yellow-400"
-                            : "text-muted-foreground/40"
+                          active ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/40"
                         }`}
                       />
                     </button>
@@ -664,7 +717,8 @@ function OnboardingPage() {
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-[11px] font-semibold text-foreground">
-                      {tt.name} <span className="font-normal text-muted-foreground">· {tt.role}</span>
+                      {tt.name}{" "}
+                      <span className="font-normal text-muted-foreground">· {tt.role}</span>
                     </p>
                     <div className="flex gap-0.5">
                       {[1, 2, 3, 4, 5].map((s) => (
@@ -684,10 +738,6 @@ function OnboardingPage() {
               ))}
             </div>
           </>
-
-
-
-
         ) : isChartStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
@@ -695,13 +745,13 @@ function OnboardingPage() {
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("onboarding.chart.subtitle", {
-                defaultValue:
-                  "Optional: Lade einen Chart hoch und sieh, wie die AI analysiert.",
+                defaultValue: "Optional: Lade einen Chart hoch und sieh, wie die AI analysiert.",
               })}
             </p>
             <p className="mt-2 rounded-xl border border-dashed border-border/60 bg-secondary/20 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
               {t("onboarding.chart.disclaimer", {
-                defaultValue: "Hinweis: Diese Ansicht enthält keine echten Marktdaten. Die AI-Analyse funktioniert hier nur als Vorschau und ersetzt keine professionelle Beratung.",
+                defaultValue:
+                  "Hinweis: Diese Ansicht enthält keine echten Marktdaten. Die AI-Analyse funktioniert hier nur als Vorschau und ersetzt keine professionelle Beratung.",
               })}
             </p>
 
@@ -728,11 +778,13 @@ function OnboardingPage() {
                       take_profit: 67200,
                       rr: 1.95,
                       confidence: 0.72,
-                      reasoning: "Demo-Analyse: Preis hält sich über dem 200-MA mit steigendem Volumen. Widerstandsbereich wurde getestet. (Keine echten Marktdaten im Onboarding-Preview)",
+                      reasoning:
+                        "Demo-Analyse: Preis hält sich über dem 200-MA mit steigendem Volumen. Widerstandsbereich wurde getestet. (Keine echten Marktdaten im Onboarding-Preview)",
                     };
                     setChartAnalysis(demo);
                     setChartAsset(demo.asset ?? "");
-                    if (demo.direction === "long" || demo.direction === "short") setChartDirection(demo.direction);
+                    if (demo.direction === "long" || demo.direction === "short")
+                      setChartDirection(demo.direction);
                     setChartEntry(demo.entry != null ? String(demo.entry) : "");
                     setChartStopLoss(demo.stop_loss != null ? String(demo.stop_loss) : "");
                     setChartTp(demo.take_profit != null ? String(demo.take_profit) : "");
@@ -753,7 +805,11 @@ function OnboardingPage() {
             ) : (
               <div className="mt-7 space-y-4">
                 <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-secondary/30">
-                  <img src={chartPreview} alt="Chart preview" className="h-48 w-full object-cover" />
+                  <img
+                    src={chartPreview}
+                    alt="Chart preview"
+                    className="h-48 w-full object-cover"
+                  />
                   {(chartStage === "uploading" || chartStage === "analyzing") && (
                     <>
                       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -788,10 +844,17 @@ function OnboardingPage() {
                       )}
                     </div>
 
-                    <ChartField label="Asset" value={chartAsset} onChange={setChartAsset} placeholder="BTCUSD" />
+                    <ChartField
+                      label="Asset"
+                      value={chartAsset}
+                      onChange={setChartAsset}
+                      placeholder="BTCUSD"
+                    />
 
                     <div>
-                      <p className="text-xs uppercase tracking-wider text-muted-foreground">Direction</p>
+                      <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                        Direction
+                      </p>
                       <div className="mt-2 grid grid-cols-2 gap-2">
                         {(["long", "short"] as const).map((d) => (
                           <button
@@ -805,7 +868,11 @@ function OnboardingPage() {
                                 : "bg-secondary text-muted-foreground"
                             }`}
                           >
-                            {d === "long" ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                            {d === "long" ? (
+                              <TrendingUp className="h-3.5 w-3.5" />
+                            ) : (
+                              <TrendingDown className="h-3.5 w-3.5" />
+                            )}
                             {d}
                           </button>
                         ))}
@@ -813,12 +880,33 @@ function OnboardingPage() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                      <ChartField label="Entry" value={chartEntry} onChange={setChartEntry} type="number" />
-                      <ChartField label="Stop Loss" value={chartStopLoss} onChange={setChartStopLoss} type="number" />
+                      <ChartField
+                        label="Entry"
+                        value={chartEntry}
+                        onChange={setChartEntry}
+                        type="number"
+                      />
+                      <ChartField
+                        label="Stop Loss"
+                        value={chartStopLoss}
+                        onChange={setChartStopLoss}
+                        type="number"
+                      />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <ChartField label="Take Profit" value={chartTp} onChange={setChartTp} type="number" />
-                      <ChartField label="R/R" value={chartRr} onChange={setChartRr} type="number" placeholder="1.5" />
+                      <ChartField
+                        label="Take Profit"
+                        value={chartTp}
+                        onChange={setChartTp}
+                        type="number"
+                      />
+                      <ChartField
+                        label="R/R"
+                        value={chartRr}
+                        onChange={setChartRr}
+                        type="number"
+                        placeholder="1.5"
+                      />
                     </div>
 
                     {chartAnalysis?.reasoning && (
@@ -876,7 +964,9 @@ function OnboardingPage() {
                     min={1}
                     max={365}
                     value={goalDays}
-                    onChange={(e) => setGoalDays(Math.max(1, Math.min(365, Number(e.target.value) || 1)))}
+                    onChange={(e) =>
+                      setGoalDays(Math.max(1, Math.min(365, Number(e.target.value) || 1)))
+                    }
                     placeholder="30"
                     className="w-full rounded-2xl border border-border bg-secondary/40 py-4 pl-4 pr-16 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                   />
@@ -936,7 +1026,9 @@ function OnboardingPage() {
                     <span>{label}</span>
                     <span
                       className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
-                        active ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                        active
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border"
                       }`}
                     >
                       {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -960,7 +1052,9 @@ function OnboardingPage() {
                     <span>{opt}</span>
                     <span
                       className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
-                        active ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                        active
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border"
                       }`}
                     >
                       {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -971,14 +1065,18 @@ function OnboardingPage() {
               <div className="flex items-center gap-2 rounded-2xl border border-dashed border-border/60 bg-secondary/20 px-3 py-2">
                 <input
                   value={customInputs[current.key] ?? ""}
-                  onChange={(e) => setCustomInputs((prev) => ({ ...prev, [current.key]: e.target.value }))}
+                  onChange={(e) =>
+                    setCustomInputs((prev) => ({ ...prev, [current.key]: e.target.value }))
+                  }
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
                       addCustomOption();
                     }
                   }}
-                  placeholder={t("onboarding.customPlaceholder", { defaultValue: "Eigene Antwort hinzufügen…" })}
+                  placeholder={t("onboarding.customPlaceholder", {
+                    defaultValue: "Eigene Antwort hinzufügen…",
+                  })}
                   className="flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none"
                 />
                 <button
@@ -1005,7 +1103,6 @@ function OnboardingPage() {
               ? t("common.finish")
               : t("common.continue")}
           <ArrowRight className="h-4 w-4" />
-
         </button>
         {current && (
           <p className="mt-3 text-center text-[11px] text-muted-foreground">
@@ -1028,7 +1125,9 @@ function OnboardingPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">{label}</label>
+      <label className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground">
+        {label}
+      </label>
       {children}
     </div>
   );

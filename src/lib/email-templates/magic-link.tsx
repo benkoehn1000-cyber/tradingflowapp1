@@ -12,8 +12,8 @@ export const MagicLinkEmail = ({ token }: MagicLinkEmailProps) => (
   <BrandedEmail preview="Dein Trading Flow Sicherheitscode">
     <Text style={styles.heading}>Dein Sicherheitscode</Text>
     <Text style={styles.paragraph}>
-      Gib diesen 6-stelligen Code in der App ein, um deine Aktion zu bestätigen
-      (Login, Account-Verifizierung oder Account-Löschung).
+      Gib diesen 6-stelligen Code in der App ein, um deine Aktion zu bestätigen (Login,
+      Account-Verifizierung oder Account-Löschung).
     </Text>
     {token ? (
       <>
@@ -22,8 +22,8 @@ export const MagicLinkEmail = ({ token }: MagicLinkEmailProps) => (
       </>
     ) : null}
     <Text style={styles.small}>
-      Der Code läuft in wenigen Minuten ab. Wenn du das nicht angefordert hast,
-      ignoriere diese E-Mail.
+      Der Code läuft in wenigen Minuten ab. Wenn du das nicht angefordert hast, ignoriere diese
+      E-Mail.
     </Text>
   </BrandedEmail>
 );

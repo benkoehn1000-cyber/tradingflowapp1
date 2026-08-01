@@ -4,12 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Minus } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 type Trade = {
   id: string;
@@ -181,7 +176,10 @@ export function TradingCalendar() {
   const todayKey = ymd(new Date());
   const monthLabel = cursor.toLocaleDateString(loc, { month: "long", year: "numeric" });
   const weekdayLabels = Array.from({ length: 7 }, (_, i) =>
-    new Date(Date.UTC(2024, 0, 7 + i)).toLocaleDateString(loc, { weekday: "short", timeZone: "UTC" }),
+    new Date(Date.UTC(2024, 0, 7 + i)).toLocaleDateString(loc, {
+      weekday: "short",
+      timeZone: "UTC",
+    }),
   );
 
   const goToThisMonth = () => {
@@ -189,7 +187,7 @@ export function TradingCalendar() {
     setCursor(new Date(n.getFullYear(), n.getMonth(), 1));
   };
 
-  const selectedTrades = selectedDay ? byDay.get(selectedDay) ?? [] : [];
+  const selectedTrades = selectedDay ? (byDay.get(selectedDay) ?? []) : [];
   const selectedReal = selectedTrades.filter(
     (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
   );
@@ -220,7 +218,9 @@ export function TradingCalendar() {
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-[110px] text-center text-[13px] font-semibold capitalize">{monthLabel}</span>
+          <span className="min-w-[110px] text-center text-[13px] font-semibold capitalize">
+            {monthLabel}
+          </span>
           <button
             onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
             className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-white/5"
@@ -239,7 +239,9 @@ export function TradingCalendar() {
 
       <div className="mb-4 flex items-center justify-between rounded-2xl border border-white/10 bg-card/60 px-4 py-3">
         <div>
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{t("calendar.monthlyStats")}</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            {t("calendar.monthlyStats")}
+          </p>
           <p
             className={`text-lg font-bold tabular-nums ${
               monthStats.pnl > 0
@@ -253,8 +255,12 @@ export function TradingCalendar() {
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{t("calendar.tradingDays")}</p>
-          <p className="text-base font-bold tabular-nums">{monthStats.totalDays} {t("calendar.days")}</p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            {t("calendar.tradingDays")}
+          </p>
+          <p className="text-base font-bold tabular-nums">
+            {monthStats.totalDays} {t("calendar.days")}
+          </p>
           <p className="text-[10px] font-semibold tabular-nums">
             <span className="text-muted-foreground">{monthStats.count}T</span>
             {" · "}
@@ -291,7 +297,8 @@ export function TradingCalendar() {
             const arr = byDay.get(k);
             if (arr && arr.length) {
               const real = arr.filter(
-                (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
+                (t) =>
+                  !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
               );
               if (real.length === 0) continue;
               weekActive.add(k);
@@ -311,7 +318,8 @@ export function TradingCalendar() {
 
                 const dayTrades = byDay.get(key) ?? [];
                 const realTrades = dayTrades.filter(
-                  (t) => !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
+                  (t) =>
+                    !(t.asset == null && t.direction == null && t.outcome == null && t.pnl == null),
                 );
                 const pnl = realTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
                 const wins = realTrades.filter((t) => (Number(t.pnl) || 0) > 0).length;
@@ -412,7 +420,8 @@ export function TradingCalendar() {
           <span className="h-2 w-2 rounded-sm bg-orange-500/60" /> {t("calendar.breakeven")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm border border-white/20 bg-card/60" /> {t("calendar.noTrade")}
+          <span className="h-2 w-2 rounded-sm border border-white/20 bg-card/60" />{" "}
+          {t("calendar.noTrade")}
         </span>
       </div>
 
@@ -483,7 +492,13 @@ export function TradingCalendar() {
                   {!isNoTrade && t.pnl != null && (
                     <span
                       className={`shrink-0 text-sm font-bold tabular-nums ${
-                        isWin ? "text-success" : isLoss ? "text-destructive" : isBe ? "text-orange-500" : "text-muted-foreground"
+                        isWin
+                          ? "text-success"
+                          : isLoss
+                            ? "text-destructive"
+                            : isBe
+                              ? "text-orange-500"
+                              : "text-muted-foreground"
                       }`}
                     >
                       {fmt(Number(t.pnl) || 0)}

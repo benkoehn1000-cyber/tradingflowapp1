@@ -35,10 +35,14 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
   const stopPromiseRef = useRef<Promise<void> | null>(null);
 
   const cleanup = () => {
-    try { recognitionRef.current?.stop?.(); } catch {}
+    try {
+      recognitionRef.current?.stop?.();
+    } catch {}
     recognitionRef.current = null;
     if (mediaRecRef.current && mediaRecRef.current.state === "recording") {
-      try { mediaRecRef.current.stop(); } catch {}
+      try {
+        mediaRecRef.current.stop();
+      } catch {}
     }
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
@@ -186,7 +190,9 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     if (recording) stopRecording();
     // wait for MediaRecorder to actually flush its data
     if (stopPromiseRef.current) {
-      try { await stopPromiseRef.current; } catch {}
+      try {
+        await stopPromiseRef.current;
+      } catch {}
     } else {
       await new Promise((r) => setTimeout(r, 250));
     }
@@ -292,10 +298,16 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
 
       {open && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-background/70 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md rounded-t-3xl border-t border-border bg-card p-6 shadow-2xl" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}>
+          <div
+            className="w-full max-w-md rounded-t-3xl border-t border-border bg-card p-6 shadow-2xl"
+            style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
+          >
             <div className="mb-4 flex items-center justify-between">
               <div className="text-sm font-semibold">Record {label}</div>
-              <button onClick={cancel} className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
+              <button
+                onClick={cancel}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -311,14 +323,14 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
                     className={`w-1 rounded-full ${active ? "bg-primary" : "bg-muted-foreground/25"}`}
                     style={{
                       height: `${h}px`,
-                      transition: "height 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms",
+                      transition:
+                        "height 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms",
                       opacity: active ? 0.6 + (i / bars.length) * 0.4 : 1,
                     }}
                   />
                 );
               })}
             </div>
-
 
             <div className="mt-4 min-h-[60px] rounded-2xl bg-secondary/50 p-3 text-sm leading-relaxed">
               {liveText ? (
@@ -359,7 +371,15 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
                 disabled={transcribing}
                 className="flex items-center justify-center gap-1.5 rounded-2xl bg-success py-3 text-sm font-semibold text-success-foreground active:scale-95 disabled:opacity-60"
               >
-                {transcribing ? <><Loader2 className="h-4 w-4 animate-spin" /> Transcribing…</> : <><Check className="h-4 w-4" /> Done</>}
+                {transcribing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Transcribing…
+                  </>
+                ) : (
+                  <>
+                    <Check className="h-4 w-4" /> Done
+                  </>
+                )}
               </button>
             </div>
           </div>

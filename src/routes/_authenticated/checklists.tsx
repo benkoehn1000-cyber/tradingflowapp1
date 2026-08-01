@@ -4,7 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, X, Filter, Check, History, Pencil, Copy } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,7 +64,10 @@ function ChecklistsPage() {
   };
 
   useEffect(() => {
-    const openChecklist = () => { resetForm(); setAddOpen(true); };
+    const openChecklist = () => {
+      resetForm();
+      setAddOpen(true);
+    };
     window.addEventListener("open-new-checklist", openChecklist);
     return () => window.removeEventListener("open-new-checklist", openChecklist);
   }, []);
@@ -89,7 +98,10 @@ function ChecklistsPage() {
   });
 
   const groupLists = (rows: TaskRow[]) => {
-    const map = new Map<string, { listId: string; title: string; freq: ResetFrequency; items: TaskRow[] }>();
+    const map = new Map<
+      string,
+      { listId: string; title: string; freq: ResetFrequency; items: TaskRow[] }
+    >();
     for (const row of rows) {
       const key = row.list_id ?? `__solo_${row.id}`;
       const existing = map.get(key);
@@ -133,14 +145,26 @@ function ChecklistsPage() {
     setAddOpen(true);
   };
 
-
   const saveChecklist = async () => {
     setSaving(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setSaving(false); return; }
-    if (!newTitle.trim()) { setSaving(false); return; }
-    const cleanedItems = newItems.map((i) => ({ ...i, title: i.title.trim() })).filter((i) => i.title);
-    if (cleanedItems.length === 0) { setSaving(false); return toast.error(t("checklists.addAtLeastOne")); }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setSaving(false);
+      return;
+    }
+    if (!newTitle.trim()) {
+      setSaving(false);
+      return;
+    }
+    const cleanedItems = newItems
+      .map((i) => ({ ...i, title: i.title.trim() }))
+      .filter((i) => i.title);
+    if (cleanedItems.length === 0) {
+      setSaving(false);
+      return toast.error(t("checklists.addAtLeastOne"));
+    }
 
     try {
       if (editingListId) {
@@ -154,7 +178,10 @@ function ChecklistsPage() {
           await supabase
             .from("daily_tasks")
             .update({ archived_at: new Date().toISOString() })
-            .in("id", removed.map((r) => r.id));
+            .in(
+              "id",
+              removed.map((r) => r.id),
+            );
         }
 
         // Update / insert
@@ -184,9 +211,16 @@ function ChecklistsPage() {
         }
         toast.success(t("checklists.updated", { defaultValue: "Checklist updated" }));
       } else {
-        const { data: existing } = await supabase.from("daily_tasks").select("id").is("archived_at", null).eq("user_id", user.id);
+        const { data: existing } = await supabase
+          .from("daily_tasks")
+          .select("id")
+          .is("archived_at", null)
+          .eq("user_id", user.id);
         const baseOrder = existing?.length ?? 0;
-        const listId = (typeof crypto !== "undefined" && "randomUUID" in crypto) ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+        const listId =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random()}`;
         const rows = cleanedItems.map((it, idx) => ({
           user_id: user.id,
           title: it.title,
@@ -230,7 +264,10 @@ function ChecklistsPage() {
           <button
             key={opt.key}
             type="button"
-            onClick={() => { haptic("selection"); setFilterFreq(opt.key); }}
+            onClick={() => {
+              haptic("selection");
+              setFilterFreq(opt.key);
+            }}
             className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
               filterFreq === opt.key
                 ? "border-primary/40 bg-primary/15 text-primary"
@@ -242,13 +279,17 @@ function ChecklistsPage() {
         ))}
       </div>
 
-
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <DailyTab filterFreq={filterFreq} onEditList={loadForEdit} />
       </div>
 
-
-      <Dialog open={addOpen} onOpenChange={(v) => { setAddOpen(v); if (!v) resetForm(); }}>
+      <Dialog
+        open={addOpen}
+        onOpenChange={(v) => {
+          setAddOpen(v);
+          if (!v) resetForm();
+        }}
+      >
         <DialogContent className="rounded-3xl">
           <DialogHeader>
             <div className="flex justify-start pr-8">
@@ -263,11 +304,16 @@ function ChecklistsPage() {
                     <History className="h-3.5 w-3.5" />
                     {t("goals.history", { defaultValue: "History" })}
                     {templates.length > 0 && (
-                      <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px]">{templates.length}</span>
+                      <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px]">
+                        {templates.length}
+                      </span>
                     )}
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="max-h-72 w-72 overflow-y-auto rounded-2xl border-border/40 bg-card/95 p-1 backdrop-blur-xl">
+                <DropdownMenuContent
+                  align="start"
+                  className="max-h-72 w-72 overflow-y-auto rounded-2xl border-border/40 bg-card/95 p-1 backdrop-blur-xl"
+                >
                   <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
                     {t("checklists.pickToUse", { defaultValue: "Pick to use as template" })}
                   </DropdownMenuLabel>
@@ -285,9 +331,12 @@ function ChecklistsPage() {
                       >
                         <Copy className="h-3.5 w-3.5 shrink-0 opacity-70" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold">{l.title || t("checklists.title")}</p>
+                          <p className="truncate text-sm font-semibold">
+                            {l.title || t("checklists.title")}
+                          </p>
                           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                            {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} · {l.items.length}
+                            {t(`checklists.freq.${l.freq}`, { defaultValue: l.freq })} ·{" "}
+                            {l.items.length}
                           </p>
                         </div>
                       </DropdownMenuItem>
@@ -321,7 +370,10 @@ function ChecklistsPage() {
                   <button
                     key={f}
                     type="button"
-                    onClick={() => { haptic("selection"); setNewFreq(f); }}
+                    onClick={() => {
+                      haptic("selection");
+                      setNewFreq(f);
+                    }}
                     className={`rounded-2xl border px-3 py-2 text-xs font-semibold capitalize transition-all ${
                       newFreq === f
                         ? "border-primary/40 bg-primary/15 text-primary"
@@ -338,16 +390,25 @@ function ChecklistsPage() {
               <div className="space-y-2">
                 {newItems.map((val, idx) => (
                   <div key={val.id ?? `new-${idx}`} className="flex items-center gap-2">
-                    <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted-foreground">{idx + 1}.</span>
+                    <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted-foreground">
+                      {idx + 1}.
+                    </span>
                     <Input
                       placeholder={t("checklists.itemPlaceholder", { n: idx + 1 })}
                       value={val.title}
-                      onChange={(e) => setNewItems((arr) => arr.map((v, i) => (i === idx ? { ...v, title: e.target.value } : v)))}
+                      onChange={(e) =>
+                        setNewItems((arr) =>
+                          arr.map((v, i) => (i === idx ? { ...v, title: e.target.value } : v)),
+                        )
+                      }
                     />
                     {newItems.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => { haptic("selection"); setNewItems((arr) => arr.filter((_, i) => i !== idx)); }}
+                        onClick={() => {
+                          haptic("selection");
+                          setNewItems((arr) => arr.filter((_, i) => i !== idx));
+                        }}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
                         aria-label="Remove"
                       >
@@ -359,7 +420,10 @@ function ChecklistsPage() {
               </div>
               <button
                 type="button"
-                onClick={() => { haptic("selection"); setNewItems((arr) => [...arr, { title: "" }]); }}
+                onClick={() => {
+                  haptic("selection");
+                  setNewItems((arr) => [...arr, { title: "" }]);
+                }}
                 className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/50 bg-card/30 py-2 text-xs font-semibold text-muted-foreground transition-all hover:bg-card/60 hover:text-foreground active:scale-[0.98]"
               >
                 <Plus className="h-4 w-4" /> {t("checklists.addItem")}
@@ -367,7 +431,15 @@ function ChecklistsPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setAddOpen(false); resetForm(); }}>{t("common.cancel")}</Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setAddOpen(false);
+                resetForm();
+              }}
+            >
+              {t("common.cancel")}
+            </Button>
             <Button onClick={saveChecklist} disabled={saving || !newTitle.trim()}>
               {editingListId ? t("common.save", { defaultValue: "Save" }) : t("common.add")}
             </Button>

@@ -29,12 +29,20 @@ function bufToBase64Url(buf: BufferSource | null) {
 }
 
 export function isPushSupported() {
-  return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  return (
+    typeof window !== "undefined" &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window &&
+    "Notification" in window
+  );
 }
 
 export function isStandaloneWebApp() {
   if (typeof window === "undefined") return false;
-  return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+  return (
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    (navigator as any).standalone === true
+  );
 }
 
 export async function ensurePermission() {
@@ -51,11 +59,17 @@ async function getRegistration() {
   return reg;
 }
 
-export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean; goalReminders?: boolean }) {
+export async function subscribeForPush(prefs: {
+  daily: boolean;
+  weekly: boolean;
+  goalReminders?: boolean;
+}) {
   if (!isPushSupported()) throw new Error("Push not supported on this device");
   const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if (isiOS && !isStandaloneWebApp()) {
-    throw new Error("On iPhone, open Trading Flow from the Home Screen icon before enabling notifications.");
+    throw new Error(
+      "On iPhone, open Trading Flow from the Home Screen icon before enabling notifications.",
+    );
   }
   const perm = await ensurePermission();
   if (perm !== "granted") throw new Error("Notifications permission denied");
@@ -93,7 +107,11 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
       p256dh,
       auth,
       timezone,
-      language: (localStorage.getItem("app.language") || (navigator.language || "en").slice(0, 2) || "en").toLowerCase(),
+      language: (
+        localStorage.getItem("app.language") ||
+        (navigator.language || "en").slice(0, 2) ||
+        "en"
+      ).toLowerCase(),
       daily_enabled: prefs.daily,
       weekly_enabled: prefs.weekly,
       goal_reminders_enabled: prefs.goalReminders ?? true,
@@ -103,7 +121,6 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
   );
   if (error) throw error;
 
-
   if (previousEndpoint && previousEndpoint !== endpoint) {
     await supabase.from("push_subscriptions").delete().eq("endpoint", previousEndpoint);
   }
@@ -112,7 +129,15 @@ export async function subscribeForPush(prefs: { daily: boolean; weekly: boolean;
   return reg;
 }
 
-export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean; goalReminders?: boolean; newsAlerts?: boolean; newsCalendar?: boolean; newsFeed?: boolean; language?: string }) {
+export async function updatePushPrefs(prefs: {
+  daily?: boolean;
+  weekly?: boolean;
+  goalReminders?: boolean;
+  newsAlerts?: boolean;
+  newsCalendar?: boolean;
+  newsFeed?: boolean;
+  language?: string;
+}) {
   if (!isPushSupported()) return;
   try {
     const reg = await navigator.serviceWorker.getRegistration("/");
@@ -125,7 +150,9 @@ export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean
       .update({
         ...(prefs.daily !== undefined ? { daily_enabled: prefs.daily } : {}),
         ...(prefs.weekly !== undefined ? { weekly_enabled: prefs.weekly } : {}),
-        ...(prefs.goalReminders !== undefined ? { goal_reminders_enabled: prefs.goalReminders } : {}),
+        ...(prefs.goalReminders !== undefined
+          ? { goal_reminders_enabled: prefs.goalReminders }
+          : {}),
         ...(prefs.newsAlerts !== undefined ? { news_alerts_enabled: prefs.newsAlerts } : {}),
         ...(prefs.newsCalendar !== undefined ? { news_calendar_enabled: prefs.newsCalendar } : {}),
         ...(prefs.newsFeed !== undefined ? { news_feed_enabled: prefs.newsFeed } : {}),
@@ -134,9 +161,6 @@ export async function updatePushPrefs(prefs: { daily?: boolean; weekly?: boolean
       .eq("endpoint", sub.endpoint);
   } catch {}
 }
-
-
-
 
 export async function unsubscribePush() {
   if (!isPushSupported()) return;

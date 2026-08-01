@@ -18,7 +18,13 @@ function consumeAuthRedirect() {
     }
   };
   const target = read(sessionStorage) || read(localStorage);
-  if (!target || !target.startsWith("/") || target.startsWith("//") || target.startsWith("/login") || target.includes("[object Object]")) {
+  if (
+    !target ||
+    !target.startsWith("/") ||
+    target.startsWith("//") ||
+    target.startsWith("/login") ||
+    target.includes("[object Object]")
+  ) {
     return null;
   }
   return target;
@@ -34,10 +40,10 @@ function IndexRedirect() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-    const { data } = await supabase.auth.getSession();
+      const { data } = await supabase.auth.getSession();
       if (cancelled) return;
       if (!data.session) {
-        navigate({ to: "/login", replace: true });
+        navigate({ to: "/login", search: { redirect: undefined }, replace: true });
         return;
       }
 
@@ -48,7 +54,9 @@ function IndexRedirect() {
       }
 
       // Always land on the dashboard when opening the app.
-      try { localStorage.removeItem(LAST_ROUTE_KEY); } catch {}
+      try {
+        localStorage.removeItem(LAST_ROUTE_KEY);
+      } catch {}
       navigate({ to: "/dashboard", replace: true });
     })();
     return () => {

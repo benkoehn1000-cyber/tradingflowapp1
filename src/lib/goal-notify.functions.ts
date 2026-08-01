@@ -33,10 +33,7 @@ export const notifyGoalCompleted = createServerFn({ method: "POST" })
     const vapid = { publicKey, privateKey, subject };
 
     const created = new Date(goal.created_at).getTime();
-    const elapsedDays = Math.max(
-      1,
-      Math.ceil((Date.now() - created) / 86400000),
-    );
+    const elapsedDays = Math.max(1, Math.ceil((Date.now() - created) / 86400000));
     const title = "🎉 Goal completed — congrats!";
     const body = `"${goal.title}" — done in ${elapsedDays}/${goal.target_days} day${elapsedDays === 1 ? "" : "s"}. Set the next one.`;
     const payload = JSON.stringify({ title, body, url: "/goals" });
@@ -55,5 +52,4 @@ export const notifyGoalCompleted = createServerFn({ method: "POST" })
       }
     }
     return { ok: true, sent };
-
   });

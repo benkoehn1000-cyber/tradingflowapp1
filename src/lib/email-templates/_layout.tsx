@@ -1,19 +1,11 @@
 import * as React from "react";
-import {
-  Body,
-  Container,
-  Head,
-  Html,
-  Img,
-  Preview,
-  Section,
-  Text,
-} from "@react-email/components";
+import { Body, Container, Head, Html, Img, Preview, Section, Text } from "@react-email/components";
 
 export const BRAND = {
   name: "Trading Flow",
   tagline: "AI Powered Trading Journey",
-  logoUrl: "https://tradingflow.store/__l5e/assets-v1/5f4a3c46-8632-45c7-8973-7fe7c8457cb0/app-logo.png",
+  logoUrl:
+    "https://tradingflow.store/__l5e/assets-v1/5f4a3c46-8632-45c7-8973-7fe7c8457cb0/app-logo.png",
   siteUrl: "https://tradingflow.store",
   primary: "#00D4A5",
   text: "#0F1115",
@@ -39,13 +31,7 @@ export const BrandedEmail = ({ preview, children }: BrandedEmailProps) => (
     <Body style={body}>
       <Container style={outer}>
         <Section style={header}>
-          <Img
-            src={BRAND.logoUrl}
-            alt="Trading Flow"
-            width="44"
-            height="44"
-            style={logoImg}
-          />
+          <Img src={BRAND.logoUrl} alt="Trading Flow" width="44" height="44" style={logoImg} />
         </Section>
         <Section style={content}>{children}</Section>
         <Section style={footerWrap}>

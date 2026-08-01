@@ -1,7 +1,6 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BookOpen, Target, LayoutDashboard, Plus, TrendingUp, ListChecks } from "lucide-react";
 
-
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { haptic } from "@/hooks/use-haptics";
@@ -18,9 +17,7 @@ const rightTabs = [
   { to: "/goals", labelKey: "nav.goals", icon: Target },
 ] as const;
 
-
 const allTabs = [...leftTabs, ...rightTabs];
-
 
 export function BottomNav() {
   const loc = useLocation();
@@ -60,30 +57,21 @@ export function BottomNav() {
     }, 50);
   };
 
-
-
-
-
-
   const renderTab = (tab: (typeof allTabs)[number]) => {
     const active = loc.pathname.startsWith(tab.to);
     const Icon = tab.icon;
     return (
-
       <Link
         key={tab.labelKey}
         to={tab.to}
         onClick={() => haptic("selection")}
-
         className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-2 py-2 transition-all ${
           active ? "text-primary" : "text-muted-foreground"
         }`}
       >
         <div className={`relative ${active ? "scale-110" : ""} transition-transform`}>
           <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
-          {active && (
-            <div className="absolute -inset-2 -z-10 rounded-full bg-primary/15 blur-md" />
-          )}
+          {active && <div className="absolute -inset-2 -z-10 rounded-full bg-primary/15 blur-md" />}
         </div>
         <span className={`text-[10px] ${active ? "font-semibold" : "font-medium"}`}>
           {t(tab.labelKey)}
@@ -91,7 +79,6 @@ export function BottomNav() {
       </Link>
     );
   };
-
 
   return (
     <>
@@ -136,7 +123,6 @@ export function BottomNav() {
               key={tab.labelKey}
               to={tab.to}
               onClick={() => haptic("selection")}
-
               className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
                 active
                   ? "bg-primary/15 text-primary"
@@ -148,7 +134,6 @@ export function BottomNav() {
             </Link>
           );
         })}
-
       </aside>
 
       {/* Chooser dialog */}
@@ -157,7 +142,9 @@ export function BottomNav() {
           <div className="glass-strong overflow-hidden rounded-3xl border border-border/40 shadow-2xl">
             {/* Header */}
             <div className="px-6 pt-6 pb-4">
-              <p className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">{t("addMenu.title")}</p>
+              <p className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">
+                {t("addMenu.title")}
+              </p>
             </div>
 
             <div className="flex flex-col gap-3 px-6 pb-6">
@@ -171,11 +158,24 @@ export function BottomNav() {
                   <TrendingUp className="h-7 w-7" strokeWidth={2.5} />
                 </div>
                 <div className="relative">
-                  <p className="text-[15px] font-semibold tracking-tight">{t("addMenu.newTrade")}</p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{t("addMenu.newTradeDesc")}</p>
+                  <p className="text-[15px] font-semibold tracking-tight">
+                    {t("addMenu.newTrade")}
+                  </p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {t("addMenu.newTradeDesc")}
+                  </p>
                 </div>
                 <div className="relative ml-auto text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="m9 18 6-6-6-6" />
                   </svg>
                 </div>
@@ -191,7 +191,9 @@ export function BottomNav() {
                   <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent shadow-[0_0_15px_rgba(96,165,250,0.15)] ring-1 ring-accent/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-accent/25">
                     <Target className="h-5 w-5" strokeWidth={2.5} />
                   </div>
-                  <p className="relative text-xs font-semibold tracking-tight">{t("addMenu.newGoal")}</p>
+                  <p className="relative text-xs font-semibold tracking-tight">
+                    {t("addMenu.newGoal")}
+                  </p>
                 </button>
 
                 <button
@@ -202,11 +204,11 @@ export function BottomNav() {
                   <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-warning/15 text-warning shadow-[0_0_15px_rgba(251,191,36,0.15)] ring-1 ring-warning/20 transition-all duration-300 group-hover:scale-110 group-hover:bg-warning/25">
                     <ListChecks className="h-5 w-5" strokeWidth={2.5} />
                   </div>
-                  <p className="relative text-xs font-semibold tracking-tight">{t("addMenu.newChecklist")}</p>
+                  <p className="relative text-xs font-semibold tracking-tight">
+                    {t("addMenu.newChecklist")}
+                  </p>
                 </button>
               </div>
-
-
             </div>
           </div>
         </DialogContent>

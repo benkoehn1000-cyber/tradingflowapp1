@@ -66,12 +66,17 @@ export function useMyConversations() {
         .select("conversation_id, last_read_at, role")
         .eq("user_id", userId!);
       const convIds = (memberships ?? []).map((m) => m.conversation_id);
-      if (convIds.length === 0) return [] as Array<Conversation & { lastMessage?: Message; unread: number; otherProfile?: Profile | null; role: string }>;
+      if (convIds.length === 0)
+        return [] as Array<
+          Conversation & {
+            lastMessage?: Message;
+            unread: number;
+            otherProfile?: Profile | null;
+            role: string;
+          }
+        >;
 
-      const { data: convs } = await supabase
-        .from("conversations")
-        .select("*")
-        .in("id", convIds);
+      const { data: convs } = await supabase.from("conversations").select("*").in("id", convIds);
 
       const { data: lastMessages } = await supabase
         .from("messages")
@@ -83,7 +88,7 @@ export function useMyConversations() {
       // For DMs, fetch the "other" user profile
       const dmConvs = (convs ?? []).filter((c) => c.type === "dm");
       const dmIds = dmConvs.map((c) => c.id);
-      let otherProfileByConv: Record<string, Profile | null> = {};
+      const otherProfileByConv: Record<string, Profile | null> = {};
       if (dmIds.length > 0) {
         const { data: dmMembers } = await supabase
           .from("conversation_members")
@@ -95,21 +100,30 @@ export function useMyConversations() {
         if (otherIds.length > 0) {
           const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: otherIds });
           const profById: Record<string, Profile> = {};
-          ((profs ?? []) as unknown as Profile[]).forEach((p) => { profById[p.id] = p; });
+          ((profs ?? []) as unknown as Profile[]).forEach((p) => {
+            profById[p.id] = p;
+          });
           (dmMembers ?? []).forEach((m) => {
-            if (m.user_id !== userId) otherProfileByConv[m.conversation_id] = profById[m.user_id] ?? null;
+            if (m.user_id !== userId)
+              otherProfileByConv[m.conversation_id] = profById[m.user_id] ?? null;
           });
         }
       }
 
       const membershipMap: Record<string, { last_read_at: string; role: string }> = {};
-      (memberships ?? []).forEach((m) => { membershipMap[m.conversation_id] = { last_read_at: m.last_read_at, role: m.role }; });
+      (memberships ?? []).forEach((m) => {
+        membershipMap[m.conversation_id] = { last_read_at: m.last_read_at, role: m.role };
+      });
 
       const out = (convs ?? []).map((c) => {
         const last = (lastMessages ?? []).find((m) => m.conversation_id === c.id);
         const lr = membershipMap[c.id]?.last_read_at;
         const unread = (lastMessages ?? []).filter(
-          (m) => m.conversation_id === c.id && lr && new Date(m.created_at) > new Date(lr) && m.sender_id !== userId,
+          (m) =>
+            m.conversation_id === c.id &&
+            lr &&
+            new Date(m.created_at) > new Date(lr) &&
+            m.sender_id !== userId,
         ).length;
         return {
           ...(c as Conversation),
@@ -134,7 +148,11 @@ export function useConversation(conversationId: string | undefined) {
     queryKey: ["community", "conversation", conversationId],
     enabled: !!conversationId,
     queryFn: async () => {
-      const { data } = await supabase.from("conversations").select("*").eq("id", conversationId!).maybeSingle();
+      const { data } = await supabase
+        .from("conversations")
+        .select("*")
+        .eq("id", conversationId!)
+        .maybeSingle();
       return data as Conversation | null;
     },
   });
@@ -164,7 +182,12 @@ export function useMessages(conversationId: string | undefined) {
       .channel(`messages:${conversationId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${conversationId}`,
+        },
         (payload) => {
           qc.setQueryData<Message[]>(["community", "messages", conversationId], (old = []) => {
             if (old.some((m) => m.id === payload.new.id)) return old;
@@ -174,7 +197,12 @@ export function useMessages(conversationId: string | undefined) {
       )
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${conversationId}`,
+        },
         (payload) => {
           qc.setQueryData<Message[]>(["community", "messages", conversationId], (old = []) =>
             old.map((m) => (m.id === payload.new.id ? (payload.new as Message) : m)),
@@ -183,7 +211,12 @@ export function useMessages(conversationId: string | undefined) {
       )
       .on(
         "postgres_changes",
-        { event: "DELETE", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${conversationId}`,
+        },
         (payload) => {
           qc.setQueryData<Message[]>(["community", "messages", conversationId], (old = []) =>
             old.filter((m) => m.id !== (payload.old as { id: string }).id),
@@ -191,7 +224,9 @@ export function useMessages(conversationId: string | undefined) {
         },
       )
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [conversationId, qc]);
 
   // Mark as read
@@ -203,7 +238,9 @@ export function useMessages(conversationId: string | undefined) {
         .update({ last_read_at: new Date().toISOString() })
         .eq("conversation_id", conversationId)
         .eq("user_id", userId)
-        .then(() => { qc.invalidateQueries({ queryKey: ["community", "my-conversations"] }); });
+        .then(() => {
+          qc.invalidateQueries({ queryKey: ["community", "my-conversations"] });
+        });
     }, 600);
     return () => clearTimeout(t);
   }, [conversationId, userId, query.data?.length, qc]);
@@ -224,7 +261,9 @@ export function useMembers(conversationId: string | undefined) {
       if (ids.length === 0) return [];
       const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: ids });
       const profMap: Record<string, Profile> = {};
-      ((profs ?? []) as unknown as Profile[]).forEach((p) => { profMap[p.id] = p; });
+      ((profs ?? []) as unknown as Profile[]).forEach((p) => {
+        profMap[p.id] = p;
+      });
       return (mems ?? []).map((m) => ({ ...(m as Member), profile: profMap[m.user_id] ?? null }));
     },
   });
@@ -236,7 +275,7 @@ export function useProfilesByIds(ids: string[]) {
     enabled: ids.length > 0,
     queryFn: async () => {
       const { data } = await supabase.rpc("get_public_profiles", { _ids: ids });
-      return ((data ?? []) as unknown as Profile[]);
+      return (data ?? []) as unknown as Profile[];
     },
   });
 }
@@ -292,7 +331,11 @@ export async function uploadChatMedia(opts: {
 }
 
 /** @deprecated kept for backward compatibility — use uploadChatMedia with an explicit scope */
-export async function uploadChatImage(file: File, userId: string, conversationId?: string): Promise<string> {
+export async function uploadChatImage(
+  file: File,
+  userId: string,
+  conversationId?: string,
+): Promise<string> {
   return uploadChatMedia({
     file,
     userId,
@@ -337,7 +380,7 @@ export async function findOrCreateDM(currentUserId: string, otherUserId: string)
 export async function searchUsers(q: string, currentUserId: string): Promise<Profile[]> {
   if (!q.trim()) return [];
   const { data } = await supabase.rpc("search_public_profiles", { _q: q, _exclude: currentUserId });
-  return ((data ?? []) as unknown as Profile[]);
+  return (data ?? []) as unknown as Profile[];
 }
 
 export async function searchPublicGroups(q: string) {
@@ -356,11 +399,19 @@ export function usePresence() {
   const userId = useCurrentUser();
   useEffect(() => {
     if (!userId) return;
-    supabase.from("profiles").update({ is_online: true, last_seen: new Date().toISOString() }).eq("id", userId).then(() => {});
+    supabase
+      .from("profiles")
+      .update({ is_online: true, last_seen: new Date().toISOString() })
+      .eq("id", userId)
+      .then(() => {});
     const channel = supabase.channel(`presence:user:${userId}`);
     channel.subscribe();
     const onUnload = () => {
-      supabase.from("profiles").update({ is_online: false, last_seen: new Date().toISOString() }).eq("id", userId).then(() => {});
+      supabase
+        .from("profiles")
+        .update({ is_online: false, last_seen: new Date().toISOString() })
+        .eq("id", userId)
+        .then(() => {});
     };
     window.addEventListener("beforeunload", onUnload);
     return () => {
@@ -378,7 +429,9 @@ export function useTyping(conversationId: string | undefined) {
 
   useEffect(() => {
     if (!conversationId || !userId) return;
-    const ch = supabase.channel(`typing:${conversationId}`, { config: { broadcast: { self: false } } });
+    const ch = supabase.channel(`typing:${conversationId}`, {
+      config: { broadcast: { self: false } },
+    });
     ch.on("broadcast", { event: "typing" }, (payload) => {
       const u = (payload.payload as { userId: string }).userId;
       setTypingUsers((prev) => {
@@ -390,7 +443,10 @@ export function useTyping(conversationId: string | undefined) {
     });
     ch.subscribe();
     setChannel(ch);
-    return () => { supabase.removeChannel(ch); setChannel(null); };
+    return () => {
+      supabase.removeChannel(ch);
+      setChannel(null);
+    };
   }, [conversationId, userId]);
 
   const sendTyping = useCallback(() => {

@@ -1,7 +1,31 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Trash2, TrendingUp, TrendingDown, Minus, Sparkles, Mic, FileText, Heart, Tag as TagIcon, Play, Pause, X, ZoomIn, Pencil, Check, Share, AlertTriangle, Link2, CheckCheck, Share2, Plus, StickyNote } from "lucide-react";
+import {
+  ArrowLeft,
+  Trash2,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Sparkles,
+  Mic,
+  FileText,
+  Heart,
+  Tag as TagIcon,
+  Play,
+  Pause,
+  X,
+  ZoomIn,
+  Pencil,
+  Check,
+  Share,
+  AlertTriangle,
+  Link2,
+  CheckCheck,
+  Share2,
+  Plus,
+  StickyNote,
+} from "lucide-react";
 import { toBlob } from "html-to-image";
 import {
   AlertDialog,
@@ -23,9 +47,6 @@ import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { removeTruncatedWords } from "@/lib/utils";
 import { useAccountCurrency } from "@/hooks/use-account-currency";
-
-
-
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
@@ -95,9 +116,10 @@ const tradeToForm = (t: Trade | null | undefined): EditForm =>
         rr: t.rr != null ? String(t.rr) : "",
         entry: t.entry != null ? String(t.entry) : "",
         stop_loss: t.stop_loss != null ? String(t.stop_loss) : "",
-        take_profit: (t.take_profits?.[0] ?? t.take_profit) != null
-          ? String(t.take_profits?.[0] ?? t.take_profit)
-          : "",
+        take_profit:
+          (t.take_profits?.[0] ?? t.take_profit) != null
+            ? String(t.take_profits?.[0] ?? t.take_profit)
+            : "",
         notes: t.notes ?? "",
         emotion: t.emotion ?? "",
         mood: t.mood ?? null,
@@ -112,8 +134,7 @@ const numOrNull = (v: string) => {
   return isNaN(n) ? null : n;
 };
 
-const TRANSPARENT_PIXEL =
-  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
 
 const fetchAsDataUrl = async (url: string) => {
   const response = await fetch(url, {
@@ -176,7 +197,8 @@ const formToPatch = (f: EditForm) => {
 };
 
 async function uploadTradeChart(file: File, userId: string) {
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const ext =
+    (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
   const { error: upErr } = await supabase.storage
     .from("trade-charts")
@@ -210,8 +232,16 @@ function TradeDetailPage() {
     queryKey: ["profile", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("display_name, username, avatar_url").eq("id", user!.id).maybeSingle();
-      return data as { display_name: string | null; username: string | null; avatar_url: string | null } | null;
+      const { data } = await supabase
+        .from("profiles")
+        .select("display_name, username, avatar_url")
+        .eq("id", user!.id)
+        .maybeSingle();
+      return data as {
+        display_name: string | null;
+        username: string | null;
+        avatar_url: string | null;
+      } | null;
     },
   });
 
@@ -267,7 +297,6 @@ function TradeDetailPage() {
       qc.invalidateQueries({ queryKey: ["trade-notes", tradeId] });
     },
   });
-
 
   // hydrate form when trade loads or edit opens
   useEffect(() => {
@@ -345,7 +374,10 @@ function TradeDetailPage() {
     return (
       <div className="px-5 pt-12 text-center">
         <p className="text-sm text-muted-foreground">Trade not found.</p>
-        <Link to="/journal" className="mt-4 inline-block rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+        <Link
+          to="/journal"
+          className="mt-4 inline-block rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+        >
           Back to journey
         </Link>
       </div>
@@ -362,8 +394,6 @@ function TradeDetailPage() {
     ? `${removeTruncatedWords(trade.asset)}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
     : removeTruncatedWords(trade.title);
 
-
-
   return (
     <div className="px-5 pt-12 pb-8">
       <div className="mb-4 flex items-center justify-between">
@@ -377,7 +407,10 @@ function TradeDetailPage() {
           {editing ? (
             <>
               <button
-                onClick={() => { setForm(tradeToForm(trade)); setEditing(false); }}
+                onClick={() => {
+                  setForm(tradeToForm(trade));
+                  setEditing(false);
+                }}
                 className="flex items-center gap-1.5 rounded-2xl glass px-3 py-2 text-xs font-semibold text-muted-foreground active:scale-95"
               >
                 <X className="h-3.5 w-3.5" /> Cancel
@@ -416,17 +449,28 @@ function TradeDetailPage() {
         </div>
       </div>
 
-
       {/* Headline */}
       {editing ? (
         <div className="space-y-3">
           <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-            {new Date(trade.traded_at).toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+            {new Date(trade.traded_at).toLocaleDateString("en-US", {
+              weekday: "short",
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })}
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <EditField label="Asset" value={form.asset} onChange={(v) => setForm({ ...form, asset: v })} placeholder="BTC" />
+            <EditField
+              label="Asset"
+              value={form.asset}
+              onChange={(v) => setForm({ ...form, asset: v })}
+              placeholder="BTC"
+            />
             <div>
-              <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Direction</p>
+              <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                Direction
+              </p>
               <div className="grid grid-cols-2 gap-1.5">
                 {(["long", "short"] as const).map((d) => (
                   <button
@@ -434,7 +478,9 @@ function TradeDetailPage() {
                     onClick={() => setForm({ ...form, direction: form.direction === d ? null : d })}
                     className={`rounded-xl px-2 py-2 text-xs font-bold uppercase tracking-wider active:scale-95 ${
                       form.direction === d
-                        ? d === "long" ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"
+                        ? d === "long"
+                          ? "bg-success text-success-foreground"
+                          : "bg-destructive text-destructive-foreground"
                         : "bg-secondary text-muted-foreground"
                     }`}
                   >
@@ -445,11 +491,25 @@ function TradeDetailPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <EditField label={`P&L (${cur})`} value={form.pnl} onChange={(v) => setForm({ ...form, pnl: v })} type="number" placeholder="e.g. 125" />
-            <EditField label="RR" value={form.rr} onChange={(v) => setForm({ ...form, rr: v })} type="number" placeholder="1.5" />
+            <EditField
+              label={`P&L (${cur})`}
+              value={form.pnl}
+              onChange={(v) => setForm({ ...form, pnl: v })}
+              type="number"
+              placeholder="e.g. 125"
+            />
+            <EditField
+              label="RR"
+              value={form.rr}
+              onChange={(v) => setForm({ ...form, rr: v })}
+              type="number"
+              placeholder="1.5"
+            />
           </div>
           <div>
-            <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Outcome</p>
+            <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+              Outcome
+            </p>
             <div className="grid grid-cols-3 gap-1.5">
               {(["win", "loss", "breakeven"] as const).map((o) => (
                 <button
@@ -457,7 +517,11 @@ function TradeDetailPage() {
                   onClick={() => setForm({ ...form, outcome: form.outcome === o ? null : o })}
                   className={`rounded-xl px-2 py-2 text-xs font-bold uppercase tracking-wider active:scale-95 ${
                     form.outcome === o
-                      ? o === "win" ? "bg-success text-success-foreground" : o === "loss" ? "bg-destructive text-destructive-foreground" : "bg-secondary text-foreground"
+                      ? o === "win"
+                        ? "bg-success text-success-foreground"
+                        : o === "loss"
+                          ? "bg-destructive text-destructive-foreground"
+                          : "bg-secondary text-foreground"
                       : "bg-secondary text-muted-foreground"
                   }`}
                 >
@@ -471,14 +535,21 @@ function TradeDetailPage() {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-              {new Date(trade.traded_at).toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+              {new Date(trade.traded_at).toLocaleDateString("en-US", {
+                weekday: "short",
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}
             </p>
             <h1 className="mt-1 truncate text-3xl font-extrabold tracking-tight">{headline}</h1>
             <div className="mt-2 flex items-center gap-2">
               {trade.direction && (
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                    trade.direction === "long" ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+                    trade.direction === "long"
+                      ? "bg-success/20 text-success"
+                      : "bg-destructive/20 text-destructive"
                   }`}
                 >
                   {trade.direction}
@@ -495,11 +566,15 @@ function TradeDetailPage() {
             <div className="flex items-center justify-end gap-1.5">
               <Icon className="h-5 w-5" />
               <span className="text-3xl font-extrabold tabular-nums">
-                {trade.pnl != null ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}` : "—"}
+                {trade.pnl != null
+                  ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}`
+                  : "—"}
               </span>
             </div>
             {trade.rr != null && (
-              <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">RR {trade.rr}</p>
+              <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+                RR {trade.rr}
+              </p>
             )}
           </div>
         </div>
@@ -550,9 +625,24 @@ function TradeDetailPage() {
       {/* Trade levels */}
       {editing ? (
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <EditField label="Entry" value={form.entry} onChange={(v) => setForm({ ...form, entry: v })} type="number" />
-          <EditField label="Stop Loss" value={form.stop_loss} onChange={(v) => setForm({ ...form, stop_loss: v })} type="number" />
-          <EditField label="Take Profit" value={form.take_profit} onChange={(v) => setForm({ ...form, take_profit: v })} type="number" />
+          <EditField
+            label="Entry"
+            value={form.entry}
+            onChange={(v) => setForm({ ...form, entry: v })}
+            type="number"
+          />
+          <EditField
+            label="Stop Loss"
+            value={form.stop_loss}
+            onChange={(v) => setForm({ ...form, stop_loss: v })}
+            type="number"
+          />
+          <EditField
+            label="Take Profit"
+            value={form.take_profit}
+            onChange={(v) => setForm({ ...form, take_profit: v })}
+            type="number"
+          />
         </div>
       ) : (
         <>
@@ -564,7 +654,10 @@ function TradeDetailPage() {
           {trade.take_profits && trade.take_profits.length > 1 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {trade.take_profits.slice(1).map((tp, i) => (
-                <span key={i} className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold tabular-nums">
+                <span
+                  key={i}
+                  className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold tabular-nums"
+                >
                   TP{i + 2} {tp}
                 </span>
               ))}
@@ -581,7 +674,12 @@ function TradeDetailPage() {
               <div className="mb-1 flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
                   <StickyNote className="h-3 w-3 text-primary" />
-                  {new Date(n.created_at).toLocaleDateString(undefined, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  {new Date(n.created_at).toLocaleDateString(undefined, {
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </div>
                 <button
                   onClick={() => deleteNote.mutate(n.id)}
@@ -591,7 +689,9 @@ function TradeDetailPage() {
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">{n.content}</p>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+                {n.content}
+              </p>
             </div>
           ))}
           <button
@@ -604,11 +704,14 @@ function TradeDetailPage() {
         </div>
       )}
 
-
       {/* Notes (memo transcript + audio) */}
       {editing ? (
         <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
-          {trade.notes_audio_url && <div className="mb-3"><AudioPlayer src={trade.notes_audio_url} /></div>}
+          {trade.notes_audio_url && (
+            <div className="mb-3">
+              <AudioPlayer src={trade.notes_audio_url} />
+            </div>
+          )}
           <textarea
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -622,7 +725,9 @@ function TradeDetailPage() {
           <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
             {trade.notes_audio_url && <AudioPlayer src={trade.notes_audio_url} />}
             {trade.notes && (
-              <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.notes_audio_url ? "mt-3" : ""}`}>
+              <p
+                className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.notes_audio_url ? "mt-3" : ""}`}
+              >
                 {trade.notes}
               </p>
             )}
@@ -633,7 +738,11 @@ function TradeDetailPage() {
       {/* Emotion */}
       {editing ? (
         <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
-          {trade.emotion_audio_url && <div className="mb-3"><AudioPlayer src={trade.emotion_audio_url} /></div>}
+          {trade.emotion_audio_url && (
+            <div className="mb-3">
+              <AudioPlayer src={trade.emotion_audio_url} />
+            </div>
+          )}
           <textarea
             value={form.emotion}
             onChange={(e) => setForm({ ...form, emotion: e.target.value })}
@@ -642,7 +751,9 @@ function TradeDetailPage() {
             className="w-full rounded-2xl bg-secondary p-3 text-sm outline-none ring-primary/40 focus:ring-2"
           />
           <div className="mt-3">
-            <p className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">Rate your trade</p>
+            <p className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+              Rate your trade
+            </p>
             <MoodPicker value={form.mood} onChange={(m) => setForm({ ...form, mood: m })} />
           </div>
         </Section>
@@ -651,7 +762,9 @@ function TradeDetailPage() {
           <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
             {trade.emotion_audio_url && <AudioPlayer src={trade.emotion_audio_url} />}
             {trade.emotion && (
-              <p className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.emotion_audio_url ? "mt-3" : ""}`}>
+              <p
+                className={`whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 ${trade.emotion_audio_url ? "mt-3" : ""}`}
+              >
                 {trade.emotion}
               </p>
             )}
@@ -664,7 +777,10 @@ function TradeDetailPage() {
         <Section icon={<TagIcon className="h-4 w-4 text-primary" />} title="Tags">
           <div className="flex flex-wrap gap-1.5">
             {trade.tags.map((t) => (
-              <span key={t} className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold">
+              <span
+                key={t}
+                className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold"
+              >
                 #{t}
               </span>
             ))}
@@ -675,7 +791,9 @@ function TradeDetailPage() {
       {/* AI reasoning */}
       {trade.ai_analysis?.reasoning && (
         <Section icon={<Sparkles className="h-4 w-4 text-primary" />} title="AI insight">
-          <p className="text-xs leading-relaxed text-muted-foreground">{trade.ai_analysis.reasoning}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {trade.ai_analysis.reasoning}
+          </p>
         </Section>
       )}
 
@@ -701,7 +819,9 @@ function TradeDetailPage() {
               <div className="mb-3 flex items-center justify-between px-0.5">
                 <div>
                   <h3 className="text-lg font-bold leading-none">Share trade</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">Choose how to share your trade</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Choose how to share your trade
+                  </p>
                 </div>
                 <button
                   onClick={() => setShareOpen(false)}
@@ -749,7 +869,6 @@ function TradeDetailPage() {
           </div>
         </div>
       )}
-
 
       {addNoteOpen && (
         <div
@@ -812,15 +931,28 @@ function TradeDetailPage() {
             <AlertDialogTitle className="text-center">Delete this trade?</AlertDialogTitle>
             <AlertDialogDescription className="text-center">
               <span className="block font-semibold text-foreground">
-              {removeTruncatedWords(trade.asset)} · {trade.direction ? trade.direction.charAt(0).toUpperCase() + trade.direction.slice(1) : "—"}
+                {removeTruncatedWords(trade.asset)} ·{" "}
+                {trade.direction
+                  ? trade.direction.charAt(0).toUpperCase() + trade.direction.slice(1)
+                  : "—"}
               </span>
               <span className="block text-xs text-muted-foreground mt-1">
-                {new Date(trade.traded_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}
+                {new Date(trade.traded_at).toLocaleDateString("de-DE", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })}
                 {" · "}
-                {new Date(trade.traded_at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
+                {new Date(trade.traded_at).toLocaleTimeString("de-DE", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
               </span>
               <span className="block text-xs text-muted-foreground mt-1">
-                P&L: {trade.pnl != null ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}` : "—"}
+                P&L:{" "}
+                {trade.pnl != null
+                  ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}`
+                  : "—"}
               </span>
               This action cannot be undone.
             </AlertDialogDescription>
@@ -850,7 +982,15 @@ function Stat({ label, value }: { label: string; value: number | null | undefine
   );
 }
 
-function Section({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function Section({
+  icon,
+  title,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="mt-4 rounded-3xl glass p-4">
       <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -889,9 +1029,27 @@ function MoodPicker({ value, onChange }: { value: Mood; onChange: (m: Mood) => v
               <circle cx="20" cy="20" r="18" fill={item.color} />
               <circle cx="14" cy="16" r="2" fill="#0b0b0b" />
               <circle cx="26" cy="16" r="2" fill="#0b0b0b" />
-              {item.mouth === "smile" && <path d="M13 24 Q20 30 27 24" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />}
-              {item.mouth === "flat" && <path d="M13 25 L27 25" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" />}
-              {item.mouth === "frown" && <path d="M13 27 Q20 21 27 27" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" fill="none" />}
+              {item.mouth === "smile" && (
+                <path
+                  d="M13 24 Q20 30 27 24"
+                  stroke="#0b0b0b"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              )}
+              {item.mouth === "flat" && (
+                <path d="M13 25 L27 25" stroke="#0b0b0b" strokeWidth="2.2" strokeLinecap="round" />
+              )}
+              {item.mouth === "frown" && (
+                <path
+                  d="M13 27 Q20 21 27 27"
+                  stroke="#0b0b0b"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              )}
             </svg>
           </button>
         );
@@ -900,7 +1058,15 @@ function MoodPicker({ value, onChange }: { value: Mood; onChange: (m: Mood) => v
   );
 }
 
-function ChartEditor({ value, userId, onChange }: { value: string | null; userId: string | null; onChange: (url: string | null) => void }) {
+function ChartEditor({
+  value,
+  userId,
+  onChange,
+}: {
+  value: string | null;
+  userId: string | null;
+  onChange: (url: string | null) => void;
+}) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -986,7 +1152,9 @@ function AudioPlayer({ src }: { src: string }) {
   const fmt = (s: number) => {
     if (!isFinite(s)) return "0:00";
     const m = Math.floor(s / 60);
-    const sec = Math.floor(s % 60).toString().padStart(2, "0");
+    const sec = Math.floor(s % 60)
+      .toString()
+      .padStart(2, "0");
     return `${m}:${sec}`;
   };
 
@@ -1008,7 +1176,9 @@ function AudioPlayer({ src }: { src: string }) {
         </div>
         <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
           <span>Voice memo</span>
-          <span className="tabular-nums">{fmt(progress)} / {fmt(duration)}</span>
+          <span className="tabular-nums">
+            {fmt(progress)} / {fmt(duration)}
+          </span>
         </div>
       </div>
       <audio
@@ -1107,7 +1277,7 @@ function ShareActions({
         } catch {
           // ignore single image failure
         }
-      })
+      }),
     );
 
     // Also inline CSS background-image url(...) on the root and descendants.
@@ -1128,7 +1298,7 @@ function ShareActions({
         } catch {
           // ignore
         }
-      })
+      }),
     );
 
     await waitForImages(root);
@@ -1139,7 +1309,12 @@ function ShareActions({
     await document.fonts?.ready?.catch(() => undefined);
     await inlineImages(cardRef.current);
     // Render twice — first call primes layout/fonts, second produces final image
-    await toBlob(cardRef.current, { pixelRatio: 3, backgroundColor: "#121212", includeQueryParams: true, fetchRequestInit: { cache: "no-store" } });
+    await toBlob(cardRef.current, {
+      pixelRatio: 3,
+      backgroundColor: "#121212",
+      includeQueryParams: true,
+      fetchRequestInit: { cache: "no-store" },
+    });
     const blob = await toBlob(cardRef.current, {
       pixelRatio: 3,
       backgroundColor: "#121212",
@@ -1157,7 +1332,12 @@ function ShareActions({
       const file = new File([blob], filename, { type: "image/png" });
       const navAny = navigator as Navigator & {
         canShare?: (d: { files?: File[] }) => boolean;
-        share?: (d: { files?: File[]; url?: string; title?: string; text?: string }) => Promise<void>;
+        share?: (d: {
+          files?: File[];
+          url?: string;
+          title?: string;
+          text?: string;
+        }) => Promise<void>;
       };
       if (navAny.share && navAny.canShare?.({ files: [file] })) {
         await navAny.share({
@@ -1237,4 +1417,3 @@ function ShareActions({
     </div>
   );
 }
-

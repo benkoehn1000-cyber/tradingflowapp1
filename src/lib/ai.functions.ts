@@ -6,7 +6,9 @@ import { callLovableAI } from "./ai-gateway";
 export const transcribeAudio = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ audioBase64: z.string().min(1).max(8_000_000), mime: z.string().min(1).max(64) }).parse(d),
+    z
+      .object({ audioBase64: z.string().min(1).max(8_000_000), mime: z.string().min(1).max(64) })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     // Map browser MediaRecorder mime → provider audio format
@@ -38,7 +40,6 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     return { text: (raw ?? "").trim() };
   });
 
-
 export const analyzeChart = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
@@ -56,7 +57,10 @@ export const analyzeChart = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const imageSource = data.imageDataUrl ?? data.imageUrl;
-    const hasMarks = data.entryY != null || data.stopLossY != null || (data.takeProfitYs && data.takeProfitYs.length > 0);
+    const hasMarks =
+      data.entryY != null ||
+      data.stopLossY != null ||
+      (data.takeProfitYs && data.takeProfitYs.length > 0);
 
     const marksBlock = hasMarks
       ? `\n\nUSER-DRAWN LINES (normalized y from top of image, 0=top, 1=bottom):
@@ -103,7 +107,10 @@ Omit any field you cannot read.`;
           {
             role: "user",
             content: [
-              { type: "text", text: "Read this trading chart screenshot and extract the trade setup. Be generous — assume it IS a chart unless obviously something else." },
+              {
+                type: "text",
+                text: "Read this trading chart screenshot and extract the trade setup. Be generous — assume it IS a chart unless obviously something else.",
+              },
               { type: "image_url", image_url: { url: imageSource } },
             ],
           },
@@ -111,15 +118,22 @@ Omit any field you cannot read.`;
       });
     } catch (error) {
       console.error("Chart analysis failed", error);
-      throw new Error("Analyse konnte nicht gestartet werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.");
+      throw new Error(
+        "Analyse konnte nicht gestartet werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.",
+      );
     }
     try {
       return JSON.parse(raw);
     } catch {
-      return { chart_detected: false, unreadable_reason: "parse_error", reasoning: raw, asset: null, direction: null };
+      return {
+        chart_detected: false,
+        unreadable_reason: "parse_error",
+        reasoning: raw,
+        asset: null,
+        direction: null,
+      };
     }
   });
-
 
 export const chatAssistant = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -154,7 +168,10 @@ export const chatAssistant = createServerFn({ method: "POST" })
       model: "google/gemini-2.5-flash",
       messages: [
         { role: "system", content: system },
-        ...(history ?? []).map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
+        ...(history ?? []).map((m) => ({
+          role: m.role as "user" | "assistant",
+          content: m.content,
+        })),
       ],
     });
 

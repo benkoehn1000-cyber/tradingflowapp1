@@ -15,6 +15,5 @@ export const getRouter = () => {
     defaultPendingMinMs: 0,
   });
 
-
   return router;
 };

@@ -69,7 +69,7 @@ export const ProjectBanner = ({
         {badge}
       </span>
       <span className={cn("min-w-0 truncate text-sm font-semibold", s.label)}>{label}</span>
-      {(callToAction || true) && (
+      {callToAction && (
         <ArrowUpRight className={cn("ml-1 h-4 w-4 shrink-0", s.label)} aria-hidden />
       )}
     </div>

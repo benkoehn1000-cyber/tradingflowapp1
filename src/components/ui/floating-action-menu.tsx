@@ -18,11 +18,7 @@ type FloatingActionMenuProps = {
   className?: string;
 };
 
-const FloatingActionMenu = ({
-  trigger,
-  options,
-  className,
-}: FloatingActionMenuProps) => {
+const FloatingActionMenu = ({ trigger, options, className }: FloatingActionMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const toggleMenu = () => {
@@ -86,7 +82,6 @@ const FloatingActionMenu = ({
           </>
         )}
       </AnimatePresence>
-
     </div>
   );
 };

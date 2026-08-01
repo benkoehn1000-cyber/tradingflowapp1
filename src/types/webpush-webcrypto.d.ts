@@ -25,9 +25,7 @@ declare module "webpush-webcrypto" {
     urgency?: "very-low" | "low" | "normal" | "high";
   }
 
-  export function generatePushHTTPRequest(
-    options: PushHTTPRequestOptions,
-  ): Promise<{
+  export function generatePushHTTPRequest(options: PushHTTPRequestOptions): Promise<{
     headers: Record<string, string>;
     body: ArrayBuffer;
     endpoint: string;

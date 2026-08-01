@@ -3,7 +3,18 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { TrendingUp, TrendingDown, Minus, Sparkles, ArrowUpRight, ChevronDown, Calendar as CalendarIcon, X, ArrowDownUp, Plus } from "lucide-react";
+import {
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Sparkles,
+  ArrowUpRight,
+  ChevronDown,
+  Calendar as CalendarIcon,
+  X,
+  ArrowDownUp,
+  Plus,
+} from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
 import { Calendar } from "@/components/ui/calendar";
@@ -100,8 +111,7 @@ function JournalPage() {
     if (dateFilter) {
       arr = arr.filter((t) => t.traded_at.slice(0, 10) === dateFilter);
     }
-    const isNoTrade = (t: Trade) =>
-      !t.asset && !t.direction && t.outcome == null && t.pnl == null;
+    const isNoTrade = (t: Trade) => !t.asset && !t.direction && t.outcome == null && t.pnl == null;
     switch (sort) {
       case "oldest":
         arr.sort((a, b) => +new Date(a.traded_at) - +new Date(b.traded_at));
@@ -184,8 +194,6 @@ function JournalPage() {
             Upload a chart screenshot — the AI will analyze it automatically.
           </p>
         </div>
-
-
       ) : (
         <>
           {/* Filter bar */}
@@ -203,7 +211,10 @@ function JournalPage() {
                   <CalendarIcon className="absolute left-3.5 h-4 w-4" />
                   <span className="truncate uppercase tracking-wider">
                     {dateFilter
-                      ? new Date(dateFilter + "T00:00:00").toLocaleDateString(undefined, { day: "2-digit", month: "short" })
+                      ? new Date(dateFilter + "T00:00:00").toLocaleDateString(undefined, {
+                          day: "2-digit",
+                          month: "short",
+                        })
                       : t("journal.dateLabel", "Datum")}
                   </span>
                   {dateFilter && (
@@ -247,7 +258,6 @@ function JournalPage() {
             </Popover>
 
             <div>
-
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -258,7 +268,9 @@ function JournalPage() {
                     }`}
                   >
                     <ArrowDownUp className="h-4 w-4" />
-                    <span className="max-w-[80px] truncate">{sort === "newest" ? t("journal.sortLabel") : activeSortLabel}</span>
+                    <span className="max-w-[80px] truncate">
+                      {sort === "newest" ? t("journal.sortLabel") : activeSortLabel}
+                    </span>
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -286,9 +298,7 @@ function JournalPage() {
           {processed.length === 0 ? (
             <div className="glass mt-4 rounded-3xl p-8 text-center">
               <p className="text-sm font-medium">{t("journal.noTradesFound")}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("journal.adjustFilters")}
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("journal.adjustFilters")}</p>
               {hasFilters && (
                 <button
                   onClick={() => {
@@ -330,8 +340,7 @@ function JournalPage() {
 function TradeCard({ trade }: { trade: Trade }) {
   const { symbol: cur } = useAccountCurrency();
   const pnl = trade.pnl ?? 0;
-  const isNoTrade =
-    !trade.asset && !trade.direction && trade.outcome == null && trade.pnl == null;
+  const isNoTrade = !trade.asset && !trade.direction && trade.outcome == null && trade.pnl == null;
   const isBreakeven = !isNoTrade && trade.outcome === "breakeven";
   const isWin = !isNoTrade && !isBreakeven && (pnl > 0 || trade.outcome === "win");
   const isLoss = !isNoTrade && !isBreakeven && (pnl < 0 || trade.outcome === "loss");
@@ -379,7 +388,11 @@ function TradeCard({ trade }: { trade: Trade }) {
     >
       <div className="flex items-center gap-4 p-4">
         {trade.image_url ? (
-          <img src={trade.image_url} alt="" className="h-16 w-16 flex-shrink-0 rounded-2xl object-cover" />
+          <img
+            src={trade.image_url}
+            alt=""
+            className="h-16 w-16 flex-shrink-0 rounded-2xl object-cover"
+          />
         ) : (
           <div
             className={`flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl ${iconBg}`}
@@ -393,7 +406,9 @@ function TradeCard({ trade }: { trade: Trade }) {
             {trade.direction && (
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                  trade.direction === "long" ? "bg-success/25 text-success" : "bg-destructive/25 text-destructive"
+                  trade.direction === "long"
+                    ? "bg-success/25 text-success"
+                    : "bg-destructive/25 text-destructive"
                 }`}
               >
                 {trade.direction}
@@ -407,13 +422,20 @@ function TradeCard({ trade }: { trade: Trade }) {
           </div>
           {!isNoTrade && (
             <p className={`mt-1 text-xl font-extrabold tabular-nums ${color}`}>
-              {trade.pnl != null ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}` : "—"}
+              {trade.pnl != null
+                ? `${trade.pnl > 0 ? "+" : trade.pnl < 0 ? "−" : ""}${cur}${Math.abs(trade.pnl)}`
+                : "—"}
             </p>
           )}
           <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
             {trade.rr != null && <span>RR {trade.rr}</span>}
             {trade.rr != null && <span>·</span>}
-            <span>{new Date(trade.traded_at).toLocaleDateString("en-US", { day: "2-digit", month: "short" })}</span>
+            <span>
+              {new Date(trade.traded_at).toLocaleDateString("en-US", {
+                day: "2-digit",
+                month: "short",
+              })}
+            </span>
           </div>
         </div>
         <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

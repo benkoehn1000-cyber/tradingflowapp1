@@ -4,8 +4,23 @@ import { useTranslation } from "react-i18next";
 import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Plus, Search, Mic, Square, Play, Pause, Trash2, X, Pin, PinOff,
-  LayoutGrid, List as ListIcon, Check, NotebookPen, Loader2, Star, Hash,
+  Plus,
+  Search,
+  Mic,
+  Square,
+  Play,
+  Pause,
+  Trash2,
+  X,
+  Pin,
+  PinOff,
+  LayoutGrid,
+  List as ListIcon,
+  Check,
+  NotebookPen,
+  Loader2,
+  Star,
+  Hash,
 } from "lucide-react";
 import { transcribeAudio } from "@/lib/ai.functions";
 import { haptic } from "@/hooks/use-haptics";
@@ -39,7 +54,9 @@ function loadNotes(): Note[] {
     const raw = localStorage.getItem(NOTES_KEY);
     if (!raw) return [];
     return JSON.parse(raw) as Note[];
-  } catch { return []; }
+  } catch {
+    return [];
+  }
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -53,13 +70,52 @@ function extractTags(n: Note): string[] {
   return [...set];
 }
 
-const COLOR_STYLES: Record<NoteColor, { swatch: string; bar: string; chip: string; glow: string; ring: string }> = {
-  default: { swatch: "bg-secondary",           bar: "bg-border",         chip: "bg-secondary text-muted-foreground",         glow: "",                                       ring: "ring-border/60" },
-  emerald: { swatch: "bg-primary",             bar: "bg-primary",        chip: "bg-primary/20 text-primary",                 glow: "from-primary/15",                        ring: "ring-primary/40" },
-  sky:     { swatch: "bg-accent",              bar: "bg-accent",         chip: "bg-accent/20 text-accent",                   glow: "from-accent/15",                         ring: "ring-accent/40" },
-  amber:   { swatch: "bg-warning",             bar: "bg-warning",        chip: "bg-warning/20 text-warning",                 glow: "from-warning/15",                        ring: "ring-warning/40" },
-  rose:    { swatch: "bg-destructive",         bar: "bg-destructive",    chip: "bg-destructive/20 text-destructive",         glow: "from-destructive/15",                    ring: "ring-destructive/40" },
-  violet:  { swatch: "bg-[oklch(0.7_0.15_300)]", bar: "bg-[oklch(0.7_0.15_300)]", chip: "bg-[oklch(0.7_0.15_300)]/20 text-[oklch(0.8_0.15_300)]", glow: "from-[oklch(0.7_0.15_300)]/15", ring: "ring-[oklch(0.7_0.15_300)]/40" },
+const COLOR_STYLES: Record<
+  NoteColor,
+  { swatch: string; bar: string; chip: string; glow: string; ring: string }
+> = {
+  default: {
+    swatch: "bg-secondary",
+    bar: "bg-border",
+    chip: "bg-secondary text-muted-foreground",
+    glow: "",
+    ring: "ring-border/60",
+  },
+  emerald: {
+    swatch: "bg-primary",
+    bar: "bg-primary",
+    chip: "bg-primary/20 text-primary",
+    glow: "from-primary/15",
+    ring: "ring-primary/40",
+  },
+  sky: {
+    swatch: "bg-accent",
+    bar: "bg-accent",
+    chip: "bg-accent/20 text-accent",
+    glow: "from-accent/15",
+    ring: "ring-accent/40",
+  },
+  amber: {
+    swatch: "bg-warning",
+    bar: "bg-warning",
+    chip: "bg-warning/20 text-warning",
+    glow: "from-warning/15",
+    ring: "ring-warning/40",
+  },
+  rose: {
+    swatch: "bg-destructive",
+    bar: "bg-destructive",
+    chip: "bg-destructive/20 text-destructive",
+    glow: "from-destructive/15",
+    ring: "ring-destructive/40",
+  },
+  violet: {
+    swatch: "bg-[oklch(0.7_0.15_300)]",
+    bar: "bg-[oklch(0.7_0.15_300)]",
+    chip: "bg-[oklch(0.7_0.15_300)]/20 text-[oklch(0.8_0.15_300)]",
+    glow: "from-[oklch(0.7_0.15_300)]/15",
+    ring: "ring-[oklch(0.7_0.15_300)]/40",
+  },
 };
 const COLORS: NoteColor[] = ["default", "emerald", "sky", "amber", "rose", "violet"];
 
@@ -80,7 +136,9 @@ function NotesPage() {
 
   useEffect(() => {
     if (!ready) return;
-    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch {}
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    } catch {}
   }, [notes, ready]);
 
   const openNew = () => {
@@ -103,7 +161,6 @@ function NotesPage() {
     const h = () => openNew();
     window.addEventListener("open-new-note", h);
     return () => window.removeEventListener("open-new-note", h);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // All hashtags across all notes
@@ -123,10 +180,7 @@ function NotesPage() {
         if (tagQ) {
           return extractTags(n).some((t) => t.startsWith(tagQ));
         }
-        return (
-          n.title.toLowerCase().includes(q) ||
-          n.content.toLowerCase().includes(q)
-        );
+        return n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q);
       })
       .sort((a, b) => {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -152,7 +206,9 @@ function NotesPage() {
   };
 
   const togglePin = (id: string) => {
-    setNotes((prev) => prev.map((n) => n.id === id ? { ...n, pinned: !n.pinned, updatedAt: Date.now() } : n));
+    setNotes((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, pinned: !n.pinned, updatedAt: Date.now() } : n)),
+    );
     haptic("selection");
   };
 
@@ -161,13 +217,15 @@ function NotesPage() {
       {/* Header */}
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">{t("nav.notes", { defaultValue: "Notizen" })}</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">
+            {t("nav.notes", { defaultValue: "Notizen" })}
+          </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
             <span className="text-gradient">Notizen</span>
           </h1>
         </div>
         <button
-          onClick={() => setView((v) => v === "cards" ? "list" : "cards")}
+          onClick={() => setView((v) => (v === "cards" ? "list" : "cards"))}
           className="glass flex h-10 w-10 items-center justify-center rounded-2xl text-muted-foreground transition hover:text-foreground"
           aria-label="Ansicht wechseln"
         >
@@ -207,21 +265,30 @@ function NotesPage() {
           label="Alle"
           count={notes.length}
           active={filter === "all" && !query}
-          onClick={() => { setFilter("all"); setQuery(""); }}
+          onClick={() => {
+            setFilter("all");
+            setQuery("");
+          }}
         />
         <FilterPill
           label="Angepinnt"
           icon={<Star className="h-3.5 w-3.5" />}
           count={notes.filter((n) => n.pinned).length}
           active={filter === "pinned"}
-          onClick={() => { setFilter("pinned"); setQuery(""); }}
+          onClick={() => {
+            setFilter("pinned");
+            setQuery("");
+          }}
         />
         {allTags.map(([tag, count]) => {
           const active = query.toLowerCase() === `#${tag}`;
           return (
             <button
               key={tag}
-              onClick={() => { setFilter("all"); setQuery(`#${tag}`); }}
+              onClick={() => {
+                setFilter("all");
+                setQuery(`#${tag}`);
+              }}
               className={cn(
                 "shrink-0 flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
                 active
@@ -231,10 +298,14 @@ function NotesPage() {
             >
               <Hash className="h-3 w-3" />
               {tag}
-              <span className={cn(
-                "ml-0.5 rounded-full px-1.5 text-[10px]",
-                active ? "bg-primary-foreground/20" : "bg-background/40",
-              )}>{count}</span>
+              <span
+                className={cn(
+                  "ml-0.5 rounded-full px-1.5 text-[10px]",
+                  active ? "bg-primary-foreground/20" : "bg-background/40",
+                )}
+              >
+                {count}
+              </span>
             </button>
           );
         })}
@@ -299,8 +370,13 @@ function NotesPage() {
             key={editing.id}
             note={editing}
             onClose={() => setEditing(null)}
-            onSave={(n) => { saveNote(n); }}
-            onDelete={() => { deleteNote(editing.id); setEditing(null); }}
+            onSave={(n) => {
+              saveNote(n);
+            }}
+            onDelete={() => {
+              deleteNote(editing.id);
+              setEditing(null);
+            }}
           />
         )}
       </AnimatePresence>
@@ -309,8 +385,18 @@ function NotesPage() {
 }
 
 // ---------- Filter Pill ----------
-function FilterPill({ label, count, active, onClick, icon }: {
-  label: string; count: number; active: boolean; onClick: () => void; icon?: React.ReactNode;
+function FilterPill({
+  label,
+  count,
+  active,
+  onClick,
+  icon,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+  icon?: React.ReactNode;
 }) {
   return (
     <button
@@ -324,10 +410,14 @@ function FilterPill({ label, count, active, onClick, icon }: {
     >
       {icon}
       {label}
-      <span className={cn(
-        "ml-1 rounded-full px-1.5 text-[10px]",
-        active ? "bg-primary-foreground/20" : "bg-background/40",
-      )}>{count}</span>
+      <span
+        className={cn(
+          "ml-1 rounded-full px-1.5 text-[10px]",
+          active ? "bg-primary-foreground/20" : "bg-background/40",
+        )}
+      >
+        {count}
+      </span>
     </button>
   );
 }
@@ -346,12 +436,19 @@ function renderContent(text: string, onTagClick?: (tag: string) => void) {
     parts.push(
       <button
         key={key++}
-        onClick={onTagClick ? (e) => { e.stopPropagation(); onTagClick(tag.toLowerCase()); } : undefined}
+        onClick={
+          onTagClick
+            ? (e) => {
+                e.stopPropagation();
+                onTagClick(tag.toLowerCase());
+              }
+            : undefined
+        }
         className="font-semibold text-primary hover:underline"
         type="button"
       >
         #{tag}
-      </button>
+      </button>,
     );
     i = start + 1 + tag.length;
   }
@@ -360,8 +457,18 @@ function renderContent(text: string, onTagClick?: (tag: string) => void) {
 }
 
 // ---------- Note Card ----------
-function NoteCard({ note, onOpen, onPin, onDelete, onTagClick }: {
-  note: Note; onOpen: () => void; onPin: () => void; onDelete: () => void; onTagClick: (tag: string) => void;
+function NoteCard({
+  note,
+  onOpen,
+  onPin,
+  onDelete,
+  onTagClick,
+}: {
+  note: Note;
+  onOpen: () => void;
+  onPin: () => void;
+  onDelete: () => void;
+  onTagClick: (tag: string) => void;
 }) {
   const style = COLOR_STYLES[note.color];
   return (
@@ -373,7 +480,12 @@ function NoteCard({ note, onOpen, onPin, onDelete, onTagClick }: {
       )}
     >
       {note.color !== "default" && (
-        <div className={cn("pointer-events-none absolute inset-0 -z-0 bg-gradient-to-br to-transparent opacity-70", style.glow)} />
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-0 -z-0 bg-gradient-to-br to-transparent opacity-70",
+            style.glow,
+          )}
+        />
       )}
       <div className="relative flex items-start justify-between gap-2">
         <h3 className="line-clamp-2 flex-1 text-[15px] font-semibold tracking-tight">
@@ -381,14 +493,20 @@ function NoteCard({ note, onOpen, onPin, onDelete, onTagClick }: {
         </h3>
         <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
           <button
-            onClick={(e) => { e.stopPropagation(); onPin(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPin();
+            }}
             className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
             aria-label="Anpinnen"
           >
             {note.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); onDelete(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
             className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
             aria-label="Löschen"
           >
@@ -402,11 +520,20 @@ function NoteCard({ note, onOpen, onPin, onDelete, onTagClick }: {
         )}
       </div>
       <p className="relative line-clamp-4 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-        {note.content ? renderContent(note.content, onTagClick) : <span className="italic">Leere Notiz</span>}
+        {note.content ? (
+          renderContent(note.content, onTagClick)
+        ) : (
+          <span className="italic">Leere Notiz</span>
+        )}
       </p>
       {note.audio && (
         <div className="relative flex flex-wrap items-center gap-1.5">
-          <span className={cn("flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium", style.chip)}>
+          <span
+            className={cn(
+              "flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium",
+              style.chip,
+            )}
+          >
             <Mic className="h-2.5 w-2.5" /> Audio
           </span>
         </div>
@@ -419,8 +546,16 @@ function NoteCard({ note, onOpen, onPin, onDelete, onTagClick }: {
 }
 
 // ---------- Note Row ----------
-function NoteRow({ note, onOpen, onPin, onDelete }: {
-  note: Note; onOpen: () => void; onPin: () => void; onDelete: () => void;
+function NoteRow({
+  note,
+  onOpen,
+  onPin,
+  onDelete,
+}: {
+  note: Note;
+  onOpen: () => void;
+  onPin: () => void;
+  onDelete: () => void;
 }) {
   const style = COLOR_STYLES[note.color];
   return (
@@ -434,19 +569,29 @@ function NoteRow({ note, onOpen, onPin, onDelete }: {
           {note.pinned && <Pin className="h-3 w-3 shrink-0 text-primary" fill="currentColor" />}
           <h3 className="truncate text-sm font-semibold">{note.title || "Ohne Titel"}</h3>
         </div>
-        <p className="line-clamp-1 text-xs text-muted-foreground">{note.content || "Leere Notiz"}</p>
+        <p className="line-clamp-1 text-xs text-muted-foreground">
+          {note.content || "Leere Notiz"}
+        </p>
       </div>
-      <span className="hidden text-[10px] text-muted-foreground md:inline">{formatDate(note.updatedAt)}</span>
+      <span className="hidden text-[10px] text-muted-foreground md:inline">
+        {formatDate(note.updatedAt)}
+      </span>
       <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
         <button
-          onClick={(e) => { e.stopPropagation(); onPin(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onPin();
+          }}
           className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
           aria-label="Anpinnen"
         >
           {note.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
         </button>
         <button
-          onClick={(e) => { e.stopPropagation(); onDelete(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
           className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           aria-label="Löschen"
         >
@@ -458,7 +603,15 @@ function NoteRow({ note, onOpen, onPin, onDelete }: {
 }
 
 // ---------- Empty ----------
-function EmptyState({ onCreate, hasNotes, query }: { onCreate: () => void; hasNotes: boolean; query: string }) {
+function EmptyState({
+  onCreate,
+  hasNotes,
+  query,
+}: {
+  onCreate: () => void;
+  hasNotes: boolean;
+  query: string;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -494,7 +647,10 @@ function EmptyState({ onCreate, hasNotes, query }: { onCreate: () => void; hasNo
 
 // ---------- Editor ----------
 function NoteEditor({
-  note, onClose, onSave, onDelete,
+  note,
+  onClose,
+  onSave,
+  onDelete,
 }: {
   note: Note;
   onClose: () => void;
@@ -524,14 +680,18 @@ function NoteEditor({
         onSave(draft);
       }
     }, 600);
-    return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft]);
 
   useEffect(() => () => cleanupMic(), []);
 
   const cleanupMic = () => {
-    try { mediaRecRef.current?.state === "recording" && mediaRecRef.current?.stop(); } catch {}
+    try {
+      if (mediaRecRef.current?.state === "recording") mediaRecRef.current.stop();
+    } catch {}
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -544,7 +704,12 @@ function NoteEditor({
   const pickMime = () => {
     const MR: any = (window as any).MediaRecorder;
     if (!MR || !MR.isTypeSupported) return "";
-    for (const c of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4"]) {
+    for (const c of [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/mp4;codecs=mp4a.40.2",
+      "audio/mp4",
+    ]) {
       if (MR.isTypeSupported(c)) return c;
     }
     return "";
@@ -553,14 +718,20 @@ function NoteEditor({
   const startRecording = async () => {
     chunksRef.current = [];
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch { toast.error("Mikrofonzugriff verweigert"); return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      toast.error("Mikrofonzugriff verweigert");
+      return;
+    }
     streamRef.current = stream;
 
     const mime = pickMime();
     const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     mr.ondataavailable = (e) => e.data.size && chunksRef.current.push(e.data);
-    stopPromiseRef.current = new Promise<void>((resolve) => { mr.onstop = () => resolve(); });
+    stopPromiseRef.current = new Promise<void>((resolve) => {
+      mr.onstop = () => resolve();
+    });
     mr.start(250);
     mediaRecRef.current = mr;
 
@@ -575,19 +746,26 @@ function NoteEditor({
       src.connect(analyser);
       const buf = new Uint8Array(analyser.fftSize);
       const queue: number[] = new Array(28).fill(0);
-      let smoothed = 0, last = 0, noiseFloor = 0.006;
+      let smoothed = 0,
+        last = 0,
+        noiseFloor = 0.006;
       const tick = (ts: number) => {
         rafRef.current = requestAnimationFrame(tick);
-        if (ts - last < 55) return; last = ts;
+        if (ts - last < 55) return;
+        last = ts;
         analyser.getByteTimeDomainData(buf);
         let sum = 0;
-        for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
         const rms = Math.sqrt(sum / buf.length);
         if (rms < noiseFloor * 1.8) noiseFloor = noiseFloor * 0.96 + rms * 0.04;
         const signal = Math.max(0, rms - noiseFloor * 0.9);
         const boosted = Math.min(1, signal * 22);
         smoothed = smoothed * 0.28 + Math.pow(boosted, 0.55) * 0.72;
-        queue.shift(); queue.push(smoothed);
+        queue.shift();
+        queue.push(smoothed);
         setBars([...queue]);
       };
       rafRef.current = requestAnimationFrame(tick);
@@ -596,26 +774,38 @@ function NoteEditor({
     haptic("selection");
   };
 
-  const blobToDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result));
-    r.onerror = reject;
-    r.readAsDataURL(blob);
-  });
+  const blobToDataUrl = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
 
   const stopAndTranscribe = async (keepAudio: boolean) => {
     if (!recording) return;
-    try { mediaRecRef.current?.stop(); } catch {}
-    if (stopPromiseRef.current) { try { await stopPromiseRef.current; } catch {} }
+    try {
+      mediaRecRef.current?.stop();
+    } catch {}
+    if (stopPromiseRef.current) {
+      try {
+        await stopPromiseRef.current;
+      } catch {}
+    }
     setRecording(false);
-    if (!chunksRef.current.length) { cleanupMic(); return; }
+    if (!chunksRef.current.length) {
+      cleanupMic();
+      return;
+    }
     const mime = mediaRecRef.current?.mimeType || "audio/webm";
     const blob = new Blob(chunksRef.current, { type: mime });
     cleanupMic();
 
     let audioData: string | null = null;
     if (keepAudio) {
-      try { audioData = await blobToDataUrl(blob); } catch {}
+      try {
+        audioData = await blobToDataUrl(blob);
+      } catch {}
     }
 
     setTranscribing(true);
@@ -639,7 +829,9 @@ function NoteEditor({
   };
 
   const cancelRecording = () => {
-    try { mediaRecRef.current?.stop(); } catch {}
+    try {
+      mediaRecRef.current?.stop();
+    } catch {}
     cleanupMic();
     setRecording(false);
     chunksRef.current = [];
@@ -647,7 +839,8 @@ function NoteEditor({
 
   const togglePlay = () => {
     if (!audioRef.current) return;
-    if (playing) audioRef.current.pause(); else audioRef.current.play();
+    if (playing) audioRef.current.pause();
+    else audioRef.current.play();
   };
 
   // Auto-list: on Enter, if the current line starts with "N. " or "- " continue it
@@ -668,7 +861,9 @@ function NoteEditor({
         e.preventDefault();
         const newVal = val.slice(0, lineStart) + val.slice(pos);
         setDraft((d) => ({ ...d, content: newVal }));
-        requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = lineStart; });
+        requestAnimationFrame(() => {
+          ta.selectionStart = ta.selectionEnd = lineStart;
+        });
         return;
       }
       e.preventDefault();
@@ -690,7 +885,9 @@ function NoteEditor({
         e.preventDefault();
         const newVal = val.slice(0, lineStart) + val.slice(pos);
         setDraft((d) => ({ ...d, content: newVal }));
-        requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = lineStart; });
+        requestAnimationFrame(() => {
+          ta.selectionStart = ta.selectionEnd = lineStart;
+        });
         return;
       }
       e.preventDefault();
@@ -728,14 +925,20 @@ function NoteEditor({
               onClick={() => setDraft((d) => ({ ...d, pinned: !d.pinned }))}
               className={cn(
                 "flex h-9 w-9 items-center justify-center rounded-full transition",
-                draft.pinned ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground",
+                draft.pinned
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-muted-foreground hover:text-foreground",
               )}
               aria-label="Anpinnen"
             >
               <Pin className="h-4 w-4" fill={draft.pinned ? "currentColor" : "none"} />
             </button>
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              {new Date(draft.createdAt).toLocaleDateString()} · {new Date(draft.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              {new Date(draft.createdAt).toLocaleDateString()} ·{" "}
+              {new Date(draft.updatedAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
             </p>
           </div>
           <div className="flex items-center gap-1">
@@ -769,7 +972,9 @@ function NoteEditor({
             value={draft.content}
             onChange={(e) => setDraft((d) => ({ ...d, content: e.target.value }))}
             onKeyDown={handleContentKeyDown}
-            placeholder={"Schreibe etwas… oder nimm es per Sprache auf.\n\nTipp: #tag für Kategorien · 1. für nummerierte Listen · - für Aufzählungen"}
+            placeholder={
+              "Schreibe etwas… oder nimm es per Sprache auf.\n\nTipp: #tag für Kategorien · 1. für nummerierte Listen · - für Aufzählungen"
+            }
             rows={10}
             className="mt-3 min-h-[240px] w-full resize-none bg-transparent text-[15px] leading-relaxed outline-none placeholder:text-muted-foreground/50"
           />
@@ -781,7 +986,11 @@ function NoteEditor({
                 onClick={togglePlay}
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground active:scale-95"
               >
-                {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
+                {playing ? (
+                  <Pause className="h-4 w-4" />
+                ) : (
+                  <Play className="h-4 w-4 translate-x-0.5" />
+                )}
               </button>
               <div className="flex-1 text-xs text-muted-foreground">Sprachaufnahme gespeichert</div>
               <button
@@ -840,8 +1049,14 @@ function NoteEditor({
                   return (
                     <span
                       key={i}
-                      className={cn("w-1 rounded-full transition-colors", active ? "bg-primary" : "bg-muted-foreground/30")}
-                      style={{ height: `${h}px`, transition: "height 120ms cubic-bezier(0.4,0,0.2,1)" }}
+                      className={cn(
+                        "w-1 rounded-full transition-colors",
+                        active ? "bg-primary" : "bg-muted-foreground/30",
+                      )}
+                      style={{
+                        height: `${h}px`,
+                        transition: "height 120ms cubic-bezier(0.4,0,0.2,1)",
+                      }}
                     />
                   );
                 })}

@@ -14,7 +14,10 @@ export const Route = createFileRoute("/share/$tradeId")({
   head: () => ({
     meta: [
       { title: "Shared Trade — Trading Flow" },
-      { name: "description", content: "A trade shared from Trading Flow. Start your own AI-powered trading journal." },
+      {
+        name: "description",
+        content: "A trade shared from Trading Flow. Start your own AI-powered trading journal.",
+      },
       { property: "og:title", content: "Shared Trade — Trading Flow" },
       { property: "og:description", content: "Check out this trade shared from Trading Flow." },
       { property: "og:type", content: "website" },
@@ -51,7 +54,9 @@ function SharePage() {
       ) : !trade ? (
         <div className="glass max-w-sm rounded-3xl p-8 text-center">
           <h1 className="text-lg font-semibold">Trade not found</h1>
-          <p className="mt-2 text-sm text-muted-foreground">This shared trade is no longer available.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This shared trade is no longer available.
+          </p>
           <button
             onClick={handleDownload}
             className="mt-6 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
