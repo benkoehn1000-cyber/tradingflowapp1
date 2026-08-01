@@ -307,6 +307,11 @@ button:active, a:active, [role="button"]:active, [role="tab"]:active {
 
 .dashboard-chart-reveal {
   transform-origin: left bottom;
+  /* Static start state so the very first painted frame is already clipped,
+     never a full chart flash before the animation kicks in. */
+  clip-path: polygon(0 100%, 0 100%, 0 100%, 0 100%);
+  opacity: 0;
+  will-change: clip-path, opacity;
   animation: dashboard-chart-window 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
