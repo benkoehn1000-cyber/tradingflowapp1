@@ -677,7 +677,7 @@ function DashboardPage() {
                 const off = Math.min(1, Math.max(0, (max - base) / span));
                 return (
                   <div
-                    key={`${activeAccount?.id ?? "account"}-${range}-${equity.length}-${equity[equity.length - 1]?.date ?? "end"}`}
+                    key={`${activeAccount?.id ?? "account"}-${range}-${equity.length}-${equity[equity.length - 1]?.date ?? "end"}-${revealKey}`}
                     className="dashboard-chart-reveal h-full w-full overflow-visible"
                   >
                     <ResponsiveContainer>
