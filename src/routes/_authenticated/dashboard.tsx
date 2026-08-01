@@ -1054,10 +1054,12 @@ function EquityChart({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [isChartReady, setIsChartReady] = useState(false);
 
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
+    let revealTimer: ReturnType<typeof setTimeout> | undefined;
     const measure = () => {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
@@ -1066,12 +1068,18 @@ function EquityChart({
             ? prev
             : { w: r.width, h: r.height },
         );
+        if (!revealTimer) {
+          revealTimer = setTimeout(() => setIsChartReady(true), 100);
+        }
       }
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      if (revealTimer) clearTimeout(revealTimer);
+    };
   }, []);
 
   const green = "oklch(0.78 0.18 155)";
@@ -1092,7 +1100,7 @@ function EquityChart({
         <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
           Add a trade to see your curve.
         </div>
-      ) : size ? (
+      ) : size && isChartReady ? (
         <div className="dashboard-chart-reveal h-full w-full overflow-visible">
           <AreaChart
             width={size.w}
