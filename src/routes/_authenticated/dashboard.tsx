@@ -301,8 +301,6 @@ function DashboardPage() {
     return () => cancelAnimationFrame(id);
   }, [hasEquity]);
 
-
-
   const validTrades = useMemo(
     () => trades.filter((t) => t.outcome === "win" || t.outcome === "loss"),
     [trades],
