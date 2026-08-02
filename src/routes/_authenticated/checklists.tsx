@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, X, Filter, Check, History, Pencil, Copy } from "lucide-react";
+import { Plus, X, Filter, Check, History, Pencil, Copy, GripVertical } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -55,6 +55,19 @@ function ChecklistsPage() {
   const [newFreq, setNewFreq] = useState<ResetFrequency>("daily");
   const [saving, setSaving] = useState(false);
   const [filterFreq, setFilterFreq] = useState<"all" | ResetFrequency>("all");
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+
+  const moveItem = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0) return;
+    setNewItems((arr) => {
+      const next = [...arr];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+    haptic("selection");
+  };
 
   const resetForm = () => {
     setEditingListId(null);
