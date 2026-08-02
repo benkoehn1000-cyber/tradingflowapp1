@@ -191,17 +191,23 @@ function LoginPage() {
   };
 
   const handleOAuth = async (provider: "google" | "apple") => {
-    setLoading(true);
+    setOauthLoading(provider);
     // Safety net: if the provider popup is closed/cancelled and never resolves,
     // release the button again instead of leaving it stuck in a loading state.
-    const release = () => setLoading(false);
-    const failSafe = window.setTimeout(release, 60000);
-    const onFocus = () => window.setTimeout(release, 800);
-    window.addEventListener("focus", onFocus, { once: true });
+    const release = () => setOauthLoading(null);
+    const failSafe = window.setTimeout(release, 20000);
+    const onFocus = () => window.setTimeout(release, 600);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") window.setTimeout(release, 600);
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
     const cleanup = () => {
       window.clearTimeout(failSafe);
       window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
     };
+
 
     try {
       const res = await lovable.auth.signInWithOAuth(provider, {
