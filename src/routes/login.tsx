@@ -112,9 +112,15 @@ function LoginPage() {
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "signup" && password !== confirmPassword) {
+      toast.error(t("login.passwordMismatch"));
+      return;
+    }
+    setOauthLoading(null);
     setLoading(true);
     try {
       if (mode === "signup") {
+
         const { error } = await supabase.auth.signUp({
           email,
           password,
