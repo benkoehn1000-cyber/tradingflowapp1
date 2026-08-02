@@ -17,8 +17,10 @@ import {
   X,
   Trophy,
   XCircle,
+  AlertCircle,
   Pencil,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 import {
   Dialog,
