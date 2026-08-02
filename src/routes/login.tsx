@@ -334,7 +334,7 @@ function LoginPage() {
         <div className="space-y-2">
           <button
             onClick={handleGoogle}
-            disabled={loading}
+            disabled={oauthLoading !== null}
             className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-secondary/40 py-3.5 text-sm font-medium transition-all active:scale-[0.98]"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24">
@@ -355,18 +355,20 @@ function LoginPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
+            {oauthLoading === "google" && <Loader2 className="h-4 w-4 animate-spin" />}
             {t("login.google")}
           </button>
           {APPLE_AUTH_ENABLED && (
             <button
               onClick={handleApple}
-              disabled={loading}
+              disabled={oauthLoading !== null}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-medium text-black transition-all active:scale-[0.98]"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.05 12.04c-.03-2.78 2.27-4.12 2.37-4.18-1.29-1.89-3.31-2.15-4.03-2.18-1.71-.17-3.34 1.01-4.21 1.01-.87 0-2.21-.99-3.63-.96-1.87.03-3.59 1.09-4.55 2.76-1.94 3.36-.5 8.34 1.4 11.07.92 1.34 2.02 2.84 3.45 2.79 1.39-.06 1.91-.9 3.59-.9 1.68 0 2.15.9 3.61.87 1.49-.03 2.44-1.36 3.36-2.71 1.06-1.55 1.49-3.05 1.52-3.13-.03-.01-2.91-1.12-2.94-4.44zM14.34 3.92c.76-.92 1.27-2.21 1.13-3.49-1.09.05-2.42.73-3.21 1.65-.7.81-1.31 2.12-1.15 3.37 1.22.09 2.46-.61 3.23-1.53z" />
               </svg>
-              Continue with Apple
+              {oauthLoading === "apple" && <Loader2 className="h-4 w-4 animate-spin" />}
+              {t("login.apple")}
             </button>
           )}
         </div>
