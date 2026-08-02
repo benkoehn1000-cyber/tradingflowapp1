@@ -650,7 +650,7 @@ function DashboardPage() {
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-light text-muted-foreground">{currencySymbol}</span>
             <span className="text-5xl font-bold tracking-tighter tabular-nums">
-              {balance.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+              {displayBalance.toLocaleString("en-US", { maximumFractionDigits: 0 })}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
@@ -671,7 +671,9 @@ function DashboardPage() {
             currencySymbol={currencySymbol}
             dataReady={accountDataReady && !!activeAccount && tradesLoaded && !tradesFetching}
             dataKey={`${activeAccount?.id ?? "none"}-${range}-${equity.map((point) => `${point.date}:${point.value}`).join("|")}`}
+            onReveal={handleChartReveal}
           />
+
 
 
           {/* Range selector */}
