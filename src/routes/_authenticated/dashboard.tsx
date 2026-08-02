@@ -665,7 +665,7 @@ function DashboardPage() {
             equity={equity}
             startingBalance={startingBalance}
             currencySymbol={currencySymbol}
-            dataReady={accountDataReady && !!activeAccount && !tradesFetching}
+            dataReady={accountDataReady && !!activeAccount && tradesLoaded && !tradesFetching}
             dataKey={`${activeAccount?.id ?? "none"}-${range}-${equity.map((point) => `${point.date}:${point.value}`).join("|")}`}
           />
 
