@@ -157,7 +157,7 @@ function DashboardPage() {
     isFetching: tradesFetching,
     isSuccess: tradesLoaded,
   } = useQuery({
-    queryKey: ["trades", "byAccount", activeAccount?.id ?? "none"],
+    queryKey: ["trades", "dashboard", activeAccount?.id ?? "none"],
     enabled: !!activeAccount?.id,
     queryFn: async (): Promise<Trade[]> => {
       const accountId = activeAccount?.id;
@@ -172,7 +172,11 @@ function DashboardPage() {
   });
 
   const trades = useMemo(
-    () => allTrades.filter((t) => new Date(t.traded_at).getTime() >= resetAt),
+    () =>
+      allTrades
+        .filter((t) => new Date(t.traded_at).getTime() >= resetAt)
+        .slice()
+        .sort((a, b) => new Date(a.traded_at).getTime() - new Date(b.traded_at).getTime()),
     [allTrades, resetAt],
   );
 
