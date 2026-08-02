@@ -294,6 +294,21 @@ function LoginPage() {
               className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
             />
           </div>
+          {mode === "signup" && (
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder={t("login.confirmPasswordPh")}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
+              />
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={loading}
