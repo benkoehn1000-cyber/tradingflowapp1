@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Area,
@@ -314,6 +314,33 @@ function DashboardPage() {
 
   const totalPnl = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
   const balance = startingBalance + totalPnl;
+
+  // Count-up animation for the hero balance, synced with the chart reveal.
+  const [revealTick, setRevealTick] = useState(0);
+  const [countUp, setCountUp] = useState<number | null>(null);
+  const handleChartReveal = useCallback(() => setRevealTick((n) => n + 1), []);
+
+  useEffect(() => {
+    if (revealTick === 0) return;
+    const target = balance;
+    const duration = 950;
+    const start = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setCountUp(target * eased);
+      if (p < 1) raf = requestAnimationFrame(step);
+      else setCountUp(null);
+    };
+    setCountUp(0);
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealTick]);
+
+  const displayBalance = countUp === null ? balance : countUp;
+
   const wins = validTrades.filter((t) => t.outcome === "win").length;
   const losses = validTrades.filter((t) => t.outcome === "loss").length;
   const winrate = validTrades.length ? (wins / validTrades.length) * 100 : 0;
@@ -650,7 +677,7 @@ function DashboardPage() {
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-light text-muted-foreground">{currencySymbol}</span>
             <span className="text-5xl font-bold tracking-tighter tabular-nums">
-              {balance.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+              {displayBalance.toLocaleString("en-US", { maximumFractionDigits: 0 })}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
@@ -671,7 +698,9 @@ function DashboardPage() {
             currencySymbol={currencySymbol}
             dataReady={accountDataReady && !!activeAccount && tradesLoaded && !tradesFetching}
             dataKey={`${activeAccount?.id ?? "none"}-${range}-${equity.map((point) => `${point.date}:${point.value}`).join("|")}`}
+            onReveal={handleChartReveal}
           />
+
 
 
           {/* Range selector */}
@@ -1072,12 +1101,14 @@ function EquityChart({
   currencySymbol,
   dataReady,
   dataKey,
+  onReveal,
 }: {
   equity: { date: string; value: number }[];
   startingBalance: number;
   currencySymbol: string;
   dataReady: boolean;
   dataKey: string;
+  onReveal?: () => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -1099,7 +1130,10 @@ function EquityChart({
       if (revealTimer) clearTimeout(revealTimer);
       setReadyDataKey(null);
       revealTimer = setTimeout(() => {
-        raf = requestAnimationFrame(() => setReadyDataKey(dataKey));
+        raf = requestAnimationFrame(() => {
+          setReadyDataKey(dataKey);
+          onReveal?.();
+        });
       }, 120);
     };
     const measure = () => {
@@ -1122,7 +1156,7 @@ function EquityChart({
       cancelAnimationFrame(raf);
       if (revealTimer) clearTimeout(revealTimer);
     };
-  }, [dataKey, dataReady]);
+  }, [dataKey, dataReady, onReveal]);
 
 
   const green = "oklch(0.78 0.18 155)";
