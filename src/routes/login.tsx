@@ -192,16 +192,46 @@ function LoginPage() {
 
   const handleOAuth = async (provider: "google" | "apple") => {
     setLoading(true);
-    const res = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (res.error) {
-      toast.error(res.error.message ?? `${provider} sign-in failed`);
+    // Safety net: if the provider popup is closed/cancelled and never resolves,
+    // release the button again instead of leaving it stuck in a loading state.
+    const release = () => setLoading(false);
+    const failSafe = window.setTimeout(release, 60000);
+    const onFocus = () => window.setTimeout(release, 800);
+    window.addEventListener("focus", onFocus, { once: true });
+    const cleanup = () => {
+      window.clearTimeout(failSafe);
+      window.removeEventListener("focus", onFocus);
+    };
+
+    try {
+      const res = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
+      });
+      if (res.error) {
+        cleanup();
+        setLoading(false);
+        const msg = res.error.message ?? "";
+        // Cancelled / closed popup is not a real error – stay silent.
+        if (!/cancel|closed|abort|denied/i.test(msg)) {
+          toast.error(msg || `${provider} sign-in failed`);
+        }
+        return;
+      }
+      if (!res.redirected) {
+        cleanup();
+        setLoading(false);
+        goAfterLogin(navigate);
+      }
+    } catch (err) {
+      cleanup();
       setLoading(false);
-      return;
+      const msg = err instanceof Error ? err.message : "";
+      if (!/cancel|closed|abort|denied/i.test(msg)) {
+        toast.error(msg || `${provider} sign-in failed`);
+      }
     }
-    if (!res.redirected) goAfterLogin(navigate);
   };
+
   const handleGoogle = () => handleOAuth("google");
   const handleApple = () => handleOAuth("apple");
 
