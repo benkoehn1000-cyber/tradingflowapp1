@@ -136,8 +136,10 @@ function DashboardPage() {
     },
   });
 
-  const activeAccount =
-    accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null;
+  const accountDataReady = !profileLoading && !accountsLoading;
+  const activeAccount = accountDataReady
+    ? accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null
+    : null;
   const accountLimit = Math.max(5, profile?.account_limit ?? 5);
 
   const hasAccount = !!activeAccount;
@@ -146,14 +148,16 @@ function DashboardPage() {
   const startingBalance = Number(activeAccount?.starting_balance ?? 0);
   const resetAt = activeAccount?.reset_at ? new Date(activeAccount.reset_at).getTime() : 0;
 
-  const { data: allTrades = [] } = useQuery({
+  const { data: allTrades = [], isLoading: tradesLoading } = useQuery({
     queryKey: ["trades", "byAccount", activeAccount?.id ?? "none"],
     enabled: !!activeAccount?.id,
     queryFn: async (): Promise<Trade[]> => {
+      const accountId = activeAccount?.id;
+      if (!accountId) return [];
       const { data } = await supabase
         .from("trades")
         .select("id,title,asset,direction,pnl,rr,outcome,traded_at")
-        .eq("account_id", activeAccount!.id)
+        .eq("account_id", accountId)
         .order("traded_at", { ascending: true });
       return (data as Trade[]) ?? [];
     },
@@ -653,6 +657,8 @@ function DashboardPage() {
             equity={equity}
             startingBalance={startingBalance}
             currencySymbol={currencySymbol}
+            dataReady={accountDataReady && !!activeAccount && !tradesLoading}
+            dataKey={`${activeAccount?.id ?? "none"}-${range}-${equity.map((point) => `${point.date}:${point.value}`).join("|")}`}
           />
 
 
@@ -1047,16 +1053,24 @@ function EquityChart({
   equity,
   startingBalance,
   currencySymbol,
+  dataReady,
+  dataKey,
 }: {
   equity: { date: string; value: number }[];
   startingBalance: number;
   currencySymbol: string;
+  dataReady: boolean;
+  dataKey: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [isChartReady, setIsChartReady] = useState(false);
 
   useEffect(() => {
+    setIsChartReady(false);
+    setSize(null);
+    if (!dataReady) return;
+
     const el = wrapRef.current;
     if (!el) return;
     let revealTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1091,7 +1105,7 @@ function EquityChart({
       cancelAnimationFrame(raf);
       if (revealTimer) clearTimeout(revealTimer);
     };
-  }, []);
+  }, [dataKey, dataReady]);
 
 
   const green = "oklch(0.78 0.18 155)";
@@ -1108,7 +1122,7 @@ function EquityChart({
 
   return (
     <div ref={wrapRef} className="mt-5 h-32 overflow-visible">
-      {equity.length <= 1 ? (
+      {!dataReady ? null : equity.length <= 1 ? (
         <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
           Add a trade to see your curve.
         </div>
@@ -1156,7 +1170,7 @@ function EquityChart({
               formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
             />
             <Area
-              type="natural"
+              type="monotoneX"
               dataKey="value"
               stroke="url(#heroLineSplit)"
               strokeWidth={2}
