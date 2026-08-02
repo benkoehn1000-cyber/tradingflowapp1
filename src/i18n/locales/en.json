@@ -374,7 +374,9 @@
     "pickToUse": "Pick to use as template",
     "useAsTemplate": "Use as template",
     "editChecklist": "Edit checklist",
-    "streakLost": "streak lost"
+    "streakLost": "streak lost",
+    "streakLostHistory": "Lost streaks",
+    "reorder": "Reorder"
   },
   "newTrade": {
     "imageReadFailed": "Image could not be read",
