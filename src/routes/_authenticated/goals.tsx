@@ -962,119 +962,166 @@ export function computeDailyStreak(
   return streak;
 }
 
+type StreakItem = { id: string; created_at?: string | null };
+
+/** Items that already existed on the given date key (newly added items must
+ *  never invalidate past days of an existing streak). */
+function activeIdsOn(items: StreakItem[], dateKey: string): string[] {
+  return items
+    .filter((i) => !i.created_at || todayKey(new Date(i.created_at)) <= dateKey)
+    .map((i) => i.id);
+}
+
+function periodRange(freq: ResetFrequency, ref: Date) {
+  const start = periodStart(freq, ref);
+  const end = new Date(start);
+  if (freq === "weekly") end.setDate(end.getDate() + 7);
+  else end.setMonth(end.getMonth() + 1);
+  return { startKey: todayKey(start), endKey: todayKey(end), start };
+}
+
+function doneIdsInRange(
+  byDate: Map<string, Set<string>>,
+  ids: string[],
+  startKey: string,
+  endKey: string,
+) {
+  const done = new Set<string>();
+  byDate.forEach((set, dateKey) => {
+    if (dateKey >= startKey && dateKey < endKey) {
+      set.forEach((id) => {
+        if (ids.includes(id)) done.add(id);
+      });
+    }
+  });
+  return done;
+}
+
 /**
  * Per-group streak. For daily lists: consecutive weekdays where every item
- * in the group has a completion. For weekly/monthly lists: consecutive
- * periods (week/month) where every item has at least one completion inside
+ * that existed on that day has a completion. For weekly/monthly lists:
+ * consecutive periods where every item has at least one completion inside
  * that period.
  */
 function computeGroupStreak(
   byDate: Map<string, Set<string>>,
-  items: { id: string }[],
+  items: StreakItem[],
   freq: ResetFrequency,
 ): number {
-  const ids = items.map((i) => i.id);
-  if (ids.length === 0) return 0;
-  if (freq === "daily") return computeDailyStreak(byDate, ids);
+  if (items.length === 0) return 0;
 
   let streak = 0;
-  let cursor = new Date();
-  for (let i = 0; i < 200; i++) {
-    const start = periodStart(freq, cursor);
-    const end = new Date(start);
-    if (freq === "weekly") end.setDate(end.getDate() + 7);
-    else end.setMonth(end.getMonth() + 1);
-    const startKey = todayKey(start);
-    const endKey = todayKey(end);
-    const doneIds = new Set<string>();
-    byDate.forEach((set, dateKey) => {
-      if (dateKey >= startKey && dateKey < endKey) {
-        set.forEach((id) => {
-          if (ids.includes(id)) doneIds.add(id);
-        });
-      }
-    });
-    const allDone = ids.every((id) => doneIds.has(id));
-    const anyDone = doneIds.size > 0;
-    // Current period counts as +1 as soon as at least one item is checked.
-    if (i === 0 ? anyDone : allDone) {
-      streak += 1;
-      cursor = new Date(start);
-      cursor.setDate(cursor.getDate() - 1);
-    } else {
-      if (i === 0) {
-        cursor = new Date(start);
+  if (freq === "daily") {
+    const cursor = new Date();
+    for (let i = 0; i < 400; i++) {
+      if (isWeekend(cursor)) {
         cursor.setDate(cursor.getDate() - 1);
         continue;
       }
+      const key = todayKey(cursor);
+      const ids = activeIdsOn(items, key);
+      if (ids.length === 0) break; // list did not exist yet
+      const done = byDate.get(key) ?? new Set<string>();
+      const allDone = ids.every((id) => done.has(id));
+      const anyDone = ids.some((id) => done.has(id));
+      if (i === 0 ? anyDone : allDone) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      } else if (i === 0) {
+        cursor.setDate(cursor.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  let cursor = new Date();
+  for (let i = 0; i < 200; i++) {
+    const { startKey, endKey, start } = periodRange(freq, cursor);
+    const ids = activeIdsOn(items, endKey);
+    if (ids.length === 0) break;
+    const done = doneIdsInRange(byDate, ids, startKey, endKey);
+    const allDone = ids.every((id) => done.has(id));
+    const anyDone = done.size > 0;
+    if (i === 0 ? anyDone : allDone) {
+      streak += 1;
+    } else if (i !== 0) {
       break;
     }
+    cursor = new Date(start);
+    cursor.setDate(cursor.getDate() - 1);
   }
   return streak;
 }
 
+export type StreakMiss = { date: string; streak: number };
+
 /**
- * How many times the streak was broken: counts finished periods (days for
- * daily lists, weeks/months otherwise) since the first completion where NOT
- * every item of the group was checked. The current period is ignored.
+ * Every time the streak was broken since the first completion: returns the
+ * date of the missed period and how many flames were lost. The current
+ * period is ignored. Newest first.
  */
 function computeGroupMisses(
   byDate: Map<string, Set<string>>,
-  items: { id: string }[],
+  items: StreakItem[],
   freq: ResetFrequency,
-): number {
-  const ids = items.map((i) => i.id);
-  if (ids.length === 0) return 0;
+): StreakMiss[] {
+  if (items.length === 0) return [];
+  const allIds = items.map((i) => i.id);
 
-  // earliest date with any completion for this group
   const doneDates: string[] = [];
   byDate.forEach((set, dateKey) => {
-    if (ids.some((id) => set.has(id))) doneDates.push(dateKey);
+    if (allIds.some((id) => set.has(id))) doneDates.push(dateKey);
   });
-  if (doneDates.length === 0) return 0;
+  if (doneDates.length === 0) return [];
   doneDates.sort();
   const first = doneDates[0];
 
-  let misses = 0;
+  const misses: StreakMiss[] = [];
+  let running = 0;
+
   if (freq === "daily") {
-    const cursor = new Date();
-    cursor.setDate(cursor.getDate() - 1); // skip today
-    for (let i = 0; i < 200; i++) {
+    const cursor = new Date(`${first}T00:00:00`);
+    const todayK = todayKey();
+    for (let i = 0; i < 400; i++) {
       const key = todayKey(cursor);
-      if (key < first) break;
+      if (key >= todayK) break;
       if (!isWeekend(cursor)) {
-        const done = byDate.get(key) ?? new Set<string>();
-        if (!ids.every((id) => done.has(id))) misses += 1;
+        const ids = activeIdsOn(items, key);
+        if (ids.length > 0) {
+          const done = byDate.get(key) ?? new Set<string>();
+          if (ids.every((id) => done.has(id))) {
+            running += 1;
+          } else {
+            misses.push({ date: key, streak: running });
+            running = 0;
+          }
+        }
       }
-      cursor.setDate(cursor.getDate() - 1);
+      cursor.setDate(cursor.getDate() + 1);
     }
-    return misses;
+    return misses.reverse();
   }
 
-  let cursor = periodStart(freq);
-  for (let i = 0; i < 120; i++) {
-    // move to previous period
-    cursor = new Date(cursor);
-    cursor.setDate(cursor.getDate() - 1);
-    const start = periodStart(freq, cursor);
-    const end = new Date(start);
-    if (freq === "weekly") end.setDate(end.getDate() + 7);
-    else end.setMonth(end.getMonth() + 1);
-    const startKey = todayKey(start);
-    const endKey = todayKey(end);
-    if (endKey <= first) break;
-    const doneIds = new Set<string>();
-    byDate.forEach((set, dateKey) => {
-      if (dateKey >= startKey && dateKey < endKey) {
-        set.forEach((id) => {
-          if (ids.includes(id)) doneIds.add(id);
-        });
+  const currentStart = todayKey(periodStart(freq));
+  let cursor = periodStart(freq, new Date(`${first}T00:00:00`));
+  for (let i = 0; i < 200; i++) {
+    const { startKey, endKey } = periodRange(freq, cursor);
+    if (startKey >= currentStart) break;
+    const ids = activeIdsOn(items, endKey);
+    if (ids.length > 0) {
+      const done = doneIdsInRange(byDate, ids, startKey, endKey);
+      if (ids.every((id) => done.has(id))) {
+        running += 1;
+      } else {
+        misses.push({ date: startKey, streak: running });
+        running = 0;
       }
-    });
-    if (!ids.every((id) => doneIds.has(id))) misses += 1;
-    cursor = start;
+    }
+    cursor = new Date(`${endKey}T00:00:00`);
   }
-  return misses;
+  return misses.reverse();
 }
 
 export function DailyTab({
