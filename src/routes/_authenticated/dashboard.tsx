@@ -95,7 +95,11 @@ function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
-  const [range, setRange] = useState<Range>("1M");
+  const [range, setRange] = useState<Range>(() => {
+    if (typeof window === "undefined") return "1M";
+    const saved = window.localStorage.getItem("tj_dashboard_range");
+    return saved === "1W" || saved === "1M" || saved === "3M" || saved === "ALL" ? saved : "1M";
+  });
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDeleteTrades, setResetDeleteTrades] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
@@ -148,8 +152,12 @@ function DashboardPage() {
   const startingBalance = Number(activeAccount?.starting_balance ?? 0);
   const resetAt = activeAccount?.reset_at ? new Date(activeAccount.reset_at).getTime() : 0;
 
-  const { data: allTrades = [], isFetching: tradesFetching } = useQuery({
-    queryKey: ["trades", "byAccount", activeAccount?.id ?? "none"],
+  const {
+    data: allTrades = [],
+    isFetching: tradesFetching,
+    isSuccess: tradesLoaded,
+  } = useQuery({
+    queryKey: ["trades", "dashboard", activeAccount?.id ?? "none"],
     enabled: !!activeAccount?.id,
     queryFn: async (): Promise<Trade[]> => {
       const accountId = activeAccount?.id;
@@ -164,7 +172,11 @@ function DashboardPage() {
   });
 
   const trades = useMemo(
-    () => allTrades.filter((t) => new Date(t.traded_at).getTime() >= resetAt),
+    () =>
+      allTrades
+        .filter((t) => new Date(t.traded_at).getTime() >= resetAt)
+        .slice()
+        .sort((a, b) => new Date(a.traded_at).getTime() - new Date(b.traded_at).getTime()),
     [allTrades, resetAt],
   );
 
@@ -657,7 +669,7 @@ function DashboardPage() {
             equity={equity}
             startingBalance={startingBalance}
             currencySymbol={currencySymbol}
-            dataReady={accountDataReady && !!activeAccount && !tradesFetching}
+            dataReady={accountDataReady && !!activeAccount && tradesLoaded && !tradesFetching}
             dataKey={`${activeAccount?.id ?? "none"}-${range}-${equity.map((point) => `${point.date}:${point.value}`).join("|")}`}
           />
 
@@ -667,7 +679,12 @@ function DashboardPage() {
             {(["1W", "1M", "3M", "ALL"] as Range[]).map((r) => (
               <button
                 key={r}
-                onClick={() => setRange(r)}
+                onClick={() => {
+                  setRange(r);
+                  try {
+                    window.localStorage.setItem("tj_dashboard_range", r);
+                  } catch {}
+                }}
                 className={`flex-1 rounded-lg py-1.5 text-[11px] transition-all ${
                   range === r
                     ? "bg-secondary font-bold text-foreground shadow-sm"
