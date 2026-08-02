@@ -314,6 +314,33 @@ function DashboardPage() {
 
   const totalPnl = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
   const balance = startingBalance + totalPnl;
+
+  // Count-up animation for the hero balance, synced with the chart reveal.
+  const [revealTick, setRevealTick] = useState(0);
+  const [countUp, setCountUp] = useState<number | null>(null);
+  const handleChartReveal = useCallback(() => setRevealTick((n) => n + 1), []);
+
+  useEffect(() => {
+    if (revealTick === 0) return;
+    const target = balance;
+    const duration = 950;
+    const start = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setCountUp(target * eased);
+      if (p < 1) raf = requestAnimationFrame(step);
+      else setCountUp(null);
+    };
+    setCountUp(0);
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealTick]);
+
+  const displayBalance = countUp === null ? balance : countUp;
+
   const wins = validTrades.filter((t) => t.outcome === "win").length;
   const losses = validTrades.filter((t) => t.outcome === "loss").length;
   const winrate = validTrades.length ? (wins / validTrades.length) * 100 : 0;
