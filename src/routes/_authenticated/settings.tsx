@@ -19,6 +19,7 @@ import {
   Mail,
   Lock,
   LogOut,
+  Repeat,
   ShieldCheck,
   AtSign,
   AlertTriangle,
@@ -38,7 +39,10 @@ import { useResendCooldown } from "@/hooks/use-resend-cooldown";
 export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
   validateSearch: (search: Record<string, unknown>) => ({
-    tab: (search.tab === "security" ? "security" : "account") as "account" | "security",
+    tab: (search.tab === "security" || search.tab === "session" ? search.tab : "account") as
+      | "account"
+      | "security"
+      | "session",
   }),
 });
 
@@ -52,7 +56,7 @@ function SettingsPage() {
   const { tab: tabParam } = Route.useSearch();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
-  const [tab, setTabState] = useState<"account" | "security">(tabParam);
+  const [tab, setTabState] = useState<"account" | "security" | "session">(tabParam);
 
   // Local preference toggles (persisted in localStorage)
   const [faceIdEnabled, setFaceIdEnabled] = useState<boolean>(() => {
@@ -87,7 +91,7 @@ function SettingsPage() {
     setTabState(tabParam);
   }, [tabParam]);
 
-  const setTab = (next: "account" | "security") => {
+  const setTab = (next: "account" | "security" | "session") => {
     setTabState(next);
     navigate({ to: "/settings", search: { tab: next } });
   };
@@ -298,6 +302,11 @@ function SettingsPage() {
     navigate({ to: "/login", search: { redirect: undefined } });
   };
 
+  const switchAccount = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/login", search: { redirect: undefined } });
+  };
+
   const openDelete = () => {
     setDeleteOpen(true);
     setDeleteStep("confirm");
@@ -378,6 +387,7 @@ function SettingsPage() {
           [
             { id: "account", label: t("settings.account") || "Account" },
             { id: "security", label: t("settings.security") || "Security" },
+            { id: "session", label: t("settings.session") || "Session" },
           ] as const
         ).map((it) => (
           <button
@@ -715,18 +725,36 @@ function SettingsPage() {
       )}
 
       {/* Session */}
-      {tab === "security" && (
+      {tab === "session" && (
         <section className="space-y-3">
           <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("settings.session")}
           </h2>
-          <div className="glass-strong overflow-hidden rounded-2xl">
+          <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
             <button
               onClick={signOut}
+              className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold transition hover:bg-secondary/50"
+            >
+              <span className="flex items-center gap-3">
+                <LogOut className="h-4 w-4 text-primary" /> {t("settings.signOut")}
+              </span>
+              <ChevronRight className="h-4 w-4 opacity-60" />
+            </button>
+            <button
+              onClick={switchAccount}
+              className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold transition hover:bg-secondary/50"
+            >
+              <span className="flex items-center gap-3">
+                <Repeat className="h-4 w-4 text-primary" /> {t("settings.switchAccount")}
+              </span>
+              <ChevronRight className="h-4 w-4 opacity-60" />
+            </button>
+            <button
+              onClick={openDelete}
               className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-destructive transition hover:bg-destructive/10"
             >
               <span className="flex items-center gap-3">
-                <LogOut className="h-4 w-4" /> {t("settings.signOut")}
+                <Trash2 className="h-4 w-4" /> {t("settings.deleteAccount")}
               </span>
               <ChevronRight className="h-4 w-4 opacity-60" />
             </button>
@@ -735,7 +763,7 @@ function SettingsPage() {
       )}
 
       {/* Delete account */}
-      {tab === "security" && (
+      {tab === "session" && (
         <section className="space-y-3">
           <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-destructive/80">
             {t("settings.dangerZone")}

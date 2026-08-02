@@ -220,6 +220,8 @@
     "showPassword": "Show password",
     "updatePassword": "Update password",
     "session": "Session",
+    "switchAccount": "Switch account",
+    "switchAccountDesc": "Sign out and log in with another account",
     "signOut": "Sign out",
     "dangerZone": "Danger zone",
     "deleteWarning": "If this account is deleted, all of your data will be deleted.",

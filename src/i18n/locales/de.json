@@ -220,6 +220,8 @@
     "showPassword": "Passwort anzeigen",
     "updatePassword": "Passwort aktualisieren",
     "session": "Sitzung",
+    "switchAccount": "Konto wechseln",
+    "switchAccountDesc": "Abmelden und mit einem anderen Konto anmelden",
     "signOut": "Abmelden",
     "dangerZone": "Gefahrenzone",
     "deleteWarning": "Wenn dieses Konto gelöscht wird, werden alle deine Daten gelöscht.",
