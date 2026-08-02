@@ -1317,14 +1317,50 @@ export function DailyTab({
               ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}`
               : ""}
           </p>
-          {activeMisses > 0 && (
-            <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-destructive/80">
-              <XCircle className="h-3 w-3" />
-              <span className="tabular-nums">{activeMisses}×</span>
-              <span className="truncate normal-case tracking-normal">
-                {t("checklists.streakLost", { defaultValue: "streak lost" })}
-              </span>
-            </p>
+          {activeMisses.length > 0 && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => haptic("selection")}
+                  className="mt-1.5 flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-[10px] font-semibold text-destructive transition-all active:scale-95"
+                >
+                  <AlertCircle className="h-3 w-3" />
+                  <span className="tabular-nums">{activeMisses.length}×</span>
+                  <span className="normal-case tracking-normal">
+                    {t("checklists.streakLost", { defaultValue: "streak lost" })}
+                  </span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                className="max-h-64 w-64 overflow-y-auto rounded-2xl border-border/40 bg-card/95 p-2 backdrop-blur-xl"
+              >
+                <p className="px-2 pb-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+                  {t("checklists.streakLostHistory", { defaultValue: "Lost streaks" })}
+                </p>
+                <div className="space-y-1">
+                  {activeMisses.map((m) => (
+                    <div
+                      key={m.date}
+                      className="flex items-center justify-between rounded-xl bg-secondary/40 px-3 py-2"
+                    >
+                      <span className="text-xs font-medium tabular-nums">
+                        {new Date(`${m.date}T00:00:00`).toLocaleDateString(undefined, {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "2-digit",
+                        })}
+                      </span>
+                      <span className="flex items-center gap-1 text-xs font-semibold text-teal-300 tabular-nums">
+                        <Flame className="h-3 w-3" />
+                        {m.streak}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
           )}
         </div>
 
