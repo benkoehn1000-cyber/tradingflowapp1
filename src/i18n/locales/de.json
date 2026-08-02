@@ -191,7 +191,11 @@
     "twoFaSent": "Wir haben einen 6-stelligen Code gesendet an",
     "confirmSignIn": "Bestätigen & Einloggen",
     "resendCode": "Code erneut senden",
-    "resendCodeIn": "Code erneut senden ({{s}}s)"
+    "resendCodeIn": "Code erneut senden ({{s}}s)",
+    "apple": "Mit Apple fortfahren",
+    "confirmPassword": "Passwort bestätigen",
+    "confirmPasswordPh": "Passwort wiederholen",
+    "passwordMismatch": "Passwörter stimmen nicht überein"
   },
   "settings": {
     "title": "Einstellungen",

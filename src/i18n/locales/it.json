@@ -191,7 +191,11 @@
     "twoFaSent": "Abbiamo inviato un codice a 6 cifre a",
     "confirmSignIn": "Conferma e accedi",
     "resendCode": "Invia di nuovo il codice",
-    "resendCodeIn": "Invia di nuovo il codice ({{s}}s)"
+    "resendCodeIn": "Invia di nuovo il codice ({{s}}s)",
+    "apple": "Continua con Apple",
+    "confirmPassword": "Conferma password",
+    "confirmPasswordPh": "Ripeti la password",
+    "passwordMismatch": "Le password non coincidono"
   },
   "settings": {
     "title": "Impostazioni",
