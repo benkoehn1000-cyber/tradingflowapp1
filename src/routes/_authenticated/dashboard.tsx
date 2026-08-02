@@ -148,7 +148,11 @@ function DashboardPage() {
   const startingBalance = Number(activeAccount?.starting_balance ?? 0);
   const resetAt = activeAccount?.reset_at ? new Date(activeAccount.reset_at).getTime() : 0;
 
-  const { data: allTrades = [], isFetching: tradesFetching } = useQuery({
+  const {
+    data: allTrades = [],
+    isFetching: tradesFetching,
+    isSuccess: tradesLoaded,
+  } = useQuery({
     queryKey: ["trades", "byAccount", activeAccount?.id ?? "none"],
     enabled: !!activeAccount?.id,
     queryFn: async (): Promise<Trade[]> => {
