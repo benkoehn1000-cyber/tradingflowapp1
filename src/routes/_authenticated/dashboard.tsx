@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Area,
@@ -1101,12 +1101,14 @@ function EquityChart({
   currencySymbol,
   dataReady,
   dataKey,
+  onReveal,
 }: {
   equity: { date: string; value: number }[];
   startingBalance: number;
   currencySymbol: string;
   dataReady: boolean;
   dataKey: string;
+  onReveal?: () => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -1128,7 +1130,10 @@ function EquityChart({
       if (revealTimer) clearTimeout(revealTimer);
       setReadyDataKey(null);
       revealTimer = setTimeout(() => {
-        raf = requestAnimationFrame(() => setReadyDataKey(dataKey));
+        raf = requestAnimationFrame(() => {
+          setReadyDataKey(dataKey);
+          onReveal?.();
+        });
       }, 120);
     };
     const measure = () => {
@@ -1151,7 +1156,7 @@ function EquityChart({
       cancelAnimationFrame(raf);
       if (revealTimer) clearTimeout(revealTimer);
     };
-  }, [dataKey, dataReady]);
+  }, [dataKey, dataReady, onReveal]);
 
 
   const green = "oklch(0.78 0.18 155)";
