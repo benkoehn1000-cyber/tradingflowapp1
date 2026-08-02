@@ -1187,7 +1187,7 @@ function EquityChart({
               formatter={(v: number) => [`${currencySymbol}${v.toFixed(2)}`, "Equity"]}
             />
             <Area
-              type="monotoneX"
+              type="natural"
               dataKey="value"
               stroke="url(#heroLineSplit)"
               strokeWidth={2}
