@@ -675,7 +675,12 @@ function DashboardPage() {
             {(["1W", "1M", "3M", "ALL"] as Range[]).map((r) => (
               <button
                 key={r}
-                onClick={() => setRange(r)}
+                onClick={() => {
+                  setRange(r);
+                  try {
+                    window.localStorage.setItem("tj_dashboard_range", r);
+                  } catch {}
+                }}
                 className={`flex-1 rounded-lg py-1.5 text-[11px] transition-all ${
                   range === r
                     ? "bg-secondary font-bold text-foreground shadow-sm"
