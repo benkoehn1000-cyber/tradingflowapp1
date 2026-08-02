@@ -374,7 +374,9 @@
     "pickToUse": "Vorhandene als Vorlage wählen",
     "useAsTemplate": "Als Vorlage verwenden",
     "editChecklist": "Checkliste bearbeiten",
-    "streakLost": "Streak verloren"
+    "streakLost": "Streak verloren",
+    "streakLostHistory": "Verlorene Streaks",
+    "reorder": "Sortieren"
   },
   "newTrade": {
     "imageReadFailed": "Bild konnte nicht gelesen werden",

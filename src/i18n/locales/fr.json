@@ -374,7 +374,9 @@
     "pickToUse": "Choisir une liste à utiliser comme modèle",
     "useAsTemplate": "Utiliser comme modèle",
     "editChecklist": "Modifier la liste",
-    "streakLost": "série perdue"
+    "streakLost": "série perdue",
+    "streakLostHistory": "Séries perdues",
+    "reorder": "Réorganiser"
   },
   "newTrade": {
     "imageReadFailed": "Impossible de lire l'image",

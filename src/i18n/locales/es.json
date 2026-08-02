@@ -374,7 +374,9 @@
     "pickToUse": "Elige una para usar como plantilla",
     "useAsTemplate": "Usar como plantilla",
     "editChecklist": "Editar lista",
-    "streakLost": "racha perdida"
+    "streakLost": "racha perdida",
+    "streakLostHistory": "Rachas perdidas",
+    "reorder": "Reordenar"
   },
   "newTrade": {
     "imageReadFailed": "No se pudo leer la imagen",
