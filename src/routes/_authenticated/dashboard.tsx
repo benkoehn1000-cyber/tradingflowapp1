@@ -1064,10 +1064,10 @@ function EquityChart({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  const [isChartReady, setIsChartReady] = useState(false);
+  const [readyDataKey, setReadyDataKey] = useState<string | null>(null);
 
   useEffect(() => {
-    setIsChartReady(false);
+    setReadyDataKey(null);
     setSize(null);
     if (!dataReady) return;
 
@@ -1080,9 +1080,9 @@ function EquityChart({
       // once the container size has settled — otherwise it pops in fully
       // rendered and the reveal animation looks like a flash.
       if (revealTimer) clearTimeout(revealTimer);
-      setIsChartReady(false);
+      setReadyDataKey(null);
       revealTimer = setTimeout(() => {
-        raf = requestAnimationFrame(() => setIsChartReady(true));
+        raf = requestAnimationFrame(() => setReadyDataKey(dataKey));
       }, 120);
     };
     const measure = () => {
@@ -1126,7 +1126,7 @@ function EquityChart({
         <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
           Add a trade to see your curve.
         </div>
-      ) : size && isChartReady ? (
+      ) : size && readyDataKey === dataKey ? (
         <div
           key={`${Math.round(size.w)}x${Math.round(size.h)}`}
           className="dashboard-chart-reveal h-full w-full overflow-visible"
