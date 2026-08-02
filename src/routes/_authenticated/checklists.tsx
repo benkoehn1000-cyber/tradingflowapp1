@@ -402,7 +402,13 @@ function ChecklistsPage() {
               <Label>{t("checklists.items")}</Label>
               <div className="space-y-2">
                 {newItems.map((val, idx) => (
-                  <div key={val.id ?? `new-${idx}`} className="flex items-center gap-2">
+                  <div
+                    key={val.id ?? `new-${idx}`}
+                    data-item-index={idx}
+                    className={`flex items-center gap-2 rounded-xl transition-all ${
+                      dragIndex === idx ? "opacity-50" : ""
+                    } ${overIndex === idx && dragIndex !== null && dragIndex !== idx ? "ring-1 ring-primary/50" : ""}`}
+                  >
                     <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted-foreground">
                       {idx + 1}.
                     </span>
@@ -415,6 +421,40 @@ function ChecklistsPage() {
                         )
                       }
                     />
+                    {newItems.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label={t("checklists.reorder", { defaultValue: "Reorder" })}
+                        className="flex h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl text-muted-foreground active:cursor-grabbing"
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+                          setDragIndex(idx);
+                          setOverIndex(idx);
+                          haptic("selection");
+                        }}
+                        onPointerMove={(e) => {
+                          if (dragIndex === null) return;
+                          const el = document
+                            .elementFromPoint(e.clientX, e.clientY)
+                            ?.closest("[data-item-index]") as HTMLElement | null;
+                          if (!el) return;
+                          const target = Number(el.dataset.itemIndex);
+                          if (!Number.isNaN(target)) setOverIndex(target);
+                        }}
+                        onPointerUp={() => {
+                          if (dragIndex !== null && overIndex !== null) moveItem(dragIndex, overIndex);
+                          setDragIndex(null);
+                          setOverIndex(null);
+                        }}
+                        onPointerCancel={() => {
+                          setDragIndex(null);
+                          setOverIndex(null);
+                        }}
+                      >
+                        <GripVertical className="h-4 w-4" />
+                      </button>
+                    )}
                     {newItems.length > 1 && (
                       <button
                         type="button"
