@@ -148,7 +148,7 @@ function DashboardPage() {
   const startingBalance = Number(activeAccount?.starting_balance ?? 0);
   const resetAt = activeAccount?.reset_at ? new Date(activeAccount.reset_at).getTime() : 0;
 
-  const { data: allTrades = [], isLoading: tradesLoading } = useQuery({
+  const { data: allTrades = [], isFetching: tradesFetching } = useQuery({
     queryKey: ["trades", "byAccount", activeAccount?.id ?? "none"],
     enabled: !!activeAccount?.id,
     queryFn: async (): Promise<Trade[]> => {
@@ -657,7 +657,7 @@ function DashboardPage() {
             equity={equity}
             startingBalance={startingBalance}
             currencySymbol={currencySymbol}
-            dataReady={accountDataReady && !!activeAccount && !tradesLoading}
+            dataReady={accountDataReady && !!activeAccount && !tradesFetching}
             dataKey={`${activeAccount?.id ?? "none"}-${range}-${equity.map((point) => `${point.date}:${point.value}`).join("|")}`}
           />
 
