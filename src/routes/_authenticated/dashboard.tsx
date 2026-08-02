@@ -95,7 +95,11 @@ function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
-  const [range, setRange] = useState<Range>("1M");
+  const [range, setRange] = useState<Range>(() => {
+    if (typeof window === "undefined") return "1M";
+    const saved = window.localStorage.getItem("tj_dashboard_range");
+    return saved === "1W" || saved === "1M" || saved === "3M" || saved === "ALL" ? saved : "1M";
+  });
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDeleteTrades, setResetDeleteTrades] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
