@@ -1300,7 +1300,7 @@ export function DailyTab({
     : 0;
   const activeMisses = activeGroup
     ? computeGroupMisses(byDate, activeGroup.items, activeGroup.freq)
-    : 0;
+    : [];
 
   return (
     <div className="space-y-4">
