@@ -19,6 +19,7 @@ import {
   Mail,
   Lock,
   LogOut,
+  Repeat,
   ShieldCheck,
   AtSign,
   AlertTriangle,
