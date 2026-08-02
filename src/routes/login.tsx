@@ -92,7 +92,9 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<"google" | "apple" | null>(null);
   const [twoFaEmail, setTwoFaEmail] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState("");
   const [otpLoading, setOtpLoading] = useState(false);
@@ -215,7 +217,7 @@ function LoginPage() {
       });
       if (res.error) {
         cleanup();
-        setLoading(false);
+        setOauthLoading(null);
         const msg = res.error.message ?? "";
         // Cancelled / closed popup is not a real error – stay silent.
         if (!/cancel|closed|abort|denied/i.test(msg)) {
@@ -225,12 +227,12 @@ function LoginPage() {
       }
       if (!res.redirected) {
         cleanup();
-        setLoading(false);
+        setOauthLoading(null);
         goAfterLogin(navigate);
       }
     } catch (err) {
       cleanup();
-      setLoading(false);
+      setOauthLoading(null);
       const msg = err instanceof Error ? err.message : "";
       if (!/cancel|closed|abort|denied/i.test(msg)) {
         toast.error(msg || `${provider} sign-in failed`);
