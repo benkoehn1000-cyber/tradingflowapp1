@@ -191,7 +191,11 @@
     "twoFaSent": "We sent a 6-digit code to",
     "confirmSignIn": "Confirm & sign in",
     "resendCode": "Resend code",
-    "resendCodeIn": "Resend code ({{s}}s)"
+    "resendCodeIn": "Resend code ({{s}}s)",
+    "apple": "Continue with Apple",
+    "confirmPassword": "Confirm password",
+    "confirmPasswordPh": "Repeat password",
+    "passwordMismatch": "Passwords do not match"
   },
   "settings": {
     "title": "Settings",
