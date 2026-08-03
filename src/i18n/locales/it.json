@@ -154,12 +154,16 @@
     },
     "chart": {
       "section": "Analizzatore di trade",
-      "title": "Prova il tuo journal",
-      "subtitle": "Opzionale: carica un grafico e guarda come l'IA lo analizza.",
-      "disclaimer": "Nota: questa vista non contiene dati di mercato reali. L'analisi AI è solo un'anteprima e non sostituisce un consiglio professionale.",
+      "title": "Registra il tuo trade",
+      "subtitle": "Carica uno screenshot del grafico e l'IA ne legge i valori esatti.",
+      "disclaimer": "Suggerimento: l'IA legge asset, entry, stop loss e take profit direttamente dallo screenshot.",
       "cta": "Scegli screenshot",
       "hint": "PNG, JPG · max. 10 MB",
-      "changeImage": "Scegli un'altra immagine"
+      "changeImage": "Scegli un'altra immagine",
+      "noImage": "Carica prima uno screenshot oppure salta questo passaggio qui sotto.",
+      "notAnImage": "Scegli un file immagine.",
+      "noChart": "Nessun grafico di trading rilevato in questo screenshot.",
+      "analysisFailed": "Analisi AI fallita. Prova un altro screenshot."
     },
     "less": "Mostra meno",
     "more": "Mostra di più",

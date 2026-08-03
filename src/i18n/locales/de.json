@@ -154,12 +154,16 @@
     },
     "chart": {
       "section": "Trade-Analyse",
-      "title": "Teste dein Journal",
-      "subtitle": "Optional: Lade einen Chart hoch und sieh, wie die KI analysiert.",
-      "disclaimer": "Hinweis: Diese Ansicht enthält keine echten Marktdaten. Die KI-Analyse dient nur als Vorschau und ersetzt keine professionelle Beratung.",
+      "title": "Journaliere deinen Trade",
+      "subtitle": "Lade einen Chart-Screenshot hoch – die KI liest die exakten Angaben daraus.",
+      "disclaimer": "Tipp: Die KI liest Asset, Entry, Stop Loss und Take Profit direkt aus deinem Screenshot.",
       "cta": "Screenshot auswählen",
       "hint": "PNG, JPG · max. 10 MB",
-      "changeImage": "Anderes Bild wählen"
+      "changeImage": "Anderes Bild wählen",
+      "noImage": "Bitte lade zuerst einen Screenshot hoch – oder überspringe diesen Schritt unten.",
+      "notAnImage": "Bitte wähle eine Bilddatei.",
+      "noChart": "Auf diesem Screenshot wurde kein Trading-Chart erkannt.",
+      "analysisFailed": "KI-Analyse fehlgeschlagen. Bitte versuche einen anderen Screenshot."
     },
     "less": "Weniger anzeigen",
     "more": "Mehr anzeigen",

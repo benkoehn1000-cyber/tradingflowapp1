@@ -30,6 +30,38 @@ import { VoiceNote } from "@/components/VoiceNote";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeChart } from "@/lib/ai.functions";
 
+const readBlobAsDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("Image read failed"));
+    reader.readAsDataURL(blob);
+  });
+
+async function fileToAnalysisDataUrl(file: File) {
+  try {
+    const bitmap = await createImageBitmap(file, {
+      imageOrientation: "from-image",
+    } as ImageBitmapOptions);
+    const maxEdge = 1400;
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.82),
+    );
+    if (!blob) throw new Error("Image prepare failed");
+    return readBlobAsDataUrl(blob);
+  } catch {
+    const dataUrl = await readBlobAsDataUrl(file);
+    if (dataUrl.length > 7_800_000) throw new Error("Image too large");
+    return dataUrl;
+  }
+}
+
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
 type Question = {
@@ -285,6 +317,14 @@ function OnboardingPage() {
 
   const next = async () => {
     if (!canNext) return;
+    if (isChartStep && chartStage !== "done") {
+      toast.error(
+        t("onboarding.chart.noImage", {
+          defaultValue: "Please upload a screenshot first — or skip this step below.",
+        }),
+      );
+      return;
+    }
     if (isUsernameStep) {
       setUsernameChecking(true);
       try {
@@ -743,17 +783,17 @@ function OnboardingPage() {
         ) : isChartStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
-              {t("onboarding.chart.title", { defaultValue: "Teste dein Journal" })}
+              {t("onboarding.chart.title", { defaultValue: "Journal your trade" })}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("onboarding.chart.subtitle", {
-                defaultValue: "Optional: Lade einen Chart hoch und sieh, wie die AI analysiert.",
+                defaultValue: "Upload a chart screenshot and the AI reads the exact values from it.",
               })}
             </p>
             <p className="mt-2 rounded-xl border border-dashed border-border/60 bg-secondary/20 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
               {t("onboarding.chart.disclaimer", {
                 defaultValue:
-                  "Hinweis: Diese Ansicht enthält keine echten Marktdaten. Die AI-Analyse funktioniert hier nur als Vorschau und ersetzt keine professionelle Beratung.",
+                  "Tip: the AI reads asset, entry, stop loss and take profit directly from your screenshot.",
               })}
             </p>
 
@@ -765,33 +805,57 @@ function OnboardingPage() {
                   className="hidden"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
+                    e.target.value = "";
                     if (!file) return;
+                    if (!file.type.startsWith("image/")) {
+                      toast.error(
+                        t("onboarding.chart.notAnImage", {
+                          defaultValue: "Please choose an image file.",
+                        }),
+                      );
+                      return;
+                    }
                     setChartPreview(URL.createObjectURL(file));
                     setChartStage("uploading");
-                    await new Promise((r) => setTimeout(r, 1200));
-                    setChartStage("analyzing");
-                    await new Promise((r) => setTimeout(r, 1800));
-                    // Demo-Daten — keine echte AI-Analyse im Onboarding
-                    const demo: ChartAnalysis = {
-                      asset: "BTCUSD",
-                      direction: "long",
-                      entry: 64320,
-                      stop_loss: 62800,
-                      take_profit: 67200,
-                      rr: 1.95,
-                      confidence: 0.72,
-                      reasoning:
-                        "Demo-Analyse: Preis hält sich über dem 200-MA mit steigendem Volumen. Widerstandsbereich wurde getestet. (Keine echten Marktdaten im Onboarding-Preview)",
-                    };
-                    setChartAnalysis(demo);
-                    setChartAsset(demo.asset ?? "");
-                    if (demo.direction === "long" || demo.direction === "short")
-                      setChartDirection(demo.direction);
-                    setChartEntry(demo.entry != null ? String(demo.entry) : "");
-                    setChartStopLoss(demo.stop_loss != null ? String(demo.stop_loss) : "");
-                    setChartTp(demo.take_profit != null ? String(demo.take_profit) : "");
-                    setChartRr(demo.rr != null ? String(demo.rr) : "");
-                    setChartStage("done");
+                    try {
+                      const dataUrl = await fileToAnalysisDataUrl(file);
+                      setChartStage("analyzing");
+                      const res = (await analyze({
+                        data: { imageDataUrl: dataUrl },
+                      })) as ChartAnalysis & {
+                        chart_detected?: boolean;
+                        unreadable_reason?: string;
+                      };
+                      if (res?.chart_detected === false) {
+                        toast.error(
+                          res.unreadable_reason ||
+                            t("onboarding.chart.noChart", {
+                              defaultValue: "No trading chart detected in this screenshot.",
+                            }),
+                        );
+                        setChartPreview(null);
+                        setChartStage("idle");
+                        return;
+                      }
+                      setChartAnalysis(res);
+                      setChartAsset(res.asset ?? "");
+                      if (res.direction === "long" || res.direction === "short")
+                        setChartDirection(res.direction);
+                      setChartEntry(res.entry != null ? String(res.entry) : "");
+                      setChartStopLoss(res.stop_loss != null ? String(res.stop_loss) : "");
+                      setChartTp(res.take_profit != null ? String(res.take_profit) : "");
+                      setChartRr(res.rr != null ? String(res.rr) : "");
+                      setChartStage("done");
+                    } catch (err) {
+                      console.error("onboarding chart analysis failed", err);
+                      toast.error(
+                        t("onboarding.chart.analysisFailed", {
+                          defaultValue: "AI analysis failed. Please try another screenshot.",
+                        }),
+                      );
+                      setChartPreview(null);
+                      setChartStage("idle");
+                    }
                   }}
                 />
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
