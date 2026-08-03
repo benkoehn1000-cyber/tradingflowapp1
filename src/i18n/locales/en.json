@@ -266,8 +266,9 @@
     "bestTrade": "Best trade",
     "worstTrade": "Worst trade",
     "noTrades": "No trades",
-    "noTradesThisWeek": "No trades this week",
-    "noTradesThisMonth": "No trades this month",
+    "noTradesThisWeek": "No trades have been recorded this week",
+    "noTradesThisMonth": "No trades have been recorded this month",
+    "noTradesThisYear": "No trades have been recorded this year",
     "noTradesInPeriod": "No trades in this period"
   },
   "journal": {

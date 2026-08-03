@@ -266,8 +266,9 @@
     "bestTrade": "Mejor operación",
     "worstTrade": "Peor operación",
     "noTrades": "Sin operaciones",
-    "noTradesThisWeek": "No hay operaciones esta semana",
-    "noTradesThisMonth": "No hay operaciones este mes",
+    "noTradesThisWeek": "Aún no se han registrado operaciones esta semana",
+    "noTradesThisMonth": "Aún no se han registrado operaciones este mes",
+    "noTradesThisYear": "Aún no se han registrado operaciones este año",
     "noTradesInPeriod": "No hay operaciones en este período"
   },
   "journal": {

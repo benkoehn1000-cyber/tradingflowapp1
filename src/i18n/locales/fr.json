@@ -266,8 +266,9 @@
     "bestTrade": "Meilleur trade",
     "worstTrade": "Pire trade",
     "noTrades": "Aucun trade",
-    "noTradesThisWeek": "Aucun trade cette semaine",
-    "noTradesThisMonth": "Aucun trade ce mois-ci",
+    "noTradesThisWeek": "Aucun trade n’a encore été enregistré cette semaine",
+    "noTradesThisMonth": "Aucun trade n’a encore été enregistré ce mois-ci",
+    "noTradesThisYear": "Aucun trade n’a encore été enregistré cette année",
     "noTradesInPeriod": "Aucun trade sur cette période"
   },
   "journal": {
