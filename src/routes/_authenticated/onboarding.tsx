@@ -492,37 +492,37 @@ function OnboardingPage() {
     const progress = buildDone ? 100 : Math.round(((buildIndex + 0.5) / total) * 100);
     const ActiveIcon = BUILD_STEPS[buildIndex].icon;
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center px-8 py-12">
+      <div className="flex min-h-screen flex-col items-center justify-center px-6 py-6">
         <div className="w-full max-w-sm">
-          <div className="mb-12 flex justify-center">
+          <div className="mb-5 flex justify-center">
             <div className="relative">
               <div className="absolute inset-0 rounded-full bg-primary/20 blur-3xl" />
-              <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-border/60 bg-secondary/40 backdrop-blur">
-                <ActiveIcon className="h-10 w-10 text-primary transition-all duration-700" />
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-border/60 bg-secondary/40 backdrop-blur">
+                <ActiveIcon className="h-7 w-7 text-primary transition-all duration-700" />
               </div>
             </div>
           </div>
 
           <div className="text-center">
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               {t("onboarding.finalizing.kicker")}
             </p>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight">
+            <h2 className="mt-1.5 text-xl font-bold tracking-tight">
               {t("onboarding.finalizing.title")}
             </h2>
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               {t("onboarding.finalizing.subtitle")}
             </p>
           </div>
 
-          <div className="mt-10">
+          <div className="mt-5">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60 transition-all duration-700 ease-out"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
+            <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
               <span>{progress}%</span>
               <span>
                 {t("onboarding.finalizing.step", {
@@ -533,7 +533,7 @@ function OnboardingPage() {
             </div>
           </div>
 
-          <div className="mt-10 space-y-3">
+          <div className="mt-5 space-y-1.5">
             {BUILD_STEPS.map((s, i) => {
               const Icon = s.icon;
               const state =
@@ -541,7 +541,7 @@ function OnboardingPage() {
               return (
                 <div
                   key={s.key}
-                  className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition-all duration-500 ${
+                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 transition-all duration-500 ${
                     state === "active"
                       ? "border-primary/40 bg-primary/5"
                       : state === "done"
@@ -550,7 +550,7 @@ function OnboardingPage() {
                   }`}
                 >
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
                       state === "done"
                         ? "bg-emerald-500/15 text-emerald-400"
                         : state === "active"
@@ -559,13 +559,13 @@ function OnboardingPage() {
                     }`}
                   >
                     {state === "done" ? (
-                      <Check className="h-4 w-4" strokeWidth={3} />
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     ) : (
-                      <Icon className={`h-4 w-4 ${state === "active" ? "animate-pulse" : ""}`} />
+                      <Icon className={`h-3.5 w-3.5 ${state === "active" ? "animate-pulse" : ""}`} />
                     )}
                   </div>
                   <span
-                    className={`text-sm ${
+                    className={`truncate text-[13px] ${
                       state === "active"
                         ? "font-semibold text-foreground"
                         : state === "done"
