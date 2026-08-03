@@ -365,7 +365,12 @@ function OnboardingPage() {
     }
 
     await new Promise((r) => setTimeout(r, 800));
-    navigate({ to: "/dashboard" });
+    if (isPro) {
+      navigate({ to: "/dashboard" });
+    } else {
+      setFinalizing(false);
+      setShowPaywall(true);
+    }
   };
 
   const next = async () => {
