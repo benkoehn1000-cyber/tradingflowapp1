@@ -454,7 +454,7 @@ function OnboardingPage() {
             <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
               {t("onboarding.finalizing.kicker")}
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight">
+            <h2 className="mt-3 text-2xl font-bold tracking-tight">
               {t("onboarding.finalizing.title")}
             </h2>
             <p className="mt-3 text-sm text-muted-foreground">
