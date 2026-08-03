@@ -1,11 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { User, Settings, LogOut } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { User, Settings, LogOut, Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { amIAdmin } from "@/lib/admin.functions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { haptic } from "@/hooks/use-haptics";
 import FloatingActionMenu from "@/components/ui/floating-action-menu";
+
 
 export function ProfileButton() {
   const navigate = useNavigate();
@@ -27,6 +30,14 @@ export function ProfileButton() {
   const name = data?.display_name || data?.username || "";
   const initial = name.trim().charAt(0).toUpperCase();
 
+  const checkAdmin = useServerFn(amIAdmin);
+  const { data: adminData } = useQuery({
+    queryKey: ["admin", "me"],
+    queryFn: () => checkAdmin({}),
+    retry: false,
+  });
+  const isAdmin = !!adminData?.isAdmin;
+
   const handleLogout = async () => {
     haptic("selection");
     await supabase.auth.signOut();
@@ -43,6 +54,7 @@ export function ProfileButton() {
     navigate({ to: "/settings", search: { tab: "security" } });
   };
 
+
   return (
     <FloatingActionMenu
       className="fixed right-4 top-[max(env(safe-area-inset-top),0.75rem)] z-40 md:left-4 md:right-auto md:top-auto md:bottom-4"
@@ -55,11 +67,24 @@ export function ProfileButton() {
         </Avatar>
       }
       options={[
+        ...(isAdmin
+          ? [
+              {
+                label: "Admin",
+                Icon: <Shield className="h-4 w-4" />,
+                onClick: () => {
+                  haptic("selection");
+                  navigate({ to: "/admin" });
+                },
+              },
+            ]
+          : []),
         {
           label: t("settings.account"),
           Icon: <User className="h-4 w-4" />,
           onClick: handleAccount,
         },
+
         {
           label: t("settings.title"),
           Icon: <Settings className="h-4 w-4" />,

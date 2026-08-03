@@ -419,6 +419,42 @@ export type Database = {
           },
         ]
       }
+      influencers: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          email: string
+          id: string
+          note: string | null
+          updated_at: string
+          user_id: string | null
+          username: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          email: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string | null
+          username: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string | null
+          username?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           content: string | null
@@ -522,6 +558,7 @@ export type Database = {
           news_prefs: Json
           onboarding_completed: boolean
           onboarding_data: Json | null
+          referral_code: string | null
           starting_balance: number | null
           subscription_tier: string
           two_factor_email_enabled: boolean
@@ -546,6 +583,7 @@ export type Database = {
           news_prefs?: Json
           onboarding_completed?: boolean
           onboarding_data?: Json | null
+          referral_code?: string | null
           starting_balance?: number | null
           subscription_tier?: string
           two_factor_email_enabled?: boolean
@@ -570,11 +608,48 @@ export type Database = {
           news_prefs?: Json
           onboarding_completed?: boolean
           onboarding_data?: Json | null
+          referral_code?: string | null
           starting_balance?: number | null
           subscription_tier?: string
           two_factor_email_enabled?: boolean
           updated_at?: string
           username?: string | null
+        }
+        Relationships: []
+      }
+      purchases: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          influencer_code: string | null
+          product: string
+          provider: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          influencer_code?: string | null
+          product?: string
+          provider?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          influencer_code?: string | null
+          product?: string
+          provider?: string | null
+          status?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -864,6 +939,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_strikes: {
         Row: {
           content_snippet: string | null
@@ -896,6 +992,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_user_sessions: {
+        Args: { _user_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          ip: string
+          updated_at: string
+          user_agent: string
+        }[]
+      }
       contains_banned_word: { Args: { _text: string }; Returns: boolean }
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
       conv_write_policy: { Args: { _conv: string }; Returns: string }
@@ -919,6 +1025,13 @@ export type Database = {
           subscription_tier: string
           username: string
         }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
       }
       is_conv_admin: {
         Args: { _conv: string; _user: string }
@@ -969,7 +1082,7 @@ export type Database = {
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1096,6 +1209,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
