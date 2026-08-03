@@ -29,38 +29,12 @@ import { HardPaywall } from "@/components/HardPaywall";
 import { VoiceNote } from "@/components/VoiceNote";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeChart } from "@/lib/ai.functions";
-
-const readBlobAsDataUrl = (blob: Blob) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error ?? new Error("Image read failed"));
-    reader.readAsDataURL(blob);
-  });
-
-async function fileToAnalysisDataUrl(file: File) {
-  try {
-    const bitmap = await createImageBitmap(file, {
-      imageOrientation: "from-image",
-    } as ImageBitmapOptions);
-    const maxEdge = 1400;
-    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.82),
-    );
-    if (!blob) throw new Error("Image prepare failed");
-    return readBlobAsDataUrl(blob);
-  } catch {
-    const dataUrl = await readBlobAsDataUrl(file);
-    if (dataUrl.length > 7_800_000) throw new Error("Image too large");
-    return dataUrl;
-  }
-}
+import {
+  ChartMarker,
+  createMarkedAnalysisDataUrl,
+  fileToAnalysisDataUrl,
+  type MarkStep,
+} from "@/components/ChartMarker";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
@@ -163,7 +137,14 @@ function OnboardingPage() {
     reasoning?: string;
   };
   const [chartPreview, setChartPreview] = useState<string | null>(null);
-  const [chartStage, setChartStage] = useState<"idle" | "uploading" | "analyzing" | "done">("idle");
+  const [chartStage, setChartStage] = useState<
+    "idle" | "uploading" | "mark" | "analyzing" | "done"
+  >("idle");
+  const [chartPendingDataUrl, setChartPendingDataUrl] = useState<string | null>(null);
+  const [chartEntryPct, setChartEntryPct] = useState(50);
+  const [chartSlPct, setChartSlPct] = useState(75);
+  const [chartTpPcts, setChartTpPcts] = useState<number[]>([25]);
+  const [chartMarkStep, setChartMarkStep] = useState<MarkStep>("entry");
   const [chartAnalysis, setChartAnalysis] = useState<ChartAnalysis | null>(null);
   const [chartAsset, setChartAsset] = useState("");
   const [chartDirection, setChartDirection] = useState<"long" | "short">("long");
@@ -173,6 +154,78 @@ function OnboardingPage() {
   const [chartRr, setChartRr] = useState("");
   const [chartNotes, setChartNotes] = useState("");
   const [, setChartNotesAudio] = useState<Blob | null>(null);
+
+  const confirmChartMarks = async () => {
+    if (!chartPendingDataUrl) return;
+    setChartStage("analyzing");
+    try {
+      const markedDataUrl = await createMarkedAnalysisDataUrl(chartPendingDataUrl, [
+        { pct: chartEntryPct, color: "#3b82f6", label: "ENTRY" },
+        { pct: chartSlPct, color: "#ef4444", label: "STOP LOSS" },
+        ...chartTpPcts.map((pct, index) => ({
+          pct,
+          color: "#10b981",
+          label: chartTpPcts.length > 1 ? `TP ${index + 1}` : "TAKE PROFIT",
+        })),
+      ]);
+      const res = (await analyze({
+        data: {
+          imageDataUrl: markedDataUrl,
+          entryY: chartEntryPct / 100,
+          stopLossY: chartSlPct / 100,
+          takeProfitYs: chartTpPcts.map((p) => p / 100),
+        },
+      })) as ChartAnalysis & {
+        chart_detected?: boolean;
+        unreadable_reason?: string;
+        take_profits?: number[];
+      };
+      if (res?.chart_detected === false) {
+        toast.error(
+          res.unreadable_reason ||
+            t("onboarding.chart.noChart", {
+              defaultValue: "No trading chart detected in this screenshot.",
+            }),
+        );
+        setChartPreview(null);
+        setChartPendingDataUrl(null);
+        setChartStage("idle");
+        return;
+      }
+      const tps = Array.isArray(res.take_profits)
+        ? res.take_profits
+        : res.take_profit != null
+          ? [res.take_profit]
+          : [];
+      setChartAnalysis(res);
+      setChartAsset(res.asset ?? "");
+      let dir: "long" | "short" = chartDirection;
+      if (res.direction === "long" || res.direction === "short") dir = res.direction;
+      else if (res.entry != null && tps[0] != null) dir = tps[0] > res.entry ? "long" : "short";
+      else if (res.entry != null && res.stop_loss != null)
+        dir = res.stop_loss < res.entry ? "long" : "short";
+      setChartDirection(dir);
+      setChartEntry(res.entry != null ? String(res.entry) : "");
+      setChartStopLoss(res.stop_loss != null ? String(res.stop_loss) : "");
+      setChartTp(tps[0] != null ? String(tps[0]) : "");
+      if (res.rr != null) setChartRr(String(res.rr));
+      else if (res.entry != null && res.stop_loss != null && tps[0] != null) {
+        const risk = Math.abs(res.entry - res.stop_loss);
+        if (risk > 0) setChartRr((Math.abs(tps[0] - res.entry) / risk).toFixed(2));
+      }
+      setChartStage("done");
+    } catch (err) {
+      console.error("onboarding chart analysis failed", err);
+      toast.error(
+        t("onboarding.chart.analysisFailed", {
+          defaultValue: "AI analysis failed. Please try another screenshot.",
+        }),
+      );
+      setChartStage("mark");
+    }
+  };
+
+
 
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
   const [customOptions, setCustomOptions] = useState<Record<string, string[]>>({});
@@ -819,35 +872,17 @@ function OnboardingPage() {
                     setChartStage("uploading");
                     try {
                       const dataUrl = await fileToAnalysisDataUrl(file);
-                      setChartStage("analyzing");
-                      const res = (await analyze({
-                        data: { imageDataUrl: dataUrl },
-                      })) as ChartAnalysis & {
-                        chart_detected?: boolean;
-                        unreadable_reason?: string;
-                      };
-                      if (res?.chart_detected === false) {
-                        toast.error(
-                          res.unreadable_reason ||
-                            t("onboarding.chart.noChart", {
-                              defaultValue: "No trading chart detected in this screenshot.",
-                            }),
-                        );
-                        setChartPreview(null);
-                        setChartStage("idle");
-                        return;
-                      }
-                      setChartAnalysis(res);
-                      setChartAsset(res.asset ?? "");
-                      if (res.direction === "long" || res.direction === "short")
-                        setChartDirection(res.direction);
-                      setChartEntry(res.entry != null ? String(res.entry) : "");
-                      setChartStopLoss(res.stop_loss != null ? String(res.stop_loss) : "");
-                      setChartTp(res.take_profit != null ? String(res.take_profit) : "");
-                      setChartRr(res.rr != null ? String(res.rr) : "");
-                      setChartStage("done");
+                      setChartPendingDataUrl(dataUrl);
+                      setChartEntryPct(50);
+                      setChartSlPct(75);
+                      setChartTpPcts([25]);
+                      setChartMarkStep("entry");
+                      setChartEntry("");
+                      setChartStopLoss("");
+                      setChartTp("");
+                      setChartStage("mark");
                     } catch (err) {
-                      console.error("onboarding chart analysis failed", err);
+                      console.error("onboarding chart prepare failed", err);
                       toast.error(
                         t("onboarding.chart.analysisFailed", {
                           defaultValue: "AI analysis failed. Please try another screenshot.",
@@ -868,6 +903,26 @@ function OnboardingPage() {
                   {t("onboarding.chart.hint", { defaultValue: "PNG, JPG · max. 10 MB" })}
                 </p>
               </label>
+            ) : chartStage === "mark" && chartPendingDataUrl ? (
+              <div className="mt-5">
+                <ChartMarker
+                  imageUrl={chartPendingDataUrl}
+                  step={chartMarkStep}
+                  entryPct={chartEntryPct}
+                  slPct={chartSlPct}
+                  tpPcts={chartTpPcts}
+                  onEntryPctChange={setChartEntryPct}
+                  onSlPctChange={setChartSlPct}
+                  onTpPctsChange={setChartTpPcts}
+                  onStepChange={setChartMarkStep}
+                  onContinue={confirmChartMarks}
+                  onRetake={() => {
+                    setChartPreview(null);
+                    setChartPendingDataUrl(null);
+                    setChartStage("idle");
+                  }}
+                />
+              </div>
             ) : (
               <div className="mt-7 space-y-4">
                 <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-secondary/30">
@@ -895,6 +950,7 @@ function OnboardingPage() {
                     </>
                   )}
                 </div>
+
 
                 {chartStage === "done" && (
                   <div className="animate-fade-in space-y-4 rounded-3xl border border-primary/30 bg-primary/5 p-5">
