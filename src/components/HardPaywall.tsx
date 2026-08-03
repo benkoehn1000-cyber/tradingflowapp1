@@ -109,10 +109,10 @@ export function HardPaywall({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-foreground">Yearly</p>
-              <p className="text-[11px] text-muted-foreground">$49.99 / year · $4.17 / mo</p>
+              <p className="text-[11px] text-muted-foreground">$99.99 / year · $8.33 / mo</p>
             </div>
             <div className="text-right">
-              <p className="text-base font-bold text-foreground">$49.99</p>
+              <p className="text-base font-bold text-foreground">$99.99</p>
               <p className="text-[10px] text-muted-foreground">per year</p>
             </div>
           </div>
@@ -130,7 +130,7 @@ export function HardPaywall({
               <p className="text-[11px] text-muted-foreground">Flexible, cancel anytime</p>
             </div>
             <div className="text-right">
-              <p className="text-base font-bold text-foreground">$4.99</p>
+              <p className="text-base font-bold text-foreground">$9.99</p>
               <p className="text-[10px] text-muted-foreground">per month</p>
             </div>
           </div>
@@ -146,8 +146,8 @@ export function HardPaywall({
           {loading
             ? "Processing…"
             : plan === "yearly"
-              ? "Continue · $49.99 / year"
-              : "Continue · $4.99 / month"}
+              ? "Continue · $99.99 / year"
+              : "Continue · $9.99 / month"}
           <ArrowRight className="h-4 w-4" />
         </button>
         <p className="mt-2 text-center text-[10px] text-muted-foreground">
