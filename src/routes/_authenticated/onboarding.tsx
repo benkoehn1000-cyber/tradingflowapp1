@@ -773,33 +773,57 @@ function OnboardingPage() {
                   className="hidden"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
+                    e.target.value = "";
                     if (!file) return;
+                    if (!file.type.startsWith("image/")) {
+                      toast.error(
+                        t("onboarding.chart.notAnImage", {
+                          defaultValue: "Please choose an image file.",
+                        }),
+                      );
+                      return;
+                    }
                     setChartPreview(URL.createObjectURL(file));
                     setChartStage("uploading");
-                    await new Promise((r) => setTimeout(r, 1200));
-                    setChartStage("analyzing");
-                    await new Promise((r) => setTimeout(r, 1800));
-                    // Demo-Daten — keine echte AI-Analyse im Onboarding
-                    const demo: ChartAnalysis = {
-                      asset: "BTCUSD",
-                      direction: "long",
-                      entry: 64320,
-                      stop_loss: 62800,
-                      take_profit: 67200,
-                      rr: 1.95,
-                      confidence: 0.72,
-                      reasoning:
-                        "Demo-Analyse: Preis hält sich über dem 200-MA mit steigendem Volumen. Widerstandsbereich wurde getestet. (Keine echten Marktdaten im Onboarding-Preview)",
-                    };
-                    setChartAnalysis(demo);
-                    setChartAsset(demo.asset ?? "");
-                    if (demo.direction === "long" || demo.direction === "short")
-                      setChartDirection(demo.direction);
-                    setChartEntry(demo.entry != null ? String(demo.entry) : "");
-                    setChartStopLoss(demo.stop_loss != null ? String(demo.stop_loss) : "");
-                    setChartTp(demo.take_profit != null ? String(demo.take_profit) : "");
-                    setChartRr(demo.rr != null ? String(demo.rr) : "");
-                    setChartStage("done");
+                    try {
+                      const dataUrl = await fileToAnalysisDataUrl(file);
+                      setChartStage("analyzing");
+                      const res = (await analyze({
+                        data: { imageDataUrl: dataUrl },
+                      })) as ChartAnalysis & {
+                        chart_detected?: boolean;
+                        unreadable_reason?: string;
+                      };
+                      if (res?.chart_detected === false) {
+                        toast.error(
+                          res.unreadable_reason ||
+                            t("onboarding.chart.noChart", {
+                              defaultValue: "No trading chart detected in this screenshot.",
+                            }),
+                        );
+                        setChartPreview(null);
+                        setChartStage("idle");
+                        return;
+                      }
+                      setChartAnalysis(res);
+                      setChartAsset(res.asset ?? "");
+                      if (res.direction === "long" || res.direction === "short")
+                        setChartDirection(res.direction);
+                      setChartEntry(res.entry != null ? String(res.entry) : "");
+                      setChartStopLoss(res.stop_loss != null ? String(res.stop_loss) : "");
+                      setChartTp(res.take_profit != null ? String(res.take_profit) : "");
+                      setChartRr(res.rr != null ? String(res.rr) : "");
+                      setChartStage("done");
+                    } catch (err) {
+                      console.error("onboarding chart analysis failed", err);
+                      toast.error(
+                        t("onboarding.chart.analysisFailed", {
+                          defaultValue: "AI analysis failed. Please try another screenshot.",
+                        }),
+                      );
+                      setChartPreview(null);
+                      setChartStage("idle");
+                    }
                   }}
                 />
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15">
