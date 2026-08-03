@@ -154,12 +154,16 @@
     },
     "chart": {
       "section": "Trade Analyzer",
-      "title": "Test your journal",
-      "subtitle": "Optional: Upload a chart and see how the AI analyzes it.",
-      "disclaimer": "Note: this view contains no real market data. The AI analysis is a preview only and does not replace professional advice.",
+      "title": "Journal your trade",
+      "subtitle": "Upload a chart screenshot and the AI reads the exact values from it.",
+      "disclaimer": "Tip: the AI reads asset, entry, stop loss and take profit directly from your screenshot.",
       "cta": "Choose screenshot",
       "hint": "PNG, JPG · max. 10 MB",
-      "changeImage": "Choose another image"
+      "changeImage": "Choose another image",
+      "noImage": "Please upload a screenshot first — or skip this step below.",
+      "notAnImage": "Please choose an image file.",
+      "noChart": "No trading chart detected in this screenshot.",
+      "analysisFailed": "AI analysis failed. Please try another screenshot."
     },
     "less": "Show less",
     "more": "Show more",

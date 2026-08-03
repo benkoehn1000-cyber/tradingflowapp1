@@ -154,12 +154,16 @@
     },
     "chart": {
       "section": "Analizador de trades",
-      "title": "Prueba tu diario",
-      "subtitle": "Opcional: Sube un gráfico y ve cómo lo analiza la IA.",
-      "disclaimer": "Nota: esta vista no contiene datos reales de mercado. El análisis de IA es sólo una vista previa y no sustituye el asesoramiento profesional.",
+      "title": "Registra tu trade",
+      "subtitle": "Sube una captura del gráfico y la IA leerá los valores exactos.",
+      "disclaimer": "Consejo: la IA lee activo, entrada, stop loss y take profit directamente de tu captura.",
       "cta": "Elegir captura",
       "hint": "PNG, JPG · máx. 10 MB",
-      "changeImage": "Elegir otra imagen"
+      "changeImage": "Elegir otra imagen",
+      "noImage": "Sube primero una captura o salta este paso abajo.",
+      "notAnImage": "Elige un archivo de imagen.",
+      "noChart": "No se detectó ningún gráfico de trading en esta captura.",
+      "analysisFailed": "El análisis de IA falló. Prueba con otra captura."
     },
     "less": "Mostrar menos",
     "more": "Mostrar más",
