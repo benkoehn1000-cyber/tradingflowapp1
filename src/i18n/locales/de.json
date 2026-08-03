@@ -432,5 +432,18 @@
     "breakeven": "Breakeven",
     "noTrade": "Kein Trade",
     "week": "KW"
+  },
+  "creator": {
+    "welcomeKicker": "Willkommen bei Pro",
+    "welcomeTitle": "Alles bereit",
+    "welcomeSubtitle": "Dein Abo ist aktiv. Viel Spaß mit dem vollen Trading Flow Erlebnis.",
+    "supportTitle": "Creator unterstützen",
+    "supportSubtitle": "Hast du einen Creator-Code? Gib ihn ein und unterstütze den Creator, der dich hergebracht hat.",
+    "placeholder": "CREATOR-CODE",
+    "check": "Code prüfen",
+    "valid": "Code ist gültig",
+    "invalid": "Diesen Code gibt es nicht",
+    "saved": "Creator-Code gespeichert",
+    "continueToApp": "Weiter zur App"
   }
 }
