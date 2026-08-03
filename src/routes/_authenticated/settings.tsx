@@ -302,10 +302,6 @@ function SettingsPage() {
     navigate({ to: "/login", search: { redirect: undefined } });
   };
 
-  const switchAccount = async () => {
-    await supabase.auth.signOut();
-    navigate({ to: "/login", search: { redirect: undefined } });
-  };
 
   const openDelete = () => {
     setDeleteOpen(true);
@@ -741,15 +737,6 @@ function SettingsPage() {
               <ChevronRight className="h-4 w-4 opacity-60" />
             </button>
             <button
-              onClick={switchAccount}
-              className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold transition hover:bg-secondary/50"
-            >
-              <span className="flex items-center gap-3">
-                <Repeat className="h-4 w-4 text-primary" /> {t("settings.switchAccount")}
-              </span>
-              <ChevronRight className="h-4 w-4 opacity-60" />
-            </button>
-            <button
               onClick={openDelete}
               className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-destructive transition hover:bg-destructive/10"
             >
@@ -758,6 +745,7 @@ function SettingsPage() {
               </span>
               <ChevronRight className="h-4 w-4 opacity-60" />
             </button>
+
           </div>
         </section>
       )}
