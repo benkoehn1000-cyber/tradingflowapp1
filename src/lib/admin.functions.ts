@@ -112,7 +112,7 @@ export const adminCancelSubscription = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await (supabaseAdmin as any)
       .from("profiles")
-      .update({ subscription_tier: "free" })
+      .update({ subscription_tier: "free", subscription_plan: null, subscription_expires_at: null })
       .eq("id", data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -126,7 +126,7 @@ export const adminGrantPro = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await (supabaseAdmin as any)
       .from("profiles")
-      .update({ subscription_tier: "pro" })
+      .update({ subscription_tier: "pro", subscription_plan: "admin", subscription_expires_at: null })
       .eq("id", data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };

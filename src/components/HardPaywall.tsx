@@ -46,7 +46,7 @@ export function HardPaywall({
     if (loading) return;
     setLoading(true);
     try {
-      await grantPro({ data: { completeOnboarding: completeOnboardingOnSubscribe } });
+      await grantPro({ data: { completeOnboarding: completeOnboardingOnSubscribe, plan } });
       await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Trading Flow Pro");
       setPurchased(true);
