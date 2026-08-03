@@ -251,3 +251,65 @@ export const adminListPurchases = createServerFn({ method: "GET" })
     }
     return (data ?? []).map((p: any) => ({ ...p, userName: names[p.user_id] ?? p.user_id }));
   });
+
+export const adminInfluencerStats = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string }) => input)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+
+    const { data: inf, error } = await db
+      .from("influencers")
+      .select("*")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!inf) throw new Error("Nicht gefunden");
+
+    const [{ data: users }, { data: purchases }] = await Promise.all([
+      db
+        .from("profiles")
+        .select("id, username, display_name, subscription_tier, created_at")
+        .eq("referral_code", inf.code)
+        .order("created_at", { ascending: false }),
+      db.from("purchases").select("*").eq("influencer_code", inf.code),
+    ]);
+
+    const list = users ?? [];
+    const active = list.filter((u: any) => u.subscription_tier === "pro");
+    const inactive = list.filter((u: any) => u.subscription_tier !== "pro");
+    const revenueCents = (purchases ?? []).reduce(
+      (s: number, p: any) => s + (p.amount_cents ?? 0),
+      0,
+    );
+    const percent = Number(inf.commission_percent ?? 0);
+
+    return {
+      influencer: inf,
+      commissionPercent: percent,
+      totalUsers: list.length,
+      activeUsers: active.length,
+      inactiveUsers: inactive.length,
+      purchases: (purchases ?? []).length,
+      revenueCents,
+      payoutCents: Math.round((revenueCents * percent) / 100),
+      users: list,
+    };
+  });
+
+export const adminSetInfluencerCommission = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string; percent: number }) => input)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const percent = Math.max(0, Math.min(100, Number(data.percent) || 0));
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await (supabaseAdmin as any)
+      .from("influencers")
+      .update({ commission_percent: percent })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true, percent };
+  });

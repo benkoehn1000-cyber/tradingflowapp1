@@ -422,6 +422,7 @@ export type Database = {
       influencers: {
         Row: {
           code: string
+          commission_percent: number
           created_at: string
           created_by: string | null
           email: string
@@ -433,6 +434,7 @@ export type Database = {
         }
         Insert: {
           code: string
+          commission_percent?: number
           created_at?: string
           created_by?: string | null
           email: string
@@ -444,6 +446,7 @@ export type Database = {
         }
         Update: {
           code?: string
+          commission_percent?: number
           created_at?: string
           created_by?: string | null
           email?: string
@@ -1002,9 +1005,11 @@ export type Database = {
           user_agent: string
         }[]
       }
+      apply_creator_code: { Args: { _code: string }; Returns: boolean }
       contains_banned_word: { Args: { _text: string }; Returns: boolean }
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
       conv_write_policy: { Args: { _conv: string }; Returns: string }
+      creator_code_valid: { Args: { _code: string }; Returns: boolean }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean

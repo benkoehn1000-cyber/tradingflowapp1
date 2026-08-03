@@ -432,5 +432,18 @@
     "breakeven": "Breakeven",
     "noTrade": "No trade",
     "week": "WK"
+  },
+  "creator": {
+    "welcomeKicker": "Welcome to Pro",
+    "welcomeTitle": "You're all set",
+    "welcomeSubtitle": "Your subscription is active. Enjoy the full Trading Flow experience.",
+    "supportTitle": "Support a creator",
+    "supportSubtitle": "Got a creator code? Enter it to support the creator who brought you here.",
+    "placeholder": "CREATOR CODE",
+    "check": "Check code",
+    "valid": "Code is valid",
+    "invalid": "This code doesn't exist",
+    "saved": "Creator code saved",
+    "continueToApp": "Continue to app"
   }
 }

@@ -27,6 +27,8 @@ import {
   adminListInfluencers,
   adminCreateInfluencer,
   adminDeleteInfluencer,
+  adminInfluencerStats,
+  adminSetInfluencerCommission,
   adminListPurchases,
 } from "@/lib/admin.functions";
 
@@ -372,6 +374,7 @@ function PaymentsTab() {
 
 function InfluencersTab() {
   const qc = useQueryClient();
+  const [openId, setOpenId] = useState<string | null>(null);
   const list = useServerFn(adminListInfluencers);
   const create = useServerFn(adminCreateInfluencer);
   const del = useServerFn(adminDeleteInfluencer);
@@ -453,10 +456,13 @@ function InfluencersTab() {
           {(data ?? []).map((i: any) => (
             <li key={i.id} className="glass rounded-2xl p-3">
               <div className="flex items-center justify-between">
-                <div className="min-w-0">
+                <div
+                  className="min-w-0 flex-1 cursor-pointer"
+                  onClick={() => setOpenId(openId === i.id ? null : i.id)}
+                >
                   <p className="truncate text-sm font-semibold">@{i.username}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {i.email} · Code {i.code}
+                    {i.email} · Code {i.code} · {Number(i.commission_percent ?? 0)}%
                   </p>
                 </div>
                 <button
@@ -469,6 +475,7 @@ function InfluencersTab() {
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
+              {openId === i.id && <InfluencerDetail id={i.id} />}
             </li>
           ))}
           {(data ?? []).length === 0 && (
@@ -478,6 +485,108 @@ function InfluencersTab() {
           )}
         </ul>
       )}
+    </div>
+  );
+}
+
+function InfluencerDetail({ id }: { id: string }) {
+  const qc = useQueryClient();
+  const stats = useServerFn(adminInfluencerStats);
+  const setCommission = useServerFn(adminSetInfluencerCommission);
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "influencer", id],
+    queryFn: () => stats({ data: { id } }),
+  });
+  const [percent, setPercent] = useState<string>("");
+
+  const saveM = useMutation({
+    mutationFn: () => setCommission({ data: { id, percent: Number(percent) } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      toast.success("Provision gespeichert");
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  if (isLoading || !data) return <div className="pt-3"><Spinner /></div>;
+
+  const money = (c: number) => `$${(c / 100).toFixed(2)}`;
+
+  return (
+    <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
+      <div className="grid grid-cols-3 gap-2">
+        <Stat label="Aktiv" value={data.activeUsers} />
+        <Stat label="Inaktiv" value={data.inactiveUsers} />
+        <Stat label="Gesamt" value={data.totalUsers} />
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <Stat label="Käufe" value={data.purchases} />
+        <Stat label="Umsatz" value={money(data.revenueCents)} />
+        <Stat label="Auszahlung" value={money(data.payoutCents)} />
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Provision pro Verkauf
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {[5, 10, 15, 20, 25, 30].map((v) => (
+            <button
+              key={v}
+              onClick={() => setPercent(String(v))}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                Number(percent || data.commissionPercent) === v
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary/60 text-muted-foreground"
+              }`}
+            >
+              {v}%
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={percent === "" ? String(data.commissionPercent) : percent}
+            onChange={(e) => setPercent(e.target.value)}
+            className="h-10 w-24 rounded-xl bg-secondary/50 px-3 text-sm outline-none"
+          />
+          <button
+            onClick={() => saveM.mutate()}
+            disabled={saveM.isPending}
+            className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+          >
+            Speichern
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          User mit diesem Code
+        </p>
+        <ul className="space-y-1">
+          {data.users.map((u: any) => (
+            <li key={u.id} className="flex items-center justify-between rounded-xl bg-secondary/30 px-3 py-2">
+              <span className="truncate text-xs">{u.username ?? u.display_name ?? u.id}</span>
+              <span
+                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  u.subscription_tier === "pro"
+                    ? "bg-success/15 text-success"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {u.subscription_tier === "pro" ? "Aktiv" : "Inaktiv"}
+              </span>
+            </li>
+          ))}
+          {data.users.length === 0 && (
+            <p className="text-xs text-muted-foreground">Noch keine User</p>
+          )}
+        </ul>
+      </div>
     </div>
   );
 }

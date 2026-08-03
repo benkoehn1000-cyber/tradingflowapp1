@@ -28,3 +28,27 @@ export const grantProSubscription = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const checkCreatorCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { code: string }) => input)
+  .handler(async ({ data, context }) => {
+    const code = (data.code ?? "").trim();
+    if (!code) return { valid: false };
+    const { data: valid, error } = await context.supabase.rpc("creator_code_valid", {
+      _code: code,
+    });
+    if (error) throw new Error(error.message);
+    return { valid: !!valid };
+  });
+
+export const saveCreatorCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { code: string }) => input)
+  .handler(async ({ data, context }) => {
+    const code = (data.code ?? "").trim();
+    if (!code) return { ok: false };
+    const { data: ok, error } = await context.supabase.rpc("apply_creator_code", { _code: code });
+    if (error) throw new Error(error.message);
+    return { ok: !!ok };
+  });
