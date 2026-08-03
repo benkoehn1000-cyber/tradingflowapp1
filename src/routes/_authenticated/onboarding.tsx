@@ -30,6 +30,38 @@ import { VoiceNote } from "@/components/VoiceNote";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeChart } from "@/lib/ai.functions";
 
+const readBlobAsDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("Image read failed"));
+    reader.readAsDataURL(blob);
+  });
+
+async function fileToAnalysisDataUrl(file: File) {
+  try {
+    const bitmap = await createImageBitmap(file, {
+      imageOrientation: "from-image",
+    } as ImageBitmapOptions);
+    const maxEdge = 1400;
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.82),
+    );
+    if (!blob) throw new Error("Image prepare failed");
+    return readBlobAsDataUrl(blob);
+  } catch {
+    const dataUrl = await readBlobAsDataUrl(file);
+    if (dataUrl.length > 7_800_000) throw new Error("Image too large");
+    return dataUrl;
+  }
+}
+
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
 
 type Question = {
