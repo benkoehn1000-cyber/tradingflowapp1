@@ -563,6 +563,8 @@ export type Database = {
           onboarding_data: Json | null
           referral_code: string | null
           starting_balance: number | null
+          subscription_expires_at: string | null
+          subscription_plan: string | null
           subscription_tier: string
           two_factor_email_enabled: boolean
           updated_at: string
@@ -588,6 +590,8 @@ export type Database = {
           onboarding_data?: Json | null
           referral_code?: string | null
           starting_balance?: number | null
+          subscription_expires_at?: string | null
+          subscription_plan?: string | null
           subscription_tier?: string
           two_factor_email_enabled?: boolean
           updated_at?: string
@@ -613,6 +617,8 @@ export type Database = {
           onboarding_data?: Json | null
           referral_code?: string | null
           starting_balance?: number | null
+          subscription_expires_at?: string | null
+          subscription_plan?: string | null
           subscription_tier?: string
           two_factor_email_enabled?: boolean
           updated_at?: string
@@ -1078,6 +1084,14 @@ export type Database = {
           last_seen: string
           subscription_tier: string
           username: string
+        }[]
+      }
+      sync_my_subscription: {
+        Args: never
+        Returns: {
+          expires_at: string
+          plan: string
+          tier: string
         }[]
       }
       transfer_group_ownership: {
