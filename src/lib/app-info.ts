@@ -12,15 +12,65 @@ export const APP_BUILD = "100";
 export const APP_WEBSITE = "https://tradingflow.store";
 
 export const COMPANY = {
-  /** PLACEHOLDER */ legalName: "Trading Flow (PLACEHOLDER – Firmenname eintragen)",
-  /** PLACEHOLDER */ representative: "PLACEHOLDER – Vor- und Nachname des Inhabers/Geschäftsführers",
-  /** PLACEHOLDER */ street: "PLACEHOLDER – Straße und Hausnummer",
-  /** PLACEHOLDER */ city: "PLACEHOLDER – PLZ und Ort",
-  /** PLACEHOLDER */ country: "PLACEHOLDER – Land",
-  /** PLACEHOLDER */ register: "PLACEHOLDER – Handelsregister / Registernummer (falls vorhanden)",
-  /** PLACEHOLDER */ vatId: "PLACEHOLDER – USt-IdNr. (falls vorhanden)",
-  /** PLACEHOLDER */ phone: "PLACEHOLDER – Telefonnummer",
+  /** PLACEHOLDER */ legalName: "Trading Flow (PLACEHOLDER – enter legal company name)",
+  /** PLACEHOLDER */ representative: "PLACEHOLDER – full name of owner or managing director",
+  /** PLACEHOLDER */ street: "PLACEHOLDER – street and house number",
+  /** PLACEHOLDER */ city: "PLACEHOLDER – postal code and city",
+  /** PLACEHOLDER */ country: "PLACEHOLDER – country",
+  /** PLACEHOLDER */ register: "PLACEHOLDER – commercial register and registration number, if applicable",
+  /** PLACEHOLDER */ vatId: "PLACEHOLDER – VAT identification number, if applicable",
+  /** PLACEHOLDER */ phone: "PLACEHOLDER – phone number",
 };
+
+type AppLanguage = "en" | "de" | "es" | "fr" | "it";
+
+const COMPANY_TRANSLATIONS: Record<AppLanguage, typeof COMPANY> = {
+  en: COMPANY,
+  de: {
+    legalName: "Trading Flow (PLATZHALTER – Firmenname eintragen)",
+    representative: "PLATZHALTER – Vor- und Nachname des Inhabers oder Geschäftsführers",
+    street: "PLATZHALTER – Straße und Hausnummer",
+    city: "PLATZHALTER – Postleitzahl und Ort",
+    country: "PLATZHALTER – Land",
+    register: "PLATZHALTER – Handelsregister und Registernummer, falls vorhanden",
+    vatId: "PLATZHALTER – Umsatzsteuer-Identifikationsnummer, falls vorhanden",
+    phone: "PLATZHALTER – Telefonnummer",
+  },
+  es: {
+    legalName: "Trading Flow (PLACEHOLDER – indicar la razón social)",
+    representative: "PLACEHOLDER – nombre completo del titular o administrador",
+    street: "PLACEHOLDER – calle y número",
+    city: "PLACEHOLDER – código postal y ciudad",
+    country: "PLACEHOLDER – país",
+    register: "PLACEHOLDER – registro mercantil y número, si corresponde",
+    vatId: "PLACEHOLDER – número de identificación fiscal, si corresponde",
+    phone: "PLACEHOLDER – número de teléfono",
+  },
+  fr: {
+    legalName: "Trading Flow (PLACEHOLDER – indiquer la raison sociale)",
+    representative: "PLACEHOLDER – nom complet du propriétaire ou dirigeant",
+    street: "PLACEHOLDER – rue et numéro",
+    city: "PLACEHOLDER – code postal et ville",
+    country: "PLACEHOLDER – pays",
+    register: "PLACEHOLDER – registre du commerce et numéro, le cas échéant",
+    vatId: "PLACEHOLDER – numéro de TVA, le cas échéant",
+    phone: "PLACEHOLDER – numéro de téléphone",
+  },
+  it: {
+    legalName: "Trading Flow (PLACEHOLDER – inserire la ragione sociale)",
+    representative: "PLACEHOLDER – nome completo del titolare o amministratore",
+    street: "PLACEHOLDER – via e numero civico",
+    city: "PLACEHOLDER – CAP e città",
+    country: "PLACEHOLDER – paese",
+    register: "PLACEHOLDER – registro imprese e numero, se applicabile",
+    vatId: "PLACEHOLDER – partita IVA, se applicabile",
+    phone: "PLACEHOLDER – numero di telefono",
+  },
+};
+
+export function getCompanyInfo(lang: AppLanguage) {
+  return COMPANY_TRANSLATIONS[lang] ?? COMPANY;
+}
 
 export const CONTACT = {
   support: "support@tradingflow.store",
