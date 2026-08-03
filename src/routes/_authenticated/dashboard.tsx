@@ -718,6 +718,15 @@ function DashboardPage() {
             equity={equity}
             startingBalance={startingBalance}
             currencySymbol={currencySymbol}
+            emptyLabel={
+              range === "1W"
+                ? t("dashboard.noTradesThisWeek")
+                : range === "1M"
+                  ? t("dashboard.noTradesThisMonth")
+                  : t("dashboard.noTradesInPeriod")
+            }
+            addTradeLabel={t("journal.newTrade")}
+            onAddTrade={() => navigate({ to: "/journal/new" })}
             dataReady={accountDataReady && !!activeAccount && tradesLoaded && !tradesFetching}
             dataKey={`${activeAccount?.id ?? "none"}-${range}-${equity.map((point) => `${point.date}:${point.value}`).join("|")}`}
             onReveal={handleChartReveal}
@@ -1121,6 +1130,9 @@ function EquityChart({
   equity,
   startingBalance,
   currencySymbol,
+  emptyLabel,
+  addTradeLabel,
+  onAddTrade,
   dataReady,
   dataKey,
   onReveal,
@@ -1128,6 +1140,9 @@ function EquityChart({
   equity: { date: string; value: number }[];
   startingBalance: number;
   currencySymbol: string;
+  emptyLabel: string;
+  addTradeLabel: string;
+  onAddTrade: () => void;
   dataReady: boolean;
   dataKey: string;
   onReveal?: () => void;
@@ -1196,8 +1211,18 @@ function EquityChart({
   return (
     <div ref={wrapRef} className="mt-5 h-32 overflow-visible">
       {!dataReady ? null : equity.length <= 1 ? (
-        <div className="flex h-full items-center justify-center text-[12px] text-muted-foreground">
-          Add a trade to see your curve.
+        <div className="flex h-full flex-col items-center justify-center gap-3">
+          <p className="text-[12px] font-medium text-muted-foreground">{emptyLabel}</p>
+          <Button
+            type="button"
+            size="icon"
+            variant="secondary"
+            onClick={onAddTrade}
+            aria-label={addTradeLabel}
+            className="h-9 w-9 rounded-full border border-border/60"
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
         </div>
       ) : size && readyDataKey === dataKey ? (
         <div
