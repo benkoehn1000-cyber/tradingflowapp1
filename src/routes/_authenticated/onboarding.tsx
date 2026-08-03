@@ -492,8 +492,9 @@ function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col px-5 pt-12 pb-8">
-      <div className="flex items-center gap-3">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-background">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-12 pb-6">
+        <div className="flex items-center gap-3">
         <button
           onClick={back}
           disabled={step === 0}
@@ -1090,8 +1091,9 @@ function OnboardingPage() {
           </>
         ) : null}
       </div>
+      </div>
 
-      <div className="mt-auto pt-8">
+      <div className="shrink-0 border-t border-border/40 bg-background/95 px-5 py-5 backdrop-blur-md">
         <button
           onClick={next}
           disabled={!canNext}
