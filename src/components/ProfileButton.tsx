@@ -67,11 +67,24 @@ export function ProfileButton() {
         </Avatar>
       }
       options={[
+        ...(isAdmin
+          ? [
+              {
+                label: "Admin",
+                Icon: <Shield className="h-4 w-4" />,
+                onClick: () => {
+                  haptic("selection");
+                  navigate({ to: "/admin" });
+                },
+              },
+            ]
+          : []),
         {
           label: t("settings.account"),
           Icon: <User className="h-4 w-4" />,
           onClick: handleAccount,
         },
+
         {
           label: t("settings.title"),
           Icon: <Settings className="h-4 w-4" />,
