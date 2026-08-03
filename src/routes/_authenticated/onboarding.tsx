@@ -783,11 +783,11 @@ function OnboardingPage() {
         ) : isChartStep ? (
           <>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">
-              {t("onboarding.chart.title", { defaultValue: "Teste dein Journal" })}
+              {t("onboarding.chart.title", { defaultValue: "Journal your trade" })}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("onboarding.chart.subtitle", {
-                defaultValue: "Optional: Lade einen Chart hoch und sieh, wie die AI analysiert.",
+                defaultValue: "Upload a chart screenshot and the AI reads the exact values from it.",
               })}
             </p>
             <p className="mt-2 rounded-xl border border-dashed border-border/60 bg-secondary/20 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
