@@ -30,6 +30,14 @@ export function ProfileButton() {
   const name = data?.display_name || data?.username || "";
   const initial = name.trim().charAt(0).toUpperCase();
 
+  const checkAdmin = useServerFn(amIAdmin);
+  const { data: adminData } = useQuery({
+    queryKey: ["admin", "me"],
+    queryFn: () => checkAdmin({}),
+    retry: false,
+  });
+  const isAdmin = !!adminData?.isAdmin;
+
   const handleLogout = async () => {
     haptic("selection");
     await supabase.auth.signOut();
@@ -45,6 +53,7 @@ export function ProfileButton() {
     haptic("selection");
     navigate({ to: "/settings", search: { tab: "security" } });
   };
+
 
   return (
     <FloatingActionMenu
