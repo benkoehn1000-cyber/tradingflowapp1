@@ -8,7 +8,10 @@ export const ACCOUNT_LIMIT_PRO = 5;
 type SubInfo = {
   tier: "free" | "pro";
   tradesToday: number;
+  plan: string | null;
+  expiresAt: string | null;
 };
+
 
 // tiny global event bus to open the paywall from anywhere
 type Reason = "trades" | "accounts" | "generic";
