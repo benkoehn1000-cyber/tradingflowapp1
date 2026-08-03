@@ -69,7 +69,7 @@ type Trade = {
   traded_at: string;
 };
 
-type Range = "1W" | "1M" | "3M" | "ALL";
+type Range = "1W" | "1M" | "1Y" | "ALL";
 
 type Profile = {
   display_name: string | null;
@@ -98,7 +98,7 @@ function DashboardPage() {
   const [range, setRange] = useState<Range>(() => {
     if (typeof window === "undefined") return "1M";
     const saved = window.localStorage.getItem("tj_dashboard_range");
-    return saved === "1W" || saved === "1M" || saved === "3M" || saved === "ALL" ? saved : "1M";
+    return saved === "1W" || saved === "1M" || saved === "1Y" || saved === "ALL" ? saved : "1M";
   });
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDeleteTrades, setResetDeleteTrades] = useState(false);
@@ -280,7 +280,7 @@ function DashboardPage() {
     queryClient.invalidateQueries({ queryKey: ["trades"] });
   };
 
-  // Calendar-based period starts: week resets Monday, month/quarter on the 1st
+  // Calendar periods reset independently: Monday, first day of the month, and January 1st.
   const periodStart = useMemo(() => {
     const d = new Date();
     if (range === "ALL") return -Infinity;
@@ -290,22 +290,27 @@ function DashboardPage() {
       return start.getTime();
     }
     if (range === "1M") return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
-    return new Date(d.getFullYear(), d.getMonth() - 2, 1).getTime();
+    return new Date(d.getFullYear(), 0, 1).getTime();
   }, [range]);
+
+  const periodTrades = useMemo(() => {
+    const now = Date.now();
+    return trades.filter((trade) => {
+      const tradedAt = new Date(trade.traded_at).getTime();
+      return Number.isFinite(tradedAt) && tradedAt >= periodStart && tradedAt <= now;
+    });
+  }, [periodStart, trades]);
 
   const equity = useMemo(() => {
     // Everything before the period start collapses into the opening balance
     let acc = startingBalance;
-    const inRange: typeof trades = [];
     for (const t of trades) {
       if (new Date(t.traded_at).getTime() < periodStart) {
         acc += Number(t.pnl) || 0;
-      } else {
-        inRange.push(t);
       }
     }
     const openingBalance = acc;
-    const points = inRange.map((t) => {
+    const points = periodTrades.map((t) => {
       acc += Number(t.pnl) || 0;
       return { date: t.traded_at, value: Number(acc.toFixed(2)) };
     });
@@ -321,7 +326,7 @@ function DashboardPage() {
       ...points,
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trades, range, startingBalance, resetAt, periodStart]);
+  }, [trades, startingBalance, resetAt, periodStart, periodTrades]);
 
 
   const validTrades = useMemo(
@@ -723,6 +728,8 @@ function DashboardPage() {
                 ? t("dashboard.noTradesThisWeek")
                 : range === "1M"
                   ? t("dashboard.noTradesThisMonth")
+                  : range === "1Y"
+                    ? t("dashboard.noTradesThisYear")
                   : t("dashboard.noTradesInPeriod")
             }
             addTradeLabel={t("journal.newTrade")}
@@ -736,7 +743,7 @@ function DashboardPage() {
 
           {/* Range selector */}
           <div className="mt-4 flex justify-between rounded-xl border border-white/5 bg-black/40 p-1">
-            {(["1W", "1M", "3M", "ALL"] as Range[]).map((r) => (
+            {(["1W", "1M", "1Y", "ALL"] as Range[]).map((r) => (
               <button
                 key={r}
                 onClick={() => {
