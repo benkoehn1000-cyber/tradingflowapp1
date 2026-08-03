@@ -635,6 +635,7 @@ function OnboardingPage() {
                   {countryExpanded
                     ? t("onboarding.less", { defaultValue: "Weniger anzeigen" })
                     : t("onboarding.showAll", {
+                        n: filteredCountries.length - 3,
                         defaultValue: `+${filteredCountries.length - 3} mehr anzeigen`,
                       })}
                 </button>
