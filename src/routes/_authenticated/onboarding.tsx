@@ -1221,6 +1221,7 @@ function OnboardingPage() {
       </div>
       </div>
 
+      {!(isChartStep && chartStage !== "idle" && chartStage !== "done") && (
       <div className="shrink-0 border-t border-border/40 bg-background/95 px-5 py-5 backdrop-blur-md">
         <button
           onClick={next}
@@ -1248,6 +1249,8 @@ function OnboardingPage() {
           </button>
         )}
       </div>
+      )}
+
     </div>
   );
 }
