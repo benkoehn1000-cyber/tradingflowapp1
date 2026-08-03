@@ -285,6 +285,14 @@ function OnboardingPage() {
 
   const next = async () => {
     if (!canNext) return;
+    if (isChartStep && chartStage !== "done") {
+      toast.error(
+        t("onboarding.chart.noImage", {
+          defaultValue: "Please upload a screenshot first — or skip this step below.",
+        }),
+      );
+      return;
+    }
     if (isUsernameStep) {
       setUsernameChecking(true);
       try {
