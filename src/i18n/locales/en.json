@@ -254,7 +254,14 @@
     "pushNotifications": "Push notifications",
     "pushNotificationsDesc": "Receive updates on this device",
     "faceId": "Face ID",
-    "faceIdDesc": "Unlock the app with Face ID"
+    "faceIdDesc": "Unlock the app with Face ID",
+    "faceIdEnabled": "Face ID enabled",
+    "faceIdDisabled": "Face ID disabled",
+    "displayNameHelp": "Choose any display name. It does not have to be unique, but offensive language is not allowed.",
+    "displayNameLength": "Display name must be 2–40 characters",
+    "invalidCode": "Invalid code",
+    "accountDeleted": "Account deleted",
+    "notProvided": "Not provided — add information"
   },
   "dashboard": {
     "hello": "Hello",
@@ -499,7 +506,11 @@
     "exportFailed": "Export failed. Please try again.",
     "offlineNotice": "You are offline. Some features are unavailable.",
     "legalAndPrivacy": "Legal & privacy",
-    "loginNotice": "By continuing you agree to our Terms of Service and Privacy Policy."
+    "loginNotice": "By continuing you agree to our Terms of Service and Privacy Policy.",
+    "back": "Back",
+    "allLegalDocuments": "All legal documents",
+    "missingInformation": "Information still required",
+    "providerDetailsMissing": "Provider details still need to be added before publication"
   },
   "errors": {
     "notFoundTitle": "Page not found",

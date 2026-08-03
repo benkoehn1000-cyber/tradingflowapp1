@@ -96,7 +96,7 @@ function SettingsPage() {
   const toggleFaceId = (v: boolean) => {
     setFaceIdEnabled(v);
     localStorage.setItem("pref:faceId", v ? "1" : "0");
-    toast.success(v ? "Face ID enabled" : "Face ID disabled");
+    toast.success(v ? t("settings.faceIdEnabled") : t("settings.faceIdDisabled"));
   };
   const toggleEmailNotifications = (v: boolean) => {
     setEmailNotifications(v);
@@ -168,7 +168,7 @@ function SettingsPage() {
   const saveDisplayName = async () => {
     const value = newDisplayName.trim();
     if (value.length < 2 || value.length > 40) {
-      return toast.error("Display name must be 2–40 characters");
+      return toast.error(t("settings.displayNameLength"));
     }
     if (value === (profile?.display_name ?? "")) {
       setEditNameOpen(false);
@@ -269,7 +269,7 @@ function SettingsPage() {
       resolvedToken = resolved.token;
     } catch {
       setOtpLoading(false);
-      return toast.error("Invalid code");
+      return toast.error(t("settings.invalidCode"));
     }
     const { error } = await supabase.auth.verifyOtp({
       email: profile.email,
@@ -374,7 +374,7 @@ function SettingsPage() {
       return toast.error(error.message);
     }
     await supabase.auth.signOut();
-    toast.success("Account deleted");
+    toast.success(t("settings.accountDeleted"));
     navigate({ to: "/login", search: { redirect: undefined } });
   };
 
@@ -399,7 +399,7 @@ function SettingsPage() {
       </header>
 
       {/* Tabs */}
-      <div className="glass-strong sticky top-2 z-10 flex gap-1 rounded-2xl p-1">
+      <div className="glass-strong sticky top-2 z-10 grid grid-cols-2 gap-1 rounded-2xl p-1 sm:grid-cols-4">
         {(
           [
             { id: "account", label: t("settings.account") || "Account" },
@@ -469,7 +469,7 @@ function SettingsPage() {
                 <Row
                   icon={<UserIcon className="h-4 w-4" />}
                   label={t("settings.displayName")}
-                  value={profile?.display_name || "—"}
+                  value={profile?.display_name || t("settings.notProvided")}
                   trailing={
                     <button
                       onClick={openEditName}
@@ -483,7 +483,7 @@ function SettingsPage() {
                 <Row
                   icon={<AtSign className="h-4 w-4" />}
                   label={t("settings.username")}
-                  value={profile?.username || "—"}
+                  value={profile?.username || t("settings.notProvided")}
                   locked
                 />
               </div>
@@ -492,7 +492,7 @@ function SettingsPage() {
               <Row
                 icon={<Mail className="h-4 w-4" />}
                 label={t("settings.email")}
-                value={profile?.email || "—"}
+                value={profile?.email || t("settings.notProvided")}
                 locked
                 trailing={
                   emailVerified ? (
@@ -846,16 +846,6 @@ function SettingsPage() {
               </span>
               <ChevronRight className="h-4 w-4 opacity-60" />
             </button>
-            <button
-              onClick={openDelete}
-              className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-destructive transition hover:bg-destructive/10"
-            >
-              <span className="flex items-center gap-3">
-                <Trash2 className="h-4 w-4" /> {t("settings.deleteAccount")}
-              </span>
-              <ChevronRight className="h-4 w-4 opacity-60" />
-            </button>
-
           </div>
         </section>
       )}
@@ -885,10 +875,7 @@ function SettingsPage() {
             <UserIcon className="h-5 w-5 text-primary" />
             <h2 className="text-lg font-bold">{t("settings.displayName")}</h2>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Pick any name you like. Names don't have to be unique, but offensive language isn't
-            allowed.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("settings.displayNameHelp")}</p>
           <div className="space-y-1.5">
             <Label htmlFor="dn" className="text-xs text-muted-foreground">
               {t("settings.displayName")}
@@ -908,14 +895,14 @@ function SettingsPage() {
               onClick={() => setEditNameOpen(false)}
               disabled={savingName}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               className="flex-1"
               onClick={saveDisplayName}
               disabled={savingName || newDisplayName.trim().length < 2}
             >
-              {savingName ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
+              {savingName ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.save")}
             </Button>
           </div>
         </Modal>
