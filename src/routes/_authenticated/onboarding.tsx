@@ -499,7 +499,7 @@ function OnboardingPage() {
     const progress = buildDone ? 100 : Math.round(((buildIndex + 0.5) / total) * 100);
     const ActiveIcon = BUILD_STEPS[buildIndex].icon;
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center px-6 py-6">
+      <div className="flex min-h-screen flex-col items-center justify-start px-6 pt-6 pb-6">
         <div className="w-full max-w-sm">
           <div className="mb-5 flex justify-center">
             <div className="relative">
