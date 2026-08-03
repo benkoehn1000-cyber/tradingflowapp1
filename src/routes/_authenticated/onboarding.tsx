@@ -800,35 +800,17 @@ function OnboardingPage() {
                     setChartStage("uploading");
                     try {
                       const dataUrl = await fileToAnalysisDataUrl(file);
-                      setChartStage("analyzing");
-                      const res = (await analyze({
-                        data: { imageDataUrl: dataUrl },
-                      })) as ChartAnalysis & {
-                        chart_detected?: boolean;
-                        unreadable_reason?: string;
-                      };
-                      if (res?.chart_detected === false) {
-                        toast.error(
-                          res.unreadable_reason ||
-                            t("onboarding.chart.noChart", {
-                              defaultValue: "No trading chart detected in this screenshot.",
-                            }),
-                        );
-                        setChartPreview(null);
-                        setChartStage("idle");
-                        return;
-                      }
-                      setChartAnalysis(res);
-                      setChartAsset(res.asset ?? "");
-                      if (res.direction === "long" || res.direction === "short")
-                        setChartDirection(res.direction);
-                      setChartEntry(res.entry != null ? String(res.entry) : "");
-                      setChartStopLoss(res.stop_loss != null ? String(res.stop_loss) : "");
-                      setChartTp(res.take_profit != null ? String(res.take_profit) : "");
-                      setChartRr(res.rr != null ? String(res.rr) : "");
-                      setChartStage("done");
+                      setChartPendingDataUrl(dataUrl);
+                      setChartEntryPct(50);
+                      setChartSlPct(75);
+                      setChartTpPcts([25]);
+                      setChartMarkStep("entry");
+                      setChartEntry("");
+                      setChartStopLoss("");
+                      setChartTp("");
+                      setChartStage("mark");
                     } catch (err) {
-                      console.error("onboarding chart analysis failed", err);
+                      console.error("onboarding chart prepare failed", err);
                       toast.error(
                         t("onboarding.chart.analysisFailed", {
                           defaultValue: "AI analysis failed. Please try another screenshot.",
