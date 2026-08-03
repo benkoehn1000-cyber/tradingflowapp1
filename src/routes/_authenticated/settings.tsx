@@ -404,14 +404,14 @@ function SettingsPage() {
           [
             { id: "account", label: t("settings.account") || "Account" },
             { id: "security", label: t("settings.security") || "Security" },
-            { id: "privacy", label: t("legal.privacySettings") },
+            { id: "privacy", label: t("legal.privacyTab") || "Privacy" },
             { id: "session", label: t("settings.session") || "Session" },
           ] as const
         ).map((it) => (
           <button
             key={it.id}
             onClick={() => setTab(it.id)}
-            className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ${
+            className={`min-w-0 truncate rounded-xl px-2 py-2 text-center text-[13px] font-semibold transition sm:text-sm ${
               tab === it.id
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -421,6 +421,7 @@ function SettingsPage() {
           </button>
         ))}
       </div>
+
 
       {/* Account */}
       {tab === "account" && (
