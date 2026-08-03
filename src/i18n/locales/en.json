@@ -265,7 +265,10 @@
     "reset": "Reset",
     "bestTrade": "Best trade",
     "worstTrade": "Worst trade",
-    "noTrades": "No trades"
+    "noTrades": "No trades",
+    "noTradesThisWeek": "No trades this week",
+    "noTradesThisMonth": "No trades this month",
+    "noTradesInPeriod": "No trades in this period"
   },
   "journal": {
     "title": "Journey",

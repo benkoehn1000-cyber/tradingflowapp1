@@ -265,7 +265,10 @@
     "reset": "Restablecer",
     "bestTrade": "Mejor operación",
     "worstTrade": "Peor operación",
-    "noTrades": "Sin operaciones"
+    "noTrades": "Sin operaciones",
+    "noTradesThisWeek": "No hay operaciones esta semana",
+    "noTradesThisMonth": "No hay operaciones este mes",
+    "noTradesInPeriod": "No hay operaciones en este período"
   },
   "journal": {
     "title": "Journey",

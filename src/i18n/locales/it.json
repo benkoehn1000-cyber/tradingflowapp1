@@ -265,7 +265,10 @@
     "reset": "Reimposta",
     "bestTrade": "Miglior trade",
     "worstTrade": "Peggior trade",
-    "noTrades": "Nessun trade"
+    "noTrades": "Nessun trade",
+    "noTradesThisWeek": "Nessun trade questa settimana",
+    "noTradesThisMonth": "Nessun trade questo mese",
+    "noTradesInPeriod": "Nessun trade in questo periodo"
   },
   "journal": {
     "title": "Journey",
