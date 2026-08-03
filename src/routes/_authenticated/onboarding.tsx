@@ -793,7 +793,7 @@ function OnboardingPage() {
             <p className="mt-2 rounded-xl border border-dashed border-border/60 bg-secondary/20 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
               {t("onboarding.chart.disclaimer", {
                 defaultValue:
-                  "Hinweis: Diese Ansicht enthält keine echten Marktdaten. Die AI-Analyse funktioniert hier nur als Vorschau und ersetzt keine professionelle Beratung.",
+                  "Tip: the AI reads asset, entry, stop loss and take profit directly from your screenshot.",
               })}
             </p>
 
