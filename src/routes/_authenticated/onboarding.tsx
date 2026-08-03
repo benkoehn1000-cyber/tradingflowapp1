@@ -26,6 +26,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { HardPaywall } from "@/components/HardPaywall";
+import { useSubscription } from "@/hooks/use-subscription";
 import { VoiceNote } from "@/components/VoiceNote";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeChart } from "@/lib/ai.functions";
@@ -104,6 +105,7 @@ const BUILD_STEPS = [
 function OnboardingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { isPro } = useSubscription();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [country, setCountry] = useState<string | null>(null);
@@ -365,7 +367,12 @@ function OnboardingPage() {
     }
 
     await new Promise((r) => setTimeout(r, 800));
-    navigate({ to: "/dashboard" });
+    if (isPro) {
+      navigate({ to: "/dashboard" });
+    } else {
+      setFinalizing(false);
+      setShowPaywall(true);
+    }
   };
 
   const next = async () => {
