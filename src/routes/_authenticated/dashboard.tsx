@@ -297,7 +297,9 @@ function DashboardPage() {
     const now = Date.now();
     return trades.filter((trade) => {
       const tradedAt = new Date(trade.traded_at).getTime();
-      return Number.isFinite(tradedAt) && tradedAt >= periodStart && tradedAt <= now;
+      const isRecordedTrade =
+        trade.outcome === "win" || trade.outcome === "loss" || trade.outcome === "breakeven";
+      return isRecordedTrade && Number.isFinite(tradedAt) && tradedAt >= periodStart && tradedAt <= now;
     });
   }, [periodStart, trades]);
 
@@ -721,6 +723,7 @@ function DashboardPage() {
           <EquityChart
             key={`${activeAccount?.id ?? "account"}-${range}`}
             equity={equity}
+            tradeCount={periodTrades.length}
             startingBalance={startingBalance}
             currencySymbol={currencySymbol}
             emptyLabel={
@@ -1135,6 +1138,7 @@ function DashboardPage() {
 
 function EquityChart({
   equity,
+  tradeCount,
   startingBalance,
   currencySymbol,
   emptyLabel,
@@ -1145,6 +1149,7 @@ function EquityChart({
   onReveal,
 }: {
   equity: { date: string; value: number }[];
+  tradeCount: number;
   startingBalance: number;
   currencySymbol: string;
   emptyLabel: string;
@@ -1217,7 +1222,7 @@ function EquityChart({
 
   return (
     <div ref={wrapRef} className="mt-5 h-32 overflow-visible">
-      {!dataReady ? null : equity.length <= 1 ? (
+      {!dataReady ? null : tradeCount === 0 ? (
         <div className="flex h-full flex-col items-center justify-center gap-3">
           <p className="text-[12px] font-medium text-muted-foreground">{emptyLabel}</p>
           <Button
