@@ -1,4 +1,4 @@
-import { CONTACT, COMPANY, APP_NAME, LEGAL_UPDATED } from "./app-info";
+import { CONTACT, COMPANY, APP_NAME, LEGAL_UPDATED, getCompanyInfo } from "./app-info";
 
 export type Lang = "en" | "de" | "es" | "fr" | "it";
 export type LegalSection = { h: string; b: string[] };
@@ -723,7 +723,33 @@ const imprintIntro: Record<Lang, string> = {
   it: "Informazioni legali. ⚠️ PLACEHOLDER – sostituire con i dati reali dell'azienda.",
 };
 
+const odrNotice: Record<Lang, string> = {
+  en: "We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration board.",
+  de: "Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+  es: "No estamos obligados ni dispuestos a participar en procedimientos de resolución de litigios ante una junta arbitral de consumo.",
+  fr: "Nous ne sommes ni tenus ni disposés à participer à une procédure de règlement des litiges devant un organisme de médiation des consommateurs.",
+  it: "Non siamo obbligati né disponibili a partecipare a procedure di risoluzione delle controversie davanti a un organismo di conciliazione dei consumatori.",
+};
+
+function localizeCompanyDetails(doc: LegalDocContent, lang: Lang): LegalDocContent {
+  const localized = getCompanyInfo(lang);
+  const replacements = (Object.keys(COMPANY) as Array<keyof typeof COMPANY>).map(
+    (key) => [COMPANY[key], localized[key]] as const,
+  );
+  const translate = (value: string) =>
+    replacements.reduce((result, [source, target]) => result.split(source).join(target), value);
+  return {
+    title: translate(doc.title),
+    intro: translate(doc.intro),
+    sections: doc.sections.map((section) => ({
+      h: translate(section.h),
+      b: section.b.map(translate),
+    })),
+  };
+}
+
 export function getImprint(lang: Lang): LegalDocContent {
+  const company = getCompanyInfo(lang);
   return {
     title: imprintTitles[lang],
     intro: imprintIntro[lang],
@@ -731,14 +757,14 @@ export function getImprint(lang: Lang): LegalDocContent {
       {
         h: imprintTitles[lang],
         b: [
-          COMPANY.legalName,
-          COMPANY.representative,
-          COMPANY.street,
-          COMPANY.city,
-          COMPANY.country,
-          COMPANY.register,
-          COMPANY.vatId,
-          COMPANY.phone,
+          company.legalName,
+          company.representative,
+          company.street,
+          company.city,
+          company.country,
+          company.register,
+          company.vatId,
+          company.phone,
           `E-Mail: ${CONTACT.legal}`,
         ],
       },
@@ -746,9 +772,7 @@ export function getImprint(lang: Lang): LegalDocContent {
         h: "EU / ODR",
         b: [
           "https://ec.europa.eu/consumers/odr",
-          lang === "de"
-            ? "Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
-            : "We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration board.",
+          odrNotice[lang],
         ],
       },
     ],
@@ -756,8 +780,8 @@ export function getImprint(lang: Lang): LegalDocContent {
 }
 
 export function getPrivacy(lang: Lang) {
-  return privacy[lang] ?? privacy.en;
+  return localizeCompanyDetails(privacy[lang] ?? privacy.en, lang);
 }
 export function getTerms(lang: Lang) {
-  return terms[lang] ?? terms.en;
+  return localizeCompanyDetails(terms[lang] ?? terms.en, lang);
 }

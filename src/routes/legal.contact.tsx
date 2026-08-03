@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { LegalShell } from "@/components/LegalDoc";
-import { CONTACT, COMPANY } from "@/lib/app-info";
+import { CONTACT, getCompanyInfo } from "@/lib/app-info";
+import { getAppLanguage } from "@/i18n";
 import { Mail, Shield, Scale, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/legal/contact")({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/legal/contact")({
 
 function ContactPage() {
   const { t } = useTranslation();
+  const company = getCompanyInfo(getAppLanguage());
   const rows = [
     { icon: Mail, label: t("legal.contactSupport"), value: CONTACT.support },
     { icon: Shield, label: t("legal.contactPrivacy"), value: CONTACT.privacy },
@@ -53,10 +55,10 @@ function ContactPage() {
           <p className="text-sm text-muted-foreground">{t("legal.responseTime")}</p>
         </div>
         <div className="glass-strong rounded-3xl p-5 text-sm text-muted-foreground">
-          <p className="font-semibold text-foreground">{COMPANY.legalName}</p>
-          <p>{COMPANY.street}</p>
-          <p>{COMPANY.city}</p>
-          <p>{COMPANY.country}</p>
+          <p className="font-semibold text-foreground">{company.legalName}</p>
+          <p>{company.street}</p>
+          <p>{company.city}</p>
+          <p>{company.country}</p>
         </div>
       </div>
     </LegalShell>

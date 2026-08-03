@@ -254,7 +254,14 @@
     "pushNotifications": "Push-Benachrichtigungen",
     "pushNotificationsDesc": "Updates auf diesem Gerät erhalten",
     "faceId": "Face ID",
-    "faceIdDesc": "App mit Face ID entsperren"
+    "faceIdDesc": "App mit Face ID entsperren",
+    "faceIdEnabled": "Face ID aktiviert",
+    "faceIdDisabled": "Face ID deaktiviert",
+    "displayNameHelp": "Wähle einen beliebigen Anzeigenamen. Er muss nicht eindeutig sein, darf aber keine beleidigenden Begriffe enthalten.",
+    "displayNameLength": "Der Anzeigename muss 2–40 Zeichen lang sein",
+    "invalidCode": "Ungültiger Code",
+    "accountDeleted": "Konto gelöscht",
+    "notProvided": "Noch nicht angegeben – bitte ergänzen"
   },
   "dashboard": {
     "hello": "Hallo",
@@ -499,7 +506,11 @@
     "exportFailed": "Export fehlgeschlagen. Bitte erneut versuchen.",
     "offlineNotice": "Du bist offline. Einige Funktionen sind nicht verfügbar.",
     "legalAndPrivacy": "Rechtliches & Datenschutz",
-    "loginNotice": "Mit dem Fortfahren stimmst du unseren Nutzungsbedingungen und der Datenschutzerklärung zu."
+    "loginNotice": "Mit dem Fortfahren stimmst du unseren Nutzungsbedingungen und der Datenschutzerklärung zu.",
+    "back": "Zurück",
+    "allLegalDocuments": "Alle rechtlichen Dokumente",
+    "missingInformation": "Angabe noch erforderlich",
+    "providerDetailsMissing": "Anbieterangaben müssen vor der Veröffentlichung noch ergänzt werden"
   },
   "errors": {
     "notFoundTitle": "Seite nicht gefunden",

@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { LegalShell } from "@/components/LegalDoc";
-import { APP_NAME, APP_VERSION, APP_BUILD, APP_WEBSITE, COMPANY } from "@/lib/app-info";
+import { APP_NAME, APP_VERSION, APP_BUILD, APP_WEBSITE, getCompanyInfo } from "@/lib/app-info";
+import { getAppLanguage } from "@/i18n";
 import { Info, Globe, FileText, Shield } from "lucide-react";
 
 export const Route = createFileRoute("/legal/about")({
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/legal/about")({
 
 function AboutPage() {
   const { t } = useTranslation();
+  const company = getCompanyInfo(getAppLanguage());
   return (
     <LegalShell title={t("legal.about")}>
       <div className="space-y-4">
@@ -59,7 +61,7 @@ function AboutPage() {
           </Link>
         </div>
         <p className="px-2 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} {COMPANY.legalName}
+          © {new Date().getFullYear()} {company.legalName}
         </p>
         <p className="px-2 text-center text-[11px] text-amber-400">{t("legal.riskWarning")}</p>
       </div>
