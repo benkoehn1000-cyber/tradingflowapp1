@@ -488,6 +488,7 @@
     "aboutText": "Trading Flow ist ein Trading-Journal mit Statistiken, Zielen, Checklisten und KI-gestützter Chartanalyse.",
     "version": "Version",
     "riskWarning": "Trading birgt erhebliche Risiken. Nichts in dieser App ist Finanzberatung.",
+    "privacyTab": "Datenschutz",
     "privacySettings": "Datenschutzeinstellungen",
     "consent": "Einwilligungen",
     "consentIntro": "Entscheide, welche optionale Verarbeitung du erlaubst. Jederzeit änderbar.",
