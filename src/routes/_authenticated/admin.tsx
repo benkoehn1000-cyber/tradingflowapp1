@@ -1,0 +1,483 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  ArrowLeft,
+  Loader2,
+  Search,
+  Shield,
+  Users,
+  CreditCard,
+  Megaphone,
+  Trash2,
+  Copy,
+  Crown,
+  XCircle,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  amIAdmin,
+  adminStats,
+  adminSearchUsers,
+  adminGetUser,
+  adminCancelSubscription,
+  adminGrantPro,
+  adminDeleteUser,
+  adminListInfluencers,
+  adminCreateInfluencer,
+  adminDeleteInfluencer,
+  adminListPurchases,
+} from "@/lib/admin.functions";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  component: AdminPage,
+});
+
+type Tab = "overview" | "users" | "payments" | "influencers";
+
+function AdminPage() {
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<Tab>("overview");
+  const checkAdmin = useServerFn(amIAdmin);
+  const { data, isLoading } = useQuery({ queryKey: ["admin", "me"], queryFn: () => checkAdmin({}) });
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!data?.isAdmin) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
+        <Shield className="h-8 w-8 text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">Kein Zugriff auf den Admin-Bereich.</p>
+        <button
+          onClick={() => navigate({ to: "/dashboard" })}
+          className="glass rounded-full px-5 py-2 text-sm"
+        >
+          Zurück
+        </button>
+      </div>
+    );
+  }
+
+  const tabs: { id: Tab; label: string; icon: typeof Users }[] = [
+    { id: "overview", label: "Übersicht", icon: Shield },
+    { id: "users", label: "User", icon: Users },
+    { id: "payments", label: "Pay", icon: CreditCard },
+    { id: "influencers", label: "Influencer", icon: Megaphone },
+  ];
+
+  return (
+    <div className="min-h-screen px-5 pt-14 pb-32">
+      <div className="mb-4 flex items-center gap-3">
+        <button
+          onClick={() => navigate({ to: "/dashboard" })}
+          className="glass flex h-9 w-9 items-center justify-center rounded-full"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <h1 className="text-xl font-bold">Admin</h1>
+      </div>
+
+      <div className="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-secondary/40 p-1">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition ${
+              tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+            }`}
+          >
+            <t.icon className="h-3.5 w-3.5" />
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "overview" && <OverviewTab />}
+      {tab === "users" && <UsersTab />}
+      {tab === "payments" && <PaymentsTab />}
+      {tab === "influencers" && <InfluencersTab />}
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="glass rounded-2xl p-4">
+      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-1 truncate text-xl font-bold">{value}</p>
+    </div>
+  );
+}
+
+function OverviewTab() {
+  const fn = useServerFn(adminStats);
+  const { data, isLoading } = useQuery({ queryKey: ["admin", "stats"], queryFn: () => fn({}) });
+  if (isLoading) return <Spinner />;
+  return (
+    <div className="grid grid-cols-2 gap-3 animate-fade-in">
+      <Stat label="User" value={data?.users ?? 0} />
+      <Stat label="Pro" value={data?.pro ?? 0} />
+      <Stat label="Käufe" value={data?.purchases ?? 0} />
+      <Stat label="Umsatz" value={`$${((data?.revenueCents ?? 0) / 100).toFixed(2)}`} />
+      <Stat label="Influencer" value={data?.influencers ?? 0} />
+      <Stat label="Trades" value={data?.trades ?? 0} />
+    </div>
+  );
+}
+
+function Spinner() {
+  return (
+    <div className="flex justify-center py-10">
+      <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+    </div>
+  );
+}
+
+function UsersTab() {
+  const [q, setQ] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
+  const search = useServerFn(adminSearchUsers);
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "users", q],
+    queryFn: () => search({ data: { q } }),
+  });
+
+  if (selected) return <UserDetail userId={selected} onBack={() => setSelected(null)} />;
+
+  return (
+    <div className="animate-fade-in">
+      <div className="glass mb-4 flex items-center rounded-2xl px-4">
+        <Search className="h-4 w-4 text-muted-foreground" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Username, Name oder ID"
+          className="ml-3 h-11 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        />
+      </div>
+      {isLoading ? (
+        <Spinner />
+      ) : (
+        <ul className="space-y-2">
+          {(data ?? []).map((u: any) => (
+            <li key={u.id}>
+              <button
+                onClick={() => setSelected(u.id)}
+                className="glass flex w-full items-center gap-3 rounded-2xl p-3 text-left transition active:scale-[0.98]"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-sm font-semibold">
+                  {(u.display_name ?? u.username ?? "?").charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">
+                    {u.display_name ?? u.username ?? "User"}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    @{u.username ?? "—"} · {u.subscription_tier}
+                  </p>
+                </div>
+                {u.subscription_tier === "pro" && <Crown className="h-4 w-4 text-primary" />}
+              </button>
+            </li>
+          ))}
+          {(data ?? []).length === 0 && (
+            <p className="mt-8 text-center text-xs text-muted-foreground">Keine User gefunden</p>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-3 py-1.5 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="max-w-[60%] break-all text-right font-medium">{value}</span>
+    </div>
+  );
+}
+
+function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) {
+  const qc = useQueryClient();
+  const get = useServerFn(adminGetUser);
+  const cancel = useServerFn(adminCancelSubscription);
+  const grant = useServerFn(adminGrantPro);
+  const del = useServerFn(adminDeleteUser);
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "user", userId],
+    queryFn: () => get({ data: { userId } }),
+  });
+
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["admin"] });
+
+  const cancelM = useMutation({
+    mutationFn: () => cancel({ data: { userId } }),
+    onSuccess: () => {
+      toast.success("Abo gekündigt");
+      invalidate();
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const grantM = useMutation({
+    mutationFn: () => grant({ data: { userId } }),
+    onSuccess: () => {
+      toast.success("Pro aktiviert");
+      invalidate();
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const delM = useMutation({
+    mutationFn: () => del({ data: { userId } }),
+    onSuccess: () => {
+      toast.success("Account gelöscht");
+      invalidate();
+      onBack();
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  if (isLoading) return <Spinner />;
+  const p: any = data?.profile ?? {};
+
+  return (
+    <div className="animate-fade-in space-y-3">
+      <button onClick={onBack} className="text-xs text-muted-foreground">
+        ← Zurück zur Liste
+      </button>
+
+      <div className="glass rounded-2xl p-4">
+        <p className="mb-2 text-sm font-bold">{p.display_name ?? p.username ?? "User"}</p>
+        <Row label="ID" value={<code className="text-[11px]">{userId}</code>} />
+        <Row label="Username" value={p.username ?? "—"} />
+        <Row label="E-Mail" value={data?.email ?? "—"} />
+        <Row label="Bestätigt" value={data?.emailConfirmed ? "Ja" : "Nein"} />
+        <Row label="Login via" value={data?.provider ?? "—"} />
+        <Row label="Abo" value={p.subscription_tier ?? "free"} />
+        <Row label="Influencer-Code" value={p.referral_code ?? "—"} />
+        <Row label="Trades" value={data?.tradeCount ?? 0} />
+        <Row
+          label="Registriert"
+          value={data?.createdAt ? new Date(data.createdAt).toLocaleDateString() : "—"}
+        />
+        <Row
+          label="Letzter Login"
+          value={data?.lastSignInAt ? new Date(data.lastSignInAt).toLocaleString() : "—"}
+        />
+      </div>
+
+      <div className="glass rounded-2xl p-4">
+        <p className="mb-2 text-sm font-bold">Käufe ({data?.purchases?.length ?? 0})</p>
+        {(data?.purchases ?? []).length === 0 ? (
+          <p className="text-xs text-muted-foreground">Keine Käufe</p>
+        ) : (
+          (data?.purchases ?? []).map((pu: any) => (
+            <Row
+              key={pu.id}
+              label={new Date(pu.created_at).toLocaleDateString()}
+              value={`${(pu.amount_cents / 100).toFixed(2)} ${pu.currency} · ${pu.product}${
+                pu.influencer_code ? ` · ${pu.influencer_code}` : ""
+              }`}
+            />
+          ))
+        )}
+      </div>
+
+      <div className="glass rounded-2xl p-4">
+        <p className="mb-2 text-sm font-bold">Letzte Sitzungen</p>
+        {(data?.sessions ?? []).length === 0 ? (
+          <p className="text-xs text-muted-foreground">Keine aktiven Sitzungen</p>
+        ) : (
+          (data?.sessions ?? []).slice(0, 8).map((s: any) => (
+            <Row
+              key={s.id}
+              label={new Date(s.updated_at).toLocaleString()}
+              value={<span className="text-[11px]">{s.ip ?? "—"}</span>}
+            />
+          ))
+        )}
+      </div>
+
+      <div className="space-y-2">
+        {p.subscription_tier === "pro" ? (
+          <button
+            onClick={() => cancelM.mutate()}
+            className="glass flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold"
+          >
+            <XCircle className="h-4 w-4" /> Abo kündigen
+          </button>
+        ) : (
+          <button
+            onClick={() => grantM.mutate()}
+            className="glass flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold"
+          >
+            <Crown className="h-4 w-4" /> Pro aktivieren
+          </button>
+        )}
+        <button
+          onClick={() => {
+            if (confirm("Account wirklich unwiderruflich löschen?")) delM.mutate();
+          }}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive/15 py-3 text-sm font-semibold text-destructive"
+        >
+          <Trash2 className="h-4 w-4" /> Account löschen
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PaymentsTab() {
+  const fn = useServerFn(adminListPurchases);
+  const { data, isLoading } = useQuery({ queryKey: ["admin", "purchases"], queryFn: () => fn({}) });
+  if (isLoading) return <Spinner />;
+  const rows = data ?? [];
+  const total = rows.reduce((s: number, r: any) => s + (r.amount_cents ?? 0), 0);
+  return (
+    <div className="animate-fade-in space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Käufe" value={rows.length} />
+        <Stat label="Umsatz" value={`$${(total / 100).toFixed(2)}`} />
+      </div>
+      {rows.length === 0 ? (
+        <p className="mt-8 text-center text-xs text-muted-foreground">Noch keine Käufe</p>
+      ) : (
+        <ul className="space-y-2">
+          {rows.map((r: any) => (
+            <li key={r.id} className="glass rounded-2xl p-3">
+              <div className="flex items-center justify-between text-sm font-semibold">
+                <span className="truncate">{r.userName}</span>
+                <span>
+                  {(r.amount_cents / 100).toFixed(2)} {r.currency}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {new Date(r.created_at).toLocaleString()} · {r.product} · {r.status}
+                {r.influencer_code ? ` · Code ${r.influencer_code}` : ""}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function InfluencersTab() {
+  const qc = useQueryClient();
+  const list = useServerFn(adminListInfluencers);
+  const create = useServerFn(adminCreateInfluencer);
+  const del = useServerFn(adminDeleteInfluencer);
+  const [username, setUsername] = useState("");
+  const [created, setCreated] = useState<{ email: string; password: string; code: string } | null>(
+    null,
+  );
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "influencers"],
+    queryFn: () => list({}),
+  });
+
+  const createM = useMutation({
+    mutationFn: () => create({ data: { username } }),
+    onSuccess: (res: any) => {
+      setCreated(res);
+      setUsername("");
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      toast.success("Influencer-Account erstellt");
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const delM = useMutation({
+    mutationFn: (vars: { id: string; deleteAccount: boolean }) => del({ data: vars }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      toast.success("Gelöscht");
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  return (
+    <div className="animate-fade-in space-y-3">
+      <div className="glass rounded-2xl p-4">
+        <p className="mb-2 text-sm font-bold">Neuen Influencer-Account erstellen</p>
+        <input
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder="username"
+          className="mb-2 h-11 w-full rounded-xl bg-secondary/50 px-3 text-sm outline-none"
+        />
+        <p className="mb-3 text-[11px] text-muted-foreground">
+          E-Mail wird zu {username ? `${username.toLowerCase()}` : "username"}@tradingflow.store ·
+          Pro ohne Abo
+        </p>
+        <button
+          disabled={!username.trim() || createM.isPending}
+          onClick={() => createM.mutate()}
+          className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+        >
+          {createM.isPending ? "Erstelle…" : "Account erstellen"}
+        </button>
+      </div>
+
+      {created && (
+        <div className="glass rounded-2xl p-4">
+          <p className="mb-2 text-sm font-bold">Zugangsdaten (nur jetzt sichtbar)</p>
+          <Row label="E-Mail" value={created.email} />
+          <Row label="Passwort" value={created.password} />
+          <Row label="Code" value={created.code} />
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(`${created.email} / ${created.password}`);
+              toast.success("Kopiert");
+            }}
+            className="glass mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-xs"
+          >
+            <Copy className="h-3.5 w-3.5" /> Kopieren
+          </button>
+        </div>
+      )}
+
+      {isLoading ? (
+        <Spinner />
+      ) : (
+        <ul className="space-y-2">
+          {(data ?? []).map((i: any) => (
+            <li key={i.id} className="glass rounded-2xl p-3">
+              <div className="flex items-center justify-between">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">@{i.username}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {i.email} · Code {i.code}
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    if (confirm("Influencer + Account löschen?"))
+                      delM.mutate({ id: i.id, deleteAccount: true });
+                  }}
+                  className="rounded-full bg-destructive/15 p-2 text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </li>
+          ))}
+          {(data ?? []).length === 0 && (
+            <p className="mt-6 text-center text-xs text-muted-foreground">
+              Noch keine Influencer-Accounts
+            </p>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
