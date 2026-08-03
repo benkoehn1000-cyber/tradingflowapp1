@@ -13,7 +13,15 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LegalIndexRouteImport } from './routes/legal.index'
 import { Route as ShareTradeIdRouteImport } from './routes/share.$tradeId'
+import { Route as LegalThirdPartyRouteImport } from './routes/legal.third-party'
+import { Route as LegalTermsRouteImport } from './routes/legal.terms'
+import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as LegalPermissionsRouteImport } from './routes/legal.permissions'
+import { Route as LegalImprintRouteImport } from './routes/legal.imprint'
+import { Route as LegalContactRouteImport } from './routes/legal.contact'
+import { Route as LegalAboutRouteImport } from './routes/legal.about'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
@@ -56,9 +64,49 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalIndexRoute = LegalIndexRouteImport.update({
+  id: '/legal/',
+  path: '/legal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShareTradeIdRoute = ShareTradeIdRouteImport.update({
   id: '/share/$tradeId',
   path: '/share/$tradeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalThirdPartyRoute = LegalThirdPartyRouteImport.update({
+  id: '/legal/third-party',
+  path: '/legal/third-party',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTermsRoute = LegalTermsRouteImport.update({
+  id: '/legal/terms',
+  path: '/legal/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+  id: '/legal/privacy',
+  path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPermissionsRoute = LegalPermissionsRouteImport.update({
+  id: '/legal/permissions',
+  path: '/legal/permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalImprintRoute = LegalImprintRouteImport.update({
+  id: '/legal/imprint',
+  path: '/legal/imprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalContactRoute = LegalContactRouteImport.update({
+  id: '/legal/contact',
+  path: '/legal/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalAboutRoute = LegalAboutRouteImport.update({
+  id: '/legal/about',
+  path: '/legal/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
@@ -195,7 +243,15 @@ export interface FileRoutesByFullPath {
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/legal/about': typeof LegalAboutRoute
+  '/legal/contact': typeof LegalContactRoute
+  '/legal/imprint': typeof LegalImprintRoute
+  '/legal/permissions': typeof LegalPermissionsRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
+  '/legal/third-party': typeof LegalThirdPartyRoute
   '/share/$tradeId': typeof ShareTradeIdRoute
+  '/legal/': typeof LegalIndexRoute
   '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
   '/community/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/community/new': typeof AuthenticatedCommunityNewRoute
@@ -223,7 +279,15 @@ export interface FileRoutesByTo {
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/legal/about': typeof LegalAboutRoute
+  '/legal/contact': typeof LegalContactRoute
+  '/legal/imprint': typeof LegalImprintRoute
+  '/legal/permissions': typeof LegalPermissionsRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
+  '/legal/third-party': typeof LegalThirdPartyRoute
   '/share/$tradeId': typeof ShareTradeIdRoute
+  '/legal': typeof LegalIndexRoute
   '/community/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
   '/community/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/community/new': typeof AuthenticatedCommunityNewRoute
@@ -253,7 +317,15 @@ export interface FileRoutesById {
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/legal/about': typeof LegalAboutRoute
+  '/legal/contact': typeof LegalContactRoute
+  '/legal/imprint': typeof LegalImprintRoute
+  '/legal/permissions': typeof LegalPermissionsRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
+  '/legal/third-party': typeof LegalThirdPartyRoute
   '/share/$tradeId': typeof ShareTradeIdRoute
+  '/legal/': typeof LegalIndexRoute
   '/_authenticated/community_/$conversationId': typeof AuthenticatedCommunityConversationIdRoute
   '/_authenticated/community_/create-group': typeof AuthenticatedCommunityCreateGroupRoute
   '/_authenticated/community_/new': typeof AuthenticatedCommunityNewRoute
@@ -283,7 +355,15 @@ export interface FileRouteTypes {
     | '/notes'
     | '/onboarding'
     | '/settings'
+    | '/legal/about'
+    | '/legal/contact'
+    | '/legal/imprint'
+    | '/legal/permissions'
+    | '/legal/privacy'
+    | '/legal/terms'
+    | '/legal/third-party'
     | '/share/$tradeId'
+    | '/legal/'
     | '/community/$conversationId'
     | '/community/create-group'
     | '/community/new'
@@ -311,7 +391,15 @@ export interface FileRouteTypes {
     | '/notes'
     | '/onboarding'
     | '/settings'
+    | '/legal/about'
+    | '/legal/contact'
+    | '/legal/imprint'
+    | '/legal/permissions'
+    | '/legal/privacy'
+    | '/legal/terms'
+    | '/legal/third-party'
     | '/share/$tradeId'
+    | '/legal'
     | '/community/$conversationId'
     | '/community/create-group'
     | '/community/new'
@@ -340,7 +428,15 @@ export interface FileRouteTypes {
     | '/_authenticated/notes'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
+    | '/legal/about'
+    | '/legal/contact'
+    | '/legal/imprint'
+    | '/legal/permissions'
+    | '/legal/privacy'
+    | '/legal/terms'
+    | '/legal/third-party'
     | '/share/$tradeId'
+    | '/legal/'
     | '/_authenticated/community_/$conversationId'
     | '/_authenticated/community_/create-group'
     | '/_authenticated/community_/new'
@@ -359,7 +455,15 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  LegalAboutRoute: typeof LegalAboutRoute
+  LegalContactRoute: typeof LegalContactRoute
+  LegalImprintRoute: typeof LegalImprintRoute
+  LegalPermissionsRoute: typeof LegalPermissionsRoute
+  LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalTermsRoute: typeof LegalTermsRoute
+  LegalThirdPartyRoute: typeof LegalThirdPartyRoute
   ShareTradeIdRoute: typeof ShareTradeIdRoute
+  LegalIndexRoute: typeof LegalIndexRoute
   ApiPublicHooksSendSummariesRoute: typeof ApiPublicHooksSendSummariesRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -396,11 +500,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/': {
+      id: '/legal/'
+      path: '/legal'
+      fullPath: '/legal/'
+      preLoaderRoute: typeof LegalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/share/$tradeId': {
       id: '/share/$tradeId'
       path: '/share/$tradeId'
       fullPath: '/share/$tradeId'
       preLoaderRoute: typeof ShareTradeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/third-party': {
+      id: '/legal/third-party'
+      path: '/legal/third-party'
+      fullPath: '/legal/third-party'
+      preLoaderRoute: typeof LegalThirdPartyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/terms': {
+      id: '/legal/terms'
+      path: '/legal/terms'
+      fullPath: '/legal/terms'
+      preLoaderRoute: typeof LegalTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacy': {
+      id: '/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/permissions': {
+      id: '/legal/permissions'
+      path: '/legal/permissions'
+      fullPath: '/legal/permissions'
+      preLoaderRoute: typeof LegalPermissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/imprint': {
+      id: '/legal/imprint'
+      path: '/legal/imprint'
+      fullPath: '/legal/imprint'
+      preLoaderRoute: typeof LegalImprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/contact': {
+      id: '/legal/contact'
+      path: '/legal/contact'
+      fullPath: '/legal/contact'
+      preLoaderRoute: typeof LegalContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/about': {
+      id: '/legal/about'
+      path: '/legal/about'
+      fullPath: '/legal/about'
+      preLoaderRoute: typeof LegalAboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/settings': {
@@ -614,7 +774,15 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  LegalAboutRoute: LegalAboutRoute,
+  LegalContactRoute: LegalContactRoute,
+  LegalImprintRoute: LegalImprintRoute,
+  LegalPermissionsRoute: LegalPermissionsRoute,
+  LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalTermsRoute: LegalTermsRoute,
+  LegalThirdPartyRoute: LegalThirdPartyRoute,
   ShareTradeIdRoute: ShareTradeIdRoute,
+  LegalIndexRoute: LegalIndexRoute,
   ApiPublicHooksSendSummariesRoute: ApiPublicHooksSendSummariesRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

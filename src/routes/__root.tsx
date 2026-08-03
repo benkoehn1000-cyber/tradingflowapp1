@@ -15,19 +15,23 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 
 import { OrientationLock } from "@/components/OrientationLock";
+import { OfflineBanner } from "@/components/OfflineBanner";
+import { useTranslation } from "react-i18next";
+import { CONTACT } from "@/lib/app-info";
 import "@/i18n";
 
 function NotFoundComponent() {
+  const { t } = useTranslation();
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
         <h1 className="text-6xl font-bold text-gradient">404</h1>
-        <p className="mt-3 text-sm text-muted-foreground">This page does not exist.</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("errors.notFoundText")}</p>
         <Link
           to="/"
           className="mt-6 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
         >
-          Back
+          {t("errors.back")}
         </Link>
       </div>
     </div>
@@ -36,6 +40,7 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
+  const { t } = useTranslation();
   console.error(error);
 
   // Stale chunk after a new deploy: dynamic import fails on navigation.
@@ -59,7 +64,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
-        <h1 className="text-lg font-semibold">Something went wrong</h1>
+        <h1 className="text-lg font-semibold">{t("errors.errorTitle")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
         <button
           onClick={() => {
@@ -68,8 +73,16 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           }}
           className="mt-6 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
         >
-          Try again
+          {t("errors.tryAgain")}
         </button>
+        <div className="mt-3">
+          <a
+            href={`mailto:${CONTACT.support}`}
+            className="text-xs text-muted-foreground underline underline-offset-2"
+          >
+            {t("errors.contactSupport")}
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -177,6 +190,7 @@ function RootComponent() {
       <AuthSync />
 
       <OrientationLock />
+      <OfflineBanner />
       <Outlet />
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>

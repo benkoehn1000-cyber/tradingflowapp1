@@ -199,7 +199,11 @@
     "apple": "Continuer avec Apple",
     "confirmPassword": "Confirmer le mot de passe",
     "confirmPasswordPh": "Répète le mot de passe",
-    "passwordMismatch": "Les mots de passe ne correspondent pas"
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "twoFaTitle": "Double authentification",
+    "twoFaConfirm": "Confirmer et se connecter",
+    "twoFaResend": "Renvoyer le code",
+    "twoFaResendIn": "Renvoyer le code ({{s}}s)"
   },
   "settings": {
     "title": "Paramètres",
@@ -449,5 +453,60 @@
     "invalid": "Ce code n'existe pas",
     "saved": "Code créateur enregistré",
     "continueToApp": "Continuer vers l'app"
+  },
+  "legal": {
+    "title": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation",
+    "imprint": "Mentions légales",
+    "thirdParty": "Services tiers",
+    "thirdPartyIntro": "Ces prestataires traitent des données pour notre compte afin que l'app fonctionne.",
+    "permissions": "Autorisations de l'app",
+    "permissionsIntro": "Nous demandons une autorisation uniquement lorsqu'une fonction en a besoin.",
+    "permissionsRevoke": "Vous pouvez révoquer chaque autorisation dans les réglages de votre appareil.",
+    "permission": {
+      "camera": "Appareil photo",
+      "photos": "Photos",
+      "microphone": "Microphone",
+      "notifications": "Notifications",
+      "storage": "Stockage local"
+    },
+    "contact": "Contact et assistance",
+    "contactIntro": "Questions, bugs ou demandes de données ? Écrivez-nous.",
+    "contactSupport": "Assistance",
+    "contactPrivacy": "Confidentialité",
+    "contactLegal": "Juridique",
+    "responseTime": "Nous répondons généralement sous 48 heures ouvrées.",
+    "about": "À propos de l'app",
+    "aboutText": "Trading Flow est un journal de trading avec statistiques, objectifs, checklists et analyse de graphiques par IA.",
+    "version": "Version",
+    "riskWarning": "Le trading comporte des risques importants. Rien dans cette app n'est un conseil financier.",
+    "privacySettings": "Réglages de confidentialité",
+    "consent": "Consentements",
+    "consentIntro": "Choisissez les traitements facultatifs autorisés. Modifiable à tout moment.",
+    "consentAnalytics": "Analyse d'utilisation",
+    "consentAnalyticsDesc": "Statistiques anonymes pour améliorer l'app.",
+    "consentPersonalization": "Personnalisation",
+    "consentPersonalizationDesc": "Conseils et contenus adaptés à votre activité.",
+    "consentMarketing": "E-mails marketing",
+    "consentMarketingDesc": "Nouveautés et offres par e-mail.",
+    "consentCrash": "Rapports d'erreur",
+    "consentCrashDesc": "Rapports techniques pour corriger les bugs.",
+    "dataExport": "Télécharger mes données",
+    "dataExportDesc": "Exportez toutes vos données au format JSON.",
+    "exportRunning": "Préparation de l'export…",
+    "exportDone": "Export téléchargé",
+    "exportFailed": "Échec de l'export. Réessayez.",
+    "offlineNotice": "Vous êtes hors ligne. Certaines fonctions sont indisponibles.",
+    "legalAndPrivacy": "Mentions légales et confidentialité",
+    "loginNotice": "En continuant, vous acceptez nos Conditions d'utilisation et notre Politique de confidentialité."
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundText": "Cette page n'existe pas.",
+    "back": "Retour à l'accueil",
+    "errorTitle": "Une erreur est survenue",
+    "tryAgain": "Réessayer",
+    "contactSupport": "Contacter l'assistance"
   }
 }
