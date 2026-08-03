@@ -558,6 +558,7 @@ export type Database = {
           news_prefs: Json
           onboarding_completed: boolean
           onboarding_data: Json | null
+          referral_code: string | null
           starting_balance: number | null
           subscription_tier: string
           two_factor_email_enabled: boolean
@@ -582,6 +583,7 @@ export type Database = {
           news_prefs?: Json
           onboarding_completed?: boolean
           onboarding_data?: Json | null
+          referral_code?: string | null
           starting_balance?: number | null
           subscription_tier?: string
           two_factor_email_enabled?: boolean
@@ -606,6 +608,7 @@ export type Database = {
           news_prefs?: Json
           onboarding_completed?: boolean
           onboarding_data?: Json | null
+          referral_code?: string | null
           starting_balance?: number | null
           subscription_tier?: string
           two_factor_email_enabled?: boolean
@@ -989,6 +992,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_user_sessions: {
+        Args: { _user_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          ip: string
+          updated_at: string
+          user_agent: string
+        }[]
+      }
       contains_banned_word: { Args: { _text: string }; Returns: boolean }
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
       conv_write_policy: { Args: { _conv: string }; Returns: string }
