@@ -419,6 +419,42 @@ export type Database = {
           },
         ]
       }
+      influencers: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          email: string
+          id: string
+          note: string | null
+          updated_at: string
+          user_id: string | null
+          username: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          email: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string | null
+          username: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string | null
+          username?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           content: string | null
@@ -575,6 +611,42 @@ export type Database = {
           two_factor_email_enabled?: boolean
           updated_at?: string
           username?: string | null
+        }
+        Relationships: []
+      }
+      purchases: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          influencer_code: string | null
+          product: string
+          provider: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          influencer_code?: string | null
+          product?: string
+          provider?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          influencer_code?: string | null
+          product?: string
+          provider?: string | null
+          status?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -864,6 +936,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_strikes: {
         Row: {
           content_snippet: string | null
@@ -920,6 +1013,13 @@ export type Database = {
           username: string
         }[]
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       is_conv_admin: {
         Args: { _conv: string; _user: string }
         Returns: boolean
@@ -969,7 +1069,7 @@ export type Database = {
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1096,6 +1196,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
