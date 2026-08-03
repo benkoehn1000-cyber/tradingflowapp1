@@ -581,9 +581,6 @@ function OnboardingPage() {
           </div>
         </div>
       </div>
-
-        </div>
-      </div>
     );
   }
 
