@@ -104,6 +104,7 @@ const BUILD_STEPS = [
 function OnboardingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { isPro } = useSubscription();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [country, setCountry] = useState<string | null>(null);
