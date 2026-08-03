@@ -375,8 +375,13 @@ function DashboardPage() {
     })
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
+  const weekStart = (() => {
+    const d = new Date();
+    const day = (d.getDay() + 6) % 7;
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day).getTime();
+  })();
   const weekly = trades
-    .filter((t) => now - new Date(t.traded_at).getTime() <= 7 * 86400_000)
+    .filter((t) => new Date(t.traded_at).getTime() >= weekStart)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
   const bestPositive = validTrades.reduce<Trade | null>(
