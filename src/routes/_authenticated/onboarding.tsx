@@ -155,6 +155,78 @@ function OnboardingPage() {
   const [chartNotes, setChartNotes] = useState("");
   const [, setChartNotesAudio] = useState<Blob | null>(null);
 
+  const confirmChartMarks = async () => {
+    if (!chartPendingDataUrl) return;
+    setChartStage("analyzing");
+    try {
+      const markedDataUrl = await createMarkedAnalysisDataUrl(chartPendingDataUrl, [
+        { pct: chartEntryPct, color: "#3b82f6", label: "ENTRY" },
+        { pct: chartSlPct, color: "#ef4444", label: "STOP LOSS" },
+        ...chartTpPcts.map((pct, index) => ({
+          pct,
+          color: "#10b981",
+          label: chartTpPcts.length > 1 ? `TP ${index + 1}` : "TAKE PROFIT",
+        })),
+      ]);
+      const res = (await analyze({
+        data: {
+          imageDataUrl: markedDataUrl,
+          entryY: chartEntryPct / 100,
+          stopLossY: chartSlPct / 100,
+          takeProfitYs: chartTpPcts.map((p) => p / 100),
+        },
+      })) as ChartAnalysis & {
+        chart_detected?: boolean;
+        unreadable_reason?: string;
+        take_profits?: number[];
+      };
+      if (res?.chart_detected === false) {
+        toast.error(
+          res.unreadable_reason ||
+            t("onboarding.chart.noChart", {
+              defaultValue: "No trading chart detected in this screenshot.",
+            }),
+        );
+        setChartPreview(null);
+        setChartPendingDataUrl(null);
+        setChartStage("idle");
+        return;
+      }
+      const tps = Array.isArray(res.take_profits)
+        ? res.take_profits
+        : res.take_profit != null
+          ? [res.take_profit]
+          : [];
+      setChartAnalysis(res);
+      setChartAsset(res.asset ?? "");
+      let dir: "long" | "short" = chartDirection;
+      if (res.direction === "long" || res.direction === "short") dir = res.direction;
+      else if (res.entry != null && tps[0] != null) dir = tps[0] > res.entry ? "long" : "short";
+      else if (res.entry != null && res.stop_loss != null)
+        dir = res.stop_loss < res.entry ? "long" : "short";
+      setChartDirection(dir);
+      setChartEntry(res.entry != null ? String(res.entry) : "");
+      setChartStopLoss(res.stop_loss != null ? String(res.stop_loss) : "");
+      setChartTp(tps[0] != null ? String(tps[0]) : "");
+      if (res.rr != null) setChartRr(String(res.rr));
+      else if (res.entry != null && res.stop_loss != null && tps[0] != null) {
+        const risk = Math.abs(res.entry - res.stop_loss);
+        if (risk > 0) setChartRr((Math.abs(tps[0] - res.entry) / risk).toFixed(2));
+      }
+      setChartStage("done");
+    } catch (err) {
+      console.error("onboarding chart analysis failed", err);
+      toast.error(
+        t("onboarding.chart.analysisFailed", {
+          defaultValue: "AI analysis failed. Please try another screenshot.",
+        }),
+      );
+      setChartStage("mark");
+    }
+  };
+
+
+
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
   const [customOptions, setCustomOptions] = useState<Record<string, string[]>>({});
   const [countryExpanded, setCountryExpanded] = useState(false);
