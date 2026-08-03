@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -31,18 +31,20 @@ import {
   Camera,
   ScanFace,
   Bell,
+  Download,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 
 import { useResendCooldown } from "@/hooks/use-resend-cooldown";
+import { CONSENT_KEYS, getConsent, setConsent, type ConsentKey, type ConsentState } from "@/lib/consent";
+import { downloadUserDataExport } from "@/lib/data-export";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
   validateSearch: (search: Record<string, unknown>) => ({
-    tab: (search.tab === "security" || search.tab === "session" ? search.tab : "account") as
-      | "account"
-      | "security"
-      | "session",
+    tab: (search.tab === "security" || search.tab === "session" || search.tab === "privacy"
+      ? search.tab
+      : "account") as "account" | "security" | "privacy" | "session",
   }),
 });
 
@@ -56,7 +58,26 @@ function SettingsPage() {
   const { tab: tabParam } = Route.useSearch();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
-  const [tab, setTabState] = useState<"account" | "security" | "session">(tabParam);
+  const [consent, setConsentState] = useState<ConsentState>(() => getConsent());
+  const [exporting, setExporting] = useState(false);
+
+  const setConsentValue = (key: ConsentKey, value: boolean) => {
+    setConsentState(setConsent({ [key]: value }));
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    toast.loading(t("legal.exportRunning"), { id: "data-export" });
+    try {
+      await downloadUserDataExport();
+      toast.success(t("legal.exportDone"), { id: "data-export" });
+    } catch {
+      toast.error(t("legal.exportFailed"), { id: "data-export" });
+    } finally {
+      setExporting(false);
+    }
+  };
+  const [tab, setTabState] = useState<"account" | "security" | "privacy" | "session">(tabParam);
 
   // Local preference toggles (persisted in localStorage)
   const [faceIdEnabled, setFaceIdEnabled] = useState<boolean>(() => {
@@ -91,7 +112,7 @@ function SettingsPage() {
     setTabState(tabParam);
   }, [tabParam]);
 
-  const setTab = (next: "account" | "security" | "session") => {
+  const setTab = (next: "account" | "security" | "privacy" | "session") => {
     setTabState(next);
     navigate({ to: "/settings", search: { tab: next } });
   };
@@ -383,6 +404,7 @@ function SettingsPage() {
           [
             { id: "account", label: t("settings.account") || "Account" },
             { id: "security", label: t("settings.security") || "Security" },
+            { id: "privacy", label: t("legal.privacySettings") },
             { id: "session", label: t("settings.session") || "Session" },
           ] as const
         ).map((it) => (
@@ -718,6 +740,94 @@ function SettingsPage() {
             </div>
           </div>
         </section>
+      )}
+
+      {/* Privacy & legal */}
+      {tab === "privacy" && (
+        <>
+          <section className="space-y-3">
+            <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t("legal.consent")}
+            </h2>
+            <p className="px-1 text-xs text-muted-foreground">{t("legal.consentIntro")}</p>
+            <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+              {CONSENT_KEYS.map((key) => (
+                <div key={key} className="flex items-start justify-between gap-4 px-5 py-4">
+                  <div>
+                    <p className="text-sm font-semibold">
+                      {key === "analytics"
+                        ? t("legal.consentAnalytics")
+                        : key === "personalization"
+                          ? t("legal.consentPersonalization")
+                          : key === "marketing"
+                            ? t("legal.consentMarketing")
+                            : t("legal.consentCrash")}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {key === "analytics"
+                        ? t("legal.consentAnalyticsDesc")
+                        : key === "personalization"
+                          ? t("legal.consentPersonalizationDesc")
+                          : key === "marketing"
+                            ? t("legal.consentMarketingDesc")
+                            : t("legal.consentCrashDesc")}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={consent[key]}
+                    onCheckedChange={(v) => setConsentValue(key, v)}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t("legal.dataExport")}
+            </h2>
+            <div className="glass-strong rounded-2xl p-5">
+              <p className="mb-3 text-xs text-muted-foreground">{t("legal.dataExportDesc")}</p>
+              <Button onClick={handleExport} disabled={exporting} className="w-full">
+                {exporting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
+                {t("legal.dataExport")}
+              </Button>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t("legal.legalAndPrivacy")}
+            </h2>
+            <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
+              {(
+                [
+                  { to: "/legal/privacy", label: t("legal.privacy") },
+                  { to: "/legal/terms", label: t("legal.terms") },
+                  { to: "/legal/imprint", label: t("legal.imprint") },
+                  { to: "/legal/third-party", label: t("legal.thirdParty") },
+                  { to: "/legal/permissions", label: t("legal.permissions") },
+                  { to: "/legal/contact", label: t("legal.contact") },
+                  { to: "/legal/about", label: t("legal.about") },
+                ] as const
+              ).map((it) => (
+                <Link
+                  key={it.to}
+                  to={it.to}
+                  className="flex items-center justify-between px-5 py-4 text-sm font-semibold transition hover:bg-secondary/50"
+                >
+                  {it.label}
+                  <ChevronRight className="h-4 w-4 opacity-60" />
+                </Link>
+              ))}
+            </div>
+            <p className="px-2 text-center text-[11px] text-amber-400">{t("legal.riskWarning")}</p>
+          </section>
+        </>
       )}
 
       {/* Session */}

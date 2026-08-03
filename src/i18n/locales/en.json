@@ -199,7 +199,11 @@
     "apple": "Continue with Apple",
     "confirmPassword": "Confirm password",
     "confirmPasswordPh": "Repeat password",
-    "passwordMismatch": "Passwords do not match"
+    "passwordMismatch": "Passwords do not match",
+    "twoFaTitle": "Two-factor",
+    "twoFaConfirm": "Confirm & sign in",
+    "twoFaResend": "Resend code",
+    "twoFaResendIn": "Resend code ({{s}}s)"
   },
   "settings": {
     "title": "Settings",
@@ -449,5 +453,60 @@
     "invalid": "This code doesn't exist",
     "saved": "Creator code saved",
     "continueToApp": "Continue to app"
+  },
+  "legal": {
+    "title": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "imprint": "Imprint",
+    "thirdParty": "Third-party services",
+    "thirdPartyIntro": "These providers process data on our behalf so the app can work.",
+    "permissions": "App permissions",
+    "permissionsIntro": "We only ask for a permission when a feature needs it.",
+    "permissionsRevoke": "You can revoke every permission at any time in your device settings.",
+    "permission": {
+      "camera": "Camera",
+      "photos": "Photos",
+      "microphone": "Microphone",
+      "notifications": "Notifications",
+      "storage": "Local storage"
+    },
+    "contact": "Contact & support",
+    "contactIntro": "Questions, bugs or data requests? Write us — we reply in your language.",
+    "contactSupport": "Support",
+    "contactPrivacy": "Privacy",
+    "contactLegal": "Legal",
+    "responseTime": "We usually respond within 48 hours on business days.",
+    "about": "About the app",
+    "aboutText": "Trading Flow is a trading journal with statistics, goals, checklists and AI-assisted chart analysis.",
+    "version": "Version",
+    "riskWarning": "Trading involves substantial risk. Nothing in this app is financial advice.",
+    "privacySettings": "Privacy settings",
+    "consent": "Consent",
+    "consentIntro": "Decide what optional processing you allow. You can change this at any time.",
+    "consentAnalytics": "Usage analytics",
+    "consentAnalyticsDesc": "Anonymous statistics to improve the app.",
+    "consentPersonalization": "Personalisation",
+    "consentPersonalizationDesc": "Tailored tips and content based on your activity.",
+    "consentMarketing": "Marketing emails",
+    "consentMarketingDesc": "Product news and offers by email.",
+    "consentCrash": "Crash & error reports",
+    "consentCrashDesc": "Technical error reports so we can fix bugs.",
+    "dataExport": "Download my data",
+    "dataExportDesc": "Export all your data as a JSON file.",
+    "exportRunning": "Preparing your export…",
+    "exportDone": "Export downloaded",
+    "exportFailed": "Export failed. Please try again.",
+    "offlineNotice": "You are offline. Some features are unavailable.",
+    "legalAndPrivacy": "Legal & privacy",
+    "loginNotice": "By continuing you agree to our Terms of Service and Privacy Policy."
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page does not exist.",
+    "back": "Back home",
+    "errorTitle": "Something went wrong",
+    "tryAgain": "Try again",
+    "contactSupport": "Contact support"
   }
 }

@@ -199,7 +199,11 @@
     "apple": "Continua con Apple",
     "confirmPassword": "Conferma password",
     "confirmPasswordPh": "Ripeti la password",
-    "passwordMismatch": "Le password non coincidono"
+    "passwordMismatch": "Le password non coincidono",
+    "twoFaTitle": "Due fattori",
+    "twoFaConfirm": "Conferma e accedi",
+    "twoFaResend": "Invia di nuovo il codice",
+    "twoFaResendIn": "Invia di nuovo il codice ({{s}}s)"
   },
   "settings": {
     "title": "Impostazioni",
@@ -449,5 +453,60 @@
     "invalid": "Questo codice non esiste",
     "saved": "Codice creator salvato",
     "continueToApp": "Continua nell'app"
+  },
+  "legal": {
+    "title": "Note legali",
+    "privacy": "Informativa sulla privacy",
+    "terms": "Termini di servizio",
+    "imprint": "Note legali",
+    "thirdParty": "Servizi di terze parti",
+    "thirdPartyIntro": "Questi fornitori trattano i dati per nostro conto affinché l'app funzioni.",
+    "permissions": "Autorizzazioni dell'app",
+    "permissionsIntro": "Chiediamo un'autorizzazione solo quando una funzione ne ha bisogno.",
+    "permissionsRevoke": "Puoi revocare ogni autorizzazione nelle impostazioni del dispositivo.",
+    "permission": {
+      "camera": "Fotocamera",
+      "photos": "Foto",
+      "microphone": "Microfono",
+      "notifications": "Notifiche",
+      "storage": "Archiviazione locale"
+    },
+    "contact": "Contatti e supporto",
+    "contactIntro": "Domande, bug o richieste sui dati? Scrivici.",
+    "contactSupport": "Supporto",
+    "contactPrivacy": "Privacy",
+    "contactLegal": "Legale",
+    "responseTime": "Di norma rispondiamo entro 48 ore lavorative.",
+    "about": "Informazioni sull'app",
+    "aboutText": "Trading Flow è un diario di trading con statistiche, obiettivi, checklist e analisi dei grafici con AI.",
+    "version": "Versione",
+    "riskWarning": "Il trading comporta rischi elevati. Nulla in questa app è consulenza finanziaria.",
+    "privacySettings": "Impostazioni privacy",
+    "consent": "Consensi",
+    "consentIntro": "Decidi quali trattamenti facoltativi consentire. Modificabile in ogni momento.",
+    "consentAnalytics": "Analisi d'uso",
+    "consentAnalyticsDesc": "Statistiche anonime per migliorare l'app.",
+    "consentPersonalization": "Personalizzazione",
+    "consentPersonalizationDesc": "Consigli e contenuti in base alla tua attività.",
+    "consentMarketing": "Email di marketing",
+    "consentMarketingDesc": "Novità e offerte via email.",
+    "consentCrash": "Report di errore",
+    "consentCrashDesc": "Report tecnici per correggere i bug.",
+    "dataExport": "Scarica i miei dati",
+    "dataExportDesc": "Esporta tutti i tuoi dati in un file JSON.",
+    "exportRunning": "Preparazione dell'esportazione…",
+    "exportDone": "Esportazione scaricata",
+    "exportFailed": "Esportazione non riuscita. Riprova.",
+    "offlineNotice": "Sei offline. Alcune funzioni non sono disponibili.",
+    "legalAndPrivacy": "Legale e privacy",
+    "loginNotice": "Continuando accetti i nostri Termini di servizio e l'Informativa sulla privacy."
+  },
+  "errors": {
+    "notFoundTitle": "Pagina non trovata",
+    "notFoundText": "Questa pagina non esiste.",
+    "back": "Torna alla home",
+    "errorTitle": "Qualcosa è andato storto",
+    "tryAgain": "Riprova",
+    "contactSupport": "Contatta il supporto"
   }
 }

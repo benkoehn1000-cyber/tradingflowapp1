@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -372,6 +372,21 @@ function LoginPage() {
             </button>
           )}
         </div>
+
+        <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
+          {t("legal.loginNotice")}
+        </p>
+        <div className="mt-2 flex items-center justify-center gap-4 text-[11px] font-medium text-muted-foreground">
+          <Link to="/legal/terms" className="underline underline-offset-2">
+            {t("legal.terms")}
+          </Link>
+          <Link to="/legal/privacy" className="underline underline-offset-2">
+            {t("legal.privacy")}
+          </Link>
+          <Link to="/legal/imprint" className="underline underline-offset-2">
+            {t("legal.imprint")}
+          </Link>
+        </div>
       </div>
 
       {twoFaEmail && (
@@ -385,10 +400,10 @@ function LoginPage() {
           >
             <div className="flex items-center gap-2">
               <Mail className="h-5 w-5 text-primary" />
-              <h2 className="text-lg font-bold">Zwei-Faktor</h2>
+              <h2 className="text-lg font-bold">{t("login.twoFaTitle")}</h2>
             </div>
             <p className="text-sm text-muted-foreground">
-              Wir haben einen 6-stelligen Code an <strong>{twoFaEmail}</strong> gesendet.
+              {t("login.twoFaSent")} <strong>{twoFaEmail}</strong>
             </p>
             <div className="flex justify-center py-2">
               <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
@@ -404,7 +419,7 @@ function LoginPage() {
               disabled={otpLoading || otpCode.length !== 6}
               className="w-full"
             >
-              {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Bestätigen & Einloggen"}
+              {otpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("login.twoFaConfirm")}
             </Button>
             <button
               className="w-full text-center text-xs text-muted-foreground underline disabled:no-underline disabled:opacity-60"
@@ -412,8 +427,8 @@ function LoginPage() {
               disabled={resendCooldown.isCoolingDown}
             >
               {resendCooldown.isCoolingDown
-                ? `Code erneut senden (${resendCooldown.remaining}s)`
-                : "Code erneut senden"}
+                ? t("login.twoFaResendIn", { s: resendCooldown.remaining })
+                : t("login.twoFaResend")}
             </button>
           </div>
         </div>
