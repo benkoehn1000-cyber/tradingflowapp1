@@ -831,6 +831,26 @@ function OnboardingPage() {
                   {t("onboarding.chart.hint", { defaultValue: "PNG, JPG · max. 10 MB" })}
                 </p>
               </label>
+            ) : chartStage === "mark" && chartPendingDataUrl ? (
+              <div className="mt-5">
+                <ChartMarker
+                  imageUrl={chartPendingDataUrl}
+                  step={chartMarkStep}
+                  entryPct={chartEntryPct}
+                  slPct={chartSlPct}
+                  tpPcts={chartTpPcts}
+                  onEntryPctChange={setChartEntryPct}
+                  onSlPctChange={setChartSlPct}
+                  onTpPctsChange={setChartTpPcts}
+                  onStepChange={setChartMarkStep}
+                  onContinue={confirmChartMarks}
+                  onRetake={() => {
+                    setChartPreview(null);
+                    setChartPendingDataUrl(null);
+                    setChartStage("idle");
+                  }}
+                />
+              </div>
             ) : (
               <div className="mt-7 space-y-4">
                 <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-secondary/30">
@@ -858,6 +878,7 @@ function OnboardingPage() {
                     </>
                   )}
                 </div>
+
 
                 {chartStage === "done" && (
                   <div className="animate-fade-in space-y-4 rounded-3xl border border-primary/30 bg-primary/5 p-5">
