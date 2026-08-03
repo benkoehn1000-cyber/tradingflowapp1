@@ -280,32 +280,49 @@ function DashboardPage() {
     queryClient.invalidateQueries({ queryKey: ["trades"] });
   };
 
-  const now = Date.now();
-  const ms: Record<Range, number> = {
-    "1W": 7 * 86400_000,
-    "1M": 30 * 86400_000,
-    "3M": 90 * 86400_000,
-    ALL: Infinity,
-  };
+  // Calendar-based period starts: week resets Monday, month/quarter on the 1st
+  const periodStart = useMemo(() => {
+    const d = new Date();
+    if (range === "ALL") return -Infinity;
+    if (range === "1W") {
+      const day = (d.getDay() + 6) % 7; // Monday = 0
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
+      return start.getTime();
+    }
+    if (range === "1M") return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+    return new Date(d.getFullYear(), d.getMonth() - 2, 1).getTime();
+  }, [range]);
 
   const equity = useMemo(() => {
+    // Everything before the period start collapses into the opening balance
     let acc = startingBalance;
-    const points = trades
-      .filter((t) => now - new Date(t.traded_at).getTime() <= ms[range])
-      .map((t) => {
+    const inRange: typeof trades = [];
+    for (const t of trades) {
+      if (new Date(t.traded_at).getTime() < periodStart) {
         acc += Number(t.pnl) || 0;
-        return { date: t.traded_at, value: Number(acc.toFixed(2)) };
-      });
+      } else {
+        inRange.push(t);
+      }
+    }
+    const openingBalance = acc;
+    const points = inRange.map((t) => {
+      acc += Number(t.pnl) || 0;
+      return { date: t.traded_at, value: Number(acc.toFixed(2)) };
+    });
     if (points.length === 0) return points;
-    // Prepend a baseline point so a single trade still draws a line/area
     const firstTs = new Date(points[0].date).getTime();
-    const baseTs = Math.max(resetAt || firstTs - 86_400_000, firstTs - 86_400_000);
+    const baseTs = Math.max(
+      Number.isFinite(periodStart) ? periodStart : firstTs - 86_400_000,
+      resetAt || firstTs - 86_400_000,
+      firstTs - 86_400_000,
+    );
     return [
-      { date: new Date(baseTs).toISOString(), value: Number(startingBalance.toFixed(2)) },
+      { date: new Date(Math.min(baseTs, firstTs)).toISOString(), value: Number(openingBalance.toFixed(2)) },
       ...points,
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trades, range, startingBalance, resetAt]);
+  }, [trades, range, startingBalance, resetAt, periodStart]);
+
 
   const validTrades = useMemo(
     () => trades.filter((t) => t.outcome === "win" || t.outcome === "loss"),
