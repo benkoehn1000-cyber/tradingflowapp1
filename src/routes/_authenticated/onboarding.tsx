@@ -26,6 +26,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { HardPaywall } from "@/components/HardPaywall";
+import { useSubscription } from "@/hooks/use-subscription";
 import { VoiceNote } from "@/components/VoiceNote";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeChart } from "@/lib/ai.functions";
