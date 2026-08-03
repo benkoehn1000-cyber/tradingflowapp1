@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { grantProSubscription } from "@/lib/subscription.functions";
 import { toast } from "sonner";
+import { SupportCreator } from "@/components/SupportCreator";
 import {
   ArrowRight,
   Brain,
@@ -30,6 +31,7 @@ export function HardPaywall({
   const grantPro = useServerFn(grantProSubscription);
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
   const [loading, setLoading] = useState(false);
+  const [purchased, setPurchased] = useState(false);
 
   const features = [
     { icon: Brain, text: "Unlimited AI trade analysis" },
@@ -47,7 +49,7 @@ export function HardPaywall({
       await grantPro({ data: { completeOnboarding: completeOnboardingOnSubscribe } });
       await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Trading Flow Pro");
-      await onSubscribed?.();
+      setPurchased(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Subscription failed");
     } finally {
@@ -60,6 +62,10 @@ export function HardPaywall({
     await supabase.auth.signOut();
     window.location.href = "/login";
   };
+
+  if (purchased) {
+    return <SupportCreator onDone={async () => { await onSubscribed?.(); }} />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col px-5 pt-6 pb-6">

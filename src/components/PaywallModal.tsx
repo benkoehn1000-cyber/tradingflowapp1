@@ -14,6 +14,7 @@ import {
 import { subscribePaywall } from "@/hooks/use-subscription";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { SupportCreator } from "@/components/SupportCreator";
 
 type Plan = "monthly" | "yearly";
 
@@ -30,6 +31,7 @@ export function PaywallModal() {
   const [reason, setReason] = useState<string>("generic");
   const [plan, setPlan] = useState<Plan>("yearly");
   const [loading, setLoading] = useState(false);
+  const [purchased, setPurchased] = useState(false);
 
   useEffect(() => {
     return subscribePaywall((r) => {
@@ -68,9 +70,7 @@ export function PaywallModal() {
         .eq("id", user.id);
       if (error) throw error;
       toast.success("Welcome to Pro! 🎉");
-      setOpen(false);
-      // refresh to update banner / limits everywhere
-      setTimeout(() => window.location.reload(), 400);
+      setPurchased(true);
     } catch (e) {
       toast.error("Something went wrong", {
         description: e instanceof Error ? e.message : "Please try again.",
@@ -83,6 +83,17 @@ export function PaywallModal() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="overflow-hidden border-white/10 bg-card p-0 sm:max-w-md">
+        {purchased ? (
+          <div className="max-h-[85vh] overflow-y-auto">
+            <SupportCreator
+              onDone={() => {
+                setOpen(false);
+                setTimeout(() => window.location.reload(), 300);
+              }}
+            />
+          </div>
+        ) : (
+        <>
         {/* Decorative gradient header */}
         <div className="relative overflow-hidden bg-gradient-to-br from-primary/30 via-primary/10 to-transparent px-6 pt-7 pb-5">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,oklch(0.78_0.18_155/0.25),transparent_60%)]" />
@@ -154,6 +165,8 @@ export function PaywallModal() {
             Billed through your Apple ID. Cancel anytime in Settings.
           </p>
         </div>
+        </>
+        )}
       </DialogContent>
     </Dialog>
   );
