@@ -638,6 +638,10 @@
     "modeNewAccount": "New account",
     "modeExistingUser": "Existing user",
     "existingUserHint": "Enter the user's email — no new account, they just get creator status and Pro.",
-    "grantCreator": "Grant creator status"
+    "grantCreator": "Grant creator status",
+    "grantFreeMonth": "Free month",
+    "grantFreeYear": "Free year",
+    "toastFreeGranted": "Free access granted",
+    "subExpires": "Expires"
   }
 }
