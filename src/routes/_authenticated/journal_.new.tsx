@@ -115,6 +115,67 @@ function NewTradePage() {
   const [rr, setRr] = useState("");
   const [pnl, setPnl] = useState("");
   const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven" | null>(null);
+  const [pnlMode, setPnlMode] = useState<"pnl" | "balance">("pnl");
+  const [balanceInput, setBalanceInput] = useState("");
+  const [equity, setEquity] = useState<number | null>(null);
+
+  // Current account equity = starting balance + all realized P&L
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("active_account_id")
+        .eq("id", u.user.id)
+        .maybeSingle();
+      let acc = prof?.active_account_id
+        ? (
+            await supabase
+              .from("accounts")
+              .select("id,starting_balance")
+              .eq("id", prof.active_account_id)
+              .maybeSingle()
+          ).data
+        : null;
+      if (!acc) {
+        acc = (
+          await supabase
+            .from("accounts")
+            .select("id,starting_balance")
+            .eq("user_id", u.user.id)
+            .order("created_at", { ascending: true })
+            .limit(1)
+            .maybeSingle()
+        ).data;
+      }
+      if (!acc) return;
+      const { data: trades } = await supabase
+        .from("trades")
+        .select("pnl")
+        .eq("user_id", u.user.id)
+        .eq("account_id", acc.id);
+      const sum = (trades ?? []).reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+      if (!cancelled) setEquity(Number(acc.starting_balance) + sum);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleBalanceChange = (v: string) => {
+    setBalanceInput(v);
+    const n = Number(v);
+    if (!v.trim() || Number.isNaN(n) || equity == null) {
+      setPnl("");
+      return;
+    }
+    const diff = Math.round((n - equity) * 100) / 100;
+    setPnl(String(diff));
+    setOutcome(diff > 0 ? "win" : diff < 0 ? "loss" : "breakeven");
+  };
+
 
   // user-only fields
   const [title, setTitle] = useState("");
