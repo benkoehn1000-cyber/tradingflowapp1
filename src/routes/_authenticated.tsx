@@ -96,10 +96,11 @@ function AuthLayout() {
   if (!ready || subLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <CandlestickLoader />
       </div>
     );
   }
+
 
   // Hard paywall temporarily disabled (toggle via PAYWALL_ENABLED).
   // To re-enable: set PAYWALL_ENABLED = true and also re-mount <PaywallModal /> below.
