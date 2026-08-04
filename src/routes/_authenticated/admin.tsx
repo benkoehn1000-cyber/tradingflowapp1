@@ -14,6 +14,10 @@ import {
   Copy,
   Crown,
   XCircle,
+  Lock,
+  Eye,
+  ScrollText,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -30,13 +34,17 @@ import {
   adminInfluencerStats,
   adminSetInfluencerCommission,
   adminListPurchases,
+  adminRevealEmail,
+  adminSetRole,
+  adminGrowthStats,
+  adminAuditLog,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-type Tab = "overview" | "users" | "payments" | "influencers";
+type Tab = "overview" | "users" | "payments" | "influencers" | "log";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -72,6 +80,7 @@ function AdminPage() {
     { id: "users", label: "User", icon: Users },
     { id: "payments", label: "Pay", icon: CreditCard },
     { id: "influencers", label: "Influencer", icon: Megaphone },
+    { id: "log", label: "Log", icon: ScrollText },
   ];
 
   return (
@@ -105,6 +114,7 @@ function AdminPage() {
       {tab === "users" && <UsersTab />}
       {tab === "payments" && <PaymentsTab />}
       {tab === "influencers" && <InfluencersTab />}
+      {tab === "log" && <AuditTab />}
     </div>
   );
 }
@@ -118,18 +128,91 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
+function PrivacyNotice({ text }: { text: string }) {
+  return (
+    <div className="flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2.5 text-[11px] leading-relaxed text-amber-300">
+      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+      <span>{text}</span>
+    </div>
+  );
+}
+
 function OverviewTab() {
   const fn = useServerFn(adminStats);
+  const growthFn = useServerFn(adminGrowthStats);
   const { data, isLoading } = useQuery({ queryKey: ["admin", "stats"], queryFn: () => fn({}) });
+  const { data: g } = useQuery({ queryKey: ["admin", "growth"], queryFn: () => growthFn({}) });
   if (isLoading) return <Spinner />;
+  const money = (c: number) => `$${(c / 100).toFixed(2)}`;
   return (
-    <div className="grid grid-cols-2 gap-3 animate-fade-in">
-      <Stat label="User" value={data?.users ?? 0} />
-      <Stat label="Pro" value={data?.pro ?? 0} />
-      <Stat label="Käufe" value={data?.purchases ?? 0} />
-      <Stat label="Umsatz" value={`$${((data?.revenueCents ?? 0) / 100).toFixed(2)}`} />
-      <Stat label="Influencer" value={data?.influencers ?? 0} />
-      <Stat label="Trades" value={data?.trades ?? 0} />
+    <div className="animate-fade-in space-y-3">
+      <PrivacyNotice text="Datenschutz: Der Admin-Bereich zeigt nur Konto- und Zahlungs-Metadaten. Trades, Notizen, Ziele, Checklisten, Bilder und Chatnachrichten der User sind hier bewusst nicht einsehbar." />
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="User" value={data?.users ?? 0} />
+        <Stat label="Pro" value={data?.pro ?? 0} />
+        <Stat label="Käufe" value={data?.purchases ?? 0} />
+        <Stat label="Umsatz" value={money(data?.revenueCents ?? 0)} />
+        <Stat label="Influencer" value={data?.influencers ?? 0} />
+        <Stat label="Trades (Anzahl)" value={data?.trades ?? 0} />
+      </div>
+      <p className="px-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        Wachstum
+      </p>
+      <div className="grid grid-cols-3 gap-2">
+        <Stat label="Neu 7T" value={g?.newUsers7 ?? 0} />
+        <Stat label="Neu 30T" value={g?.newUsers30 ?? 0} />
+        <Stat label="Aktiv 7T" value={g?.activeUsers7 ?? 0} />
+        <Stat label="Käufe 30T" value={g?.purchases30 ?? 0} />
+        <Stat label="Umsatz 30T" value={money(g?.revenue30Cents ?? 0)} />
+        <Stat
+          label="Pro-Quote"
+          value={
+            data?.users ? `${Math.round(((g?.activePro ?? 0) / data.users) * 100)}%` : "0%"
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
+function AuditTab() {
+  const fn = useServerFn(adminAuditLog);
+  const { data, isLoading } = useQuery({ queryKey: ["admin", "audit"], queryFn: () => fn({}) });
+  const labels: Record<string, string> = {
+    reveal_email: "E-Mail angezeigt",
+    grant_pro: "Pro aktiviert",
+    cancel_subscription: "Abo gekündigt",
+    delete_user: "Account gelöscht",
+    grant_role: "Rolle vergeben",
+    revoke_role: "Rolle entzogen",
+  };
+  if (isLoading) return <Spinner />;
+  const rows = data ?? [];
+  return (
+    <div className="animate-fade-in space-y-3">
+      <PrivacyNotice text="Jede sensible Admin-Aktion wird hier revisionssicher protokolliert (wer, wann, bei wem, warum). Einträge können nicht bearbeitet oder gelöscht werden." />
+      {rows.length === 0 ? (
+        <p className="mt-8 text-center text-xs text-muted-foreground">Noch keine Einträge</p>
+      ) : (
+        <ul className="space-y-2">
+          {rows.map((r: any) => (
+            <li key={r.id} className="glass rounded-2xl p-3">
+              <div className="flex items-center justify-between gap-2 text-sm font-semibold">
+                <span className="truncate">{labels[r.action] ?? r.action}</span>
+                <span className="shrink-0 text-[11px] font-normal text-muted-foreground">
+                  {new Date(r.created_at).toLocaleString()}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {r.adminName}
+                {r.targetName ? ` → @${r.targetName}` : ""}
+                {r.metadata?.role ? ` · ${r.metadata.role}` : ""}
+              </p>
+              {r.reason && <p className="mt-1 text-xs italic text-muted-foreground">„{r.reason}"</p>}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -213,6 +296,11 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
   const cancel = useServerFn(adminCancelSubscription);
   const grant = useServerFn(adminGrantPro);
   const del = useServerFn(adminDeleteUser);
+  const reveal = useServerFn(adminRevealEmail);
+  const setRole = useServerFn(adminSetRole);
+  const [email, setEmail] = useState<string | null>(null);
+  const [askReveal, setAskReveal] = useState(false);
+  const [reason, setReason] = useState("");
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "user", userId],
     queryFn: () => get({ data: { userId } }),
@@ -246,8 +334,29 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
     onError: (e: any) => toast.error(e.message),
   });
 
+  const revealM = useMutation({
+    mutationFn: () => reveal({ data: { userId, reason } }),
+    onSuccess: (res: any) => {
+      setEmail(res.email);
+      setAskReveal(false);
+      setReason("");
+      qc.invalidateQueries({ queryKey: ["admin", "audit"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const roleM = useMutation({
+    mutationFn: (vars: { role: "admin" | "moderator"; enabled: boolean }) =>
+      setRole({ data: { userId, ...vars } }),
+    onSuccess: () => {
+      toast.success("Rolle aktualisiert");
+      invalidate();
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   if (isLoading) return <Spinner />;
   const p: any = data?.profile ?? {};
+  const roles: string[] = data?.roles ?? [];
 
   return (
     <div className="animate-fade-in space-y-3">
@@ -259,12 +368,27 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
         <p className="mb-2 text-sm font-bold">{p.display_name ?? p.username ?? "User"}</p>
         <Row label="ID" value={<code className="text-[11px]">{userId}</code>} />
         <Row label="Username" value={p.username ?? "—"} />
-        <Row label="E-Mail" value={data?.email ?? "—"} />
+        <Row
+          label="E-Mail"
+          value={
+            email ? (
+              <span className="text-[12px]">{email}</span>
+            ) : (
+              <button
+                onClick={() => setAskReveal(true)}
+                className="inline-flex items-center gap-1 text-[12px] text-primary"
+              >
+                {data?.emailMasked ?? "—"} <Eye className="h-3 w-3" />
+              </button>
+            )
+          }
+        />
         <Row label="Bestätigt" value={data?.emailConfirmed ? "Ja" : "Nein"} />
         <Row label="Login via" value={data?.provider ?? "—"} />
         <Row label="Abo" value={p.subscription_tier ?? "free"} />
         <Row label="Influencer-Code" value={p.referral_code ?? "—"} />
-        <Row label="Trades" value={data?.tradeCount ?? 0} />
+        <Row label="Trades (nur Anzahl)" value={data?.tradeCount ?? 0} />
+        <Row label="Rollen" value={roles.length ? roles.join(", ") : "user"} />
         <Row
           label="Registriert"
           value={data?.createdAt ? new Date(data.createdAt).toLocaleDateString() : "—"}
@@ -274,6 +398,39 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
           value={data?.lastSignInAt ? new Date(data.lastSignInAt).toLocaleString() : "—"}
         />
       </div>
+
+      {askReveal && (
+        <div className="glass space-y-2 rounded-2xl p-4">
+          <p className="text-sm font-bold">E-Mail anzeigen</p>
+          <p className="text-[11px] text-muted-foreground">
+            Kontaktdaten sind personenbezogen. Bitte gib einen Grund an – er wird im Admin-Log
+            gespeichert.
+          </p>
+          <input
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="z. B. Support-Anfrage #123"
+            className="h-11 w-full rounded-xl bg-secondary/50 px-3 text-sm outline-none"
+          />
+          <div className="flex gap-2">
+            <button
+              onClick={() => setAskReveal(false)}
+              className="glass flex-1 rounded-xl py-2.5 text-sm"
+            >
+              Abbrechen
+            </button>
+            <button
+              disabled={reason.trim().length < 5 || revealM.isPending}
+              onClick={() => revealM.mutate()}
+              className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+            >
+              Anzeigen
+            </button>
+          </div>
+        </div>
+      )}
+
+      <PrivacyNotice text="Inhalte dieses Users (Trades, Notizen, Ziele, Checklisten, Chats) sind für Admins nicht abrufbar – hier siehst du nur Konto-, Abo- und Zahlungsdaten." />
 
       <div className="glass rounded-2xl p-4">
         <p className="mb-2 text-sm font-bold">Käufe ({data?.purchases?.length ?? 0})</p>
@@ -293,7 +450,8 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
       </div>
 
       <div className="glass rounded-2xl p-4">
-        <p className="mb-2 text-sm font-bold">Letzte Sitzungen</p>
+        <p className="text-sm font-bold">Letzte Sitzungen</p>
+        <p className="mb-2 text-[11px] text-muted-foreground">IP-Adressen gekürzt gespeichert</p>
         {(data?.sessions ?? []).length === 0 ? (
           <p className="text-xs text-muted-foreground">Keine aktiven Sitzungen</p>
         ) : (
@@ -305,6 +463,28 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
             />
           ))
         )}
+      </div>
+
+      <div className="glass rounded-2xl p-4">
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-bold">
+          <ShieldCheck className="h-4 w-4 text-primary" /> Rollen
+        </p>
+        <div className="flex gap-2">
+          {(["moderator", "admin"] as const).map((r) => {
+            const on = roles.includes(r);
+            return (
+              <button
+                key={r}
+                onClick={() => roleM.mutate({ role: r, enabled: !on })}
+                className={`flex-1 rounded-xl py-2.5 text-xs font-semibold capitalize transition ${
+                  on ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-muted-foreground"
+                }`}
+              >
+                {r}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -570,7 +750,7 @@ function InfluencerDetail({ id }: { id: string }) {
         <ul className="space-y-1">
           {data.users.map((u: any) => (
             <li key={u.id} className="flex items-center justify-between rounded-xl bg-secondary/30 px-3 py-2">
-              <span className="truncate text-xs">{u.username ?? u.display_name ?? u.id}</span>
+              <span className="truncate text-xs">@{u.username ?? u.id.slice(0, 8)}</span>
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   u.subscription_tier === "pro"
