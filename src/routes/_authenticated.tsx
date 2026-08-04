@@ -6,12 +6,13 @@ import { PaywallModal } from "@/components/PaywallModal";
 import { ProTeaserModal } from "@/components/ProTeaserModal";
 import { HardPaywall } from "@/components/HardPaywall";
 import { ProfileButton } from "@/components/ProfileButton";
+import { CandlestickLoader } from "@/components/CandlestickLoader";
 
 import { MicPermissionPrompt } from "@/components/MicPermissionPrompt";
 import { useSubscription } from "@/hooks/use-subscription";
 import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
-import { Loader2 } from "lucide-react";
+
 
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
 
