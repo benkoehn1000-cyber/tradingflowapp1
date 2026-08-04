@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2 } from "lucide-react";
+import { CandlestickLoader } from "@/components/CandlestickLoader";
+
 
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
@@ -67,8 +68,9 @@ function IndexRedirect() {
   return (
     <main className="flex min-h-screen items-center justify-center px-6">
       <div className="flex flex-col items-center gap-4 text-center">
-        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+        <CandlestickLoader />
       </div>
     </main>
   );
+
 }
