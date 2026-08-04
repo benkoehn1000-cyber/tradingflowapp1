@@ -60,3 +60,18 @@ export function randomPassword() {
   for (const b of bytes) out += chars[b % chars.length];
   return `Tf!${out}9#`;
 }
+
+/** Look up an auth user id by email (case-insensitive). */
+export async function findUserIdByEmail(db: any, email: string) {
+  const needle = email.trim().toLowerCase();
+  if (!needle) return null;
+  for (let page = 1; page <= 10; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw new Error(error.message);
+    const users = data?.users ?? [];
+    const hit = users.find((u: any) => (u.email ?? "").toLowerCase() === needle);
+    if (hit) return { id: hit.id as string, email: hit.email as string };
+    if (users.length < 200) break;
+  }
+  return null;
+}
