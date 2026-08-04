@@ -282,6 +282,7 @@
     "noTradesThisYear": "Quest’anno non è stato ancora registrato alcun trade",
     "noTradesInPeriod": "Nessun trade in questo periodo",
     "week": "Settimana",
+    "weekShort": "S{{n}}",
     "month": "Mese",
     "year": "Anno"
   },

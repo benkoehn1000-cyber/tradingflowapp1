@@ -282,6 +282,7 @@
     "noTradesThisYear": "Aún no se han registrado operaciones este año",
     "noTradesInPeriod": "No hay operaciones en este período",
     "week": "Semana",
+    "weekShort": "S{{n}}",
     "month": "Mes",
     "year": "Año"
   },
