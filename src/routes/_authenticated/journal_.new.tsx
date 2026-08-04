@@ -85,6 +85,8 @@ function applyOutcomeSign(input: string, outcome: "win" | "loss" | "breakeven" |
 
 function NewTradePage() {
   const { t } = useTranslation();
+  const { symbol } = useAccountCurrency();
+
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
   const { canAddTrade } = useSubscription();
