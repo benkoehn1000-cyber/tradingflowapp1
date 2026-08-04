@@ -24,9 +24,6 @@ import { useTranslation } from "react-i18next";
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -151,129 +148,115 @@ function PrivacyNotice({ text }: { text: string }) {
   );
 }
 
-function AdminCharts() {
+function AdminTrendChart({
+  title,
+  metric,
+  format,
+}: {
+  title: string;
+  metric: "cumulativeUsers" | "revenue";
+  format?: (v: number) => string;
+}) {
   const { t } = useTranslation();
   const [days, setDays] = useState(30);
   const fn = useServerFn(adminSeries);
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["admin", "series", days],
     queryFn: () => fn({ data: { days } }),
   });
-  const rows = data ?? [];
-  const fmtDay = (d: string) => d.slice(5).replace("-", "/");
+  const rows = (data ?? []) as any[];
+  const hasData = rows.some((r) => Number(r[metric]) > 0);
+  const values = rows.map((r) => Number(r[metric]) || 0);
+  const rawMax = values.length ? Math.max(...values) : 1;
+  const rawMin = values.length ? Math.min(...values) : 0;
+  const pad = Math.max(1, (rawMax - rawMin) * 0.1);
+  const green = "oklch(0.78 0.18 155)";
+  const fmt = format ?? ((v: number) => String(v));
 
   return (
-    <div className="space-y-3">
-      <div className="flex gap-1 rounded-2xl bg-secondary/40 p-1">
-        {[7, 30, 90].map((d) => (
-          <button
-            key={d}
-            onClick={() => setDays(d)}
-            className={`flex-1 rounded-xl py-1.5 text-[11px] font-semibold transition ${
-              days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-            }`}
-          >
-            {d}D
-          </button>
-        ))}
-      </div>
-
-      <div className="glass rounded-2xl p-3">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {t("admin.chartUsers")}
+    <div className="glass isolate overflow-hidden rounded-3xl p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {title}
         </p>
-        <div className="h-40">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: -22 }}>
-              <defs>
-                <linearGradient id="adminUsers" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.5} />
-                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.25} vertical={false} />
-              <XAxis
-                dataKey="day"
-                tickFormatter={fmtDay}
-                tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
-                axisLine={false}
-                tickLine={false}
-                minTickGap={24}
-              />
-              <YAxis
-                allowDecimals={false}
-                tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
-                axisLine={false}
-                tickLine={false}
-                width={34}
-              />
-              <Tooltip
-                contentStyle={{
-                  background: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: 12,
-                  fontSize: 11,
-                }}
-                labelFormatter={(l) => new Date(String(l)).toLocaleDateString()}
-                formatter={(v: any, k: any) => [
-                  v,
-                  k === "users" ? t("admin.chartUsers") : t("admin.cumulative"),
-                ]}
-              />
-              <Area
-                type="monotone"
-                dataKey="users"
-                stroke="hsl(var(--primary))"
-                strokeWidth={2}
-                fill="url(#adminUsers)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+        <div className="flex gap-1 rounded-full bg-secondary/40 p-0.5">
+          {[7, 30, 90].map((d) => (
+            <button
+              key={d}
+              onClick={() => setDays(d)}
+              className={`rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
+                days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {d}D
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="glass rounded-2xl p-3">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {t("admin.chartPurchases")}
-        </p>
-        <div className="h-40">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: -22 }}>
-              <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.25} vertical={false} />
-              <XAxis
-                dataKey="day"
-                tickFormatter={fmtDay}
-                tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
-                axisLine={false}
-                tickLine={false}
-                minTickGap={24}
-              />
-              <YAxis
-                allowDecimals={false}
-                tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
-                axisLine={false}
-                tickLine={false}
-                width={34}
-              />
-              <Tooltip
-                cursor={{ fill: "hsl(var(--muted))", opacity: 0.2 }}
-                contentStyle={{
-                  background: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: 12,
-                  fontSize: 11,
-                }}
-                labelFormatter={(l) => new Date(String(l)).toLocaleDateString()}
-                formatter={(v: any, k: any) => [
-                  k === "revenue" ? `$${Number(v).toFixed(2)}` : v,
-                  k === "revenue" ? t("admin.revenue") : t("admin.purchases"),
-                ]}
-              />
-              <Bar dataKey="purchases" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="revenue" fill="hsl(var(--muted-foreground))" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+      <div className="mt-5 h-32 overflow-visible">
+        {isLoading ? null : !hasData ? (
+          <div className="flex h-full items-center justify-center">
+            <p className="text-[12px] font-medium text-muted-foreground">{t("admin.noChartData")}</p>
+          </div>
+        ) : (
+          <div className="dashboard-chart-reveal h-full w-full overflow-visible">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={rows} margin={{ left: 10, right: 10, top: 12, bottom: 12 }}>
+                <defs>
+                  <linearGradient id={`adminFill-${metric}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={green} stopOpacity={0.45} />
+                    <stop offset="100%" stopColor={green} stopOpacity={0.05} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="day" hide />
+                <YAxis hide domain={[rawMin - pad, rawMax + pad]} />
+                <Tooltip
+                  cursor={{ stroke: "oklch(1 0 0 / 0.15)", strokeWidth: 1 }}
+                  contentStyle={{
+                    background: "oklch(0.15 0.008 240 / 0.95)",
+                    border: "1px solid oklch(1 0 0 / 0.1)",
+                    borderRadius: 10,
+                    fontSize: 11,
+                    padding: "6px 10px",
+                  }}
+                  labelFormatter={(d) =>
+                    new Date(d as string).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })
+                  }
+                  formatter={(v: number) => [fmt(Number(v)), title]}
+                />
+                <Area
+                  type="natural"
+                  dataKey={metric}
+                  stroke={green}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill={`url(#adminFill-${metric})`}
+                  isAnimationActive={false}
+                  dot={(props: { cx?: number; cy?: number; index?: number }) => {
+                    const { cx, cy, index } = props;
+                    if (cx == null || cy == null) return <g key={`d-${index}`} />;
+                    return (
+                      <circle
+                        key={`d-${index}`}
+                        cx={cx}
+                        cy={cy}
+                        r={rows.length > 40 ? 1.5 : 2.5}
+                        fill={green}
+                        fillOpacity={0.9}
+                      />
+                    );
+                  }}
+                  activeDot={{ r: 4.5, strokeWidth: 2, stroke: "oklch(0.15 0.008 240)" }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -299,7 +282,7 @@ function OverviewTab() {
         <Stat label={t("admin.tradesCount")} value={data?.trades ?? 0} />
       </div>
 
-      <AdminCharts />
+      <AdminTrendChart title={t("admin.chartUsers")} metric="cumulativeUsers" />
 
       <p className="px-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
         {t("admin.growth")}
