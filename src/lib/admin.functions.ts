@@ -344,25 +344,45 @@ export const adminCreateInfluencer = createServerFn({ method: "POST" })
     const db = supabaseAdmin as any;
 
     // Existing user: no new account, just creator status + code.
+    // If no account exists for that email, create one with a password.
     if (data.mode === "existing") {
-      const found = await findUserIdByEmail(db, data.email ?? "");
-      if (!found) throw new Error("Kein Nutzer mit dieser E-Mail gefunden.");
-      await db
-        .from("profiles")
-        .update({ subscription_tier: "pro" })
-        .eq("id", found.id);
+      const targetEmail = (data.email ?? "").trim().toLowerCase();
+      if (!targetEmail) throw new Error("E-Mail fehlt");
+      const found = await findUserIdByEmail(db, targetEmail);
+      let userId = found?.id ?? null;
+      let password: string | null = null;
+      if (!userId) {
+        password = randomPassword();
+        const { data: created, error: authErr } = await db.auth.admin.createUser({
+          email: targetEmail,
+          password,
+          email_confirm: true,
+          user_metadata: { display_name: username },
+        });
+        if (authErr) throw new Error(authErr.message);
+        userId = created?.user?.id as string;
+        await db
+          .from("profiles")
+          .update({ username, display_name: username })
+          .eq("id", userId);
+      }
+      await db.from("profiles").update({ subscription_tier: "pro" }).eq("id", userId);
       const { error: infErr } = await db.from("influencers").insert({
-        user_id: found.id,
+        user_id: userId,
         username,
-        email: found.email,
+        email: targetEmail,
         code,
         note: data.note ?? null,
         created_by: context.userId,
       });
       if (infErr) throw new Error(infErr.message);
-      await logAdmin(db, context.userId, "grant_creator", found.id, null, { code });
-      return { email: found.email, password: null, code, userId: found.id, existing: true };
+      await logAdmin(db, context.userId, "grant_creator", userId, null, {
+        code,
+        accountCreated: !!password,
+      });
+      return { email: targetEmail, password, code, userId, existing: !password };
     }
+
 
     const email = `${username}@tradingflow.store`;
     const password = randomPassword();
