@@ -815,10 +815,10 @@ function DashboardPage() {
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="text-[14px] font-bold tracking-tight">
             {barPeriod === "week"
-              ? "Last 7 days"
+              ? t("dashboard.week")
               : barPeriod === "month"
-                ? "This year"
-                : "Last 6 years"}
+                ? t("dashboard.month")
+                : t("dashboard.year")}
           </h3>
           <div className="flex rounded-lg border border-white/5 bg-black/40 p-0.5">
             {(["week", "month", "year"] as const).map((p) => (
