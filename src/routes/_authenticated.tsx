@@ -6,12 +6,13 @@ import { PaywallModal } from "@/components/PaywallModal";
 import { ProTeaserModal } from "@/components/ProTeaserModal";
 import { HardPaywall } from "@/components/HardPaywall";
 import { ProfileButton } from "@/components/ProfileButton";
+import { CandlestickLoader } from "@/components/CandlestickLoader";
 
 import { MicPermissionPrompt } from "@/components/MicPermissionPrompt";
 import { useSubscription } from "@/hooks/use-subscription";
 import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
-import { Loader2 } from "lucide-react";
+
 
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
 
@@ -95,10 +96,11 @@ function AuthLayout() {
   if (!ready || subLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <CandlestickLoader />
       </div>
     );
   }
+
 
   // Hard paywall temporarily disabled (toggle via PAYWALL_ENABLED).
   // To re-enable: set PAYWALL_ENABLED = true and also re-mount <PaywallModal /> below.

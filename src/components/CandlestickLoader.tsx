@@ -1,18 +1,18 @@
 export function CandlestickLoader({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex items-end justify-center gap-[6px] ${className}`}
+      className={`flex items-end justify-center gap-[8px] ${className}`}
       aria-label="Loading"
       role="status"
     >
-      {[0, 1, 2, 3].map((i) => (
+      {[0, 1, 2].map((i) => (
         <div
           key={i}
           className="flex flex-col items-center justify-end"
           style={{
             height: "56px",
-            animation: `candle-wave 1.3s ease-in-out infinite`,
-            animationDelay: `${i * 110}ms`,
+            animation: `candle-wave 2.2s ease-in-out infinite`,
+            animationDelay: `${i * 180}ms`,
           }}
         >
           {/* Top wick */}
@@ -20,18 +20,18 @@ export function CandlestickLoader({ className = "" }: { className?: string }) {
             className="w-[2px] rounded-full bg-primary"
             style={{
               height: "10px",
-              animation: `candle-wick 1.3s ease-in-out infinite`,
-              animationDelay: `${i * 110}ms`,
+              animation: `candle-wick 2.2s ease-in-out infinite`,
+              animationDelay: `${i * 180}ms`,
             }}
           />
           {/* Candle body */}
           <div
-            className="w-[9px] rounded-[2px] bg-primary"
+            className="w-[10px] rounded-[2px] bg-primary"
             style={{
               height: "28px",
               minHeight: "8px",
-              animation: `candle-body 1.3s ease-in-out infinite`,
-              animationDelay: `${i * 110}ms`,
+              animation: `candle-body 2.2s ease-in-out infinite`,
+              animationDelay: `${i * 180}ms`,
             }}
           />
           {/* Bottom wick */}
@@ -39,8 +39,8 @@ export function CandlestickLoader({ className = "" }: { className?: string }) {
             className="w-[2px] rounded-full bg-primary"
             style={{
               height: "10px",
-              animation: `candle-wick 1.3s ease-in-out infinite`,
-              animationDelay: `${i * 110}ms`,
+              animation: `candle-wick 2.2s ease-in-out infinite`,
+              animationDelay: `${i * 180}ms`,
             }}
           />
         </div>
