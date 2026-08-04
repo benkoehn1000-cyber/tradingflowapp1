@@ -703,15 +703,131 @@ function PaymentsTab() {
 
 function InfluencersTab() {
   const { t } = useTranslation();
+  const [section, setSection] = useState<"creators" | "admins">("creators");
+  return (
+    <div className="animate-fade-in space-y-3">
+      <div className="glass flex gap-1 rounded-2xl p-1">
+        {(["creators", "admins"] as const).map((s) => (
+          <button
+            key={s}
+            onClick={() => setSection(s)}
+            className={`flex-1 rounded-xl py-2 text-xs font-semibold transition-colors ${
+              section === s ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+            }`}
+          >
+            {s === "creators" ? t("admin.tabInfluencers") : t("admin.sectionAdmins")}
+          </button>
+        ))}
+      </div>
+      {section === "creators" ? <CreatorsSection /> : <AdminsSection />}
+    </div>
+  );
+}
+
+function AdminsSection() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const list = useServerFn(adminListAdmins);
+  const add = useServerFn(adminAddAdminByEmail);
+  const remove = useServerFn(adminRemoveAdmin);
+  const [email, setEmail] = useState("");
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "admins"],
+    queryFn: () => list({}),
+  });
+
+  const addM = useMutation({
+    mutationFn: () => add({ data: { email: email.trim() } }),
+    onSuccess: () => {
+      setEmail("");
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      toast.success(t("admin.toastAdminAdded"));
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const delM = useMutation({
+    mutationFn: (userId: string) => remove({ data: { userId } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      toast.success(t("admin.toastAdminRemoved"));
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  return (
+    <div className="space-y-3">
+      <div className="glass rounded-2xl p-4">
+        <p className="mb-2 text-sm font-bold">{t("admin.addAdmin")}</p>
+        <input
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="email@example.com"
+          type="email"
+          className="mb-2 h-11 w-full rounded-xl bg-secondary/50 px-3 text-sm outline-none"
+        />
+        <p className="mb-3 text-[11px] text-muted-foreground">{t("admin.addAdminHint")}</p>
+        <button
+          disabled={!email.trim() || addM.isPending}
+          onClick={() => addM.mutate()}
+          className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+        >
+          {addM.isPending ? t("admin.creating") : t("admin.addAdminAction")}
+        </button>
+      </div>
+
+      {isLoading ? (
+        <Spinner />
+      ) : (
+        <ul className="space-y-2">
+          {(data ?? []).map((a: any) => (
+            <li key={a.userId} className="glass flex items-center justify-between rounded-2xl p-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">
+                  {a.display_name ?? a.username ?? a.userId.slice(0, 8)}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {a.username ? `@${a.username} · ` : ""}
+                  {t("admin.roleAdmin")}
+                </p>
+              </div>
+              {!a.isSelf && (
+                <button
+                  onClick={() => {
+                    if (confirm(t("admin.removeAdminConfirm"))) delM.mutate(a.userId);
+                  }}
+                  className="rounded-full bg-destructive/15 p-2 text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+            </li>
+          ))}
+          {(data ?? []).length === 0 && (
+            <p className="mt-6 text-center text-xs text-muted-foreground">{t("admin.noAdmins")}</p>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function CreatorsSection() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
   const list = useServerFn(adminListInfluencers);
   const create = useServerFn(adminCreateInfluencer);
   const del = useServerFn(adminDeleteInfluencer);
+  const [mode, setMode] = useState<"new" | "existing">("new");
   const [username, setUsername] = useState("");
-  const [created, setCreated] = useState<{ email: string; password: string; code: string } | null>(
-    null,
-  );
+  const [email, setEmail] = useState("");
+  const [created, setCreated] = useState<{
+    email: string;
+    password: string | null;
+    code: string;
+  } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "influencers"],
@@ -719,10 +835,12 @@ function InfluencersTab() {
   });
 
   const createM = useMutation({
-    mutationFn: () => create({ data: { username } }),
+    mutationFn: () =>
+      create({ data: { username, mode, email: mode === "existing" ? email.trim() : undefined } }),
     onSuccess: (res: any) => {
       setCreated(res);
       setUsername("");
+      setEmail("");
       qc.invalidateQueries({ queryKey: ["admin"] });
       toast.success(t("admin.toastInfluencerCreated"));
     },
@@ -739,25 +857,56 @@ function InfluencersTab() {
   });
 
   return (
-    <div className="animate-fade-in space-y-3">
+    <div className="space-y-3">
       <div className="glass rounded-2xl p-4">
         <p className="mb-2 text-sm font-bold">{t("admin.createInfluencer")}</p>
+        <div className="mb-3 flex gap-1 rounded-xl bg-secondary/40 p-1">
+          {(["new", "existing"] as const).map((m) => (
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              className={`flex-1 rounded-lg py-2 text-[11px] font-semibold transition-colors ${
+                mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {m === "new" ? t("admin.modeNewAccount") : t("admin.modeExistingUser")}
+            </button>
+          ))}
+        </div>
         <input
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           placeholder="username"
           className="mb-2 h-11 w-full rounded-xl bg-secondary/50 px-3 text-sm outline-none"
         />
+        {mode === "existing" && (
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="email@example.com"
+            type="email"
+            className="mb-2 h-11 w-full rounded-xl bg-secondary/50 px-3 text-sm outline-none"
+          />
+        )}
         <p className="mb-3 text-[11px] text-muted-foreground">
-          {t("admin.emailHint", { name: username ? username.toLowerCase() : "username" })}
+          {mode === "new"
+            ? t("admin.emailHint", { name: username ? username.toLowerCase() : "username" })
+            : t("admin.existingUserHint")}
         </p>
         <button
-          disabled={!username.trim() || createM.isPending}
+          disabled={
+            !username.trim() || (mode === "existing" && !email.trim()) || createM.isPending
+          }
           onClick={() => createM.mutate()}
           className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-40"
         >
-          {createM.isPending ? t("admin.creating") : t("admin.createAccount")}
+          {createM.isPending
+            ? t("admin.creating")
+            : mode === "new"
+              ? t("admin.createAccount")
+              : t("admin.grantCreator")}
         </button>
+
       </div>
 
       {created && (
