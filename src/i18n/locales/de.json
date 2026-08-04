@@ -423,7 +423,11 @@
     "tpTitle": "Zeichne deinen Take Profit ein",
     "tpHint": "Du kannst mehrere Take Profits hinzufügen",
     "newPhoto": "Neues Foto",
-    "startScan": "Scan starten"
+    "startScan": "Scan starten",
+    "accountBalance": "Kontostand",
+    "newBalance": "Neuer Kontostand",
+    "currentBalance": "Aktueller Kontostand",
+    "loadingBalance": "Kontostand wird geladen…"
   },
   "profile": {
     "tellUs": "Erzähl uns kurz, wer du bist.",

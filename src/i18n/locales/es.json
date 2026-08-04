@@ -423,7 +423,11 @@
     "tpTitle": "Marca tu take profit",
     "tpHint": "Puedes añadir varios take profits",
     "newPhoto": "Nueva foto",
-    "startScan": "Iniciar escaneo"
+    "startScan": "Iniciar escaneo",
+    "accountBalance": "Saldo",
+    "newBalance": "Nuevo saldo de la cuenta",
+    "currentBalance": "Saldo actual",
+    "loadingBalance": "Cargando saldo…"
   },
   "profile": {
     "tellUs": "Cuéntanos brevemente quién eres.",

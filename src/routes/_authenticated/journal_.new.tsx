@@ -23,6 +23,8 @@ import { ProjectBanner } from "@/components/ui/project-banner";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { removeTruncatedWords } from "@/lib/utils";
+import { useAccountCurrency } from "@/hooks/use-account-currency";
+
 import {
   ChartMarker,
   createMarkedAnalysisDataUrl,
@@ -85,6 +87,8 @@ function applyOutcomeSign(input: string, outcome: "win" | "loss" | "breakeven" |
 
 function NewTradePage() {
   const { t } = useTranslation();
+  const { symbol } = useAccountCurrency();
+
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeChart);
   const { canAddTrade } = useSubscription();
@@ -115,6 +119,67 @@ function NewTradePage() {
   const [rr, setRr] = useState("");
   const [pnl, setPnl] = useState("");
   const [outcome, setOutcome] = useState<"win" | "loss" | "breakeven" | null>(null);
+  const [pnlMode, setPnlMode] = useState<"pnl" | "balance">("pnl");
+  const [balanceInput, setBalanceInput] = useState("");
+  const [equity, setEquity] = useState<number | null>(null);
+
+  // Current account equity = starting balance + all realized P&L
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("active_account_id")
+        .eq("id", u.user.id)
+        .maybeSingle();
+      let acc = prof?.active_account_id
+        ? (
+            await supabase
+              .from("accounts")
+              .select("id,starting_balance")
+              .eq("id", prof.active_account_id)
+              .maybeSingle()
+          ).data
+        : null;
+      if (!acc) {
+        acc = (
+          await supabase
+            .from("accounts")
+            .select("id,starting_balance")
+            .eq("user_id", u.user.id)
+            .order("created_at", { ascending: true })
+            .limit(1)
+            .maybeSingle()
+        ).data;
+      }
+      if (!acc) return;
+      const { data: trades } = await supabase
+        .from("trades")
+        .select("pnl")
+        .eq("user_id", u.user.id)
+        .eq("account_id", acc.id);
+      const sum = (trades ?? []).reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+      if (!cancelled) setEquity(Number(acc.starting_balance) + sum);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleBalanceChange = (v: string) => {
+    setBalanceInput(v);
+    const n = Number(v);
+    if (!v.trim() || Number.isNaN(n) || equity == null) {
+      setPnl("");
+      return;
+    }
+    const diff = Math.round((n - equity) * 100) / 100;
+    setPnl(String(diff));
+    setOutcome(diff > 0 ? "win" : diff < 0 ? "loss" : "breakeven");
+  };
+
 
   // user-only fields
   const [title, setTitle] = useState("");
@@ -620,16 +685,62 @@ function NewTradePage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <Field
-                    label="P&L"
-                    value={pnl}
-                    onChange={(v) => setPnl(applyOutcomeSign(v, outcome))}
-                    type="number"
-                    placeholder="e.g. 125"
-                  />
-                  <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
+                <div>
+                  <div className="mb-2 flex gap-1 rounded-2xl bg-secondary/60 p-1">
+                    {(
+                      [
+                        { id: "pnl", label: "P&L" },
+                        { id: "balance", label: t("newTrade.accountBalance") },
+                      ] as const
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        onClick={() => setPnlMode(m.id)}
+                        className={`flex-1 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                          pnlMode === m.id
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {pnlMode === "pnl" ? (
+                      <Field
+                        label="P&L"
+                        value={pnl}
+                        onChange={(v) => setPnl(applyOutcomeSign(v, outcome))}
+                        type="number"
+                        placeholder="e.g. 125"
+                      />
+                    ) : (
+                      <Field
+                        label={t("newTrade.newBalance")}
+                        value={balanceInput}
+                        onChange={handleBalanceChange}
+                        type="number"
+                        placeholder={equity != null ? String(equity) : "e.g. 10250"}
+                      />
+                    )}
+                    <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
+                  </div>
+
+                  {pnlMode === "balance" && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {equity == null
+                        ? t("newTrade.loadingBalance")
+                        : `${t("newTrade.currentBalance")}: ${symbol}${equity.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · P&L: ${
+                            pnl.trim() && !Number.isNaN(Number(pnl))
+                              ? `${Number(pnl) > 0 ? "+" : ""}${symbol}${Math.abs(Number(pnl)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                              : "—"
+                          }`}
+                    </p>
+                  )}
                 </div>
+
 
                 <div>
                   <Label>Outcome</Label>
