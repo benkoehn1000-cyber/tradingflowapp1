@@ -280,7 +280,10 @@
     "noTradesThisWeek": "No trades have been recorded this week",
     "noTradesThisMonth": "No trades have been recorded this month",
     "noTradesThisYear": "No trades have been recorded this year",
-    "noTradesInPeriod": "No trades in this period"
+    "noTradesInPeriod": "No trades in this period",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year"
   },
   "journal": {
     "title": "Journey",
