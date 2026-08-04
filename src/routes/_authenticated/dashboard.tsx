@@ -1333,10 +1333,11 @@ function EquityChart({
                 cx?: number;
                 cy?: number;
                 index?: number;
-                payload?: { value: number };
+                payload?: { value: number; real?: boolean };
               }) => {
                 const { cx, cy, index, payload } = props;
-                if (cx == null || cy == null) return <g key={`d-${index}`} />;
+                if (cx == null || cy == null || payload?.real === false)
+                  return <g key={`d-${index}`} />;
                 const color = (payload?.value ?? base) >= base ? green : red;
                 return (
                   <circle
@@ -1349,6 +1350,7 @@ function EquityChart({
                   />
                 );
               }}
+
               activeDot={{
                 r: 4.5,
                 strokeWidth: 2,
