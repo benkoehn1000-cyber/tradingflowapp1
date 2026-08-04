@@ -302,6 +302,47 @@ export const adminGrantPro = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Give a user a free Pro period (1 month or 1 year) that expires automatically. */
+export const adminGrantFreePeriod = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { userId: string; period: "month" | "year" }) => input)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+
+    // Extend an existing future expiry instead of shortening it.
+    const { data: prof } = await db
+      .from("profiles")
+      .select("subscription_expires_at")
+      .eq("id", data.userId)
+      .maybeSingle();
+    const current = prof?.subscription_expires_at
+      ? new Date(prof.subscription_expires_at)
+      : null;
+    const from = current && current.getTime() > Date.now() ? current : new Date();
+    const expires = new Date(from);
+    if (data.period === "year") expires.setFullYear(expires.getFullYear() + 1);
+    else expires.setMonth(expires.getMonth() + 1);
+
+    const { error } = await db
+      .from("profiles")
+      .update({
+        subscription_tier: "pro",
+        subscription_plan: data.period === "year" ? "free_year" : "free_month",
+        subscription_expires_at: expires.toISOString(),
+      })
+      .eq("id", data.userId);
+    if (error) throw new Error(error.message);
+    await logAdmin(db, context.userId, "grant_free_period", data.userId, null, {
+      period: data.period,
+      expires_at: expires.toISOString(),
+    });
+    return { ok: true, expiresAt: expires.toISOString() };
+  });
+
+
+
 export const adminDeleteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { userId: string; reason?: string }) => input)
