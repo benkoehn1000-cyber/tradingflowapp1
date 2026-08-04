@@ -47,6 +47,7 @@ import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { removeTruncatedWords } from "@/lib/utils";
 import { useAccountCurrency } from "@/hooks/use-account-currency";
+import { useAccountEquity } from "@/hooks/use-account-equity";
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
@@ -225,6 +226,9 @@ function TradeDetailPage() {
   const [shareLogoSrc, setShareLogoSrc] = useState(logoAsset.url);
   const [shareImageSrc, setShareImageSrc] = useState<string | null>(null);
   const [addNoteOpen, setAddNoteOpen] = useState(false);
+  const [pnlMode, setPnlMode] = useState<"pnl" | "balance">("pnl");
+  const [balanceInput, setBalanceInput] = useState("");
+  const equityWithout = useAccountEquity(tradeId);
   const [newNoteContent, setNewNoteContent] = useState("");
   const shareCardRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
@@ -490,21 +494,74 @@ function TradeDetailPage() {
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <EditField
-              label={`P&L (${cur})`}
-              value={form.pnl}
-              onChange={(v) => setForm({ ...form, pnl: v })}
-              type="number"
-              placeholder="e.g. 125"
-            />
-            <EditField
-              label="RR"
-              value={form.rr}
-              onChange={(v) => setForm({ ...form, rr: v })}
-              type="number"
-              placeholder="1.5"
-            />
+          <div>
+            <div className="mb-2 flex gap-1 rounded-2xl bg-secondary/60 p-1">
+              {(
+                [
+                  { id: "pnl", label: "P&L" },
+                  { id: "balance", label: t("newTrade.accountBalance") },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => setPnlMode(m.id)}
+                  className={`flex-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold transition ${
+                    pnlMode === m.id
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {pnlMode === "pnl" ? (
+                <EditField
+                  label={`P&L (${cur})`}
+                  value={form.pnl}
+                  onChange={(v) => setForm({ ...form, pnl: v })}
+                  type="number"
+                  placeholder="e.g. 125"
+                />
+              ) : (
+                <EditField
+                  label={`${t("newTrade.newBalance")} (${cur})`}
+                  value={balanceInput}
+                  onChange={(v) => {
+                    setBalanceInput(v);
+                    const n = Number(v);
+                    if (!v.trim() || Number.isNaN(n) || equityWithout == null) return;
+                    const diff = Math.round((n - equityWithout) * 100) / 100;
+                    setForm((f) => ({
+                      ...f,
+                      pnl: String(diff),
+                      outcome: diff > 0 ? "win" : diff < 0 ? "loss" : "breakeven",
+                    }));
+                  }}
+                  type="number"
+                  placeholder={equityWithout != null ? String(equityWithout) : "e.g. 10250"}
+                />
+              )}
+              <EditField
+                label="RR"
+                value={form.rr}
+                onChange={(v) => setForm({ ...form, rr: v })}
+                type="number"
+                placeholder="1.5"
+              />
+            </div>
+            {pnlMode === "balance" && (
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                {equityWithout == null
+                  ? t("newTrade.loadingBalance")
+                  : `${t("newTrade.currentBalance")}: ${cur}${equityWithout.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · P&L: ${
+                      form.pnl.trim() && !Number.isNaN(Number(form.pnl))
+                        ? `${Number(form.pnl) > 0 ? "+" : ""}${cur}${Math.abs(Number(form.pnl)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : "—"
+                    }`}
+              </p>
+            )}
           </div>
           <div>
             <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
