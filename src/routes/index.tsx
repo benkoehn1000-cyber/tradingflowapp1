@@ -50,9 +50,9 @@ function IndexRedirect() {
     (async () => {
       const [{ data }] = await Promise.all([supabase.auth.getSession(), splashTimer]);
       if (cancelled) return;
-      setSplashDone(true);
 
       if (!data.session) {
+
         navigate({ to: "/login", search: { redirect: undefined }, replace: true });
         return;
       }
