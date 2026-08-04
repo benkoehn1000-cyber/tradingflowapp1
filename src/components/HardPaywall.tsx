@@ -46,7 +46,22 @@ export function HardPaywall({
     if (loading) return;
     setLoading(true);
     try {
-      await grantPro({ data: { completeOnboarding: completeOnboardingOnSubscribe, plan } });
+      const { supabase } = await import("@/integrations/supabase/client");
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Please sign in first");
+      const { initIap, isIapAvailable, purchasePlan } = await import("@/lib/iap");
+      if (!isIapAvailable()) {
+        toast.info("Available in the iOS app", {
+          description: "Subscriptions are billed through your Apple ID inside the app.",
+        });
+        return;
+      }
+      await initIap(user.id);
+      const res = await purchasePlan(plan);
+      if (res.cancelled) return;
+      if (!res.ok) throw new Error(res.error ?? "Purchase failed");
       await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Trading Flow Pro");
       setPurchased(true);
@@ -56,6 +71,35 @@ export function HardPaywall({
       setLoading(false);
     }
   };
+
+  const restore = async () => {
+    if (loading) return;
+    setLoading(true);
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { initIap, isIapAvailable, restorePurchases } = await import("@/lib/iap");
+      if (!isIapAvailable()) {
+        toast.info("Available in the iOS app");
+        return;
+      }
+      await initIap(user.id);
+      const res = await restorePurchases();
+      if (!res.ok) {
+        toast.error(res.error ?? "Nothing to restore");
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ["subscription"] });
+      toast.success("Subscription restored");
+      setPurchased(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   const signOut = async () => {
     const { supabase } = await import("@/integrations/supabase/client");
