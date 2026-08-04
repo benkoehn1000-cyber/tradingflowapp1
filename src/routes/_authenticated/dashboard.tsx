@@ -501,18 +501,22 @@ function DashboardPage() {
       const year = today.getFullYear();
       const month = today.getMonth();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const days = Array.from({ length: daysInMonth }, (_, i) => {
-        const d = new Date(year, month, i + 1);
-        d.setHours(0, 0, 0, 0);
-        return { key: d.getTime(), label: String(i + 1), pnl: 0 };
-      });
+      const weeksCount = Math.ceil(daysInMonth / 7);
+      const weeks = Array.from({ length: weeksCount }, (_, i) => ({
+        key: i,
+        label: t("dashboard.weekShort", { n: i + 1 }),
+        startDay: i * 7 + 1,
+        endDay: Math.min((i + 1) * 7, daysInMonth),
+        pnl: 0,
+      }));
       for (const t of trades) {
         const td = new Date(t.traded_at);
-        td.setHours(0, 0, 0, 0);
-        const idx = days.findIndex((d) => d.key === td.getTime());
-        if (idx >= 0) days[idx].pnl += Number(t.pnl) || 0;
+        if (td.getFullYear() !== year || td.getMonth() !== month) continue;
+        const day = td.getDate();
+        const idx = weeks.findIndex((w) => day >= w.startDay && day <= w.endDay);
+        if (idx >= 0) weeks[idx].pnl += Number(t.pnl) || 0;
       }
-      return days;
+      return weeks;
     }
     // year
     const thisYear = today.getFullYear();
