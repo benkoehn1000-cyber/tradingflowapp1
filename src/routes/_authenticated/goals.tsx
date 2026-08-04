@@ -204,10 +204,19 @@ function GoalsPage() {
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
-  const activeGoals = userGoals.filter((g) => !g.archived_at);
+  const activeGoals = userGoals
+    .filter((g) => !g.archived_at)
+    .sort((a, b) => {
+      const daysLeft = (g: UserGoal) => {
+        const elapsed = (Date.now() - new Date(g.created_at).getTime()) / 86400000;
+        return Math.max(0, Math.ceil(g.target_days - elapsed));
+      };
+      return daysLeft(a) - daysLeft(b);
+    });
   const historyGoals = userGoals
     .filter((g) => g.archived_at)
     .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
+
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
   const completedCount = historyGoals.filter((g) => g.completed_at).length;
