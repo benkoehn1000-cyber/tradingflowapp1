@@ -38,9 +38,9 @@ export const Route = createFileRoute("/")({
 
 function IndexRedirect() {
   const navigate = useNavigate();
-  const [splashDone, setSplashDone] = useState(false);
 
   useEffect(() => {
+
     let cancelled = false;
 
     const splashTimer = new Promise<void>((resolve) =>
