@@ -920,7 +920,7 @@ function InfluencerDetail({ id }: { id: string }) {
                     : "bg-muted text-muted-foreground"
                 }`}
               >
-                {u.subscription_tier === "pro" ? "Aktiv" : "Inaktiv"}
+                {u.subscription_tier === "pro" ? t("admin.active") : t("admin.inactive")}
               </span>
             </li>
           ))}
