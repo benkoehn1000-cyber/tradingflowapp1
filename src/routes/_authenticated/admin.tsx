@@ -672,6 +672,11 @@ function PaymentsTab() {
         <Stat label={t("admin.purchases")} value={rows.length} />
         <Stat label={t("admin.revenue")} value={`$${(total / 100).toFixed(2)}`} />
       </div>
+      <AdminTrendChart
+        title={t("admin.chartRevenue")}
+        metric="revenue"
+        format={(v) => `$${v.toFixed(2)}`}
+      />
       {rows.length === 0 ? (
         <p className="mt-8 text-center text-xs text-muted-foreground">{t("admin.noPurchasesYet")}</p>
       ) : (
