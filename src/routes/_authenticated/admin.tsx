@@ -783,6 +783,25 @@ function AdminsSection() {
         </button>
       </div>
 
+      {created && (
+        <div className="glass rounded-2xl p-4">
+          <p className="mb-2 text-sm font-bold">{t("admin.credentials")}</p>
+          <Row label={t("admin.email")} value={created.email} />
+          <Row label={t("admin.password")} value={created.password} />
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(`${created.email} / ${created.password}`);
+              toast.success(t("admin.copied"));
+            }}
+            className="glass mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-xs"
+          >
+            <Copy className="h-3.5 w-3.5" /> {t("admin.copy")}
+          </button>
+        </div>
+      )}
+
+
+
       {isLoading ? (
         <Spinner />
       ) : (
