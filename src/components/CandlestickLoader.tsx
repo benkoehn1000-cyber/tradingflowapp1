@@ -6,61 +6,31 @@ export function CandlestickLoader({ className = "" }: { className?: string }) {
       role="status"
     >
       {[0, 1, 2].map((i) => (
-        <div
+        <svg
           key={i}
-          className="flex flex-col items-center justify-end"
+          width="14"
+          height="64"
+          viewBox="0 0 14 64"
+          fill="none"
           style={{
-            height: "56px",
             transformOrigin: "bottom center",
             willChange: "transform, opacity",
-            animation: `candle-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
-            animationDelay: `${i * 220}ms`,
+            animation: `candle-grow 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
+            animationDelay: `${i * 240}ms`,
           }}
         >
           {/* Top wick */}
-          <div
-            className="h-[10px] w-[2px] rounded-full bg-primary"
-            style={{
-              transformOrigin: "bottom center",
-              willChange: "transform, opacity",
-              animation: `candle-wick 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
-              animationDelay: `${i * 220}ms`,
-            }}
-          />
+          <rect x="6.5" y="0" width="1" height="12" rx="0.5" fill="currentColor" />
           {/* Candle body */}
-          <div
-            className="h-[32px] w-[10px] rounded-[2px] bg-primary"
-            style={{
-              transformOrigin: "bottom center",
-              willChange: "transform, opacity",
-              animation: `candle-body 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
-              animationDelay: `${i * 220}ms`,
-            }}
-          />
+          <rect x="2" y="12" width="10" height="40" rx="2" fill="currentColor" />
           {/* Bottom wick */}
-          <div
-            className="h-[10px] w-[2px] rounded-full bg-primary"
-            style={{
-              transformOrigin: "top center",
-              willChange: "transform, opacity",
-              animation: `candle-wick 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
-              animationDelay: `${i * 220}ms`,
-            }}
-          />
-        </div>
+          <rect x="6.5" y="52" width="1" height="12" rx="0.5" fill="currentColor" />
+        </svg>
       ))}
       <style>{`
-        @keyframes candle-body {
-          0%, 100% { transform: scaleY(0.55); opacity: 0.5; }
+        @keyframes candle-grow {
+          0%, 100% { transform: scaleY(0.55); opacity: 0.45; }
           50% { transform: scaleY(1); opacity: 1; }
-        }
-        @keyframes candle-wick {
-          0%, 100% { transform: scaleY(0.4); opacity: 0.4; }
-          50% { transform: scaleY(1); opacity: 1; }
-        }
-        @keyframes candle-pulse {
-          0%, 100% { opacity: 0.85; }
-          50% { opacity: 1; }
         }
       `}</style>
     </div>
