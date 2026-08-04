@@ -734,6 +734,7 @@ function AdminsSection() {
   const add = useServerFn(adminAddAdminByEmail);
   const remove = useServerFn(adminRemoveAdmin);
   const [email, setEmail] = useState("");
+  const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "admins"],
@@ -742,13 +743,15 @@ function AdminsSection() {
 
   const addM = useMutation({
     mutationFn: () => add({ data: { email: email.trim() } }),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       setEmail("");
+      setCreated(res?.password ? { email: res.email, password: res.password } : null);
       qc.invalidateQueries({ queryKey: ["admin"] });
       toast.success(t("admin.toastAdminAdded"));
     },
     onError: (e: any) => toast.error(e.message),
   });
+
 
   const delM = useMutation({
     mutationFn: (userId: string) => remove({ data: { userId } }),
