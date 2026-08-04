@@ -625,6 +625,19 @@
     "toastInfluencerCreated": "Creator account created",
     "toastCommissionSaved": "Commission saved",
     "noChartData": "No data yet",
-    "chartRevenue": "Revenue"
+    "chartRevenue": "Revenue",
+    "sectionAdmins": "Admins",
+    "addAdmin": "Add admin",
+    "addAdminHint": "The user gets the admin panel and Pro without a subscription.",
+    "addAdminAction": "Add admin",
+    "roleAdmin": "Admin",
+    "noAdmins": "No admins yet",
+    "removeAdminConfirm": "Remove admin rights?",
+    "toastAdminAdded": "Admin added",
+    "toastAdminRemoved": "Admin removed",
+    "modeNewAccount": "New account",
+    "modeExistingUser": "Existing user",
+    "existingUserHint": "Enter the user's email — no new account, they just get creator status and Pro.",
+    "grantCreator": "Grant creator status"
   }
 }

@@ -625,6 +625,19 @@
     "toastInfluencerCreated": "Account creator creato",
     "toastCommissionSaved": "Commissione salvata",
     "noChartData": "Ancora nessun dato",
-    "chartRevenue": "Ricavi"
+    "chartRevenue": "Ricavi",
+    "sectionAdmins": "Admin",
+    "addAdmin": "Aggiungi admin",
+    "addAdminHint": "L'utente ottiene il pannello admin e Pro senza abbonamento.",
+    "addAdminAction": "Aggiungi admin",
+    "roleAdmin": "Admin",
+    "noAdmins": "Nessun admin",
+    "removeAdminConfirm": "Rimuovere i permessi di admin?",
+    "toastAdminAdded": "Admin aggiunto",
+    "toastAdminRemoved": "Admin rimosso",
+    "modeNewAccount": "Nuovo account",
+    "modeExistingUser": "Utente esistente",
+    "existingUserHint": "Inserisci l'email dell'utente: nessun nuovo account, riceve solo lo stato creator e Pro.",
+    "grantCreator": "Assegna stato creator"
   }
 }
