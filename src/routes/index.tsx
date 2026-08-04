@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2 } from "lucide-react";
+import { CandlestickLoader } from "@/components/CandlestickLoader";
+
 
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
