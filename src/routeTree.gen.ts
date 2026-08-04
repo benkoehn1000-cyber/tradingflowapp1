@@ -42,6 +42,7 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicHooksSendSummariesRouteImport } from './routes/api/public/hooks/send-summaries'
+import { Route as ApiPublicHooksRevenuecatRouteImport } from './routes/api/public/hooks/revenuecat'
 import { Route as AuthenticatedCommunityJoinCodeRouteImport } from './routes/_authenticated/community_.join.$code'
 import { Route as AuthenticatedCommunityGroupsIdSettingsRouteImport } from './routes/_authenticated/community_.groups.$id.settings'
 
@@ -215,6 +216,12 @@ const ApiPublicHooksSendSummariesRoute =
     path: '/api/public/hooks/send-summaries',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksRevenuecatRoute =
+  ApiPublicHooksRevenuecatRouteImport.update({
+    id: '/api/public/hooks/revenuecat',
+    path: '/api/public/hooks/revenuecat',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedCommunityJoinCodeRoute =
   AuthenticatedCommunityJoinCodeRouteImport.update({
     id: '/community_/join/$code',
@@ -258,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
+  '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -294,6 +302,7 @@ export interface FileRoutesByTo {
   '/journal/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/journal/new': typeof AuthenticatedJournalNewRoute
   '/community/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
+  '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -332,6 +341,7 @@ export interface FileRoutesById {
   '/_authenticated/journal_/$tradeId': typeof AuthenticatedJournalTradeIdRoute
   '/_authenticated/journal_/new': typeof AuthenticatedJournalNewRoute
   '/_authenticated/community_/join/$code': typeof AuthenticatedCommunityJoinCodeRoute
+  '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
   '/api/public/hooks/send-summaries': typeof ApiPublicHooksSendSummariesRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -370,6 +380,7 @@ export interface FileRouteTypes {
     | '/journal/$tradeId'
     | '/journal/new'
     | '/community/join/$code'
+    | '/api/public/hooks/revenuecat'
     | '/api/public/hooks/send-summaries'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -406,6 +417,7 @@ export interface FileRouteTypes {
     | '/journal/$tradeId'
     | '/journal/new'
     | '/community/join/$code'
+    | '/api/public/hooks/revenuecat'
     | '/api/public/hooks/send-summaries'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -443,6 +455,7 @@ export interface FileRouteTypes {
     | '/_authenticated/journal_/$tradeId'
     | '/_authenticated/journal_/new'
     | '/_authenticated/community_/join/$code'
+    | '/api/public/hooks/revenuecat'
     | '/api/public/hooks/send-summaries'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -464,6 +477,7 @@ export interface RootRouteChildren {
   LegalThirdPartyRoute: typeof LegalThirdPartyRoute
   ShareTradeIdRoute: typeof ShareTradeIdRoute
   LegalIndexRoute: typeof LegalIndexRoute
+  ApiPublicHooksRevenuecatRoute: typeof ApiPublicHooksRevenuecatRoute
   ApiPublicHooksSendSummariesRoute: typeof ApiPublicHooksSendSummariesRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -703,6 +717,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSendSummariesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/revenuecat': {
+      id: '/api/public/hooks/revenuecat'
+      path: '/api/public/hooks/revenuecat'
+      fullPath: '/api/public/hooks/revenuecat'
+      preLoaderRoute: typeof ApiPublicHooksRevenuecatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/community_/join/$code': {
       id: '/_authenticated/community_/join/$code'
       path: '/community/join/$code'
@@ -783,6 +804,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalThirdPartyRoute: LegalThirdPartyRoute,
   ShareTradeIdRoute: ShareTradeIdRoute,
   LegalIndexRoute: LegalIndexRoute,
+  ApiPublicHooksRevenuecatRoute: ApiPublicHooksRevenuecatRoute,
   ApiPublicHooksSendSummariesRoute: ApiPublicHooksSendSummariesRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
