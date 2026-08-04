@@ -94,7 +94,7 @@ const CURRENCY_SYMBOL = (c: string) =>
 function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [range, setRange] = useState<Range>(() => {
     if (typeof window === "undefined") return "1M";
     const saved = window.localStorage.getItem("tj_dashboard_range");
@@ -474,14 +474,18 @@ function DashboardPage() {
   const [barPeriod, setBarPeriod] = useState<"week" | "month" | "year">("week");
 
   const bars = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     if (barPeriod === "week") {
+      const day = (today.getDay() + 6) % 7; // Monday = 0
+      const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - day);
       const days = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date();
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
         d.setHours(0, 0, 0, 0);
-        d.setDate(d.getDate() - (6 - i));
         return {
           key: d.getTime(),
-          label: d.toLocaleDateString("en-US", { weekday: "narrow" }),
+          label: d.toLocaleDateString(i18n.language, { weekday: "narrow" }),
           pnl: 0,
         };
       });
@@ -494,31 +498,35 @@ function DashboardPage() {
       return days;
     }
     if (barPeriod === "month") {
-      const year = new Date().getFullYear();
-      const months = Array.from({ length: 12 }, (_, i) => ({
-        key: i,
-        label: new Date(year, i, 1).toLocaleDateString("en-US", { month: "narrow" }),
-        pnl: 0,
-      }));
+      const year = today.getFullYear();
+      const month = today.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const days = Array.from({ length: daysInMonth }, (_, i) => {
+        const d = new Date(year, month, i + 1);
+        d.setHours(0, 0, 0, 0);
+        return { key: d.getTime(), label: String(i + 1), pnl: 0 };
+      });
       for (const t of trades) {
         const td = new Date(t.traded_at);
-        if (td.getFullYear() === year) months[td.getMonth()].pnl += Number(t.pnl) || 0;
+        td.setHours(0, 0, 0, 0);
+        const idx = days.findIndex((d) => d.key === td.getTime());
+        if (idx >= 0) days[idx].pnl += Number(t.pnl) || 0;
       }
-      return months;
+      return days;
     }
     // year
-    const thisYear = new Date().getFullYear();
-    const years = Array.from({ length: 6 }, (_, i) => {
-      const y = thisYear - 5 + i;
-      return { key: y, label: String(y).slice(2), pnl: 0 };
-    });
+    const thisYear = today.getFullYear();
+    const months = Array.from({ length: 12 }, (_, i) => ({
+      key: i,
+      label: new Date(thisYear, i, 1).toLocaleDateString(i18n.language, { month: "narrow" }),
+      pnl: 0,
+    }));
     for (const t of trades) {
-      const y = new Date(t.traded_at).getFullYear();
-      const idx = years.findIndex((it) => it.key === y);
-      if (idx >= 0) years[idx].pnl += Number(t.pnl) || 0;
+      const td = new Date(t.traded_at);
+      if (td.getFullYear() === thisYear) months[td.getMonth()].pnl += Number(t.pnl) || 0;
     }
-    return years;
-  }, [trades, barPeriod]);
+    return months;
+  }, [trades, barPeriod, i18n.language]);
 
   const maxAbs = Math.max(1, ...bars.map((d) => Math.abs(d.pnl)));
 
@@ -807,10 +815,10 @@ function DashboardPage() {
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="text-[14px] font-bold tracking-tight">
             {barPeriod === "week"
-              ? "Last 7 days"
+              ? t("dashboard.week")
               : barPeriod === "month"
-                ? "This year"
-                : "Last 6 years"}
+                ? t("dashboard.month")
+                : t("dashboard.year")}
           </h3>
           <div className="flex rounded-lg border border-white/5 bg-black/40 p-0.5">
             {(["week", "month", "year"] as const).map((p) => (

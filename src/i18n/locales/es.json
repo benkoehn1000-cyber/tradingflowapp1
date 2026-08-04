@@ -280,7 +280,10 @@
     "noTradesThisWeek": "Aún no se han registrado operaciones esta semana",
     "noTradesThisMonth": "Aún no se han registrado operaciones este mes",
     "noTradesThisYear": "Aún no se han registrado operaciones este año",
-    "noTradesInPeriod": "No hay operaciones en este período"
+    "noTradesInPeriod": "No hay operaciones en este período",
+    "week": "Semana",
+    "month": "Mes",
+    "year": "Año"
   },
   "journal": {
     "title": "Journey",

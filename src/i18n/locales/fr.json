@@ -280,7 +280,10 @@
     "noTradesThisWeek": "Aucun trade n’a encore été enregistré cette semaine",
     "noTradesThisMonth": "Aucun trade n’a encore été enregistré ce mois-ci",
     "noTradesThisYear": "Aucun trade n’a encore été enregistré cette année",
-    "noTradesInPeriod": "Aucun trade sur cette période"
+    "noTradesInPeriod": "Aucun trade sur cette période",
+    "week": "Semaine",
+    "month": "Mois",
+    "year": "Année"
   },
   "journal": {
     "title": "Journey",
