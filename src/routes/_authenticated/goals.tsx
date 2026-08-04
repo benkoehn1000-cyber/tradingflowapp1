@@ -1042,8 +1042,7 @@ function computeGroupStreak(
     if (ids.length === 0) break;
     const done = doneIdsInRange(byDate, ids, startKey, endKey);
     const allDone = ids.every((id) => done.has(id));
-    const anyDone = done.size > 0;
-    if (i === 0 ? anyDone : allDone) {
+    if (allDone) {
       streak += 1;
     } else if (i !== 0) {
       break;
