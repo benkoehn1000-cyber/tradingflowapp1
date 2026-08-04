@@ -329,17 +329,42 @@ export const adminListInfluencers = createServerFn({ method: "GET" })
 
 export const adminCreateInfluencer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { username: string; note?: string }) => input)
+  .inputValidator(
+    (input: { username: string; note?: string; mode?: "new" | "existing"; email?: string }) =>
+      input,
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const username = data.username.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
     if (!username) throw new Error("Ungültiger Username");
-    const email = `${username}@tradingflow.store`;
-    const password = randomPassword();
     const code = username.toUpperCase().slice(0, 12);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
+
+    // Existing user: no new account, just creator status + code.
+    if (data.mode === "existing") {
+      const found = await findUserIdByEmail(db, data.email ?? "");
+      if (!found) throw new Error("Kein Nutzer mit dieser E-Mail gefunden.");
+      await db
+        .from("profiles")
+        .update({ subscription_tier: "pro" })
+        .eq("id", found.id);
+      const { error: infErr } = await db.from("influencers").insert({
+        user_id: found.id,
+        username,
+        email: found.email,
+        code,
+        note: data.note ?? null,
+        created_by: context.userId,
+      });
+      if (infErr) throw new Error(infErr.message);
+      await logAdmin(db, context.userId, "grant_creator", found.id, null, { code });
+      return { email: found.email, password: null, code, userId: found.id, existing: true };
+    }
+
+    const email = `${username}@tradingflow.store`;
+    const password = randomPassword();
 
     const { data: created, error: authErr } = await db.auth.admin.createUser({
       email,
@@ -365,7 +390,78 @@ export const adminCreateInfluencer = createServerFn({ method: "POST" })
     });
     if (infErr) throw new Error(infErr.message);
 
-    return { email, password, code, userId };
+    return { email, password, code, userId, existing: false };
+  });
+
+export const adminListAdmins = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { data: roles, error } = await db
+      .from("user_roles")
+      .select("user_id, created_at")
+      .eq("role", "admin")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    const ids = (roles ?? []).map((r: any) => r.user_id);
+    if (ids.length === 0) return [];
+    const { data: profiles } = await db
+      .from("profiles")
+      .select(SAFE_PROFILE_COLUMNS)
+      .in("id", ids);
+    const byId = new Map((profiles ?? []).map((p: any) => [p.id, p]));
+    return (roles ?? []).map((r: any) => {
+      const p: any = byId.get(r.user_id) ?? {};
+      return {
+        userId: r.user_id,
+        created_at: r.created_at,
+        username: p.username ?? null,
+        display_name: p.display_name ?? null,
+        subscription_tier: p.subscription_tier ?? null,
+        isSelf: r.user_id === context.userId,
+      };
+    });
+  });
+
+export const adminAddAdminByEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { email: string }) => input)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const found = await findUserIdByEmail(db, data.email ?? "");
+    if (!found) throw new Error("Kein Nutzer mit dieser E-Mail gefunden.");
+    const { error } = await db
+      .from("user_roles")
+      .upsert({ user_id: found.id, role: "admin" }, { onConflict: "user_id,role" });
+    if (error) throw new Error(error.message);
+    // Admins use the app without paying for a subscription.
+    await db.from("profiles").update({ subscription_tier: "pro" }).eq("id", found.id);
+    await logAdmin(db, context.userId, "grant_role", found.id, null, { role: "admin" });
+    return { ok: true, userId: found.id };
+  });
+
+export const adminRemoveAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { userId: string }) => input)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    if (data.userId === context.userId) {
+      throw new Error("Du kannst dir selbst die Admin-Rolle nicht entziehen.");
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { error } = await db
+      .from("user_roles")
+      .delete()
+      .eq("user_id", data.userId)
+      .eq("role", "admin");
+    if (error) throw new Error(error.message);
+    await logAdmin(db, context.userId, "revoke_role", data.userId, null, { role: "admin" });
+    return { ok: true };
   });
 
 export const adminDeleteInfluencer = createServerFn({ method: "POST" })
