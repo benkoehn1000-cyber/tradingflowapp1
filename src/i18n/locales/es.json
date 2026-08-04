@@ -551,7 +551,7 @@
     "purchases30": "Compras 30d",
     "revenue30": "Ingresos 30d",
     "proRate": "Tasa Pro",
-    "chartUsers": "Nuevos usuarios",
+    "chartUsers": "Usuarios",
     "chartPurchases": "Compras e ingresos",
     "cumulative": "Usuarios totales",
     "perDay": "por día",
@@ -619,6 +619,8 @@
     "toastRoleUpdated": "Rol actualizado",
     "toastDeleted": "Eliminado",
     "toastInfluencerCreated": "Cuenta de creador creada",
-    "toastCommissionSaved": "Comisión guardada"
+    "toastCommissionSaved": "Comisión guardada",
+    "noChartData": "Aún no hay datos",
+    "chartRevenue": "Ingresos"
   }
 }

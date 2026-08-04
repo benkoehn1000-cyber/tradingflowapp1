@@ -551,7 +551,7 @@
     "purchases30": "Acquisti 30g",
     "revenue30": "Ricavi 30g",
     "proRate": "Quota Pro",
-    "chartUsers": "Nuovi utenti",
+    "chartUsers": "Utenti",
     "chartPurchases": "Acquisti e ricavi",
     "cumulative": "Utenti totali",
     "perDay": "al giorno",
@@ -619,6 +619,8 @@
     "toastRoleUpdated": "Ruolo aggiornato",
     "toastDeleted": "Eliminato",
     "toastInfluencerCreated": "Account creator creato",
-    "toastCommissionSaved": "Commissione salvata"
+    "toastCommissionSaved": "Commissione salvata",
+    "noChartData": "Ancora nessun dato",
+    "chartRevenue": "Ricavi"
   }
 }

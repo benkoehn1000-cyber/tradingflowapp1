@@ -551,7 +551,7 @@
     "purchases30": "Achats 30j",
     "revenue30": "Revenus 30j",
     "proRate": "Taux Pro",
-    "chartUsers": "Nouveaux utilisateurs",
+    "chartUsers": "Utilisateurs",
     "chartPurchases": "Achats et revenus",
     "cumulative": "Utilisateurs au total",
     "perDay": "par jour",
@@ -619,6 +619,8 @@
     "toastRoleUpdated": "Rôle mis à jour",
     "toastDeleted": "Supprimé",
     "toastInfluencerCreated": "Compte créateur créé",
-    "toastCommissionSaved": "Commission enregistrée"
+    "toastCommissionSaved": "Commission enregistrée",
+    "noChartData": "Pas encore de données",
+    "chartRevenue": "Revenus"
   }
 }
