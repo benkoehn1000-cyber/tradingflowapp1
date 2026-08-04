@@ -23,6 +23,8 @@ import { ProjectBanner } from "@/components/ui/project-banner";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { removeTruncatedWords } from "@/lib/utils";
+import { useAccountCurrency } from "@/hooks/use-account-currency";
+
 import {
   ChartMarker,
   createMarkedAnalysisDataUrl,
