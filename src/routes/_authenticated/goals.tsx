@@ -947,10 +947,8 @@ export function computeDailyStreak(
     const key = todayKey(cursor);
     const done = completionsByDate.get(key) ?? new Set<string>();
     const allDone = activeTaskIds.every((id) => done.has(id));
-    const anyDone = activeTaskIds.some((id) => done.has(id));
-    // Today (i===0) counts as +1 as soon as at least one item is checked.
-    // Past days still need every item completed to extend the streak.
-    if (i === 0 ? anyDone : allDone) {
+    // A day (including today) only counts once every item is checked off.
+    if (allDone) {
       streak += 1;
       cursor.setDate(cursor.getDate() - 1);
     } else {
@@ -1025,8 +1023,7 @@ function computeGroupStreak(
       if (ids.length === 0) break; // list did not exist yet
       const done = byDate.get(key) ?? new Set<string>();
       const allDone = ids.every((id) => done.has(id));
-      const anyDone = ids.some((id) => done.has(id));
-      if (i === 0 ? anyDone : allDone) {
+      if (allDone) {
         streak += 1;
         cursor.setDate(cursor.getDate() - 1);
       } else if (i === 0) {
@@ -1045,8 +1042,7 @@ function computeGroupStreak(
     if (ids.length === 0) break;
     const done = doneIdsInRange(byDate, ids, startKey, endKey);
     const allDone = ids.every((id) => done.has(id));
-    const anyDone = done.size > 0;
-    if (i === 0 ? anyDone : allDone) {
+    if (allDone) {
       streak += 1;
     } else if (i !== 0) {
       break;
