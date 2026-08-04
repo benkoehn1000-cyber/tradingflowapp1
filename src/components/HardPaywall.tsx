@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { grantProSubscription } from "@/lib/subscription.functions";
 import { toast } from "sonner";
 import { SupportCreator } from "@/components/SupportCreator";
 import {
@@ -28,7 +26,6 @@ export function HardPaywall({
   completeOnboardingOnSubscribe = false,
 }: Props) {
   const queryClient = useQueryClient();
-  const grantPro = useServerFn(grantProSubscription);
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
   const [loading, setLoading] = useState(false);
   const [purchased, setPurchased] = useState(false);
@@ -62,6 +59,9 @@ export function HardPaywall({
       const res = await purchasePlan(plan);
       if (res.cancelled) return;
       if (!res.ok) throw new Error(res.error ?? "Purchase failed");
+      if (completeOnboardingOnSubscribe) {
+        await supabase.from("profiles").update({ onboarding_completed: true }).eq("id", user.id);
+      }
       await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Trading Flow Pro");
       setPurchased(true);
@@ -203,6 +203,13 @@ export function HardPaywall({
         <p className="mt-2 text-center text-[10px] text-muted-foreground">
           Billed in USD. Cancel anytime from settings.
         </p>
+        <button
+          onClick={restore}
+          disabled={loading}
+          className="mx-auto mt-2 block text-[10px] text-muted-foreground underline underline-offset-2 transition-all hover:text-foreground disabled:opacity-50"
+        >
+          Restore purchases
+        </button>
         {showSignOut && (
           <button
             onClick={signOut}
