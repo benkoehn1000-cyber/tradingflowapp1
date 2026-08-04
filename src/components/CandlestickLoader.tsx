@@ -1,10 +1,11 @@
 export function CandlestickLoader({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex items-end justify-center gap-[10px] ${className}`}
+      className={`flex items-end justify-center gap-[10px] text-primary ${className}`}
       aria-label="Loading"
       role="status"
     >
+
       {[0, 1, 2].map((i) => (
         <svg
           key={i}
