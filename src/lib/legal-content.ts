@@ -1,10 +1,18 @@
-import { CONTACT, COMPANY, APP_NAME, LEGAL_UPDATED, getCompanyInfo } from "./app-info";
+import {
+  CONTACT,
+  COMPANY,
+  APP_NAME,
+  LEGAL_UPDATED,
+  getCompanyInfo,
+  getContactInfo,
+  TODO_MARK,
+} from "./app-info";
 
 export type Lang = "en" | "de" | "es" | "fr" | "it";
 export type LegalSection = { h: string; b: string[] };
 export type LegalDocContent = { title: string; intro: string; sections: LegalSection[] };
 
-const P = "⚠️ PLACEHOLDER";
+const P = TODO_MARK;
 
 /* ------------------------------------------------------------------ */
 /* PRIVACY POLICY                                                      */
@@ -13,7 +21,7 @@ const P = "⚠️ PLACEHOLDER";
 const privacy: Record<Lang, LegalDocContent> = {
   en: {
     title: "Privacy Policy",
-    intro: `This policy explains which personal data ${APP_NAME} processes, why, and which rights you have. ${P}: this text is a template and must be reviewed by a lawyer before publication.`,
+    intro: `This policy explains which personal data ${APP_NAME} processes, why, and which rights you have. ${P}this text is a template and must be reviewed by a lawyer before publication.`,
     sections: [
       {
         h: "1. Controller",
@@ -89,7 +97,7 @@ const privacy: Record<Lang, LegalDocContent> = {
   },
   de: {
     title: "Datenschutzerklärung",
-    intro: `Diese Erklärung beschreibt, welche personenbezogenen Daten ${APP_NAME} verarbeitet, warum und welche Rechte du hast. ${P}: Dieser Text ist eine Vorlage und muss vor Veröffentlichung rechtlich geprüft werden.`,
+    intro: `Diese Erklärung beschreibt, welche personenbezogenen Daten ${APP_NAME} verarbeitet, warum und welche Rechte du hast. ${P}Dieser Text ist eine Vorlage und muss vor Veröffentlichung rechtlich geprüft werden.`,
     sections: [
       {
         h: "1. Verantwortlicher",
@@ -162,7 +170,7 @@ const privacy: Record<Lang, LegalDocContent> = {
   },
   es: {
     title: "Política de privacidad",
-    intro: `Esta política explica qué datos personales trata ${APP_NAME}, con qué fines y qué derechos tienes. ${P}: es una plantilla y debe revisarse legalmente antes de publicarse.`,
+    intro: `Esta política explica qué datos personales trata ${APP_NAME}, con qué fines y qué derechos tienes. ${P}es una plantilla y debe revisarse legalmente antes de publicarse.`,
     sections: [
       {
         h: "1. Responsable",
@@ -235,7 +243,7 @@ const privacy: Record<Lang, LegalDocContent> = {
   },
   fr: {
     title: "Politique de confidentialité",
-    intro: `Cette politique explique quelles données personnelles ${APP_NAME} traite, pourquoi, et quels sont vos droits. ${P} : ce texte est un modèle et doit être validé juridiquement avant publication.`,
+    intro: `Cette politique explique quelles données personnelles ${APP_NAME} traite, pourquoi, et quels sont vos droits. ${P}ce texte est un modèle et doit être validé juridiquement avant publication.`,
     sections: [
       {
         h: "1. Responsable du traitement",
@@ -308,7 +316,7 @@ const privacy: Record<Lang, LegalDocContent> = {
   },
   it: {
     title: "Informativa sulla privacy",
-    intro: `Questa informativa spiega quali dati personali ${APP_NAME} tratta, perché e quali diritti hai. ${P}: è un modello e va verificato legalmente prima della pubblicazione.`,
+    intro: `Questa informativa spiega quali dati personali ${APP_NAME} tratta, perché e quali diritti hai. ${P}è un modello e va verificato legalmente prima della pubblicazione.`,
     sections: [
       {
         h: "1. Titolare del trattamento",
@@ -388,7 +396,7 @@ const privacy: Record<Lang, LegalDocContent> = {
 const terms: Record<Lang, LegalDocContent> = {
   en: {
     title: "Terms of Service",
-    intro: `${P}: template text – have it reviewed by a lawyer. By using ${APP_NAME} you agree to these terms.`,
+    intro: `${P}template text – have it reviewed by a lawyer. By using ${APP_NAME} you agree to these terms.`,
     sections: [
       { h: "1. Provider", b: [`${COMPANY.legalName}, ${COMPANY.street}, ${COMPANY.city}. Contact: ${CONTACT.legal}`] },
       {
@@ -449,7 +457,7 @@ const terms: Record<Lang, LegalDocContent> = {
       {
         h: "10. Final provisions",
         b: [
-          `Governing law: ${P} – insert applicable law/jurisdiction.`,
+          `Governing law: ${P}insert applicable law/jurisdiction.`,
           `Last updated: ${LEGAL_UPDATED}.`,
         ],
       },
@@ -457,7 +465,7 @@ const terms: Record<Lang, LegalDocContent> = {
   },
   de: {
     title: "Nutzungsbedingungen",
-    intro: `${P}: Vorlagentext – bitte rechtlich prüfen lassen. Mit der Nutzung von ${APP_NAME} stimmst du diesen Bedingungen zu.`,
+    intro: `${P}Vorlagentext – bitte rechtlich prüfen lassen. Mit der Nutzung von ${APP_NAME} stimmst du diesen Bedingungen zu.`,
     sections: [
       { h: "1. Anbieter", b: [`${COMPANY.legalName}, ${COMPANY.street}, ${COMPANY.city}. Kontakt: ${CONTACT.legal}`] },
       {
@@ -517,13 +525,13 @@ const terms: Record<Lang, LegalDocContent> = {
       },
       {
         h: "10. Schlussbestimmungen",
-        b: [`Anwendbares Recht: ${P} – Recht/Gerichtsstand eintragen.`, `Stand: ${LEGAL_UPDATED}.`],
+        b: [`Anwendbares Recht: ${P}Recht/Gerichtsstand eintragen.`, `Stand: ${LEGAL_UPDATED}.`],
       },
     ],
   },
   es: {
     title: "Términos de servicio",
-    intro: `${P}: texto de plantilla – revísalo legalmente. Al usar ${APP_NAME} aceptas estos términos.`,
+    intro: `${P}texto de plantilla – revísalo legalmente. Al usar ${APP_NAME} aceptas estos términos.`,
     sections: [
       { h: "1. Proveedor", b: [`${COMPANY.legalName}, ${COMPANY.street}, ${COMPANY.city}. Contacto: ${CONTACT.legal}`] },
       {
@@ -583,7 +591,7 @@ const terms: Record<Lang, LegalDocContent> = {
   },
   fr: {
     title: "Conditions d'utilisation",
-    intro: `${P} : texte modèle – à faire valider juridiquement. En utilisant ${APP_NAME}, vous acceptez ces conditions.`,
+    intro: `${P}texte modèle – à faire valider juridiquement. En utilisant ${APP_NAME}, vous acceptez ces conditions.`,
     sections: [
       { h: "1. Fournisseur", b: [`${COMPANY.legalName}, ${COMPANY.street}, ${COMPANY.city}. Contact : ${CONTACT.legal}`] },
       {
@@ -643,7 +651,7 @@ const terms: Record<Lang, LegalDocContent> = {
   },
   it: {
     title: "Termini di servizio",
-    intro: `${P}: testo modello – da verificare legalmente. Usando ${APP_NAME} accetti questi termini.`,
+    intro: `${P}testo modello – da verificare legalmente. Usando ${APP_NAME} accetti questi termini.`,
     sections: [
       { h: "1. Fornitore", b: [`${COMPANY.legalName}, ${COMPANY.street}, ${COMPANY.city}. Contatto: ${CONTACT.legal}`] },
       {
@@ -716,11 +724,11 @@ const imprintTitles: Record<Lang, string> = {
 };
 
 const imprintIntro: Record<Lang, string> = {
-  en: "Information according to § 5 DDG / § 18 MStV. ⚠️ PLACEHOLDER – replace with your real company data.",
-  de: "Angaben gemäß § 5 DDG / § 18 MStV. ⚠️ PLATZHALTER – bitte durch echte Unternehmensdaten ersetzen.",
-  es: "Información legal. ⚠️ PLACEHOLDER – sustituir por los datos reales de la empresa.",
-  fr: "Informations légales. ⚠️ PLACEHOLDER – remplacer par les données réelles de l'entreprise.",
-  it: "Informazioni legali. ⚠️ PLACEHOLDER – sostituire con i dati reali dell'azienda.",
+  en: `Information according to § 5 DDG / § 18 MStV. ${TODO_MARK}Add: your real company data (name, address, country, contact).`,
+  de: `Angaben gemäß § 5 DDG / § 18 MStV. ${TODO_MARK}Ergänzen: echte Unternehmensdaten (Name, Adresse, Land, Kontakt).`,
+  es: `Información legal. ${TODO_MARK}Añadir: los datos reales de la empresa (nombre, dirección, país, contacto).`,
+  fr: `Informations légales. ${TODO_MARK}À compléter : les données réelles de l'entreprise (nom, adresse, pays, contact).`,
+  it: `Informazioni legali. ${TODO_MARK}Da inserire: i dati reali dell'azienda (nome, indirizzo, paese, contatto).`,
 };
 
 const odrNotice: Record<Lang, string> = {
@@ -733,9 +741,15 @@ const odrNotice: Record<Lang, string> = {
 
 function localizeCompanyDetails(doc: LegalDocContent, lang: Lang): LegalDocContent {
   const localized = getCompanyInfo(lang);
-  const replacements = (Object.keys(COMPANY) as Array<keyof typeof COMPANY>).map(
-    (key) => [COMPANY[key], localized[key]] as const,
-  );
+  const localizedContact = getContactInfo(lang);
+  const replacements = [
+    ...(Object.keys(COMPANY) as Array<keyof typeof COMPANY>).map(
+      (key) => [COMPANY[key], localized[key]] as const,
+    ),
+    ...(Object.keys(CONTACT) as Array<keyof typeof CONTACT>).map(
+      (key) => [CONTACT[key], localizedContact[key]] as const,
+    ),
+  ];
   const translate = (value: string) =>
     replacements.reduce((result, [source, target]) => result.split(source).join(target), value);
   return {
@@ -750,6 +764,7 @@ function localizeCompanyDetails(doc: LegalDocContent, lang: Lang): LegalDocConte
 
 export function getImprint(lang: Lang): LegalDocContent {
   const company = getCompanyInfo(lang);
+  const contact = getContactInfo(lang);
   return {
     title: imprintTitles[lang],
     intro: imprintIntro[lang],
@@ -765,7 +780,7 @@ export function getImprint(lang: Lang): LegalDocContent {
           company.register,
           company.vatId,
           company.phone,
-          `E-Mail: ${CONTACT.legal}`,
+          `E-Mail: ${contact.legal}`,
         ],
       },
       {
