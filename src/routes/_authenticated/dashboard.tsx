@@ -1284,7 +1284,7 @@ function EquityChart({
           <AreaChart
             width={size.w}
             height={size.h}
-            data={equity}
+            data={chartData}
             margin={{ left: 10, right: 10, top: 12, bottom: 12 }}
           >
             <defs>
