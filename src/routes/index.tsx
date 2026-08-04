@@ -6,6 +6,7 @@ import { CandlestickLoader } from "@/components/CandlestickLoader";
 
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
+const SPLASH_DURATION_MS = 3000;
 
 function consumeAuthRedirect() {
   if (typeof window === "undefined") return null;
@@ -39,11 +40,19 @@ function IndexRedirect() {
   const navigate = useNavigate();
 
   useEffect(() => {
+
     let cancelled = false;
+
+    const splashTimer = new Promise<void>((resolve) =>
+      setTimeout(resolve, SPLASH_DURATION_MS)
+    );
+
     (async () => {
-      const { data } = await supabase.auth.getSession();
+      const [{ data }] = await Promise.all([supabase.auth.getSession(), splashTimer]);
       if (cancelled) return;
+
       if (!data.session) {
+
         navigate({ to: "/login", search: { redirect: undefined }, replace: true });
         return;
       }
@@ -60,6 +69,7 @@ function IndexRedirect() {
       } catch {}
       navigate({ to: "/dashboard", replace: true });
     })();
+
     return () => {
       cancelled = true;
     };
@@ -72,5 +82,4 @@ function IndexRedirect() {
       </div>
     </main>
   );
-
 }
