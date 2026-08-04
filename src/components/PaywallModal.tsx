@@ -64,11 +64,20 @@ export function PaywallModal() {
         toast.error("Please sign in first");
         return;
       }
-      const { error } = await supabase
-        .from("profiles")
-        .update({ subscription_tier: "pro" })
-        .eq("id", user.id);
-      if (error) throw error;
+      const { initIap, isIapAvailable, purchasePlan } = await import("@/lib/iap");
+      if (!isIapAvailable()) {
+        toast.info("Available in the iOS app", {
+          description: "Subscriptions are billed through your Apple ID inside the app.",
+        });
+        return;
+      }
+      await initIap(user.id);
+      const res = await purchasePlan(plan);
+      if (res.cancelled) return;
+      if (!res.ok) {
+        toast.error(res.error ?? "Purchase failed");
+        return;
+      }
       toast.success("Welcome to Pro! 🎉");
       setPurchased(true);
     } catch (e) {
@@ -79,6 +88,32 @@ export function PaywallModal() {
       setLoading(false);
     }
   };
+
+  const handleRestore = async () => {
+    setLoading(true);
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { initIap, isIapAvailable, restorePurchases } = await import("@/lib/iap");
+      if (!isIapAvailable()) {
+        toast.info("Available in the iOS app");
+        return;
+      }
+      await initIap(user.id);
+      const res = await restorePurchases();
+      if (res.ok) {
+        toast.success("Subscription restored");
+        setPurchased(true);
+      } else {
+        toast.error(res.error ?? "Nothing to restore");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -164,6 +199,14 @@ export function PaywallModal() {
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
             Billed through your Apple ID. Cancel anytime in Settings.
           </p>
+          <button
+            onClick={handleRestore}
+            disabled={loading}
+            className="mx-auto mt-2 block text-[10px] text-muted-foreground underline underline-offset-2 transition hover:text-foreground disabled:opacity-50"
+          >
+            Restore purchases
+          </button>
+
         </div>
         </>
         )}

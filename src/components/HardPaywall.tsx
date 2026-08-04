@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { grantProSubscription } from "@/lib/subscription.functions";
 import { toast } from "sonner";
 import { SupportCreator } from "@/components/SupportCreator";
 import {
@@ -28,7 +26,6 @@ export function HardPaywall({
   completeOnboardingOnSubscribe = false,
 }: Props) {
   const queryClient = useQueryClient();
-  const grantPro = useServerFn(grantProSubscription);
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
   const [loading, setLoading] = useState(false);
   const [purchased, setPurchased] = useState(false);
@@ -46,7 +43,25 @@ export function HardPaywall({
     if (loading) return;
     setLoading(true);
     try {
-      await grantPro({ data: { completeOnboarding: completeOnboardingOnSubscribe, plan } });
+      const { supabase } = await import("@/integrations/supabase/client");
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Please sign in first");
+      const { initIap, isIapAvailable, purchasePlan } = await import("@/lib/iap");
+      if (!isIapAvailable()) {
+        toast.info("Available in the iOS app", {
+          description: "Subscriptions are billed through your Apple ID inside the app.",
+        });
+        return;
+      }
+      await initIap(user.id);
+      const res = await purchasePlan(plan);
+      if (res.cancelled) return;
+      if (!res.ok) throw new Error(res.error ?? "Purchase failed");
+      if (completeOnboardingOnSubscribe) {
+        await supabase.from("profiles").update({ onboarding_completed: true }).eq("id", user.id);
+      }
       await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Trading Flow Pro");
       setPurchased(true);
@@ -56,6 +71,35 @@ export function HardPaywall({
       setLoading(false);
     }
   };
+
+  const restore = async () => {
+    if (loading) return;
+    setLoading(true);
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { initIap, isIapAvailable, restorePurchases } = await import("@/lib/iap");
+      if (!isIapAvailable()) {
+        toast.info("Available in the iOS app");
+        return;
+      }
+      await initIap(user.id);
+      const res = await restorePurchases();
+      if (!res.ok) {
+        toast.error(res.error ?? "Nothing to restore");
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ["subscription"] });
+      toast.success("Subscription restored");
+      setPurchased(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   const signOut = async () => {
     const { supabase } = await import("@/integrations/supabase/client");
@@ -159,6 +203,13 @@ export function HardPaywall({
         <p className="mt-2 text-center text-[10px] text-muted-foreground">
           Billed in USD. Cancel anytime from settings.
         </p>
+        <button
+          onClick={restore}
+          disabled={loading}
+          className="mx-auto mt-2 block text-[10px] text-muted-foreground underline underline-offset-2 transition-all hover:text-foreground disabled:opacity-50"
+        >
+          Restore purchases
+        </button>
         {showSignOut && (
           <button
             onClick={signOut}
