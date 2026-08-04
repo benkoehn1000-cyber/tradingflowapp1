@@ -620,16 +620,62 @@ function NewTradePage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <Field
-                    label="P&L"
-                    value={pnl}
-                    onChange={(v) => setPnl(applyOutcomeSign(v, outcome))}
-                    type="number"
-                    placeholder="e.g. 125"
-                  />
-                  <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
+                <div>
+                  <div className="mb-2 flex gap-1 rounded-2xl bg-secondary/60 p-1">
+                    {(
+                      [
+                        { id: "pnl", label: "P&L" },
+                        { id: "balance", label: t("newTrade.accountBalance") },
+                      ] as const
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        onClick={() => setPnlMode(m.id)}
+                        className={`flex-1 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                          pnlMode === m.id
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {pnlMode === "pnl" ? (
+                      <Field
+                        label="P&L"
+                        value={pnl}
+                        onChange={(v) => setPnl(applyOutcomeSign(v, outcome))}
+                        type="number"
+                        placeholder="e.g. 125"
+                      />
+                    ) : (
+                      <Field
+                        label={t("newTrade.newBalance")}
+                        value={balanceInput}
+                        onChange={handleBalanceChange}
+                        type="number"
+                        placeholder={equity != null ? String(equity) : "e.g. 10250"}
+                      />
+                    )}
+                    <Field label="RR" value={rr} onChange={setRr} type="number" placeholder="1.5" />
+                  </div>
+
+                  {pnlMode === "balance" && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {equity == null
+                        ? t("newTrade.loadingBalance")
+                        : `${t("newTrade.currentBalance")}: ${symbol}${equity.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · P&L: ${
+                            pnl.trim() && !Number.isNaN(Number(pnl))
+                              ? `${Number(pnl) > 0 ? "+" : ""}${symbol}${Math.abs(Number(pnl)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                              : "—"
+                          }`}
+                    </p>
+                  )}
                 </div>
+
 
                 <div>
                   <Label>Outcome</Label>
