@@ -100,8 +100,9 @@
     height: 100%;
   }
   body {
-    background: var(--gradient-bg);
-    background-attachment: fixed;
+    /* Flat base colour; the gradient lives on a fixed pseudo-layer below so
+       scrolling never repaints a large attachment:fixed background. */
+    background-color: oklch(0.13 0 0);
     color: var(--color-foreground);
     font-family: var(--font-display);
     -webkit-font-smoothing: antialiased;
@@ -109,6 +110,15 @@
     /* Push all page content below the iOS status-bar / notch */
     padding-top: env(safe-area-inset-top);
   }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--gradient-bg);
+    pointer-events: none;
+  }
+
 }
 
 @layer components {
@@ -153,7 +163,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   overscroll-behavior-y: none;
-  text-rendering: optimizeLegibility;
+  text-rendering: optimizeSpeed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -323,3 +333,53 @@ button:active, a:active, [role="button"]:active, [role="tab"]:active {
   filter: drop-shadow(0 0 7px color-mix(in oklab, var(--success) 38%, transparent));
 }
 
+
+/* ---------------------------------------------------------------
+   Global performance layer
+   Keeps compositing cheap: local paint for cards/blur surfaces and
+   lighter blur radii on small/touch screens where GPU budget is tight.
+---------------------------------------------------------------- */
+.glass,
+.glass-strong {
+  /* Blur surfaces are the most expensive thing we paint — isolate them
+     so they never invalidate the whole page while scrolling. */
+  contain: paint;
+  isolation: isolate;
+}
+
+@media (max-width: 768px) {
+  .glass {
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+  }
+  .glass-strong {
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+  }
+}
+
+/* Very low-capability devices: drop live blur entirely, keep the look. */
+@media (max-width: 768px) and (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: oklch(0.19 0 0 / 0.92);
+  }
+}
+
+/* Long scroll pages: let the engine skip offscreen work. */
+.scroll-contain > * {
+  contain-intrinsic-size: auto 120px;
+}
+
+/* Infinite decorative animations should never keep a layer promoted
+   once they are offscreen. */
+.animate-float,
+.flame-anim,
+.flame-halo,
+.flame-ember,
+.shimmer,
+.scan-bar {
+  contain: paint;
+}
