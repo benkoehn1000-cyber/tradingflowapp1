@@ -17,7 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { OrientationLock } from "@/components/OrientationLock";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { useTranslation } from "react-i18next";
-import { CONTACT } from "@/lib/app-info";
+import { CONTACT, isTodo } from "@/lib/app-info";
 import "@/i18n";
 
 function NotFoundComponent() {
@@ -75,14 +75,16 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         >
           {t("errors.tryAgain")}
         </button>
-        <div className="mt-3">
-          <a
-            href={`mailto:${CONTACT.support}`}
-            className="text-xs text-muted-foreground underline underline-offset-2"
-          >
-            {t("errors.contactSupport")}
-          </a>
-        </div>
+        {!isTodo(CONTACT.support) && (
+          <div className="mt-3">
+            <a
+              href={`mailto:${CONTACT.support}`}
+              className="text-xs text-muted-foreground underline underline-offset-2"
+            >
+              {t("errors.contactSupport")}
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );
