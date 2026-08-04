@@ -1,7 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, AlertTriangle } from "lucide-react";
+import { TODO_MARK, isTodo, todoText } from "@/lib/app-info";
 import type { LegalDocContent } from "@/lib/legal-content";
+
 
 export function LegalShell({
   title,
