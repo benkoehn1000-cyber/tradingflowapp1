@@ -188,7 +188,7 @@ export const THIRD_PARTIES: ThirdParty[] = [
     url: APP_WEBSITE,
   },
   {
-    name: /* PLACEHOLDER */ "Payment provider (PLACEHOLDER – Stripe / Apple / Google)",
+    name: todo("Add: the payment provider you actually use (Stripe / Apple / Google)"),
     purpose: {
       en: "Processing of subscription payments and receipts.",
       de: "Abwicklung von Abo-Zahlungen und Belegen.",
