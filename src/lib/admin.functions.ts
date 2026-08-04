@@ -76,39 +76,95 @@ export const adminGetUser = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
 
-    const [{ data: profile }, authRes, { data: purchases }, { data: sessions }, trades, roles] =
-      await Promise.all([
-        db.from("profiles").select(SAFE_PROFILE_COLUMNS).eq("id", data.userId).maybeSingle(),
-        db.auth.admin.getUserById(data.userId),
-        db
-          .from("purchases")
-          .select("id, product, amount_cents, currency, status, influencer_code, created_at")
-          .eq("user_id", data.userId)
-          .order("created_at", { ascending: false }),
-        db.rpc("admin_user_sessions", { _user_id: data.userId }),
-        db.from("trades").select("id", { count: "exact", head: true }).eq("user_id", data.userId),
-        db.from("user_roles").select("role").eq("user_id", data.userId),
-      ]);
+    // Every sub-query is optional: one failing lookup (e.g. auth admin API or
+    // the session RPC) must never block the whole detail view.
+    const ok = <T,>(r: PromiseSettledResult<T>): any =>
+      r.status === "fulfilled" ? r.value : null;
 
-    const authUser = authRes?.data?.user ?? null;
+    const [profileR, authR, purchasesR, sessionsR, tradesR, rolesR] = await Promise.allSettled([
+      db.from("profiles").select(SAFE_PROFILE_COLUMNS).eq("id", data.userId).maybeSingle(),
+      db.auth.admin.getUserById(data.userId),
+      db
+        .from("purchases")
+        .select("id, product, amount_cents, currency, status, influencer_code, created_at")
+        .eq("user_id", data.userId)
+        .order("created_at", { ascending: false }),
+      db.rpc("admin_user_sessions", { _user_id: data.userId }),
+      db.from("trades").select("id", { count: "exact", head: true }).eq("user_id", data.userId),
+      db.from("user_roles").select("role").eq("user_id", data.userId),
+    ]);
+
+    const profile = ok(profileR)?.data ?? null;
+    const authUser = ok(authR)?.data?.user ?? null;
+    const purchases = ok(purchasesR)?.data ?? [];
+    const sessions = ok(sessionsR)?.data ?? [];
+    const roles = ok(rolesR)?.data ?? [];
+
     return {
       profile,
       // Masked by design – use adminRevealEmail (with a reason) if truly needed.
       emailMasked: maskEmail(authUser?.email),
       emailConfirmed: !!authUser?.email_confirmed_at,
       provider: authUser?.app_metadata?.provider ?? null,
-      createdAt: authUser?.created_at ?? null,
+      createdAt: authUser?.created_at ?? profile?.created_at ?? null,
       lastSignInAt: authUser?.last_sign_in_at ?? null,
-      sessionCount: (sessions ?? []).length,
-      sessions: (sessions ?? []).slice(0, 8).map((s: any) => ({
+      sessionCount: sessions.length,
+      sessions: sessions.slice(0, 8).map((s: any) => ({
         id: s.id,
         updated_at: s.updated_at,
         ip: maskIp(s.ip),
       })),
-      purchases: purchases ?? [],
-      tradeCount: trades?.count ?? 0,
-      roles: (roles ?? []).map((r: any) => r.role),
+      purchases,
+      tradeCount: ok(tradesR)?.count ?? 0,
+      roles: roles.map((r: any) => r.role),
     };
+  });
+
+/** Daily signups and purchases for the chart on the overview tab. */
+export const adminSeries = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { days?: number }) => input ?? {})
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const days = Math.min(Math.max(data.days ?? 30, 7), 365);
+    const from = new Date(Date.now() - (days - 1) * 86400000);
+    from.setHours(0, 0, 0, 0);
+
+    const [signups, purchases] = await Promise.all([
+      db.from("profiles").select("created_at").gte("created_at", from.toISOString()),
+      db
+        .from("purchases")
+        .select("created_at, amount_cents")
+        .gte("created_at", from.toISOString()),
+    ]);
+
+    const key = (d: Date) => d.toISOString().slice(0, 10);
+    const buckets: Record<string, { day: string; users: number; purchases: number; revenue: number }> =
+      {};
+    for (let i = 0; i < days; i++) {
+      const d = new Date(from.getTime() + i * 86400000);
+      buckets[key(d)] = { day: key(d), users: 0, purchases: 0, revenue: 0 };
+    }
+    for (const r of signups.data ?? []) {
+      const b = buckets[key(new Date(r.created_at))];
+      if (b) b.users += 1;
+    }
+    for (const r of purchases.data ?? []) {
+      const b = buckets[key(new Date(r.created_at))];
+      if (b) {
+        b.purchases += 1;
+        b.revenue += (r.amount_cents ?? 0) / 100;
+      }
+    }
+
+    const rows = Object.values(buckets);
+    let cumulative = 0;
+    return rows.map((r) => {
+      cumulative += r.users;
+      return { ...r, cumulativeUsers: cumulative };
+    });
   });
 
 export const adminRevealEmail = createServerFn({ method: "POST" })
