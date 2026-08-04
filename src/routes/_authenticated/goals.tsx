@@ -947,10 +947,8 @@ export function computeDailyStreak(
     const key = todayKey(cursor);
     const done = completionsByDate.get(key) ?? new Set<string>();
     const allDone = activeTaskIds.every((id) => done.has(id));
-    const anyDone = activeTaskIds.some((id) => done.has(id));
-    // Today (i===0) counts as +1 as soon as at least one item is checked.
-    // Past days still need every item completed to extend the streak.
-    if (i === 0 ? anyDone : allDone) {
+    // A day (including today) only counts once every item is checked off.
+    if (allDone) {
       streak += 1;
       cursor.setDate(cursor.getDate() - 1);
     } else {
