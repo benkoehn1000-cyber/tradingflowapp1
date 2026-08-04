@@ -51,6 +51,7 @@ import {
   adminGrowthStats,
   adminAuditLog,
   adminSeries,
+  adminGrantFreePeriod,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -428,6 +429,7 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
   const get = useServerFn(adminGetUser);
   const cancel = useServerFn(adminCancelSubscription);
   const grant = useServerFn(adminGrantPro);
+  const grantFree = useServerFn(adminGrantFreePeriod);
   const del = useServerFn(adminDeleteUser);
   const reveal = useServerFn(adminRevealEmail);
   const setRole = useServerFn(adminSetRole);
@@ -454,6 +456,14 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
     mutationFn: () => grant({ data: { userId } }),
     onSuccess: () => {
       toast.success(t("admin.toastProGranted"));
+      invalidate();
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const grantFreeM = useMutation({
+    mutationFn: (period: "month" | "year") => grantFree({ data: { userId, period } }),
+    onSuccess: () => {
+      toast.success(t("admin.toastFreeGranted"));
       invalidate();
     },
     onError: (e: any) => toast.error(e.message),
@@ -533,6 +543,12 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
         <Row label={t("admin.confirmed")} value={data?.emailConfirmed ? t("admin.yes") : t("admin.no")} />
         <Row label={t("admin.loginVia")} value={data?.provider ?? "—"} />
         <Row label={t("admin.subscription")} value={p.subscription_tier ?? "free"} />
+        {p.subscription_expires_at && (
+          <Row
+            label={t("admin.subExpires")}
+            value={new Date(p.subscription_expires_at).toLocaleDateString()}
+          />
+        )}
         <Row label={t("admin.referralCode")} value={p.referral_code ?? "—"} />
         <Row label={t("admin.tradesCount")} value={data?.tradeCount ?? 0} />
         <Row label={t("admin.roles")} value={roles.length ? roles.join(", ") : "user"} />
@@ -649,6 +665,22 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
             <Crown className="h-4 w-4" /> {t("admin.grantPro")}
           </button>
         )}
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => grantFreeM.mutate("month")}
+            disabled={grantFreeM.isPending}
+            className="glass flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold disabled:opacity-50"
+          >
+            <Gift className="h-4 w-4" /> {t("admin.grantFreeMonth")}
+          </button>
+          <button
+            onClick={() => grantFreeM.mutate("year")}
+            disabled={grantFreeM.isPending}
+            className="glass flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold disabled:opacity-50"
+          >
+            <Gift className="h-4 w-4" /> {t("admin.grantFreeYear")}
+          </button>
+        </div>
         <button
           onClick={() => {
             if (confirm(t("admin.confirmDeleteAccount"))) delM.mutate();
