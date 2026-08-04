@@ -1,10 +1,15 @@
 /**
  * Central app / company metadata used by the legal pages.
  *
- * ⚠️ PLACEHOLDER VALUES – REPLACE BEFORE STORE SUBMISSION
- * Everything marked with "PLACEHOLDER" must be replaced with your real
- * company data (name, address, register, VAT id, responsible person).
+ * Everything wrapped in todo() is information the app owner still has to
+ * provide. It is rendered as a yellow "action required" box in the UI so
+ * nothing fake (company name, address, email) is ever shown to users.
  */
+
+export const TODO_MARK = "\u27E6TODO\u27E7";
+export const todo = (instruction: string) => `${TODO_MARK}${instruction}`;
+export const isTodo = (value: string) => value.includes(TODO_MARK);
+export const todoText = (value: string) => value.split(TODO_MARK).join("").trim();
 
 export const APP_NAME = "Trading Flow";
 export const APP_VERSION = "1.0.0";
@@ -12,14 +17,14 @@ export const APP_BUILD = "100";
 export const APP_WEBSITE = "https://tradingflow.store";
 
 export const COMPANY = {
-  /** PLACEHOLDER */ legalName: "Trading Flow (PLACEHOLDER – enter legal company name)",
-  /** PLACEHOLDER */ representative: "PLACEHOLDER – full name of owner or managing director",
-  /** PLACEHOLDER */ street: "PLACEHOLDER – street and house number",
-  /** PLACEHOLDER */ city: "PLACEHOLDER – postal code and city",
-  /** PLACEHOLDER */ country: "PLACEHOLDER – country",
-  /** PLACEHOLDER */ register: "PLACEHOLDER – commercial register and registration number, if applicable",
-  /** PLACEHOLDER */ vatId: "PLACEHOLDER – VAT identification number, if applicable",
-  /** PLACEHOLDER */ phone: "PLACEHOLDER – phone number",
+  legalName: todo("Add: legal company or sole-trader name (as registered)"),
+  representative: todo("Add: full name of the owner / managing director"),
+  street: todo("Add: street and house number"),
+  city: todo("Add: postal code and city"),
+  country: todo("Add: country"),
+  register: todo("Add: commercial register + number (or delete if you are not registered)"),
+  vatId: todo("Add: VAT ID (or delete if you do not have one)"),
+  phone: todo("Add: phone number reachable for support"),
 };
 
 type AppLanguage = "en" | "de" | "es" | "fr" | "it";
@@ -27,44 +32,44 @@ type AppLanguage = "en" | "de" | "es" | "fr" | "it";
 const COMPANY_TRANSLATIONS: Record<AppLanguage, typeof COMPANY> = {
   en: COMPANY,
   de: {
-    legalName: "Trading Flow (PLATZHALTER – Firmenname eintragen)",
-    representative: "PLATZHALTER – Vor- und Nachname des Inhabers oder Geschäftsführers",
-    street: "PLATZHALTER – Straße und Hausnummer",
-    city: "PLATZHALTER – Postleitzahl und Ort",
-    country: "PLATZHALTER – Land",
-    register: "PLATZHALTER – Handelsregister und Registernummer, falls vorhanden",
-    vatId: "PLATZHALTER – Umsatzsteuer-Identifikationsnummer, falls vorhanden",
-    phone: "PLATZHALTER – Telefonnummer",
+    legalName: todo("Ergänzen: rechtlicher Firmen- bzw. Inhabername (wie angemeldet)"),
+    representative: todo("Ergänzen: Vor- und Nachname des Inhabers/Geschäftsführers"),
+    street: todo("Ergänzen: Straße und Hausnummer"),
+    city: todo("Ergänzen: Postleitzahl und Ort"),
+    country: todo("Ergänzen: Land"),
+    register: todo("Ergänzen: Handelsregister + Nummer (oder löschen, falls nicht eingetragen)"),
+    vatId: todo("Ergänzen: Umsatzsteuer-ID (oder löschen, falls nicht vorhanden)"),
+    phone: todo("Ergänzen: Telefonnummer für Rückfragen"),
   },
   es: {
-    legalName: "Trading Flow (PLACEHOLDER – indicar la razón social)",
-    representative: "PLACEHOLDER – nombre completo del titular o administrador",
-    street: "PLACEHOLDER – calle y número",
-    city: "PLACEHOLDER – código postal y ciudad",
-    country: "PLACEHOLDER – país",
-    register: "PLACEHOLDER – registro mercantil y número, si corresponde",
-    vatId: "PLACEHOLDER – número de identificación fiscal, si corresponde",
-    phone: "PLACEHOLDER – número de teléfono",
+    legalName: todo("Añadir: razón social o nombre del titular"),
+    representative: todo("Añadir: nombre completo del titular o administrador"),
+    street: todo("Añadir: calle y número"),
+    city: todo("Añadir: código postal y ciudad"),
+    country: todo("Añadir: país"),
+    register: todo("Añadir: registro mercantil y número (o eliminar si no aplica)"),
+    vatId: todo("Añadir: NIF/CIF (o eliminar si no aplica)"),
+    phone: todo("Añadir: número de teléfono de contacto"),
   },
   fr: {
-    legalName: "Trading Flow (PLACEHOLDER – indiquer la raison sociale)",
-    representative: "PLACEHOLDER – nom complet du propriétaire ou dirigeant",
-    street: "PLACEHOLDER – rue et numéro",
-    city: "PLACEHOLDER – code postal et ville",
-    country: "PLACEHOLDER – pays",
-    register: "PLACEHOLDER – registre du commerce et numéro, le cas échéant",
-    vatId: "PLACEHOLDER – numéro de TVA, le cas échéant",
-    phone: "PLACEHOLDER – numéro de téléphone",
+    legalName: todo("À compléter : raison sociale ou nom du propriétaire"),
+    representative: todo("À compléter : nom complet du propriétaire ou dirigeant"),
+    street: todo("À compléter : rue et numéro"),
+    city: todo("À compléter : code postal et ville"),
+    country: todo("À compléter : pays"),
+    register: todo("À compléter : registre du commerce et numéro (ou supprimer)"),
+    vatId: todo("À compléter : numéro de TVA (ou supprimer)"),
+    phone: todo("À compléter : numéro de téléphone de contact"),
   },
   it: {
-    legalName: "Trading Flow (PLACEHOLDER – inserire la ragione sociale)",
-    representative: "PLACEHOLDER – nome completo del titolare o amministratore",
-    street: "PLACEHOLDER – via e numero civico",
-    city: "PLACEHOLDER – CAP e città",
-    country: "PLACEHOLDER – paese",
-    register: "PLACEHOLDER – registro imprese e numero, se applicabile",
-    vatId: "PLACEHOLDER – partita IVA, se applicabile",
-    phone: "PLACEHOLDER – numero di telefono",
+    legalName: todo("Da inserire: ragione sociale o nome del titolare"),
+    representative: todo("Da inserire: nome completo del titolare o amministratore"),
+    street: todo("Da inserire: via e numero civico"),
+    city: todo("Da inserire: CAP e città"),
+    country: todo("Da inserire: paese"),
+    register: todo("Da inserire: registro imprese e numero (o eliminare)"),
+    vatId: todo("Da inserire: partita IVA (o eliminare)"),
+    phone: todo("Da inserire: numero di telefono di contatto"),
   },
 };
 
@@ -73,10 +78,39 @@ export function getCompanyInfo(lang: AppLanguage) {
 }
 
 export const CONTACT = {
-  support: "support@tradingflow.store",
-  privacy: "privacy@tradingflow.store",
-  legal: "legal@tradingflow.store",
+  support: todo("Add: support email address you actually own"),
+  privacy: todo("Add: privacy contact email address you actually own"),
+  legal: todo("Add: legal contact email address you actually own"),
 };
+
+const CONTACT_TRANSLATIONS: Record<AppLanguage, typeof CONTACT> = {
+  en: CONTACT,
+  de: {
+    support: todo("Ergänzen: Support-E-Mail-Adresse, die du wirklich besitzt"),
+    privacy: todo("Ergänzen: Datenschutz-E-Mail-Adresse, die du wirklich besitzt"),
+    legal: todo("Ergänzen: rechtliche Kontakt-E-Mail-Adresse, die du wirklich besitzt"),
+  },
+  es: {
+    support: todo("Añadir: correo de soporte que realmente tengas"),
+    privacy: todo("Añadir: correo de privacidad que realmente tengas"),
+    legal: todo("Añadir: correo legal que realmente tengas"),
+  },
+  fr: {
+    support: todo("À compléter : e-mail de support que vous possédez réellement"),
+    privacy: todo("À compléter : e-mail vie privée que vous possédez réellement"),
+    legal: todo("À compléter : e-mail juridique que vous possédez réellement"),
+  },
+  it: {
+    support: todo("Da inserire: email di supporto realmente in tuo possesso"),
+    privacy: todo("Da inserire: email privacy realmente in tuo possesso"),
+    legal: todo("Da inserire: email legale realmente in tuo possesso"),
+  },
+};
+
+export function getContactInfo(lang: AppLanguage) {
+  return CONTACT_TRANSLATIONS[lang] ?? CONTACT;
+}
+
 
 export const LEGAL_UPDATED = "2026-08-03";
 
