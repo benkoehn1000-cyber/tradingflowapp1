@@ -1,7 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, AlertTriangle } from "lucide-react";
+import { TODO_MARK, isTodo, todoText } from "@/lib/app-info";
 import type { LegalDocContent } from "@/lib/legal-content";
+
 
 export function LegalShell({
   title,
@@ -34,31 +36,56 @@ export function LegalShell({
   );
 }
 
-export function LegalDoc({ doc }: { doc: LegalDocContent }) {
+export function TodoBox({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
-  const isPlaceholder = (line: string) =>
-    /PLACEHOLDER|PLATZHALTER|sustituir|remplacer|sostituire/i.test(line);
+  return (
+    <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm leading-relaxed text-amber-300">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+      <span>
+        <span className="font-semibold">{t("legal.missingInformation")}: </span>
+        {children}
+      </span>
+    </div>
+  );
+}
+
+/** Splits a line into normal text + the "still to be added" instruction. */
+function splitTodo(line: string) {
+  if (!isTodo(line)) return { text: line, todo: null as string | null };
+  const [before, ...rest] = line.split(TODO_MARK);
+  return { text: before.trim(), todo: todoText(rest.join(" ")) };
+}
+
+export function LegalDoc({ doc }: { doc: LegalDocContent }) {
+  const intro = splitTodo(doc.intro);
 
   return (
     <LegalShell title={doc.title}>
       <div className="glass-strong space-y-6 rounded-3xl p-5">
-        <p className="text-sm text-muted-foreground">{doc.intro}</p>
+        <div className="space-y-2">
+          {intro.text && <p className="text-sm text-muted-foreground">{intro.text}</p>}
+          {intro.todo && <TodoBox>{intro.todo}</TodoBox>}
+        </div>
         {doc.sections.map((s) => (
           <section key={s.h} className="space-y-2">
             <h2 className="text-sm font-semibold">{s.h}</h2>
             <ul className="space-y-1.5">
-              {s.b.map((line, i) => (
-                <li
-                  key={i}
-                  className={
-                    isPlaceholder(line)
-                      ? "rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm leading-relaxed text-warning"
-                      : "text-sm leading-relaxed text-muted-foreground"
-                  }
-                >
-                  {isPlaceholder(line) ? `${t("legal.missingInformation")}: ${line}` : line}
-                </li>
-              ))}
+              {s.b.map((line, i) => {
+                const part = splitTodo(line);
+                if (!part.todo)
+                  return (
+                    <li key={i} className="text-sm leading-relaxed text-muted-foreground">
+                      {line}
+                    </li>
+                  );
+                return (
+                  <li key={i}>
+                    <TodoBox>
+                      {part.text ? `${part.text} ${part.todo}` : part.todo}
+                    </TodoBox>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}
@@ -66,3 +93,4 @@ export function LegalDoc({ doc }: { doc: LegalDocContent }) {
     </LegalShell>
   );
 }
+
