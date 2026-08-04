@@ -20,6 +20,18 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   amIAdmin,
   adminStats,
@@ -38,6 +50,7 @@ import {
   adminSetRole,
   adminGrowthStats,
   adminAuditLog,
+  adminSeries,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -47,6 +60,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 type Tab = "overview" | "users" | "payments" | "influencers" | "log";
 
 function AdminPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("overview");
   const checkAdmin = useServerFn(amIAdmin);
@@ -64,23 +78,23 @@ function AdminPage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
         <Shield className="h-8 w-8 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">Kein Zugriff auf den Admin-Bereich.</p>
+        <p className="text-sm text-muted-foreground">{t("admin.noAccess")}</p>
         <button
           onClick={() => navigate({ to: "/dashboard" })}
           className="glass rounded-full px-5 py-2 text-sm"
         >
-          Zurück
+          {t("admin.back")}
         </button>
       </div>
     );
   }
 
   const tabs: { id: Tab; label: string; icon: typeof Users }[] = [
-    { id: "overview", label: "Übersicht", icon: Shield },
-    { id: "users", label: "User", icon: Users },
-    { id: "payments", label: "Pay", icon: CreditCard },
-    { id: "influencers", label: "Influencer", icon: Megaphone },
-    { id: "log", label: "Log", icon: ScrollText },
+    { id: "overview", label: t("admin.tabOverview"), icon: Shield },
+    { id: "users", label: t("admin.tabUsers"), icon: Users },
+    { id: "payments", label: t("admin.tabPayments"), icon: CreditCard },
+    { id: "influencers", label: t("admin.tabInfluencers"), icon: Megaphone },
+    { id: "log", label: t("admin.tabLog"), icon: ScrollText },
   ];
 
   return (
@@ -92,20 +106,20 @@ function AdminPage() {
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-xl font-bold">Admin</h1>
+        <h1 className="text-xl font-bold">{t("admin.title")}</h1>
       </div>
 
       <div className="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-secondary/40 p-1">
-        {tabs.map((t) => (
+        {tabs.map((tb) => (
           <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
+            key={tb.id}
+            onClick={() => setTab(tb.id)}
             className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition ${
-              tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+              tab === tb.id ? "bg-primary text-primary-foreground" : "text-muted-foreground"
             }`}
           >
-            <t.icon className="h-3.5 w-3.5" />
-            {t.label}
+            <tb.icon className="h-3.5 w-3.5" />
+            {tb.label}
           </button>
         ))}
       </div>
@@ -137,7 +151,136 @@ function PrivacyNotice({ text }: { text: string }) {
   );
 }
 
+function AdminCharts() {
+  const { t } = useTranslation();
+  const [days, setDays] = useState(30);
+  const fn = useServerFn(adminSeries);
+  const { data } = useQuery({
+    queryKey: ["admin", "series", days],
+    queryFn: () => fn({ data: { days } }),
+  });
+  const rows = data ?? [];
+  const fmtDay = (d: string) => d.slice(5).replace("-", "/");
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-1 rounded-2xl bg-secondary/40 p-1">
+        {[7, 30, 90].map((d) => (
+          <button
+            key={d}
+            onClick={() => setDays(d)}
+            className={`flex-1 rounded-xl py-1.5 text-[11px] font-semibold transition ${
+              days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+            }`}
+          >
+            {d}D
+          </button>
+        ))}
+      </div>
+
+      <div className="glass rounded-2xl p-3">
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("admin.chartUsers")}
+        </p>
+        <div className="h-40">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: -22 }}>
+              <defs>
+                <linearGradient id="adminUsers" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.5} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.25} vertical={false} />
+              <XAxis
+                dataKey="day"
+                tickFormatter={fmtDay}
+                tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={24}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
+                axisLine={false}
+                tickLine={false}
+                width={34}
+              />
+              <Tooltip
+                contentStyle={{
+                  background: "hsl(var(--card))",
+                  border: "1px solid hsl(var(--border))",
+                  borderRadius: 12,
+                  fontSize: 11,
+                }}
+                labelFormatter={(l) => new Date(String(l)).toLocaleDateString()}
+                formatter={(v: any, k: any) => [
+                  v,
+                  k === "users" ? t("admin.chartUsers") : t("admin.cumulative"),
+                ]}
+              />
+              <Area
+                type="monotone"
+                dataKey="users"
+                stroke="hsl(var(--primary))"
+                strokeWidth={2}
+                fill="url(#adminUsers)"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="glass rounded-2xl p-3">
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("admin.chartPurchases")}
+        </p>
+        <div className="h-40">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: -22 }}>
+              <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.25} vertical={false} />
+              <XAxis
+                dataKey="day"
+                tickFormatter={fmtDay}
+                tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={24}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
+                axisLine={false}
+                tickLine={false}
+                width={34}
+              />
+              <Tooltip
+                cursor={{ fill: "hsl(var(--muted))", opacity: 0.2 }}
+                contentStyle={{
+                  background: "hsl(var(--card))",
+                  border: "1px solid hsl(var(--border))",
+                  borderRadius: 12,
+                  fontSize: 11,
+                }}
+                labelFormatter={(l) => new Date(String(l)).toLocaleDateString()}
+                formatter={(v: any, k: any) => [
+                  k === "revenue" ? `$${Number(v).toFixed(2)}` : v,
+                  k === "revenue" ? t("admin.revenue") : t("admin.purchases"),
+                ]}
+              />
+              <Bar dataKey="purchases" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="revenue" fill="hsl(var(--muted-foreground))" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function OverviewTab() {
+  const { t } = useTranslation();
   const fn = useServerFn(adminStats);
   const growthFn = useServerFn(adminGrowthStats);
   const { data, isLoading } = useQuery({ queryKey: ["admin", "stats"], queryFn: () => fn({}) });
@@ -146,29 +289,30 @@ function OverviewTab() {
   const money = (c: number) => `$${(c / 100).toFixed(2)}`;
   return (
     <div className="animate-fade-in space-y-3">
-      <PrivacyNotice text="Datenschutz: Der Admin-Bereich zeigt nur Konto- und Zahlungs-Metadaten. Trades, Notizen, Ziele, Checklisten, Bilder und Chatnachrichten der User sind hier bewusst nicht einsehbar." />
+      <PrivacyNotice text={t("admin.privacyOverview")} />
       <div className="grid grid-cols-2 gap-3">
-        <Stat label="User" value={data?.users ?? 0} />
-        <Stat label="Pro" value={data?.pro ?? 0} />
-        <Stat label="Käufe" value={data?.purchases ?? 0} />
-        <Stat label="Umsatz" value={money(data?.revenueCents ?? 0)} />
-        <Stat label="Influencer" value={data?.influencers ?? 0} />
-        <Stat label="Trades (Anzahl)" value={data?.trades ?? 0} />
+        <Stat label={t("admin.users")} value={data?.users ?? 0} />
+        <Stat label={t("admin.pro")} value={data?.pro ?? 0} />
+        <Stat label={t("admin.purchases")} value={data?.purchases ?? 0} />
+        <Stat label={t("admin.revenue")} value={money(data?.revenueCents ?? 0)} />
+        <Stat label={t("admin.influencers")} value={data?.influencers ?? 0} />
+        <Stat label={t("admin.tradesCount")} value={data?.trades ?? 0} />
       </div>
+
+      <AdminCharts />
+
       <p className="px-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Wachstum
+        {t("admin.growth")}
       </p>
       <div className="grid grid-cols-3 gap-2">
-        <Stat label="Neu 7T" value={g?.newUsers7 ?? 0} />
-        <Stat label="Neu 30T" value={g?.newUsers30 ?? 0} />
-        <Stat label="Aktiv 7T" value={g?.activeUsers7 ?? 0} />
-        <Stat label="Käufe 30T" value={g?.purchases30 ?? 0} />
-        <Stat label="Umsatz 30T" value={money(g?.revenue30Cents ?? 0)} />
+        <Stat label={t("admin.new7")} value={g?.newUsers7 ?? 0} />
+        <Stat label={t("admin.new30")} value={g?.newUsers30 ?? 0} />
+        <Stat label={t("admin.active7")} value={g?.activeUsers7 ?? 0} />
+        <Stat label={t("admin.purchases30")} value={g?.purchases30 ?? 0} />
+        <Stat label={t("admin.revenue30")} value={money(g?.revenue30Cents ?? 0)} />
         <Stat
-          label="Pro-Quote"
-          value={
-            data?.users ? `${Math.round(((g?.activePro ?? 0) / data.users) * 100)}%` : "0%"
-          }
+          label={t("admin.proRate")}
+          value={data?.users ? `${Math.round(((g?.activePro ?? 0) / data.users) * 100)}%` : "0%"}
         />
       </div>
     </div>
@@ -176,23 +320,24 @@ function OverviewTab() {
 }
 
 function AuditTab() {
+  const { t } = useTranslation();
   const fn = useServerFn(adminAuditLog);
   const { data, isLoading } = useQuery({ queryKey: ["admin", "audit"], queryFn: () => fn({}) });
   const labels: Record<string, string> = {
-    reveal_email: "E-Mail angezeigt",
-    grant_pro: "Pro aktiviert",
-    cancel_subscription: "Abo gekündigt",
-    delete_user: "Account gelöscht",
-    grant_role: "Rolle vergeben",
-    revoke_role: "Rolle entzogen",
+    reveal_email: t("admin.actionRevealEmail"),
+    grant_pro: t("admin.actionGrantPro"),
+    cancel_subscription: t("admin.actionCancelSubscription"),
+    delete_user: t("admin.actionDeleteUser"),
+    grant_role: t("admin.actionGrantRole"),
+    revoke_role: t("admin.actionRevokeRole"),
   };
   if (isLoading) return <Spinner />;
   const rows = data ?? [];
   return (
     <div className="animate-fade-in space-y-3">
-      <PrivacyNotice text="Jede sensible Admin-Aktion wird hier revisionssicher protokolliert (wer, wann, bei wem, warum). Einträge können nicht bearbeitet oder gelöscht werden." />
+      <PrivacyNotice text={t("admin.privacyLog")} />
       {rows.length === 0 ? (
-        <p className="mt-8 text-center text-xs text-muted-foreground">Noch keine Einträge</p>
+        <p className="mt-8 text-center text-xs text-muted-foreground">{t("admin.logEmpty")}</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((r: any) => (
@@ -226,6 +371,7 @@ function Spinner() {
 }
 
 function UsersTab() {
+  const { t } = useTranslation();
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const search = useServerFn(adminSearchUsers);
@@ -243,7 +389,7 @@ function UsersTab() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Username, Name oder ID"
+          placeholder={t("admin.searchPlaceholder")}
           className="ml-3 h-11 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
       </div>
@@ -273,7 +419,7 @@ function UsersTab() {
             </li>
           ))}
           {(data ?? []).length === 0 && (
-            <p className="mt-8 text-center text-xs text-muted-foreground">Keine User gefunden</p>
+            <p className="mt-8 text-center text-xs text-muted-foreground">{t("admin.noUsers")}</p>
           )}
         </ul>
       )}
