@@ -27,11 +27,6 @@ const config: CapacitorConfig = {
     limitsNavigationsToAppBoundDomains: false,
   },
   plugins: {
-    SplashScreen: {
-      launchShowDuration: 600,
-      backgroundColor: "#0a0a0f",
-      showSpinner: false,
-    },
     StatusBar: {
       style: "DARK",
       backgroundColor: "#0a0a0f",
