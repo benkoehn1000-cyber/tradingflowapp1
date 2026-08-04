@@ -1232,6 +1232,34 @@ function EquityChart({
   const span = max - min || 1;
   const off = Math.min(1, Math.max(0, (max - base) / span));
 
+  // With very few points a spline has nothing to bend around, so the line looks
+  // like a straight ramp. Insert eased in-between samples so it flows softly.
+  const chartData = useMemo(() => {
+    if (equity.length === 0 || equity.length > 3) {
+      return equity.map((p) => ({ ...p, real: true }));
+    }
+    const steps = 14;
+    const out: Array<{ date: string; value: number; real: boolean }> = [];
+    for (let i = 0; i < equity.length - 1; i++) {
+      const a = equity[i];
+      const b = equity[i + 1];
+      const at = new Date(a.date).getTime();
+      const bt = new Date(b.date).getTime();
+      for (let s = 0; s < steps; s++) {
+        const tRaw = s / steps;
+        const eased = tRaw * tRaw * (3 - 2 * tRaw); // smoothstep
+        out.push({
+          date: new Date(at + (bt - at) * tRaw).toISOString(),
+          value: a.value + (b.value - a.value) * eased,
+          real: s === 0,
+        });
+      }
+    }
+    out.push({ ...equity[equity.length - 1], real: true });
+    return out;
+  }, [equity]);
+
+
   return (
     <div ref={wrapRef} className="mt-5 h-32 overflow-visible">
       {!dataReady ? null : tradeCount === 0 ? (
@@ -1256,7 +1284,7 @@ function EquityChart({
           <AreaChart
             width={size.w}
             height={size.h}
-            data={equity}
+            data={chartData}
             margin={{ left: 10, right: 10, top: 12, bottom: 12 }}
           >
             <defs>
@@ -1305,10 +1333,11 @@ function EquityChart({
                 cx?: number;
                 cy?: number;
                 index?: number;
-                payload?: { value: number };
+                payload?: { value: number; real?: boolean };
               }) => {
                 const { cx, cy, index, payload } = props;
-                if (cx == null || cy == null) return <g key={`d-${index}`} />;
+                if (cx == null || cy == null || payload?.real === false)
+                  return <g key={`d-${index}`} />;
                 const color = (payload?.value ?? base) >= base ? green : red;
                 return (
                   <circle
@@ -1321,6 +1350,7 @@ function EquityChart({
                   />
                 );
               }}
+
               activeDot={{
                 r: 4.5,
                 strokeWidth: 2,
