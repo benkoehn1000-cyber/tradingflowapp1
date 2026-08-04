@@ -199,6 +199,14 @@ export function PaywallModal() {
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
             Billed through your Apple ID. Cancel anytime in Settings.
           </p>
+          <button
+            onClick={handleRestore}
+            disabled={loading}
+            className="mx-auto mt-2 block text-[10px] text-muted-foreground underline underline-offset-2 transition hover:text-foreground disabled:opacity-50"
+          >
+            Restore purchases
+          </button>
+
         </div>
         </>
         )}
