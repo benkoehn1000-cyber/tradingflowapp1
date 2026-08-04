@@ -94,7 +94,7 @@ const CURRENCY_SYMBOL = (c: string) =>
 function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [range, setRange] = useState<Range>(() => {
     if (typeof window === "undefined") return "1M";
     const saved = window.localStorage.getItem("tj_dashboard_range");
