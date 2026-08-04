@@ -1023,8 +1023,7 @@ function computeGroupStreak(
       if (ids.length === 0) break; // list did not exist yet
       const done = byDate.get(key) ?? new Set<string>();
       const allDone = ids.every((id) => done.has(id));
-      const anyDone = ids.some((id) => done.has(id));
-      if (i === 0 ? anyDone : allDone) {
+      if (allDone) {
         streak += 1;
         cursor.setDate(cursor.getDate() - 1);
       } else if (i === 0) {
