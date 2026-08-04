@@ -1,7 +1,7 @@
 export function CandlestickLoader({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex items-end justify-center gap-[8px] ${className}`}
+      className={`flex items-end justify-center gap-[10px] ${className}`}
       aria-label="Loading"
       role="status"
     >
@@ -11,52 +11,56 @@ export function CandlestickLoader({ className = "" }: { className?: string }) {
           className="flex flex-col items-center justify-end"
           style={{
             height: "56px",
-            animation: `candle-wave 2.2s ease-in-out infinite`,
-            animationDelay: `${i * 180}ms`,
+            transformOrigin: "bottom center",
+            willChange: "transform, opacity",
+            animation: `candle-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
+            animationDelay: `${i * 220}ms`,
           }}
         >
           {/* Top wick */}
           <div
-            className="w-[2px] rounded-full bg-primary"
+            className="h-[10px] w-[2px] rounded-full bg-primary"
             style={{
-              height: "10px",
-              animation: `candle-wick 2.2s ease-in-out infinite`,
-              animationDelay: `${i * 180}ms`,
+              transformOrigin: "bottom center",
+              willChange: "transform, opacity",
+              animation: `candle-wick 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
+              animationDelay: `${i * 220}ms`,
             }}
           />
           {/* Candle body */}
           <div
-            className="w-[10px] rounded-[2px] bg-primary"
+            className="h-[32px] w-[10px] rounded-[2px] bg-primary"
             style={{
-              height: "28px",
-              minHeight: "8px",
-              animation: `candle-body 2.2s ease-in-out infinite`,
-              animationDelay: `${i * 180}ms`,
+              transformOrigin: "bottom center",
+              willChange: "transform, opacity",
+              animation: `candle-body 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
+              animationDelay: `${i * 220}ms`,
             }}
           />
           {/* Bottom wick */}
           <div
-            className="w-[2px] rounded-full bg-primary"
+            className="h-[10px] w-[2px] rounded-full bg-primary"
             style={{
-              height: "10px",
-              animation: `candle-wick 2.2s ease-in-out infinite`,
-              animationDelay: `${i * 180}ms`,
+              transformOrigin: "top center",
+              willChange: "transform, opacity",
+              animation: `candle-wick 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite`,
+              animationDelay: `${i * 220}ms`,
             }}
           />
         </div>
       ))}
       <style>{`
         @keyframes candle-body {
-          0%, 100% { height: 20px; opacity: 0.55; transform: scaleY(0.85); }
-          50% { height: 44px; opacity: 1; transform: scaleY(1); box-shadow: 0 0 16px color-mix(in oklab, var(--primary) 55%, transparent); }
+          0%, 100% { transform: scaleY(0.55); opacity: 0.5; }
+          50% { transform: scaleY(1); opacity: 1; }
         }
         @keyframes candle-wick {
-          0%, 100% { height: 6px; opacity: 0.45; }
-          50% { height: 14px; opacity: 1; }
+          0%, 100% { transform: scaleY(0.4); opacity: 0.4; }
+          50% { transform: scaleY(1); opacity: 1; }
         }
-        @keyframes candle-wave {
-          0%, 100% { transform: translateY(2px); }
-          50% { transform: translateY(-2px); }
+        @keyframes candle-pulse {
+          0%, 100% { opacity: 0.85; }
+          50% { opacity: 1; }
         }
       `}</style>
     </div>
