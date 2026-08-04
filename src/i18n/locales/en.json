@@ -282,6 +282,7 @@
     "noTradesThisYear": "No trades have been recorded this year",
     "noTradesInPeriod": "No trades in this period",
     "week": "Week",
+    "weekShort": "W{{n}}",
     "month": "Month",
     "year": "Year"
   },
