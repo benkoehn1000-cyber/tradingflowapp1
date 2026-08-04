@@ -437,6 +437,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const get = useServerFn(adminGetUser);
   const cancel = useServerFn(adminCancelSubscription);
@@ -447,9 +448,10 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
   const [email, setEmail] = useState<string | null>(null);
   const [askReveal, setAskReveal] = useState(false);
   const [reason, setReason] = useState("");
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin", "user", userId],
     queryFn: () => get({ data: { userId } }),
+    retry: false,
   });
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ["admin"] });
@@ -457,7 +459,7 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
   const cancelM = useMutation({
     mutationFn: () => cancel({ data: { userId } }),
     onSuccess: () => {
-      toast.success("Abo gekündigt");
+      toast.success(t("admin.toastSubCancelled"));
       invalidate();
     },
     onError: (e: any) => toast.error(e.message),
@@ -465,7 +467,7 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
   const grantM = useMutation({
     mutationFn: () => grant({ data: { userId } }),
     onSuccess: () => {
-      toast.success("Pro aktiviert");
+      toast.success(t("admin.toastProGranted"));
       invalidate();
     },
     onError: (e: any) => toast.error(e.message),
@@ -473,7 +475,7 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
   const delM = useMutation({
     mutationFn: () => del({ data: { userId } }),
     onSuccess: () => {
-      toast.success("Account gelöscht");
+      toast.success(t("admin.toastAccountDeleted"));
       invalidate();
       onBack();
     },
@@ -494,28 +496,41 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
     mutationFn: (vars: { role: "admin" | "moderator"; enabled: boolean }) =>
       setRole({ data: { userId, ...vars } }),
     onSuccess: () => {
-      toast.success("Rolle aktualisiert");
+      toast.success(t("admin.toastRoleUpdated"));
       invalidate();
     },
     onError: (e: any) => toast.error(e.message),
   });
 
   if (isLoading) return <Spinner />;
+  if (isError)
+    return (
+      <div className="animate-fade-in space-y-3 py-8 text-center">
+        <p className="text-sm text-muted-foreground">{t("admin.loadError")}</p>
+        <p className="px-6 text-[11px] text-muted-foreground">{(error as any)?.message}</p>
+        <button onClick={() => refetch()} className="glass rounded-full px-5 py-2 text-sm">
+          {t("admin.retry")}
+        </button>
+        <button onClick={onBack} className="block w-full text-xs text-muted-foreground">
+          {t("admin.backToList")}
+        </button>
+      </div>
+    );
   const p: any = data?.profile ?? {};
   const roles: string[] = data?.roles ?? [];
 
   return (
     <div className="animate-fade-in space-y-3">
       <button onClick={onBack} className="text-xs text-muted-foreground">
-        ← Zurück zur Liste
+        ← {t("admin.backToList")}
       </button>
 
       <div className="glass rounded-2xl p-4">
         <p className="mb-2 text-sm font-bold">{p.display_name ?? p.username ?? "User"}</p>
-        <Row label="ID" value={<code className="text-[11px]">{userId}</code>} />
-        <Row label="Username" value={p.username ?? "—"} />
+        <Row label={t("admin.id")} value={<code className="text-[11px]">{userId}</code>} />
+        <Row label={t("admin.username")} value={p.username ?? "—"} />
         <Row
-          label="E-Mail"
+          label={t("admin.email")}
           value={
             email ? (
               <span className="text-[12px]">{email}</span>
@@ -529,33 +544,32 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
             )
           }
         />
-        <Row label="Bestätigt" value={data?.emailConfirmed ? "Ja" : "Nein"} />
-        <Row label="Login via" value={data?.provider ?? "—"} />
-        <Row label="Abo" value={p.subscription_tier ?? "free"} />
-        <Row label="Influencer-Code" value={p.referral_code ?? "—"} />
-        <Row label="Trades (nur Anzahl)" value={data?.tradeCount ?? 0} />
-        <Row label="Rollen" value={roles.length ? roles.join(", ") : "user"} />
+        <Row label={t("admin.confirmed")} value={data?.emailConfirmed ? t("admin.yes") : t("admin.no")} />
+        <Row label={t("admin.loginVia")} value={data?.provider ?? "—"} />
+        <Row label={t("admin.subscription")} value={p.subscription_tier ?? "free"} />
+        <Row label={t("admin.referralCode")} value={p.referral_code ?? "—"} />
+        <Row label={t("admin.tradesCount")} value={data?.tradeCount ?? 0} />
+        <Row label={t("admin.roles")} value={roles.length ? roles.join(", ") : "user"} />
         <Row
-          label="Registriert"
+          label={t("admin.registered")}
           value={data?.createdAt ? new Date(data.createdAt).toLocaleDateString() : "—"}
         />
         <Row
-          label="Letzter Login"
+          label={t("admin.lastLogin")}
           value={data?.lastSignInAt ? new Date(data.lastSignInAt).toLocaleString() : "—"}
         />
       </div>
 
       {askReveal && (
         <div className="glass space-y-2 rounded-2xl p-4">
-          <p className="text-sm font-bold">E-Mail anzeigen</p>
+          <p className="text-sm font-bold">{t("admin.revealTitle")}</p>
           <p className="text-[11px] text-muted-foreground">
-            Kontaktdaten sind personenbezogen. Bitte gib einen Grund an – er wird im Admin-Log
-            gespeichert.
+            {t("admin.revealHint")}
           </p>
           <input
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="z. B. Support-Anfrage #123"
+            placeholder={t("admin.reasonPlaceholder")}
             className="h-11 w-full rounded-xl bg-secondary/50 px-3 text-sm outline-none"
           />
           <div className="flex gap-2">
@@ -563,25 +577,25 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
               onClick={() => setAskReveal(false)}
               className="glass flex-1 rounded-xl py-2.5 text-sm"
             >
-              Abbrechen
+              {t("admin.cancel")}
             </button>
             <button
               disabled={reason.trim().length < 5 || revealM.isPending}
               onClick={() => revealM.mutate()}
               className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40"
             >
-              Anzeigen
+              {t("admin.show")}
             </button>
           </div>
         </div>
       )}
 
-      <PrivacyNotice text="Inhalte dieses Users (Trades, Notizen, Ziele, Checklisten, Chats) sind für Admins nicht abrufbar – hier siehst du nur Konto-, Abo- und Zahlungsdaten." />
+      <PrivacyNotice text={t("admin.privacyUser")} />
 
       <div className="glass rounded-2xl p-4">
-        <p className="mb-2 text-sm font-bold">Käufe ({data?.purchases?.length ?? 0})</p>
+        <p className="mb-2 text-sm font-bold">{t("admin.purchasesTitle")} ({data?.purchases?.length ?? 0})</p>
         {(data?.purchases ?? []).length === 0 ? (
-          <p className="text-xs text-muted-foreground">Keine Käufe</p>
+          <p className="text-xs text-muted-foreground">{t("admin.noPurchases")}</p>
         ) : (
           (data?.purchases ?? []).map((pu: any) => (
             <Row
@@ -596,10 +610,10 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
       </div>
 
       <div className="glass rounded-2xl p-4">
-        <p className="text-sm font-bold">Letzte Sitzungen</p>
-        <p className="mb-2 text-[11px] text-muted-foreground">IP-Adressen gekürzt gespeichert</p>
+        <p className="text-sm font-bold">{t("admin.sessions")}</p>
+        <p className="mb-2 text-[11px] text-muted-foreground">{t("admin.sessionsHint")}</p>
         {(data?.sessions ?? []).length === 0 ? (
-          <p className="text-xs text-muted-foreground">Keine aktiven Sitzungen</p>
+          <p className="text-xs text-muted-foreground">{t("admin.noSessions")}</p>
         ) : (
           (data?.sessions ?? []).slice(0, 8).map((s: any) => (
             <Row
@@ -613,7 +627,7 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
 
       <div className="glass rounded-2xl p-4">
         <p className="mb-2 flex items-center gap-1.5 text-sm font-bold">
-          <ShieldCheck className="h-4 w-4 text-primary" /> Rollen
+          <ShieldCheck className="h-4 w-4 text-primary" /> {t("admin.rolesTitle")}
         </p>
         <div className="flex gap-2">
           {(["moderator", "admin"] as const).map((r) => {
@@ -639,23 +653,23 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
             onClick={() => cancelM.mutate()}
             className="glass flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold"
           >
-            <XCircle className="h-4 w-4" /> Abo kündigen
+            <XCircle className="h-4 w-4" /> {t("admin.cancelSub")}
           </button>
         ) : (
           <button
             onClick={() => grantM.mutate()}
             className="glass flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold"
           >
-            <Crown className="h-4 w-4" /> Pro aktivieren
+            <Crown className="h-4 w-4" /> {t("admin.grantPro")}
           </button>
         )}
         <button
           onClick={() => {
-            if (confirm("Account wirklich unwiderruflich löschen?")) delM.mutate();
+            if (confirm(t("admin.confirmDeleteAccount"))) delM.mutate();
           }}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive/15 py-3 text-sm font-semibold text-destructive"
         >
-          <Trash2 className="h-4 w-4" /> Account löschen
+          <Trash2 className="h-4 w-4" /> {t("admin.deleteAccount")}
         </button>
       </div>
     </div>
@@ -663,6 +677,7 @@ function UserDetail({ userId, onBack }: { userId: string; onBack: () => void }) 
 }
 
 function PaymentsTab() {
+  const { t } = useTranslation();
   const fn = useServerFn(adminListPurchases);
   const { data, isLoading } = useQuery({ queryKey: ["admin", "purchases"], queryFn: () => fn({}) });
   if (isLoading) return <Spinner />;
@@ -671,11 +686,11 @@ function PaymentsTab() {
   return (
     <div className="animate-fade-in space-y-3">
       <div className="grid grid-cols-2 gap-3">
-        <Stat label="Käufe" value={rows.length} />
-        <Stat label="Umsatz" value={`$${(total / 100).toFixed(2)}`} />
+        <Stat label={t("admin.purchases")} value={rows.length} />
+        <Stat label={t("admin.revenue")} value={`$${(total / 100).toFixed(2)}`} />
       </div>
       {rows.length === 0 ? (
-        <p className="mt-8 text-center text-xs text-muted-foreground">Noch keine Käufe</p>
+        <p className="mt-8 text-center text-xs text-muted-foreground">{t("admin.noPurchasesYet")}</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((r: any) => (
@@ -699,6 +714,7 @@ function PaymentsTab() {
 }
 
 function InfluencersTab() {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
   const list = useServerFn(adminListInfluencers);
@@ -720,7 +736,7 @@ function InfluencersTab() {
       setCreated(res);
       setUsername("");
       qc.invalidateQueries({ queryKey: ["admin"] });
-      toast.success("Influencer-Account erstellt");
+      toast.success(t("admin.toastInfluencerCreated"));
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -729,7 +745,7 @@ function InfluencersTab() {
     mutationFn: (vars: { id: string; deleteAccount: boolean }) => del({ data: vars }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin"] });
-      toast.success("Gelöscht");
+      toast.success(t("admin.toastDeleted"));
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -737,7 +753,7 @@ function InfluencersTab() {
   return (
     <div className="animate-fade-in space-y-3">
       <div className="glass rounded-2xl p-4">
-        <p className="mb-2 text-sm font-bold">Neuen Influencer-Account erstellen</p>
+        <p className="mb-2 text-sm font-bold">{t("admin.createInfluencer")}</p>
         <input
           value={username}
           onChange={(e) => setUsername(e.target.value)}
@@ -745,32 +761,31 @@ function InfluencersTab() {
           className="mb-2 h-11 w-full rounded-xl bg-secondary/50 px-3 text-sm outline-none"
         />
         <p className="mb-3 text-[11px] text-muted-foreground">
-          E-Mail wird zu {username ? `${username.toLowerCase()}` : "username"}@tradingflow.store ·
-          Pro ohne Abo
+          {t("admin.emailHint", { name: username ? username.toLowerCase() : "username" })}
         </p>
         <button
           disabled={!username.trim() || createM.isPending}
           onClick={() => createM.mutate()}
           className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-40"
         >
-          {createM.isPending ? "Erstelle…" : "Account erstellen"}
+          {createM.isPending ? t("admin.creating") : t("admin.createAccount")}
         </button>
       </div>
 
       {created && (
         <div className="glass rounded-2xl p-4">
-          <p className="mb-2 text-sm font-bold">Zugangsdaten (nur jetzt sichtbar)</p>
-          <Row label="E-Mail" value={created.email} />
-          <Row label="Passwort" value={created.password} />
-          <Row label="Code" value={created.code} />
+          <p className="mb-2 text-sm font-bold">{t("admin.credentials")}</p>
+          <Row label={t("admin.email")} value={created.email} />
+          <Row label={t("admin.password")} value={created.password} />
+          <Row label={t("admin.code")} value={created.code} />
           <button
             onClick={() => {
               navigator.clipboard.writeText(`${created.email} / ${created.password}`);
-              toast.success("Kopiert");
+              toast.success(t("admin.copied"));
             }}
             className="glass mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-xs"
           >
-            <Copy className="h-3.5 w-3.5" /> Kopieren
+            <Copy className="h-3.5 w-3.5" /> {t("admin.copy")}
           </button>
         </div>
       )}
@@ -793,7 +808,7 @@ function InfluencersTab() {
                 </div>
                 <button
                   onClick={() => {
-                    if (confirm("Influencer + Account löschen?"))
+                    if (confirm(t("admin.deleteInfluencerConfirm")))
                       delM.mutate({ id: i.id, deleteAccount: true });
                   }}
                   className="rounded-full bg-destructive/15 p-2 text-destructive"
@@ -806,7 +821,7 @@ function InfluencersTab() {
           ))}
           {(data ?? []).length === 0 && (
             <p className="mt-6 text-center text-xs text-muted-foreground">
-              Noch keine Influencer-Accounts
+              {t("admin.noInfluencers")}
             </p>
           )}
         </ul>
@@ -816,6 +831,7 @@ function InfluencersTab() {
 }
 
 function InfluencerDetail({ id }: { id: string }) {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const stats = useServerFn(adminInfluencerStats);
   const setCommission = useServerFn(adminSetInfluencerCommission);
@@ -829,7 +845,7 @@ function InfluencerDetail({ id }: { id: string }) {
     mutationFn: () => setCommission({ data: { id, percent: Number(percent) } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin"] });
-      toast.success("Provision gespeichert");
+      toast.success(t("admin.toastCommissionSaved"));
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -841,19 +857,19 @@ function InfluencerDetail({ id }: { id: string }) {
   return (
     <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
       <div className="grid grid-cols-3 gap-2">
-        <Stat label="Aktiv" value={data.activeUsers} />
-        <Stat label="Inaktiv" value={data.inactiveUsers} />
-        <Stat label="Gesamt" value={data.totalUsers} />
+        <Stat label={t("admin.active")} value={data.activeUsers} />
+        <Stat label={t("admin.inactive")} value={data.inactiveUsers} />
+        <Stat label={t("admin.total")} value={data.totalUsers} />
       </div>
       <div className="grid grid-cols-3 gap-2">
-        <Stat label="Käufe" value={data.purchases} />
-        <Stat label="Umsatz" value={money(data.revenueCents)} />
-        <Stat label="Auszahlung" value={money(data.payoutCents)} />
+        <Stat label={t("admin.purchases")} value={data.purchases} />
+        <Stat label={t("admin.revenue")} value={money(data.revenueCents)} />
+        <Stat label={t("admin.payout")} value={money(data.payoutCents)} />
       </div>
 
       <div>
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Provision pro Verkauf
+          {t("admin.commissionPerSale")}
         </p>
         <div className="flex flex-wrap gap-1.5">
           {[5, 10, 15, 20, 25, 30].map((v) => (
@@ -884,14 +900,14 @@ function InfluencerDetail({ id }: { id: string }) {
             disabled={saveM.isPending}
             className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40"
           >
-            Speichern
+            {t("admin.save")}
           </button>
         </div>
       </div>
 
       <div>
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          User mit diesem Code
+          {t("admin.usersWithCode")}
         </p>
         <ul className="space-y-1">
           {data.users.map((u: any) => (
@@ -909,7 +925,7 @@ function InfluencerDetail({ id }: { id: string }) {
             </li>
           ))}
           {data.users.length === 0 && (
-            <p className="text-xs text-muted-foreground">Noch keine User</p>
+            <p className="text-xs text-muted-foreground">{t("admin.noUsersYet")}</p>
           )}
         </ul>
       </div>
