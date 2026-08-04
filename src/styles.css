@@ -100,8 +100,9 @@
     height: 100%;
   }
   body {
-    background: var(--gradient-bg);
-    background-attachment: fixed;
+    /* Flat base colour; the gradient lives on a fixed pseudo-layer below so
+       scrolling never repaints a large attachment:fixed background. */
+    background-color: oklch(0.13 0 0);
     color: var(--color-foreground);
     font-family: var(--font-display);
     -webkit-font-smoothing: antialiased;
@@ -109,6 +110,15 @@
     /* Push all page content below the iOS status-bar / notch */
     padding-top: env(safe-area-inset-top);
   }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--gradient-bg);
+    pointer-events: none;
+  }
+
 }
 
 @layer components {
