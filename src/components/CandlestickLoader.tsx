@@ -10,53 +10,53 @@ export function CandlestickLoader({ className = "" }: { className?: string }) {
           key={i}
           className="flex flex-col items-center justify-end"
           style={{
-            animation: `candle-bounce 1.2s ease-in-out infinite`,
-            animationDelay: `${i * 120}ms`,
-            height: "48px",
+            height: "56px",
+            animation: `candle-wave 1.3s ease-in-out infinite`,
+            animationDelay: `${i * 110}ms`,
           }}
         >
-          {/* Wick top */}
+          {/* Top wick */}
           <div
-            className="w-[2px] rounded-full bg-primary/80"
+            className="w-[2px] rounded-full bg-primary"
             style={{
               height: "10px",
-              animation: `candle-wick 1.2s ease-in-out infinite`,
-              animationDelay: `${i * 120}ms`,
+              animation: `candle-wick 1.3s ease-in-out infinite`,
+              animationDelay: `${i * 110}ms`,
             }}
           />
           {/* Candle body */}
           <div
-            className="w-[8px] rounded-sm bg-primary shadow-[0_0_12px_rgba(var(--primary-rgb),0.45)]"
+            className="w-[9px] rounded-[2px] bg-primary"
             style={{
-              height: "24px",
-              minHeight: "6px",
-              animation: `candle-body 1.2s ease-in-out infinite`,
-              animationDelay: `${i * 120}ms`,
+              height: "28px",
+              minHeight: "8px",
+              animation: `candle-body 1.3s ease-in-out infinite`,
+              animationDelay: `${i * 110}ms`,
             }}
           />
-          {/* Wick bottom */}
+          {/* Bottom wick */}
           <div
-            className="w-[2px] rounded-full bg-primary/80"
+            className="w-[2px] rounded-full bg-primary"
             style={{
               height: "10px",
-              animation: `candle-wick 1.2s ease-in-out infinite`,
-              animationDelay: `${i * 120}ms`,
+              animation: `candle-wick 1.3s ease-in-out infinite`,
+              animationDelay: `${i * 110}ms`,
             }}
           />
         </div>
       ))}
       <style>{`
         @keyframes candle-body {
-          0%, 100% { height: 18px; opacity: 0.7; transform: scaleY(0.75); }
-          50% { height: 42px; opacity: 1; transform: scaleY(1); box-shadow: 0 0 18px color-mix(in oklab, var(--primary) 60%, transparent); }
+          0%, 100% { height: 20px; opacity: 0.55; transform: scaleY(0.85); }
+          50% { height: 44px; opacity: 1; transform: scaleY(1); box-shadow: 0 0 16px color-mix(in oklab, var(--primary) 55%, transparent); }
         }
         @keyframes candle-wick {
-          0%, 100% { height: 6px; opacity: 0.5; }
+          0%, 100% { height: 6px; opacity: 0.45; }
           50% { height: 14px; opacity: 1; }
         }
-        @keyframes candle-bounce {
-          0%, 100% { transform: translateY(4px); }
-          50% { transform: translateY(-4px); }
+        @keyframes candle-wave {
+          0%, 100% { transform: translateY(2px); }
+          50% { transform: translateY(-2px); }
         }
       `}</style>
     </div>
