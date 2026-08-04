@@ -453,16 +453,35 @@ export const adminAddAdminByEmail = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
-    const found = await findUserIdByEmail(db, data.email ?? "");
-    if (!found) throw new Error("Kein Nutzer mit dieser E-Mail gefunden.");
+    const email = (data.email ?? "").trim().toLowerCase();
+    if (!email) throw new Error("E-Mail fehlt");
+    const found = await findUserIdByEmail(db, email);
+    let userId = found?.id ?? null;
+    let password: string | null = null;
+    if (!userId) {
+      // No account for this email yet -> create one with a generated password.
+      password = randomPassword();
+      const { data: created, error: authErr } = await db.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { display_name: email.split("@")[0] },
+      });
+      if (authErr) throw new Error(authErr.message);
+      userId = created?.user?.id as string;
+    }
     const { error } = await db
       .from("user_roles")
-      .upsert({ user_id: found.id, role: "admin" }, { onConflict: "user_id,role" });
+      .upsert({ user_id: userId, role: "admin" }, { onConflict: "user_id,role" });
     if (error) throw new Error(error.message);
     // Admins use the app without paying for a subscription.
-    await db.from("profiles").update({ subscription_tier: "pro" }).eq("id", found.id);
-    await logAdmin(db, context.userId, "grant_role", found.id, null, { role: "admin" });
-    return { ok: true, userId: found.id };
+    await db.from("profiles").update({ subscription_tier: "pro" }).eq("id", userId);
+    await logAdmin(db, context.userId, "grant_role", userId, null, {
+      role: "admin",
+      accountCreated: !!password,
+    });
+    return { ok: true, userId, email, password };
+
   });
 
 export const adminRemoveAdmin = createServerFn({ method: "POST" })
