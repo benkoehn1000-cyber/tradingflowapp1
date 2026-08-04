@@ -68,8 +68,9 @@ function IndexRedirect() {
   return (
     <main className="flex min-h-screen items-center justify-center px-6">
       <div className="flex flex-col items-center gap-4 text-center">
-        <Loader2 className="h-7 w-7 animate-spin text-primary" />
+        <CandlestickLoader />
       </div>
     </main>
   );
+
 }
