@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   SAFE_PROFILE_COLUMNS,
   assertAdmin,
+  findUserIdByEmail,
   logAdmin,
   maskEmail,
   maskIp,
