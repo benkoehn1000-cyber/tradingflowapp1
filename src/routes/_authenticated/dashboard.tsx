@@ -810,8 +810,15 @@ function DashboardPage() {
           sub={`${validTrades.length} trades`}
         />
         <StatTile
+          dotClass="bg-success"
+          label="Winning streak"
+          value={`${winStreak}`}
+          subClass={winStreak > 0 ? "text-success" : ""}
+          sub={winStreak > 0 ? (winStreak === 1 ? "1 WIN" : `${winStreak} WINS`) : "—"}
+        />
+        <StatTile
           dotClass="bg-orange-400"
-          label="Streak"
+          label="App streak"
           value={`${streak.count}`}
           subClass={streak.kind === "active" ? "text-orange-400" : ""}
           sub={
