@@ -69,6 +69,11 @@ type Trade = {
   traded_at: string;
 };
 
+/** Payouts / balance removals: no asset, no direction, no outcome — but an amount. */
+function isBalanceAdjustment(t: Trade) {
+  return !t.asset && !t.direction && t.outcome == null && t.pnl != null;
+}
+
 type Range = "1W" | "1M" | "1Y" | "ALL";
 
 type Profile = {
