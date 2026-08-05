@@ -84,21 +84,24 @@ export function BottomNav() {
     <>
       {/* iPhone — bottom tab bar with center FAB */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 md:hidden">
-        <div className="glass-strong relative mx-auto flex max-w-md items-center justify-around rounded-3xl px-2 py-2 [contain:none] [overflow:visible]">
-          {leftTabs.map(renderTab)}
+        <div className="relative mx-auto max-w-md">
+          <div className="glass-strong flex items-center justify-around rounded-3xl px-2 py-2">
+            {leftTabs.map(renderTab)}
 
-          {/* Center FAB spacer */}
-          <div className="flex flex-1 items-start justify-center">
-            <button
-              onClick={handleAdd}
-              aria-label={t("nav.add")}
-              className="-mt-8 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg glow ring-4 ring-background transition-transform active:scale-95"
-            >
-              <Plus className="h-6 w-6" strokeWidth={2.75} />
-            </button>
+            {/* Center FAB spacer */}
+            <div className="flex flex-1" aria-hidden="true" />
+
+            {rightTabs.map(renderTab)}
           </div>
 
-          {rightTabs.map(renderTab)}
+          {/* Kept outside the paint-contained glass surface so it can never clip. */}
+          <button
+            onClick={handleAdd}
+            aria-label={t("nav.add")}
+            className="absolute left-1/2 top-0 z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg glow ring-4 ring-background transition-transform active:scale-95"
+          >
+            <Plus className="h-6 w-6" strokeWidth={2.75} />
+          </button>
         </div>
       </nav>
 
