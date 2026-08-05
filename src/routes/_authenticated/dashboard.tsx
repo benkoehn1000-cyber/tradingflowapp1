@@ -840,21 +840,37 @@ function DashboardPage() {
           value={avgRR.toFixed(2)}
           sub={`${validTrades.length} trades`}
         />
-        <StatTile
-          dotClass="bg-success"
-          label="Winning streak"
-          value={`${winStreak}`}
-          subClass={winStreak > 0 ? "text-success" : ""}
-          sub={winStreak > 0 ? (winStreak === 1 ? "1 WIN" : `${winStreak} WINS`) : "—"}
-        />
-        <StatTile
-          dotClass="bg-orange-400"
-          label="App streak"
-          value={`${streak.count}`}
-          subClass={streak.kind === "active" ? "text-orange-400" : ""}
-          sub={
-            streak.kind === "active" ? (streak.count === 1 ? "1 DAY" : `${streak.count} DAYS`) : "—"
-          }
+        <SwipeTile
+          slides={[
+            {
+              key: "win",
+              dotClass: "bg-success",
+              label: "Winning streak",
+              value: `${winStreak}`,
+              valueClass: winStreak > 0 ? "text-success" : "",
+              sub: winStreak > 0 ? (winStreak === 1 ? "1 WIN" : `${winStreak} WINS`) : "—",
+              subClass: winStreak > 0 ? "text-success" : "",
+              tileClass: winStreak > 0 ? "border-success/30 bg-success/15" : "border-white/5 bg-card/40",
+            },
+            {
+              key: "app",
+              dotClass: "bg-orange-400",
+              label: "App streak",
+              value: `${streak.count}`,
+              valueClass: streak.kind === "active" ? "text-orange-400" : "",
+              sub:
+                streak.kind === "active"
+                  ? streak.count === 1
+                    ? "1 DAY"
+                    : `${streak.count} DAYS`
+                  : "—",
+              subClass: streak.kind === "active" ? "text-orange-400" : "",
+              tileClass:
+                streak.kind === "active"
+                  ? "border-orange-400/30 bg-orange-400/15"
+                  : "border-white/5 bg-card/40",
+            },
+          ]}
         />
         <TradeExtremesTile
           best={bestPositive}
