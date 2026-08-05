@@ -994,23 +994,31 @@ function DashboardPage() {
             <AlertDialogTitle>Remove balance (payout)</AlertDialogTitle>
             <AlertDialogDescription>
               Record a payout from "{activeAccount?.name}". The amount is subtracted from your
-              balance and shown in your journal as "Payout".
+              balance and shown in your journal with the reason you enter.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="relative mt-2">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-              −{currencySymbol}
-            </span>
+          <div className="mt-2 space-y-2">
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                −{currencySymbol}
+              </span>
+              <Input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="0.01"
+                autoFocus
+                value={removeBalanceValue}
+                onChange={(e) => setRemoveBalanceValue(e.target.value)}
+                placeholder="2000"
+                className="pl-10"
+              />
+            </div>
             <Input
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step="0.01"
-              autoFocus
-              value={removeBalanceValue}
-              onChange={(e) => setRemoveBalanceValue(e.target.value)}
-              placeholder="2000"
-              className="pl-10"
+              value={removeBalanceReason}
+              onChange={(e) => setRemoveBalanceReason(e.target.value)}
+              placeholder="Reason (e.g. Payout FTMO)"
+              maxLength={80}
             />
           </div>
           <AlertDialogFooter>
