@@ -69,6 +69,11 @@ type Trade = {
   traded_at: string;
 };
 
+/** Payouts / balance removals: no asset, no direction, no outcome — but an amount. */
+function isBalanceAdjustment(t: Trade) {
+  return !t.asset && !t.direction && t.outcome == null && t.pnl != null;
+}
+
 type Range = "1W" | "1M" | "1Y" | "ALL";
 
 type Profile = {
@@ -301,7 +306,13 @@ function DashboardPage() {
       const tradedAt = new Date(trade.traded_at).getTime();
       const isRecordedTrade =
         trade.outcome === "win" || trade.outcome === "loss" || trade.outcome === "breakeven";
-      return isRecordedTrade && Number.isFinite(tradedAt) && tradedAt >= periodStart && tradedAt <= now;
+      // Balance adjustments (payouts) affect the equity curve but are not trades.
+      return (
+        (isRecordedTrade || isBalanceAdjustment(trade)) &&
+        Number.isFinite(tradedAt) &&
+        tradedAt >= periodStart &&
+        tradedAt <= now
+      );
     });
   }, [periodStart, trades]);
 
@@ -378,6 +389,7 @@ function DashboardPage() {
   today.setHours(0, 0, 0, 0);
   const todayPnl = trades
     .filter((t) => {
+      if (isBalanceAdjustment(t)) return false;
       const d = new Date(t.traded_at);
       d.setHours(0, 0, 0, 0);
       return d.getTime() === today.getTime();
@@ -390,7 +402,7 @@ function DashboardPage() {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day).getTime();
   })();
   const weekly = trades
-    .filter((t) => new Date(t.traded_at).getTime() >= weekStart)
+    .filter((t) => !isBalanceAdjustment(t) && new Date(t.traded_at).getTime() >= weekStart)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
   const bestPositive = validTrades.reduce<Trade | null>(
@@ -506,6 +518,7 @@ function DashboardPage() {
         };
       });
       for (const t of trades) {
+        if (isBalanceAdjustment(t)) continue;
         const td = new Date(t.traded_at);
         td.setHours(0, 0, 0, 0);
         const idx = days.findIndex((d) => d.key === td.getTime());
@@ -526,6 +539,7 @@ function DashboardPage() {
         pnl: 0,
       }));
       for (const t of trades) {
+        if (isBalanceAdjustment(t)) continue;
         const td = new Date(t.traded_at);
         if (td.getFullYear() !== year || td.getMonth() !== month) continue;
         const day = td.getDate();
@@ -542,6 +556,7 @@ function DashboardPage() {
       pnl: 0,
     }));
     for (const t of trades) {
+      if (isBalanceAdjustment(t)) continue;
       const td = new Date(t.traded_at);
       if (td.getFullYear() === thisYear) months[td.getMonth()].pnl += Number(t.pnl) || 0;
     }
@@ -825,21 +840,37 @@ function DashboardPage() {
           value={avgRR.toFixed(2)}
           sub={`${validTrades.length} trades`}
         />
-        <StatTile
-          dotClass="bg-success"
-          label="Winning streak"
-          value={`${winStreak}`}
-          subClass={winStreak > 0 ? "text-success" : ""}
-          sub={winStreak > 0 ? (winStreak === 1 ? "1 WIN" : `${winStreak} WINS`) : "—"}
-        />
-        <StatTile
-          dotClass="bg-orange-400"
-          label="App streak"
-          value={`${streak.count}`}
-          subClass={streak.kind === "active" ? "text-orange-400" : ""}
-          sub={
-            streak.kind === "active" ? (streak.count === 1 ? "1 DAY" : `${streak.count} DAYS`) : "—"
-          }
+        <SwipeTile
+          slides={[
+            {
+              key: "win",
+              dotClass: "bg-success",
+              label: "Winning streak",
+              value: `${winStreak}`,
+              valueClass: winStreak > 0 ? "text-success" : "",
+              sub: winStreak > 0 ? (winStreak === 1 ? "1 WIN" : `${winStreak} WINS`) : "—",
+              subClass: winStreak > 0 ? "text-success" : "",
+              tileClass: winStreak > 0 ? "border-success/30 bg-success/15" : "border-white/5 bg-card/40",
+            },
+            {
+              key: "app",
+              dotClass: "bg-orange-400",
+              label: "App streak",
+              value: `${streak.count}`,
+              valueClass: streak.kind === "active" ? "text-orange-400" : "",
+              sub:
+                streak.kind === "active"
+                  ? streak.count === 1
+                    ? "1 DAY"
+                    : `${streak.count} DAYS`
+                  : "—",
+              subClass: streak.kind === "active" ? "text-orange-400" : "",
+              tileClass:
+                streak.kind === "active"
+                  ? "border-orange-400/30 bg-orange-400/15"
+                  : "border-white/5 bg-card/40",
+            },
+          ]}
         />
         <TradeExtremesTile
           best={bestPositive}
@@ -1449,6 +1480,24 @@ function TradeExtremesTile({
     },
   ];
 
+  return <SwipeTile slides={slides} />;
+}
+
+type SwipeSlide = {
+  key: string;
+  dotClass: string;
+  label: string;
+  value: string;
+  sub: string;
+  valueClass?: string;
+  subClass?: string;
+  tileClass?: string;
+};
+
+function SwipeTile({ slides }: { slides: SwipeSlide[] }) {
+  const [page, setPage] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+
   const onScroll = () => {
     const el = ref.current;
     if (!el) return;
@@ -1465,7 +1514,7 @@ function TradeExtremesTile({
       >
         {slides.map((s) => (
           <div key={s.key} className="w-full flex-none snap-center">
-            <div className={`rounded-2xl border p-4 pb-6 ${s.tileClass}`}>
+            <div className={`rounded-2xl border p-4 pb-6 ${s.tileClass ?? "border-white/5 bg-card/40"}`}>
               <div className="mb-2 flex items-center gap-2">
                 <div className={`h-1.5 w-1.5 rounded-full ${s.dotClass}`} />
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -1473,11 +1522,13 @@ function TradeExtremesTile({
                 </span>
               </div>
               <div
-                className={`text-[22px] font-bold tabular-nums leading-tight tracking-tight ${s.valueClass}`}
+                className={`text-[22px] font-bold tabular-nums leading-tight tracking-tight ${s.valueClass ?? ""}`}
               >
                 {s.value}
               </div>
-              <div className="mt-1 truncate text-[10px] font-medium text-muted-foreground">
+              <div
+                className={`mt-1 truncate text-[10px] font-medium ${s.subClass ?? "text-muted-foreground"}`}
+              >
                 {s.sub}
               </div>
             </div>
