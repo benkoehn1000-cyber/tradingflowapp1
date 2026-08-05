@@ -518,6 +518,7 @@ function DashboardPage() {
         };
       });
       for (const t of trades) {
+        if (isBalanceAdjustment(t)) continue;
         const td = new Date(t.traded_at);
         td.setHours(0, 0, 0, 0);
         const idx = days.findIndex((d) => d.key === td.getTime());
@@ -538,6 +539,7 @@ function DashboardPage() {
         pnl: 0,
       }));
       for (const t of trades) {
+        if (isBalanceAdjustment(t)) continue;
         const td = new Date(t.traded_at);
         if (td.getFullYear() !== year || td.getMonth() !== month) continue;
         const day = td.getDate();
@@ -554,6 +556,7 @@ function DashboardPage() {
       pnl: 0,
     }));
     for (const t of trades) {
+      if (isBalanceAdjustment(t)) continue;
       const td = new Date(t.traded_at);
       if (td.getFullYear() === thisYear) months[td.getMonth()].pnl += Number(t.pnl) || 0;
     }
