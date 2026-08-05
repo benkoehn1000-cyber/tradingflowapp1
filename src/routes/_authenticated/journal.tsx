@@ -341,6 +341,39 @@ function TradeCard({ trade }: { trade: Trade }) {
   const { symbol: cur } = useAccountCurrency();
   const pnl = trade.pnl ?? 0;
   const isNoTrade = !trade.asset && !trade.direction && trade.outcome == null && trade.pnl == null;
+  // Balance adjustments (payouts) have no asset/direction/outcome but do carry an amount.
+  const isAdjustment =
+    !isNoTrade && !trade.asset && !trade.direction && trade.outcome == null && trade.pnl != null;
+
+  if (isAdjustment) {
+    return (
+      <Link
+        to="/journal/$tradeId"
+        params={{ tradeId: trade.id }}
+        className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-muted/30 px-4 py-3 backdrop-blur-xl transition-transform active:scale-[0.99]"
+      >
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold tracking-tight">
+            {removeTruncatedWords(trade.title) || "Payout"}
+          </p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            {new Date(trade.traded_at).toLocaleDateString("en-US", {
+              day: "2-digit",
+              month: "short",
+            })}
+          </p>
+        </div>
+        <span
+          className={`shrink-0 text-base font-extrabold tabular-nums ${pnl < 0 ? "text-destructive" : "text-success"}`}
+        >
+          {pnl < 0 ? "−" : "+"}
+          {cur}
+          {Math.abs(pnl).toLocaleString("en-US", { maximumFractionDigits: 2 })}
+        </span>
+      </Link>
+    );
+  }
+
   const isBreakeven = !isNoTrade && trade.outcome === "breakeven";
   const isWin = !isNoTrade && !isBreakeven && (pnl > 0 || trade.outcome === "win");
   const isLoss = !isNoTrade && !isBreakeven && (pnl < 0 || trade.outcome === "loss");
