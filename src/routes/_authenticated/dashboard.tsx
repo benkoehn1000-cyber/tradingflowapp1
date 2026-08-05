@@ -112,6 +112,7 @@ function DashboardPage() {
   const [changeBalanceValue, setChangeBalanceValue] = useState("");
   const [removeBalanceOpen, setRemoveBalanceOpen] = useState(false);
   const [removeBalanceValue, setRemoveBalanceValue] = useState("");
+  const [removeBalanceReason, setRemoveBalanceReason] = useState("");
   const [busy, setBusy] = useState(false);
   const { isPro } = useSubscription();
 
@@ -265,7 +266,7 @@ function DashboardPage() {
     const { error } = await supabase.from("trades").insert({
       user_id: u.user.id,
       account_id: activeAccount.id,
-      title: "Payout",
+      title: removeBalanceReason.trim() || "Payout",
       pnl: -Math.abs(v),
       traded_at: new Date().toISOString(),
     });
@@ -277,6 +278,7 @@ function DashboardPage() {
     toast.success(`Removed ${currencySymbol}${Math.abs(v).toFixed(0)} from balance`);
     setRemoveBalanceOpen(false);
     setRemoveBalanceValue("");
+    setRemoveBalanceReason("");
     queryClient.invalidateQueries({ queryKey: ["trades"] });
   };
 
