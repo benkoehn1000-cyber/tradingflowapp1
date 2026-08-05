@@ -384,6 +384,7 @@ function DashboardPage() {
   today.setHours(0, 0, 0, 0);
   const todayPnl = trades
     .filter((t) => {
+      if (isBalanceAdjustment(t)) return false;
       const d = new Date(t.traded_at);
       d.setHours(0, 0, 0, 0);
       return d.getTime() === today.getTime();
@@ -396,7 +397,7 @@ function DashboardPage() {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day).getTime();
   })();
   const weekly = trades
-    .filter((t) => new Date(t.traded_at).getTime() >= weekStart)
+    .filter((t) => !isBalanceAdjustment(t) && new Date(t.traded_at).getTime() >= weekStart)
     .reduce((a, t) => a + (Number(t.pnl) || 0), 0);
 
   const bestPositive = validTrades.reduce<Trade | null>(
