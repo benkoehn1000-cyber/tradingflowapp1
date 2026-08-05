@@ -310,7 +310,7 @@
       "biggestLoss": "Mayor pérdida",
       "winsOnly": "Solo ganancias",
       "lossesOnly": "Solo pérdidas",
-      "breakevenOnly": "Solo breakeven",
+      "breakevenOnly": "Solo BE",
       "noTradeOnly": "Solo sin operación"
     },
     "addTrade": "+ Añadir operación",
@@ -452,7 +452,7 @@
     "days": "días",
     "win": "Ganancia",
     "loss": "Pérdida",
-    "breakeven": "Breakeven",
+    "breakeven": "BE",
     "noTrade": "Sin trade",
     "week": "SEM"
   },

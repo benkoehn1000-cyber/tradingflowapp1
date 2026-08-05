@@ -582,7 +582,7 @@ function TradeDetailPage() {
                       : "bg-secondary text-muted-foreground"
                   }`}
                 >
-                  {o}
+                  {o === "breakeven" ? "BE" : o}
                 </button>
               ))}
             </div>
