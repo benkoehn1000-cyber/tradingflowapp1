@@ -471,6 +471,20 @@ function DashboardPage() {
     return { count: c, kind: "active" as const };
   }, [trades]);
 
+  // Consecutive winning trades, counted backwards from the most recent trade.
+  const winStreak = useMemo(() => {
+    const sorted = [...validTrades].sort(
+      (a, b) => new Date(b.traded_at).getTime() - new Date(a.traded_at).getTime(),
+    );
+    let c = 0;
+    for (const t of sorted) {
+      const pnl = Number(t.pnl) || 0;
+      if (pnl > 0) c++;
+      else if (pnl < 0) break;
+    }
+    return c;
+  }, [validTrades]);
+
   const [barPeriod, setBarPeriod] = useState<"week" | "month" | "year">("week");
 
   const bars = useMemo(() => {
