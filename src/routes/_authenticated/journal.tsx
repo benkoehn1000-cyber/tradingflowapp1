@@ -367,7 +367,7 @@ function TradeCard({ trade }: { trade: Trade }) {
       : isBreakeven
         ? "border-orange-500/30 bg-orange-500/15"
         : "border-white/10 bg-muted/30";
-  const outcomeLabel = isWin ? "Win" : isLoss ? "Loss" : isBreakeven ? "Breakeven" : "No Trade";
+  const outcomeLabel = isWin ? "Win" : isLoss ? "Loss" : isBreakeven ? "BE" : "No Trade";
   const outcomeChip = isWin
     ? "bg-success/25 text-success"
     : isLoss

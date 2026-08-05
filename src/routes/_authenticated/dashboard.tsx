@@ -112,6 +112,7 @@ function DashboardPage() {
   const [changeBalanceValue, setChangeBalanceValue] = useState("");
   const [removeBalanceOpen, setRemoveBalanceOpen] = useState(false);
   const [removeBalanceValue, setRemoveBalanceValue] = useState("");
+  const [removeBalanceReason, setRemoveBalanceReason] = useState("");
   const [busy, setBusy] = useState(false);
   const { isPro } = useSubscription();
 
@@ -265,7 +266,7 @@ function DashboardPage() {
     const { error } = await supabase.from("trades").insert({
       user_id: u.user.id,
       account_id: activeAccount.id,
-      title: "Payout",
+      title: removeBalanceReason.trim() || "Payout",
       pnl: -Math.abs(v),
       traded_at: new Date().toISOString(),
     });
@@ -277,6 +278,7 @@ function DashboardPage() {
     toast.success(`Removed ${currencySymbol}${Math.abs(v).toFixed(0)} from balance`);
     setRemoveBalanceOpen(false);
     setRemoveBalanceValue("");
+    setRemoveBalanceReason("");
     queryClient.invalidateQueries({ queryKey: ["trades"] });
   };
 
@@ -714,18 +716,32 @@ function DashboardPage() {
                 {activeAccount?.name}
               </span>
             </div>
-            <div
-              className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold ${
-                todayPnl === 0
-                  ? "border-white/10 bg-white/5 text-muted-foreground"
-                  : todayPnl > 0
-                    ? "border-success/20 bg-success/10 text-success"
-                    : "border-destructive/20 bg-destructive/10 text-destructive"
-              }`}
-            >
-              {todayPnl === 0 ? "" : todayPnl > 0 ? "+" : "−"}
-              {currencySymbol}
-              {Math.abs(todayPnl).toFixed(0)} TODAY
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setRemoveBalanceValue("");
+                  setRemoveBalanceReason("");
+                  setRemoveBalanceOpen(true);
+                }}
+                className="flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-500 transition active:scale-95"
+              >
+                <Banknote className="h-3 w-3" />
+                Remove
+              </button>
+              <div
+                className={`rounded-full border px-2 py-1 text-[10px] font-bold ${
+                  todayPnl === 0
+                    ? "border-white/10 bg-white/5 text-muted-foreground"
+                    : todayPnl > 0
+                      ? "border-success/20 bg-success/10 text-success"
+                      : "border-destructive/20 bg-destructive/10 text-destructive"
+                }`}
+              >
+                {todayPnl === 0 ? "" : todayPnl > 0 ? "+" : "−"}
+                {currencySymbol}
+                {Math.abs(todayPnl).toFixed(0)} TODAY
+              </div>
             </div>
           </div>
 
@@ -978,23 +994,31 @@ function DashboardPage() {
             <AlertDialogTitle>Remove balance (payout)</AlertDialogTitle>
             <AlertDialogDescription>
               Record a payout from "{activeAccount?.name}". The amount is subtracted from your
-              balance and shown in your journal as "Payout".
+              balance and shown in your journal with the reason you enter.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="relative mt-2">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-              −{currencySymbol}
-            </span>
+          <div className="mt-2 space-y-2">
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                −{currencySymbol}
+              </span>
+              <Input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="0.01"
+                autoFocus
+                value={removeBalanceValue}
+                onChange={(e) => setRemoveBalanceValue(e.target.value)}
+                placeholder="2000"
+                className="pl-10"
+              />
+            </div>
             <Input
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step="0.01"
-              autoFocus
-              value={removeBalanceValue}
-              onChange={(e) => setRemoveBalanceValue(e.target.value)}
-              placeholder="2000"
-              className="pl-10"
+              value={removeBalanceReason}
+              onChange={(e) => setRemoveBalanceReason(e.target.value)}
+              placeholder="Reason (e.g. Payout FTMO)"
+              maxLength={80}
             />
           </div>
           <AlertDialogFooter>
