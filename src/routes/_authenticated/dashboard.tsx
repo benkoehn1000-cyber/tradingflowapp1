@@ -1480,6 +1480,24 @@ function TradeExtremesTile({
     },
   ];
 
+  return <SwipeTile slides={slides} />;
+}
+
+type SwipeSlide = {
+  key: string;
+  dotClass: string;
+  label: string;
+  value: string;
+  sub: string;
+  valueClass?: string;
+  subClass?: string;
+  tileClass?: string;
+};
+
+function SwipeTile({ slides }: { slides: SwipeSlide[] }) {
+  const [page, setPage] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+
   const onScroll = () => {
     const el = ref.current;
     if (!el) return;
@@ -1496,7 +1514,7 @@ function TradeExtremesTile({
       >
         {slides.map((s) => (
           <div key={s.key} className="w-full flex-none snap-center">
-            <div className={`rounded-2xl border p-4 pb-6 ${s.tileClass}`}>
+            <div className={`rounded-2xl border p-4 pb-6 ${s.tileClass ?? "border-white/5 bg-card/40"}`}>
               <div className="mb-2 flex items-center gap-2">
                 <div className={`h-1.5 w-1.5 rounded-full ${s.dotClass}`} />
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -1504,11 +1522,13 @@ function TradeExtremesTile({
                 </span>
               </div>
               <div
-                className={`text-[22px] font-bold tabular-nums leading-tight tracking-tight ${s.valueClass}`}
+                className={`text-[22px] font-bold tabular-nums leading-tight tracking-tight ${s.valueClass ?? ""}`}
               >
                 {s.value}
               </div>
-              <div className="mt-1 truncate text-[10px] font-medium text-muted-foreground">
+              <div
+                className={`mt-1 truncate text-[10px] font-medium ${s.subClass ?? "text-muted-foreground"}`}
+              >
                 {s.sub}
               </div>
             </div>
