@@ -301,7 +301,13 @@ function DashboardPage() {
       const tradedAt = new Date(trade.traded_at).getTime();
       const isRecordedTrade =
         trade.outcome === "win" || trade.outcome === "loss" || trade.outcome === "breakeven";
-      return isRecordedTrade && Number.isFinite(tradedAt) && tradedAt >= periodStart && tradedAt <= now;
+      // Balance adjustments (payouts) affect the equity curve but are not trades.
+      return (
+        (isRecordedTrade || isBalanceAdjustment(trade)) &&
+        Number.isFinite(tradedAt) &&
+        tradedAt >= periodStart &&
+        tradedAt <= now
+      );
     });
   }, [periodStart, trades]);
 
