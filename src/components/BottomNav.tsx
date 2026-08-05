@@ -84,7 +84,7 @@ export function BottomNav() {
     <>
       {/* iPhone — bottom tab bar with center FAB */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 md:hidden">
-        <div className="glass-strong relative mx-auto flex max-w-md items-center justify-around rounded-3xl px-2 py-2">
+        <div className="glass-strong relative mx-auto flex max-w-md items-center justify-around rounded-3xl px-2 py-2 [contain:none] [overflow:visible]">
           {leftTabs.map(renderTab)}
 
           {/* Center FAB spacer */}
