@@ -716,18 +716,32 @@ function DashboardPage() {
                 {activeAccount?.name}
               </span>
             </div>
-            <div
-              className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold ${
-                todayPnl === 0
-                  ? "border-white/10 bg-white/5 text-muted-foreground"
-                  : todayPnl > 0
-                    ? "border-success/20 bg-success/10 text-success"
-                    : "border-destructive/20 bg-destructive/10 text-destructive"
-              }`}
-            >
-              {todayPnl === 0 ? "" : todayPnl > 0 ? "+" : "−"}
-              {currencySymbol}
-              {Math.abs(todayPnl).toFixed(0)} TODAY
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setRemoveBalanceValue("");
+                  setRemoveBalanceReason("");
+                  setRemoveBalanceOpen(true);
+                }}
+                className="flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-500 transition active:scale-95"
+              >
+                <Banknote className="h-3 w-3" />
+                Remove
+              </button>
+              <div
+                className={`rounded-full border px-2 py-1 text-[10px] font-bold ${
+                  todayPnl === 0
+                    ? "border-white/10 bg-white/5 text-muted-foreground"
+                    : todayPnl > 0
+                      ? "border-success/20 bg-success/10 text-success"
+                      : "border-destructive/20 bg-destructive/10 text-destructive"
+                }`}
+              >
+                {todayPnl === 0 ? "" : todayPnl > 0 ? "+" : "−"}
+                {currencySymbol}
+                {Math.abs(todayPnl).toFixed(0)} TODAY
+              </div>
             </div>
           </div>
 
