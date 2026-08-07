@@ -594,7 +594,7 @@ function NewTradePage() {
                 onClick={continueWithoutData}
                 className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]"
               >
-                Continue without a trade
+                {t("newTrade.continueWithoutTrade")}
               </button>
             </div>
           </div>
