@@ -431,7 +431,10 @@
     "accountBalance": "Kontostand",
     "newBalance": "Neuer Kontostand",
     "currentBalance": "Aktueller Kontostand",
-    "loadingBalance": "Kontostand wird geladen…"
+    "loadingBalance": "Kontostand wird geladen…",
+    "takePhoto": "Foto aufnehmen",
+    "continueWithLibrary": "Mit Galerie fortfahren",
+    "continueWithoutTrade": "Ohne Trade fortfahren"
   },
   "profile": {
     "tellUs": "Erzähl uns kurz, wer du bist.",

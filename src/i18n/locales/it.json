@@ -431,7 +431,10 @@
     "accountBalance": "Saldo",
     "newBalance": "Nuovo saldo del conto",
     "currentBalance": "Saldo attuale",
-    "loadingBalance": "Caricamento saldo…"
+    "loadingBalance": "Caricamento saldo…",
+    "takePhoto": "Scatta foto",
+    "continueWithLibrary": "Continua con galleria",
+    "continueWithoutTrade": "Continua senza trade"
   },
   "profile": {
     "tellUs": "Raccontaci brevemente chi sei.",
