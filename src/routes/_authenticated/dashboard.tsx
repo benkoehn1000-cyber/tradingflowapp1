@@ -847,9 +847,7 @@ function DashboardPage() {
               dotClass: "bg-success",
               label: "Winning streak",
               value: `${winStreak}`,
-              valueClass: winStreak > 0 ? "text-success" : "",
               sub: winStreak > 0 ? (winStreak === 1 ? "1 WIN" : `${winStreak} WINS`) : "—",
-              subClass: winStreak > 0 ? "text-success" : "",
               tileClass: winStreak > 0 ? "border-success/60 bg-card/40" : "border-white/5 bg-card/40",
             },
             {
