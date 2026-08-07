@@ -451,7 +451,6 @@ function NewTradePage() {
     setAnalysis(null);
     setNoDataReason(null);
     setStage("capture");
-    setTimeout(() => cameraInputRef.current?.click(), 100);
   };
 
   return (
