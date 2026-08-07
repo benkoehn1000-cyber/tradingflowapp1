@@ -463,7 +463,7 @@ function NewTradePage() {
       </button>
       <h1 className="text-2xl font-bold">New Trade</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {stage === "capture" && "Take a photo — AI extracts the trade data"}
+        {stage === "capture" && "Scan your chart — AI extracts the trade data"}
         {stage === "uploading" && "Uploading image…"}
         {stage === "analyzing" && "AI is analyzing your chart…"}
         {stage === "no_data" && t("newTrade.noDataPick")}
