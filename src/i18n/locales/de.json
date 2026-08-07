@@ -434,7 +434,9 @@
     "loadingBalance": "Kontostand wird geladen…",
     "takePhoto": "Foto aufnehmen",
     "continueWithLibrary": "Mit Galerie fortfahren",
-    "continueWithoutTrade": "Ohne Trade fortfahren"
+    "continueWithoutTrade": "Ohne Trade fortfahren",
+    "scanChart": "Chart scannen",
+    "cameraOpensAutomatically": "Kamera öffnet sich automatisch"
   },
   "profile": {
     "tellUs": "Erzähl uns kurz, wer du bist.",

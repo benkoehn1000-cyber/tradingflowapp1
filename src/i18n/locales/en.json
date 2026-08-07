@@ -434,7 +434,9 @@
     "loadingBalance": "Loading balance…",
     "takePhoto": "Take photo",
     "continueWithLibrary": "Continue with library",
-    "continueWithoutTrade": "Continue without a trade"
+    "continueWithoutTrade": "Continue without a trade",
+    "scanChart": "Scan chart",
+    "cameraOpensAutomatically": "Camera opens automatically"
   },
   "profile": {
     "tellUs": "Tell us briefly who you are.",

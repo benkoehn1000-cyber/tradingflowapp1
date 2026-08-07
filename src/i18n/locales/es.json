@@ -434,7 +434,9 @@
     "loadingBalance": "Cargando saldo…",
     "takePhoto": "Hacer foto",
     "continueWithLibrary": "Continuar con galería",
-    "continueWithoutTrade": "Continuar sin operación"
+    "continueWithoutTrade": "Continuar sin operación",
+    "scanChart": "Escanear chart",
+    "cameraOpensAutomatically": "La cámara se abre automáticamente"
   },
   "profile": {
     "tellUs": "Cuéntanos brevemente quién eres.",
