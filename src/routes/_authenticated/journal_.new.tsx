@@ -486,7 +486,11 @@ function NewTradePage() {
         className="hidden"
       />
 
-      {stage !== "mark" && stage !== "done" && (
+      {stage === "capture" && cameraLive && (
+        <CameraScanner onCapture={processFile} onUnavailable={() => setCameraLive(false)} />
+      )}
+
+      {stage !== "mark" && stage !== "done" && !(stage === "capture" && cameraLive) && (
         <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
           {previewUrl ? (
             <img src={previewUrl} alt="" className="h-full w-full object-cover" />
