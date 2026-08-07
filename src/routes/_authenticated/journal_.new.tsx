@@ -192,10 +192,7 @@ function NewTradePage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
 
-  useEffect(() => {
-    const t = setTimeout(() => cameraInputRef.current?.click(), 250);
-    return () => clearTimeout(t);
-  }, []);
+  const [cameraLive, setCameraLive] = useState(true);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -205,6 +202,10 @@ function NewTradePage() {
       toast.error(t("newTrade.chooseImage"));
       return;
     }
+    await processFile(f);
+  };
+
+  const processFile = async (f: File) => {
     setPreviewUrl(URL.createObjectURL(f));
     setImageUrl(null);
     setStage("uploading");
