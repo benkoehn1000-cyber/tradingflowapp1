@@ -855,14 +855,12 @@ function DashboardPage() {
               dotClass: "bg-orange-400",
               label: "App streak",
               value: `${streak.count}`,
-              valueClass: streak.kind === "active" ? "text-orange-400" : "",
               sub:
                 streak.kind === "active"
                   ? streak.count === 1
                     ? "1 DAY"
                     : `${streak.count} DAYS`
                   : "—",
-              subClass: streak.kind === "active" ? "text-orange-400" : "",
               tileClass:
                 streak.kind === "active"
                   ? "border-orange-400/60 bg-card/40"
