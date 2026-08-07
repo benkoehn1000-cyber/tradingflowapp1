@@ -781,7 +781,7 @@ function DashboardPage() {
             key={`${activeAccount?.id ?? "account"}-${range}`}
             equity={equity}
             tradeCount={periodTrades.length}
-            startingBalance={startingBalance}
+            startingBalance={equity[0]?.value ?? startingBalance}
             currencySymbol={currencySymbol}
             emptyLabel={
               range === "1W"
@@ -850,7 +850,7 @@ function DashboardPage() {
               valueClass: winStreak > 0 ? "text-success" : "",
               sub: winStreak > 0 ? (winStreak === 1 ? "1 WIN" : `${winStreak} WINS`) : "—",
               subClass: winStreak > 0 ? "text-success" : "",
-              tileClass: winStreak > 0 ? "border-success/30 bg-success/15" : "border-white/5 bg-card/40",
+              tileClass: winStreak > 0 ? "border-success/60 bg-card/40" : "border-white/5 bg-card/40",
             },
             {
               key: "app",
@@ -867,7 +867,7 @@ function DashboardPage() {
               subClass: streak.kind === "active" ? "text-orange-400" : "",
               tileClass:
                 streak.kind === "active"
-                  ? "border-orange-400/30 bg-orange-400/15"
+                  ? "border-orange-400/60 bg-card/40"
                   : "border-white/5 bg-card/40",
             },
           ]}
