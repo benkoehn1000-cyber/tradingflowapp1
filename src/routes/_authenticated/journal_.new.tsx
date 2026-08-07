@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { VoiceNote } from "@/components/VoiceNote";
+import { CameraScanner } from "@/components/CameraScanner";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ProjectBanner } from "@/components/ui/project-banner";
@@ -192,10 +193,7 @@ function NewTradePage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
 
-  useEffect(() => {
-    const t = setTimeout(() => cameraInputRef.current?.click(), 250);
-    return () => clearTimeout(t);
-  }, []);
+  const [cameraLive, setCameraLive] = useState(true);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -205,6 +203,10 @@ function NewTradePage() {
       toast.error(t("newTrade.chooseImage"));
       return;
     }
+    await processFile(f);
+  };
+
+  const processFile = async (f: File) => {
     setPreviewUrl(URL.createObjectURL(f));
     setImageUrl(null);
     setStage("uploading");
@@ -450,11 +452,10 @@ function NewTradePage() {
     setAnalysis(null);
     setNoDataReason(null);
     setStage("capture");
-    setTimeout(() => cameraInputRef.current?.click(), 100);
   };
 
   return (
-    <div className="px-5 pt-12 pb-8">
+    <div className="px-5 pt-12 pb-28">
       <button
         onClick={() => navigate({ to: "/journal" })}
         className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl glass"
@@ -463,7 +464,7 @@ function NewTradePage() {
       </button>
       <h1 className="text-2xl font-bold">New Trade</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {stage === "capture" && "Take a photo — AI extracts the trade data"}
+        {stage === "capture" && "Scan your chart — AI extracts the trade data"}
         {stage === "uploading" && "Uploading image…"}
         {stage === "analyzing" && "AI is analyzing your chart…"}
         {stage === "no_data" && t("newTrade.noDataPick")}
@@ -486,7 +487,11 @@ function NewTradePage() {
         className="hidden"
       />
 
-      {stage !== "mark" && stage !== "done" && (
+      {stage === "capture" && cameraLive && (
+        <CameraScanner onCapture={processFile} onUnavailable={() => setCameraLive(false)} />
+      )}
+
+      {stage !== "mark" && stage !== "done" && !(stage === "capture" && cameraLive) && (
         <div className="relative mt-6 flex aspect-video items-center justify-center overflow-hidden rounded-3xl glass border border-dashed border-border">
           {previewUrl ? (
             <img src={previewUrl} alt="" className="h-full w-full object-cover" />
@@ -535,29 +540,30 @@ function NewTradePage() {
       )}
 
       {stage === "capture" && (
-        <>
-          <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="relative z-10 mt-4 space-y-2">
+          {!cameraLive && (
             <button
               onClick={() => cameraInputRef.current?.click()}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground active:scale-[0.98]"
             >
               <Camera className="h-4 w-4" /> Take photo
             </button>
-            <button
-              onClick={() => galleryInputRef.current?.click()}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]"
-            >
-              <ImageIcon className="h-4 w-4" /> From gallery
-            </button>
-          </div>
+          )}
+          <button
+            onClick={() => galleryInputRef.current?.click()}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-secondary py-3.5 text-sm font-semibold active:scale-[0.98]"
+          >
+            <ImageIcon className="h-4 w-4" /> Continue with library
+          </button>
           <button
             onClick={continueWithoutData}
-            className="mt-2 w-full rounded-2xl border border-border bg-transparent py-3 text-sm font-semibold text-muted-foreground active:scale-[0.98]"
+            className="w-full rounded-2xl border border-border bg-transparent py-3.5 text-sm font-semibold text-muted-foreground active:scale-[0.98]"
           >
             Continue without a trade
           </button>
-        </>
+        </div>
       )}
+
 
       <Dialog
         open={stage === "no_data"}
