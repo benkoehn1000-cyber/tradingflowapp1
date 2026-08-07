@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { VoiceNote } from "@/components/VoiceNote";
+import { CameraScanner } from "@/components/CameraScanner";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ProjectBanner } from "@/components/ui/project-banner";
