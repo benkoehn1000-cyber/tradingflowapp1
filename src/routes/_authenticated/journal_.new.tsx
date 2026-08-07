@@ -454,7 +454,7 @@ function NewTradePage() {
   };
 
   return (
-    <div className="px-5 pt-12 pb-8">
+    <div className="px-5 pt-12 pb-28">
       <button
         onClick={() => navigate({ to: "/journal" })}
         className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl glass"
