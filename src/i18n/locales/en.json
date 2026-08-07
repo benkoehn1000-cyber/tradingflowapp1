@@ -431,7 +431,12 @@
     "accountBalance": "Balance",
     "newBalance": "New account balance",
     "currentBalance": "Current balance",
-    "loadingBalance": "Loading balance…"
+    "loadingBalance": "Loading balance…",
+    "takePhoto": "Take photo",
+    "continueWithLibrary": "Continue with library",
+    "continueWithoutTrade": "Continue without a trade",
+    "scanChart": "Scan chart",
+    "cameraOpensAutomatically": "Camera opens automatically"
   },
   "profile": {
     "tellUs": "Tell us briefly who you are.",

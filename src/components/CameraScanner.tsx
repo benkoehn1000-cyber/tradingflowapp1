@@ -8,9 +8,9 @@ type Props = {
 };
 
 /**
- * Live camera preview with a document-scanner style overlay and a large,
- * always-tappable shutter button rendered inside the card (never under the
- * fixed bottom navigation).
+ * Compact landscape camera preview with a document-scanner style overlay.
+ * The shutter sits inside the preview frame so the whole block stays small
+ * and fits on one mobile screen without pushing action buttons off-screen.
  */
 export function CameraScanner({ onCapture, onUnavailable }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -79,8 +79,8 @@ export function CameraScanner({ onCapture, onUnavailable }: Props) {
   if (error) return null;
 
   return (
-    <div className="mt-6">
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-3xl border border-border bg-black">
+    <div className="mt-4">
+      <div className="relative mx-auto aspect-video w-full max-w-md max-h-[220px] overflow-hidden rounded-3xl border border-border bg-black">
         <video
           ref={videoRef}
           playsInline
@@ -91,15 +91,28 @@ export function CameraScanner({ onCapture, onUnavailable }: Props) {
 
         {/* Scanner frame */}
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-6 rounded-2xl">
-            <span className="absolute left-0 top-0 h-8 w-8 rounded-tl-2xl border-l-2 border-t-2 border-primary" />
-            <span className="absolute right-0 top-0 h-8 w-8 rounded-tr-2xl border-r-2 border-t-2 border-primary" />
-            <span className="absolute bottom-0 left-0 h-8 w-8 rounded-bl-2xl border-b-2 border-l-2 border-primary" />
-            <span className="absolute bottom-0 right-0 h-8 w-8 rounded-br-2xl border-b-2 border-r-2 border-primary" />
+          <div className="absolute inset-4 rounded-2xl">
+            <span className="absolute left-0 top-0 h-6 w-6 rounded-tl-2xl border-l-2 border-t-2 border-primary" />
+            <span className="absolute right-0 top-0 h-6 w-6 rounded-tr-2xl border-r-2 border-t-2 border-primary" />
+            <span className="absolute bottom-0 left-0 h-6 w-6 rounded-bl-2xl border-b-2 border-l-2 border-primary" />
+            <span className="absolute bottom-0 right-0 h-6 w-6 rounded-br-2xl border-b-2 border-r-2 border-primary" />
           </div>
-          <div className="absolute inset-x-6 top-6 bottom-6 overflow-hidden rounded-2xl">
+          <div className="absolute inset-x-4 top-4 bottom-4 overflow-hidden rounded-2xl">
             <div className="scan-bar" />
           </div>
+        </div>
+
+        {/* Shutter — overlaid at the bottom center so it never overlaps fixed nav */}
+        <div className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2">
+          <button
+            type="button"
+            onClick={shoot}
+            disabled={!ready || shooting}
+            aria-label="Take photo"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-primary/20 transition-transform active:scale-95 disabled:opacity-50"
+          >
+            <Camera className="h-6 w-6" strokeWidth={2.5} />
+          </button>
         </div>
 
         {!ready && (
@@ -107,19 +120,6 @@ export function CameraScanner({ onCapture, onUnavailable }: Props) {
             <RefreshCw className="h-4 w-4 animate-spin" /> Starting camera…
           </div>
         )}
-      </div>
-
-      {/* Shutter — inside flow, above any fixed nav */}
-      <div className="relative z-10 mt-4 flex items-center justify-center">
-        <button
-          type="button"
-          onClick={shoot}
-          disabled={!ready || shooting}
-          aria-label="Take photo"
-          className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-primary/20 transition-transform active:scale-95 disabled:opacity-50"
-        >
-          <Camera className="h-7 w-7" strokeWidth={2.5} />
-        </button>
       </div>
     </div>
   );

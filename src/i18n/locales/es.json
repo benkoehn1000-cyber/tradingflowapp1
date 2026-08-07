@@ -431,7 +431,12 @@
     "accountBalance": "Saldo",
     "newBalance": "Nuevo saldo de la cuenta",
     "currentBalance": "Saldo actual",
-    "loadingBalance": "Cargando saldo…"
+    "loadingBalance": "Cargando saldo…",
+    "takePhoto": "Hacer foto",
+    "continueWithLibrary": "Continuar con galería",
+    "continueWithoutTrade": "Continuar sin operación",
+    "scanChart": "Escanear chart",
+    "cameraOpensAutomatically": "La cámara se abre automáticamente"
   },
   "profile": {
     "tellUs": "Cuéntanos brevemente quién eres.",

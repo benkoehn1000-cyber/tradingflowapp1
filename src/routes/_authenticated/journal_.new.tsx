@@ -498,8 +498,8 @@ function NewTradePage() {
           ) : (
             <div className="text-center">
               <Camera className="mx-auto h-7 w-7 text-primary" />
-              <p className="mt-2 text-sm font-medium">Scan chart</p>
-              <p className="text-xs text-muted-foreground">Camera opens automatically</p>
+              <p className="mt-2 text-sm font-medium">{t("newTrade.scanChart")}</p>
+              <p className="text-xs text-muted-foreground">{t("newTrade.cameraOpensAutomatically")}</p>
             </div>
           )}
           {(stage === "uploading" || stage === "analyzing") && (
@@ -546,20 +546,20 @@ function NewTradePage() {
               onClick={() => cameraInputRef.current?.click()}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground active:scale-[0.98]"
             >
-              <Camera className="h-4 w-4" /> Take photo
+              <Camera className="h-4 w-4" /> {t("newTrade.takePhoto")}
             </button>
           )}
           <button
             onClick={() => galleryInputRef.current?.click()}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-secondary py-3.5 text-sm font-semibold active:scale-[0.98]"
           >
-            <ImageIcon className="h-4 w-4" /> Continue with library
+            <ImageIcon className="h-4 w-4" /> {t("newTrade.continueWithLibrary")}
           </button>
           <button
             onClick={continueWithoutData}
             className="w-full rounded-2xl border border-border bg-transparent py-3.5 text-sm font-semibold text-muted-foreground active:scale-[0.98]"
           >
-            Continue without a trade
+            {t("newTrade.continueWithoutTrade")}
           </button>
         </div>
       )}
@@ -594,7 +594,7 @@ function NewTradePage() {
                 onClick={continueWithoutData}
                 className="flex items-center justify-center gap-2 rounded-2xl bg-secondary py-3 text-sm font-semibold active:scale-[0.98]"
               >
-                Continue without a trade
+                {t("newTrade.continueWithoutTrade")}
               </button>
             </div>
           </div>
