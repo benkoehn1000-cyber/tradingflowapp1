@@ -58,12 +58,13 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
   const pickMime = () => {
     const MR: any = (window as any).MediaRecorder;
     if (!MR || !MR.isTypeSupported) return "";
+    // Prefer MP4/AAC: it plays back everywhere (iOS/Safari cannot play webm).
     const candidates = [
-      "audio/webm;codecs=opus",
-      "audio/webm",
       "audio/mp4;codecs=mp4a.40.2",
       "audio/mp4",
       "audio/aac",
+      "audio/webm;codecs=opus",
+      "audio/webm",
     ];
     for (const c of candidates) if (MR.isTypeSupported(c)) return c;
     return "";
