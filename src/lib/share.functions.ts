@@ -15,6 +15,7 @@ export type PublicSharedTrade = {
   image_url: string | null;
   shared_by: string | null;
   currency: string | null;
+  outcome: "win" | "loss" | "breakeven" | null;
 };
 
 export const getSharedTrade = createServerFn({ method: "GET" })
@@ -28,7 +29,7 @@ export const getSharedTrade = createServerFn({ method: "GET" })
     const { data: trade, error } = await supabaseAdmin
       .from("trades")
       .select(
-        "id, asset, direction, pnl, rr, strategy, entry, stop_loss, take_profit, take_profits, traded_at, image_url, user_id, account_id",
+        "id, asset, direction, pnl, rr, strategy, entry, stop_loss, take_profit, take_profits, outcome, traded_at, image_url, user_id, account_id",
       )
       .eq("id", data.tradeId)
       .maybeSingle();
@@ -73,5 +74,6 @@ export const getSharedTrade = createServerFn({ method: "GET" })
       image_url: (trade as { image_url: string | null }).image_url,
       shared_by: sharedBy,
       currency,
+      outcome: (trade as { outcome: "win" | "loss" | "breakeven" | null }).outcome ?? null,
     };
   });
