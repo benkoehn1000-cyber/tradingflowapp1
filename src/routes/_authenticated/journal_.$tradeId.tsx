@@ -913,6 +913,8 @@ function TradeDetailPage() {
                     strategy={trade.strategy}
                     entry={trade.entry}
                     takeProfit={trade.take_profits?.[0] ?? trade.take_profit}
+                    stopLoss={trade.stop_loss}
+                    outcome={trade.outcome}
                     username={profile?.username ?? profile?.display_name ?? null}
                     currencySymbol={cur}
                     showCta={false}

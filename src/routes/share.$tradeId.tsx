@@ -82,6 +82,8 @@ function SharePage() {
               strategy={trade.strategy}
               entry={trade.entry}
               takeProfit={trade.take_profit}
+              stopLoss={trade.stop_loss}
+              outcome={trade.outcome}
               username={trade.shared_by}
               currencySymbol={CURRENCY_SYMBOL(trade.currency)}
               width="100%"
