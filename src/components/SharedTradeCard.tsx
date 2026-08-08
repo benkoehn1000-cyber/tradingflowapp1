@@ -274,7 +274,7 @@ export function SharedTradeCard({
             maxWidth: "65%",
           }}
         >
-          {entry != null && Number.isFinite(Number(entry)) && (
+          {entryNum != null && (
             <div>
               <div
                 style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7, textTransform: "none" }}
@@ -289,11 +289,11 @@ export function SharedTradeCard({
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                {formatPrice(Number(entry))}
+                {formatPrice(entryNum)}
               </div>
             </div>
           )}
-          {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
+          {exitPrice != null && (
             <div>
               <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7 }}>Exit Price</div>
               <div
@@ -304,7 +304,7 @@ export function SharedTradeCard({
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                {formatPrice(Number(takeProfit))}
+                {formatPrice(exitPrice)}
               </div>
             </div>
           )}
