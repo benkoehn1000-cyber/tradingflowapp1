@@ -289,7 +289,9 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
           </button>
-          <div className="flex-1 text-xs text-muted-foreground">Voice note saved</div>
+          <div className="flex-1 text-xs text-muted-foreground">
+            {playError ? "Playback not supported" : "Voice note saved"}
+          </div>
           <button
             type="button"
             onClick={clearAudio}
@@ -300,11 +302,15 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
           <audio
             ref={audioRef}
             src={audioUrl}
+            preload="auto"
+            playsInline
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
+            onError={() => setPlayError(true)}
             className="hidden"
           />
+
         </div>
       )}
 
