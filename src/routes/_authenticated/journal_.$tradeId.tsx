@@ -1263,7 +1263,6 @@ function AudioPlayer({ src }: { src: string }) {
         ref={ref}
         src={src}
         preload="auto"
-        crossOrigin="anonymous"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
