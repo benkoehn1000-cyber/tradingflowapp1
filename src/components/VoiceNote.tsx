@@ -235,10 +235,21 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     setTimeout(() => startRecording(), 100);
   };
 
-  const togglePlay = () => {
-    if (!audioRef.current) return;
-    if (playing) audioRef.current.pause();
-    else audioRef.current.play();
+  const [playError, setPlayError] = useState(false);
+
+  const togglePlay = async () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (playing) {
+      a.pause();
+      return;
+    }
+    try {
+      setPlayError(false);
+      await a.play();
+    } catch {
+      setPlayError(true);
+    }
   };
 
   const clearAudio = () => {
