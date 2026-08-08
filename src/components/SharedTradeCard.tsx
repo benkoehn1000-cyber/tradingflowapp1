@@ -49,10 +49,25 @@ export function SharedTradeCard({
   logoSrc = logoAsset.url,
   showCta = true,
   currencySymbol = "€",
+  stopLoss,
+  outcome,
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
   const isLong = direction === "long";
+
+  const num = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+  const entryNum = num(entry);
+  const resolvedOutcome =
+    outcome ??
+    (numericPnl == null ? null : numericPnl > 0 ? "win" : numericPnl < 0 ? "loss" : "breakeven");
+  const exitPrice =
+    resolvedOutcome === "breakeven"
+      ? entryNum
+      : resolvedOutcome === "loss"
+        ? (num(stopLoss) ?? num(takeProfit))
+        : num(takeProfit);
+
 
   const BRAND_TEAL = "#5eead4";
   const profitColor = positive ? BRAND_TEAL : positive === false ? "#fb7185" : "#e5e7eb";
