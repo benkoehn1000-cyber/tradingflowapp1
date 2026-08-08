@@ -20,6 +20,8 @@ type SharedTradeCardProps = {
   logoSrc?: string;
   showCta?: boolean;
   currencySymbol?: string;
+  stopLoss?: number | null;
+  outcome?: "win" | "loss" | "breakeven" | null;
 };
 
 const APP_NAME = "Trading Flow";
