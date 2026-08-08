@@ -20,6 +20,8 @@ type SharedTradeCardProps = {
   logoSrc?: string;
   showCta?: boolean;
   currencySymbol?: string;
+  stopLoss?: number | null;
+  outcome?: "win" | "loss" | "breakeven" | null;
 };
 
 const APP_NAME = "Trading Flow";
@@ -47,10 +49,25 @@ export function SharedTradeCard({
   logoSrc = logoAsset.url,
   showCta = true,
   currencySymbol = "€",
+  stopLoss,
+  outcome,
 }: SharedTradeCardProps) {
   const numericPnl = pnl != null ? Number(pnl) : null;
   const positive = numericPnl != null ? numericPnl >= 0 : null;
   const isLong = direction === "long";
+
+  const num = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+  const entryNum = num(entry);
+  const resolvedOutcome =
+    outcome ??
+    (numericPnl == null ? null : numericPnl > 0 ? "win" : numericPnl < 0 ? "loss" : "breakeven");
+  const exitPrice =
+    resolvedOutcome === "breakeven"
+      ? entryNum
+      : resolvedOutcome === "loss"
+        ? (num(stopLoss) ?? num(takeProfit))
+        : num(takeProfit);
+
 
   const BRAND_TEAL = "#5eead4";
   const profitColor = positive ? BRAND_TEAL : positive === false ? "#fb7185" : "#e5e7eb";
@@ -89,6 +106,8 @@ export function SharedTradeCard({
           style={{
             position: "absolute",
             inset: 0,
+            borderRadius: 22,
+            overflow: "hidden",
             cursor: onImageClick ? "zoom-in" : "default",
           }}
         >
@@ -257,7 +276,7 @@ export function SharedTradeCard({
             maxWidth: "65%",
           }}
         >
-          {entry != null && Number.isFinite(Number(entry)) && (
+          {entryNum != null && (
             <div>
               <div
                 style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7, textTransform: "none" }}
@@ -272,11 +291,11 @@ export function SharedTradeCard({
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                {formatPrice(Number(entry))}
+                {formatPrice(entryNum)}
               </div>
             </div>
           )}
-          {takeProfit != null && Number.isFinite(Number(takeProfit)) && (
+          {exitPrice != null && (
             <div>
               <div style={{ fontSize: 12, letterSpacing: 0.6, opacity: 0.7 }}>Exit Price</div>
               <div
@@ -287,7 +306,7 @@ export function SharedTradeCard({
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                {formatPrice(Number(takeProfit))}
+                {formatPrice(exitPrice)}
               </div>
             </div>
           )}
