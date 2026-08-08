@@ -332,11 +332,15 @@ function NewTradePage() {
   };
 
   const uploadAudio = async (blob: Blob, userId: string, kind: string): Promise<string | null> => {
-    const ext = (blob.type.split("/")[1] || "webm").split(";")[0].split(":")[0] || "webm";
+    // Strip codec params: "audio/mp4;codecs=mp4a.40.2" -> "audio/mp4"
+    const baseType = (blob.type || "audio/webm").split(";")[0].trim();
+    const sub = baseType.split("/")[1] || "webm";
+    const ext = sub === "mpeg" ? "mp3" : sub === "x-m4a" ? "m4a" : sub;
     const path = `${userId}/${Date.now()}-${kind}.${ext}`;
     const { error } = await supabase.storage
       .from("trade-audio")
-      .upload(path, blob, { contentType: blob.type, upsert: false });
+      .upload(path, blob, { contentType: baseType, upsert: false });
+
     if (error) {
       console.error("Voice memo upload failed:", error);
       toast.error(`Voice memo (${kind}) konnte nicht gespeichert werden`);

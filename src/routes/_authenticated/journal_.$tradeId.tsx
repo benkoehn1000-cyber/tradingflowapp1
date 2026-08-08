@@ -1198,13 +1198,23 @@ function AudioPlayer({ src }: { src: string }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [failed, setFailed] = useState(false);
 
-  const toggle = () => {
+  const toggle = async () => {
     const a = ref.current;
     if (!a) return;
-    if (playing) a.pause();
-    else a.play();
+    if (playing) {
+      a.pause();
+      return;
+    }
+    try {
+      setFailed(false);
+      await a.play();
+    } catch {
+      setFailed(true);
+    }
   };
+
 
   const fmt = (s: number) => {
     if (!isFinite(s)) return "0:00";
@@ -1232,23 +1242,47 @@ function AudioPlayer({ src }: { src: string }) {
           />
         </div>
         <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
-          <span>Voice memo</span>
-          <span className="tabular-nums">
-            {fmt(progress)} / {fmt(duration)}
-          </span>
+          <span>{failed ? "Playback failed" : "Voice memo"}</span>
+          {failed ? (
+            <a
+              href={src}
+              target="_blank"
+              rel="noreferrer"
+              className="normal-case text-primary underline"
+            >
+              Open
+            </a>
+          ) : (
+            <span className="tabular-nums">
+              {fmt(progress)} / {fmt(duration)}
+            </span>
+          )}
         </div>
       </div>
       <audio
         ref={ref}
         src={src}
-        preload="metadata"
+        preload="auto"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-        onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
+        onError={() => setFailed(true)}
+        onLoadedMetadata={(e) => {
+          const d = e.currentTarget.duration;
+          if (isFinite(d) && d > 0) setDuration(d);
+        }}
+        onDurationChange={(e) => {
+          const d = e.currentTarget.duration;
+          if (isFinite(d) && d > 0) setDuration(d);
+        }}
+        onTimeUpdate={(e) => {
+          setProgress(e.currentTarget.currentTime);
+          const d = e.currentTarget.duration;
+          if (isFinite(d) && d > 0) setDuration(d);
+        }}
         className="hidden"
       />
+
     </div>
   );
 }

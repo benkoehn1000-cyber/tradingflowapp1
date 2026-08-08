@@ -58,12 +58,13 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
   const pickMime = () => {
     const MR: any = (window as any).MediaRecorder;
     if (!MR || !MR.isTypeSupported) return "";
+    // Prefer MP4/AAC: it plays back everywhere (iOS/Safari cannot play webm).
     const candidates = [
-      "audio/webm;codecs=opus",
-      "audio/webm",
       "audio/mp4;codecs=mp4a.40.2",
       "audio/mp4",
       "audio/aac",
+      "audio/webm;codecs=opus",
+      "audio/webm",
     ];
     for (const c of candidates) if (MR.isTypeSupported(c)) return c;
     return "";
@@ -234,10 +235,21 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
     setTimeout(() => startRecording(), 100);
   };
 
-  const togglePlay = () => {
-    if (!audioRef.current) return;
-    if (playing) audioRef.current.pause();
-    else audioRef.current.play();
+  const [playError, setPlayError] = useState(false);
+
+  const togglePlay = async () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (playing) {
+      a.pause();
+      return;
+    }
+    try {
+      setPlayError(false);
+      await a.play();
+    } catch {
+      setPlayError(true);
+    }
   };
 
   const clearAudio = () => {
@@ -277,7 +289,9 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
           </button>
-          <div className="flex-1 text-xs text-muted-foreground">Voice note saved</div>
+          <div className="flex-1 text-xs text-muted-foreground">
+            {playError ? "Playback not supported" : "Voice note saved"}
+          </div>
           <button
             type="button"
             onClick={clearAudio}
@@ -288,11 +302,14 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
           <audio
             ref={audioRef}
             src={audioUrl}
+            preload="auto"
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
+            onError={() => setPlayError(true)}
             className="hidden"
           />
+
         </div>
       )}
 
