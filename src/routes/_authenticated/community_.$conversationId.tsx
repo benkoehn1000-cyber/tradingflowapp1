@@ -405,8 +405,8 @@ function ConversationView() {
                                       pnl={t.pnl}
                                       tradedAt={t.traded_at}
                                       entry={t.entry}
-                                      takeProfit={t.take_profit ?? t.take_profits?.[0]}
-                                      stopLoss={t.stop_loss}
+                                      takeProfit={t.tp ?? t.take_profit ?? t.take_profits?.[0]}
+                                      stopLoss={t.sl ?? t.stop_loss}
                                       outcome={t.outcome}
                                       username={t.shared_by ?? t.username}
                                       imageUrl={m.image_url}
