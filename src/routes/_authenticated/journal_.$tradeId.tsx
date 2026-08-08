@@ -1198,13 +1198,23 @@ function AudioPlayer({ src }: { src: string }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [failed, setFailed] = useState(false);
 
-  const toggle = () => {
+  const toggle = async () => {
     const a = ref.current;
     if (!a) return;
-    if (playing) a.pause();
-    else a.play();
+    if (playing) {
+      a.pause();
+      return;
+    }
+    try {
+      setFailed(false);
+      await a.play();
+    } catch {
+      setFailed(true);
+    }
   };
+
 
   const fmt = (s: number) => {
     if (!isFinite(s)) return "0:00";
