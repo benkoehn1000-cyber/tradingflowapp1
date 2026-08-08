@@ -106,6 +106,8 @@ export function SharedTradeCard({
           style={{
             position: "absolute",
             inset: 0,
+            borderRadius: 22,
+            overflow: "hidden",
             cursor: onImageClick ? "zoom-in" : "default",
           }}
         >
