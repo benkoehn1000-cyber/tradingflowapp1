@@ -303,7 +303,6 @@ export function VoiceNote({ label, value, onChange, onAudioChange, placeholder }
             ref={audioRef}
             src={audioUrl}
             preload="auto"
-            playsInline
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
