@@ -225,6 +225,34 @@ function GoalsPage() {
 
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
 
+  // Existing categories (for quick picking in the add dialog)
+  const knownCategories = Array.from(
+    new Set(
+      userGoals
+        .map((g) => (g.category ?? "").trim())
+        .filter((c) => c.length > 0)
+        .map((c) => c)
+    )
+  ).sort((a, b) => a.localeCompare(b));
+
+  // Group active goals by category (uncategorised last)
+  const groupedActive: { key: string; label: string | null; goals: UserGoal[] }[] = [];
+  for (const g of activeGoals) {
+    const label = (g.category ?? "").trim() || null;
+    const key = label ?? "__none__";
+    let group = groupedActive.find((gr) => gr.key === key);
+    if (!group) {
+      group = { key, label, goals: [] };
+      groupedActive.push(group);
+    }
+    group.goals.push(g);
+  }
+  groupedActive.sort((a, b) => {
+    if (a.label === null) return 1;
+    if (b.label === null) return -1;
+    return a.label.localeCompare(b.label);
+  });
+
   const completedCount = historyGoals.filter((g) => g.completed_at).length;
   const failedCount = historyGoals.filter((g) => !g.completed_at).length;
   const inProgressCount = activeGoals.length + (missionText ? 1 : 0);
