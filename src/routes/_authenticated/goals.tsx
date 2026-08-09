@@ -449,6 +449,40 @@ function GoalsPage() {
               <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
             </div>
             <div>
+              <Label htmlFor="category">
+                {t("goals.category", { defaultValue: "Category" })}
+              </Label>
+              <Input
+                id="category"
+                value={newCategory}
+                placeholder={t("goals.categoryPlaceholder", {
+                  defaultValue: "e.g. Trading, Life, Sport",
+                })}
+                onChange={(e) => setNewCategory(e.target.value)}
+              />
+              {knownCategories.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {knownCategories.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => {
+                        haptic("selection");
+                        setNewCategory(newCategory === c ? "" : c);
+                      }}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                        newCategory === c
+                          ? "border-primary/40 bg-primary/15 text-primary"
+                          : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
               <Label htmlFor="days">{t("goals.targetDays")}</Label>
               <Input
                 id="days"
