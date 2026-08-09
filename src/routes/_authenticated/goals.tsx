@@ -138,6 +138,30 @@ function GoalsPage() {
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showAllCompleted, setShowAllCompleted] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [editCategoryGoal, setEditCategoryGoal] = useState<UserGoal | null>(null);
+  const [editCategoryValue, setEditCategoryValue] = useState("");
+  const [savingCategory, setSavingCategory] = useState(false);
+
+  const openCategoryEditor = (g: UserGoal) => {
+    haptic("selection");
+    setEditCategoryGoal(g);
+    setEditCategoryValue((g.category ?? "").trim());
+  };
+
+  const saveCategory = async () => {
+    if (!editCategoryGoal || !editCategoryValue.trim()) return;
+    setSavingCategory(true);
+    const { error } = await supabase
+      .from("user_goals")
+      .update({ category: editCategoryValue.trim() })
+      .eq("id", editCategoryGoal.id);
+    setSavingCategory(false);
+    if (error) return toast.error(error.message);
+    haptic("success");
+    setEditCategoryGoal(null);
+    qc.invalidateQueries({ queryKey: ["user_goals"] });
+  };
+
 
   useEffect(() => {
     const openGoal = () => {
@@ -159,10 +183,11 @@ function GoalsPage() {
       return;
     }
 
-    if (!newTitle.trim()) {
+    if (!newTitle.trim() || !newCategory.trim()) {
       setSaving(false);
       return;
     }
+
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
     const { error } = await supabase.from("user_goals").insert({
       user_id: user.id,
@@ -371,6 +396,8 @@ function GoalsPage() {
                   onComplete={() => completeGoal(g.id)}
                   onDelete={() => deleteGoal(g.id)}
                   onAddDays={(extra) => addDaysToGoal(g.id, g.target_days, extra)}
+                  onEditCategory={() => openCategoryEditor(g)}
+
                 />
               ))}
             </div>
@@ -517,13 +544,69 @@ function GoalsPage() {
             <Button variant="ghost" onClick={() => setAddOpen(false)}>
               {t("common.cancel")}
             </Button>
-            <Button onClick={addGoal} disabled={saving || !newTitle.trim()}>
+            <Button
+              onClick={addGoal}
+              disabled={saving || !newTitle.trim() || !newCategory.trim()}
+            >
               {t("common.add")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog
+        open={!!editCategoryGoal}
+        onOpenChange={(o) => {
+          if (!o) setEditCategoryGoal(null);
+        }}
+      >
+        <DialogContent className="rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>{t("goals.category", { defaultValue: "Category" })}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Input
+              autoFocus
+              value={editCategoryValue}
+              placeholder={t("goals.categoryPlaceholder", {
+                defaultValue: "e.g. Trading, Life, Sport",
+              })}
+              onChange={(e) => setEditCategoryValue(e.target.value)}
+            />
+            {knownCategories.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {knownCategories.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => {
+                      haptic("selection");
+                      setEditCategoryValue(c);
+                    }}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      editCategoryValue === c
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditCategoryGoal(null)}>
+              {t("common.cancel")}
+            </Button>
+            <Button onClick={saveCategory} disabled={savingCategory || !editCategoryValue.trim()}>
+              {t("common.save", { defaultValue: "Save" })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+
   );
 }
 
@@ -535,6 +618,7 @@ function GoalCard({
   onComplete,
   onDelete,
   onAddDays,
+  onEditCategory,
 }: {
   goal: UserGoal;
   expanded: boolean;
@@ -543,7 +627,9 @@ function GoalCard({
   onComplete: () => void;
   onDelete: () => void;
   onAddDays: (extra: number) => void;
+  onEditCategory: () => void;
 }) {
+
   const created = new Date(goal.created_at).getTime();
   const elapsedDays = (Date.now() - created) / 86400000;
   const pct = Math.max(0, Math.min(100, (elapsedDays / goal.target_days) * 100));
@@ -599,7 +685,22 @@ function GoalCard({
         </div>
       )}
 
+      {!(goal.category ?? "").trim() && !completing && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditCategory();
+          }}
+          aria-label="Select a category"
+          className="absolute right-11 top-5 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-warning/20 text-warning ring-1 ring-warning/40 transition-all active:scale-90"
+        >
+          <AlertCircle className="h-4 w-4" strokeWidth={2.5} />
+        </button>
+      )}
+
       <button onClick={onToggle} className="relative w-full p-5 text-left" disabled={completing}>
+
         <div className="flex items-center gap-3">
           <div
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${iconStyle}`}
@@ -648,7 +749,20 @@ function GoalCard({
 
       {expanded && !completing && (
         <div className="animate-fade-in border-t border-border/40 p-4">
+          <button
+            onClick={onEditCategory}
+            className="mb-3 flex w-full items-center justify-between rounded-2xl border border-border/50 bg-secondary/40 px-3 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-secondary active:scale-[0.98]"
+          >
+            <span className="text-muted-foreground">
+              {(goal.category ?? "").trim() || "No category"}
+            </span>
+            <span className="flex items-center gap-1 text-primary">
+              <Pencil className="h-3.5 w-3.5" />
+              Category
+            </span>
+          </button>
           <div className="mb-3">
+
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
               {expired ? "Extend deadline" : "Add more days"}
             </p>
