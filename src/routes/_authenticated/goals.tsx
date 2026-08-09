@@ -629,7 +629,22 @@ function GoalCard({
         </div>
       )}
 
+      {!(goal.category ?? "").trim() && !completing && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditCategory();
+          }}
+          aria-label="Select a category"
+          className="absolute right-11 top-5 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-warning/20 text-warning ring-1 ring-warning/40 transition-all active:scale-90"
+        >
+          <AlertCircle className="h-4 w-4" strokeWidth={2.5} />
+        </button>
+      )}
+
       <button onClick={onToggle} className="relative w-full p-5 text-left" disabled={completing}>
+
         <div className="flex items-center gap-3">
           <div
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${iconStyle}`}
