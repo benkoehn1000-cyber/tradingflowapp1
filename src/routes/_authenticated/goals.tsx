@@ -678,7 +678,20 @@ function GoalCard({
 
       {expanded && !completing && (
         <div className="animate-fade-in border-t border-border/40 p-4">
+          <button
+            onClick={onEditCategory}
+            className="mb-3 flex w-full items-center justify-between rounded-2xl border border-border/50 bg-secondary/40 px-3 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-secondary active:scale-[0.98]"
+          >
+            <span className="text-muted-foreground">
+              {(goal.category ?? "").trim() || "No category"}
+            </span>
+            <span className="flex items-center gap-1 text-primary">
+              <Pencil className="h-3.5 w-3.5" />
+              Category
+            </span>
+          </button>
           <div className="mb-3">
+
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
               {expired ? "Extend deadline" : "Add more days"}
             </p>
