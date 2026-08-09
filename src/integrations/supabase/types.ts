@@ -948,6 +948,7 @@ export type Database = {
       user_goals: {
         Row: {
           archived_at: string | null
+          category: string | null
           completed_at: string | null
           created_at: string
           id: string
@@ -958,6 +959,7 @@ export type Database = {
         }
         Insert: {
           archived_at?: string | null
+          category?: string | null
           completed_at?: string | null
           created_at?: string
           id?: string
@@ -968,6 +970,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          category?: string | null
           completed_at?: string | null
           created_at?: string
           id?: string

@@ -74,6 +74,7 @@ type UserGoal = {
   completed_at: string | null;
   archived_at: string | null;
   created_at: string;
+  category?: string | null;
 };
 
 function GoalsPage() {
@@ -131,6 +132,7 @@ function GoalsPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState("30");
+  const [newCategory, setNewCategory] = useState("");
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
@@ -162,13 +164,17 @@ function GoalsPage() {
       return;
     }
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
-    const { error } = await supabase
-      .from("user_goals")
-      .insert({ user_id: user.id, title: newTitle.trim(), target_days: days });
+    const { error } = await supabase.from("user_goals").insert({
+      user_id: user.id,
+      title: newTitle.trim(),
+      target_days: days,
+      category: newCategory.trim() || null,
+    });
     setSaving(false);
     if (error) return toast.error(error.message);
     setNewTitle("");
     setNewDays("30");
+    setNewCategory("");
     setAddOpen(false);
     haptic("success");
     qc.invalidateQueries({ queryKey: ["user_goals"] });
@@ -218,6 +224,34 @@ function GoalsPage() {
     .sort((a, b) => new Date(b.archived_at!).getTime() - new Date(a.archived_at!).getTime());
 
   const visibleHistory = showAllCompleted ? historyGoals : historyGoals.slice(0, 3);
+
+  // Existing categories (for quick picking in the add dialog)
+  const knownCategories = Array.from(
+    new Set(
+      userGoals
+        .map((g) => (g.category ?? "").trim())
+        .filter((c) => c.length > 0)
+        .map((c) => c)
+    )
+  ).sort((a, b) => a.localeCompare(b));
+
+  // Group active goals by category (uncategorised last)
+  const groupedActive: { key: string; label: string | null; goals: UserGoal[] }[] = [];
+  for (const g of activeGoals) {
+    const label = (g.category ?? "").trim() || null;
+    const key = label ?? "__none__";
+    let group = groupedActive.find((gr) => gr.key === key);
+    if (!group) {
+      group = { key, label, goals: [] };
+      groupedActive.push(group);
+    }
+    group.goals.push(g);
+  }
+  groupedActive.sort((a, b) => {
+    if (a.label === null) return 1;
+    if (b.label === null) return -1;
+    return a.label.localeCompare(b.label);
+  });
 
   const completedCount = historyGoals.filter((g) => g.completed_at).length;
   const failedCount = historyGoals.filter((g) => !g.completed_at).length;
@@ -313,21 +347,33 @@ function GoalsPage() {
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {activeGoals.map((g) => (
-            <GoalCard
-              key={g.id}
-              goal={g}
-              expanded={expandedId === g.id}
-              completing={completingId === g.id}
-              onToggle={() => {
-                haptic("selection");
-                setExpandedId(expandedId === g.id ? null : g.id);
-              }}
-              onComplete={() => completeGoal(g.id)}
-              onDelete={() => deleteGoal(g.id)}
-              onAddDays={(extra) => addDaysToGoal(g.id, g.target_days, extra)}
-            />
+        <div className="space-y-6">
+          {groupedActive.map((group) => (
+            <div key={group.key} className="space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  {group.label ??
+                    t("goals.uncategorized", { defaultValue: "Uncategorized" })}
+                </span>
+                <span className="text-[11px] text-muted-foreground">{group.goals.length}</span>
+                <div className="h-px flex-1 bg-border/40" />
+              </div>
+              {group.goals.map((g) => (
+                <GoalCard
+                  key={g.id}
+                  goal={g}
+                  expanded={expandedId === g.id}
+                  completing={completingId === g.id}
+                  onToggle={() => {
+                    haptic("selection");
+                    setExpandedId(expandedId === g.id ? null : g.id);
+                  }}
+                  onComplete={() => completeGoal(g.id)}
+                  onDelete={() => deleteGoal(g.id)}
+                  onAddDays={(extra) => addDaysToGoal(g.id, g.target_days, extra)}
+                />
+              ))}
+            </div>
           ))}
         </div>
       )}
@@ -401,6 +447,40 @@ function GoalsPage() {
                 onChange={(e) => setNewTitle(e.target.value)}
               />
               <p className="mt-1 text-xs text-muted-foreground">{t("goals.enterFreely")}</p>
+            </div>
+            <div>
+              <Label htmlFor="category">
+                {t("goals.category", { defaultValue: "Category" })}
+              </Label>
+              <Input
+                id="category"
+                value={newCategory}
+                placeholder={t("goals.categoryPlaceholder", {
+                  defaultValue: "e.g. Trading, Life, Sport",
+                })}
+                onChange={(e) => setNewCategory(e.target.value)}
+              />
+              {knownCategories.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {knownCategories.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => {
+                        haptic("selection");
+                        setNewCategory(newCategory === c ? "" : c);
+                      }}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                        newCategory === c
+                          ? "border-primary/40 bg-primary/15 text-primary"
+                          : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div>
               <Label htmlFor="days">{t("goals.targetDays")}</Label>

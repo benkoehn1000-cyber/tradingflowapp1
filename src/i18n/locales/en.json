@@ -337,7 +337,10 @@
     "showLess": "Show less",
     "emptyHint": "Tap + to create your first goal.",
     "swipeFinish": "Swipe to finish →",
-    "madeIt": "Made it!"
+    "madeIt": "Made it!",
+    "category": "Category",
+    "categoryPlaceholder": "e.g. Trading, Life, Sport",
+    "uncategorized": "Uncategorized"
   },
   "chat": {
     "title": "AI Coach",
