@@ -396,6 +396,8 @@ function GoalsPage() {
                   onComplete={() => completeGoal(g.id)}
                   onDelete={() => deleteGoal(g.id)}
                   onAddDays={(extra) => addDaysToGoal(g.id, g.target_days, extra)}
+                  onEditCategory={() => openCategoryEditor(g)}
+
                 />
               ))}
             </div>
