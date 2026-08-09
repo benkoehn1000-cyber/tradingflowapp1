@@ -560,6 +560,7 @@ function GoalCard({
   onComplete,
   onDelete,
   onAddDays,
+  onEditCategory,
 }: {
   goal: UserGoal;
   expanded: boolean;
@@ -568,7 +569,9 @@ function GoalCard({
   onComplete: () => void;
   onDelete: () => void;
   onAddDays: (extra: number) => void;
+  onEditCategory: () => void;
 }) {
+
   const created = new Date(goal.created_at).getTime();
   const elapsedDays = (Date.now() - created) / 86400000;
   const pct = Math.max(0, Math.min(100, (elapsedDays / goal.target_days) * 100));
