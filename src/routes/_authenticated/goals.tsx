@@ -183,10 +183,11 @@ function GoalsPage() {
       return;
     }
 
-    if (!newTitle.trim()) {
+    if (!newTitle.trim() || !newCategory.trim()) {
       setSaving(false);
       return;
     }
+
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
     const { error } = await supabase.from("user_goals").insert({
       user_id: user.id,
