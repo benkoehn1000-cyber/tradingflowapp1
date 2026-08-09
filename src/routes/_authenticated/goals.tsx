@@ -74,6 +74,7 @@ type UserGoal = {
   completed_at: string | null;
   archived_at: string | null;
   created_at: string;
+  category?: string | null;
 };
 
 function GoalsPage() {
