@@ -164,13 +164,17 @@ function GoalsPage() {
       return;
     }
     const days = Math.max(1, Math.min(365, parseInt(newDays) || 30));
-    const { error } = await supabase
-      .from("user_goals")
-      .insert({ user_id: user.id, title: newTitle.trim(), target_days: days });
+    const { error } = await supabase.from("user_goals").insert({
+      user_id: user.id,
+      title: newTitle.trim(),
+      target_days: days,
+      category: newCategory.trim() || null,
+    });
     setSaving(false);
     if (error) return toast.error(error.message);
     setNewTitle("");
     setNewDays("30");
+    setNewCategory("");
     setAddOpen(false);
     haptic("success");
     qc.invalidateQueries({ queryKey: ["user_goals"] });
