@@ -544,13 +544,69 @@ function GoalsPage() {
             <Button variant="ghost" onClick={() => setAddOpen(false)}>
               {t("common.cancel")}
             </Button>
-            <Button onClick={addGoal} disabled={saving || !newTitle.trim()}>
+            <Button
+              onClick={addGoal}
+              disabled={saving || !newTitle.trim() || !newCategory.trim()}
+            >
               {t("common.add")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog
+        open={!!editCategoryGoal}
+        onOpenChange={(o) => {
+          if (!o) setEditCategoryGoal(null);
+        }}
+      >
+        <DialogContent className="rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>{t("goals.category", { defaultValue: "Category" })}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Input
+              autoFocus
+              value={editCategoryValue}
+              placeholder={t("goals.categoryPlaceholder", {
+                defaultValue: "e.g. Trading, Life, Sport",
+              })}
+              onChange={(e) => setEditCategoryValue(e.target.value)}
+            />
+            {knownCategories.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {knownCategories.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => {
+                      haptic("selection");
+                      setEditCategoryValue(c);
+                    }}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      editCategoryValue === c
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-border/50 bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditCategoryGoal(null)}>
+              {t("common.cancel")}
+            </Button>
+            <Button onClick={saveCategory} disabled={savingCategory || !editCategoryValue.trim()}>
+              {t("common.save", { defaultValue: "Save" })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+
   );
 }
 
