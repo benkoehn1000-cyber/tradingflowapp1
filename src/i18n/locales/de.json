@@ -337,7 +337,10 @@
     "showLess": "Weniger anzeigen",
     "emptyHint": "Tippe + um dein erstes Ziel zu erstellen.",
     "swipeFinish": "Zum Abschließen wischen →",
-    "madeIt": "Geschafft!"
+    "madeIt": "Geschafft!",
+    "category": "Kategorie",
+    "categoryPlaceholder": "z. B. Trading, Leben, Sport",
+    "uncategorized": "Ohne Kategorie"
   },
   "chat": {
     "title": "KI-Coach",

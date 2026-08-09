@@ -337,7 +337,10 @@
     "showLess": "Mostrar menos",
     "emptyHint": "Toca + para crear tu primer objetivo.",
     "swipeFinish": "Desliza para finalizar →",
-    "madeIt": "¡Logrado!"
+    "madeIt": "¡Logrado!",
+    "category": "Categoría",
+    "categoryPlaceholder": "p. ej. Trading, Vida, Deporte",
+    "uncategorized": "Sin categoría"
   },
   "chat": {
     "title": "Coach IA",
