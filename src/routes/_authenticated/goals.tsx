@@ -138,6 +138,30 @@ function GoalsPage() {
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showAllCompleted, setShowAllCompleted] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [editCategoryGoal, setEditCategoryGoal] = useState<UserGoal | null>(null);
+  const [editCategoryValue, setEditCategoryValue] = useState("");
+  const [savingCategory, setSavingCategory] = useState(false);
+
+  const openCategoryEditor = (g: UserGoal) => {
+    haptic("selection");
+    setEditCategoryGoal(g);
+    setEditCategoryValue((g.category ?? "").trim());
+  };
+
+  const saveCategory = async () => {
+    if (!editCategoryGoal || !editCategoryValue.trim()) return;
+    setSavingCategory(true);
+    const { error } = await supabase
+      .from("user_goals")
+      .update({ category: editCategoryValue.trim() })
+      .eq("id", editCategoryGoal.id);
+    setSavingCategory(false);
+    if (error) return toast.error(error.message);
+    haptic("success");
+    setEditCategoryGoal(null);
+    qc.invalidateQueries({ queryKey: ["user_goals"] });
+  };
+
 
   useEffect(() => {
     const openGoal = () => {
