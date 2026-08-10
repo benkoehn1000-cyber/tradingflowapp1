@@ -1337,7 +1337,7 @@ function computeGroupMisses(
       const done = doneIdsInRange(byDate, ids, startKey, endKey);
       if (ids.every((id) => done.has(id))) {
         running += 1;
-      } else {
+      } else if (running > 0) {
         misses.push({ date: startKey, streak: running });
         running = 0;
       }
