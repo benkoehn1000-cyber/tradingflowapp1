@@ -133,6 +133,8 @@ function GoalsPage() {
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState("30");
   const [newCategory, setNewCategory] = useState("");
+  const [activeCat, setActiveCat] = useState<string | null>(null);
+
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
