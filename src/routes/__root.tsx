@@ -86,10 +86,23 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <h1 className="text-lg font-semibold">{t("errors.errorTitle")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
         <button
-          onClick={() => {
-            router.invalidate();
-            reset();
+          onClick={async () => {
+            try {
+              sessionStorage.removeItem("tj_chunk_reload_count");
+              if ("caches" in window) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map((k) => caches.delete(k)));
+              }
+              if ("serviceWorker" in navigator) {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(regs.map((r) => r.unregister()));
+              }
+            } catch {}
+            const url = new URL(window.location.href);
+            url.searchParams.set("_r", String(Date.now()));
+            window.location.replace(url.toString());
           }}
+
           className="mt-6 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
         >
           {t("errors.tryAgain")}
