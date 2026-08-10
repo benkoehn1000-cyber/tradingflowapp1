@@ -38,8 +38,8 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  const router = useRouter();
+function ErrorComponent({ error }: { error: Error; reset: () => void }) {
+
   const { t } = useTranslation();
   console.error(error);
 
