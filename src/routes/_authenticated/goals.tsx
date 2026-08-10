@@ -278,6 +278,10 @@ function GoalsPage() {
     return a.label.localeCompare(b.label);
   });
 
+  const currentGroup =
+    groupedActive.find((gr) => gr.key === activeCat) ??
+    groupedActive[0] ?? { key: "__none__", label: null, goals: [] as UserGoal[] };
+
   const completedCount = historyGoals.filter((g) => g.completed_at).length;
   const failedCount = historyGoals.filter((g) => !g.completed_at).length;
   const inProgressCount = activeGoals.length + (missionText ? 1 : 0);
