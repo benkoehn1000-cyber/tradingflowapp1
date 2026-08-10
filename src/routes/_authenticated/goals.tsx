@@ -1315,7 +1315,8 @@ function computeGroupMisses(
           const done = byDate.get(key) ?? new Set<string>();
           if (ids.every((id) => done.has(id))) {
             running += 1;
-          } else {
+          } else if (running > 0) {
+            // A streak can only be lost when at least one flame existed.
             misses.push({ date: key, streak: running });
             running = 0;
           }
