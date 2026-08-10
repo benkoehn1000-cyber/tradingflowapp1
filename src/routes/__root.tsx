@@ -44,7 +44,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
 
   // Stale chunk after a new deploy: dynamic import fails on navigation.
-  // Force a hard reload once to fetch the latest bundle.
+  // Purge caches + service workers, then hard-reload with a cache-busting param.
   useEffect(() => {
     const msg = (error?.message || "").toLowerCase();
     const isChunkError =
@@ -54,12 +54,31 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
       msg.includes("import error") ||
       error?.name === "ChunkLoadError";
     if (!isChunkError || typeof window === "undefined") return;
-    const KEY = "tj_chunk_reload_at";
-    const last = Number(sessionStorage.getItem(KEY) || 0);
-    if (Date.now() - last < 10_000) return; // avoid reload loops
-    sessionStorage.setItem(KEY, String(Date.now()));
-    window.location.reload();
+
+    const KEY = "tj_chunk_reload_count";
+    const count = Number(sessionStorage.getItem(KEY) || 0);
+    if (count >= 3) return; // avoid reload loops
+    sessionStorage.setItem(KEY, String(count + 1));
+
+    void (async () => {
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      } catch {}
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch {}
+      const url = new URL(window.location.href);
+      url.searchParams.set("_r", String(Date.now()));
+      window.location.replace(url.toString());
+    })();
   }, [error]);
+
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
