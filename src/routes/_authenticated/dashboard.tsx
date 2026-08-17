@@ -358,9 +358,10 @@ function DashboardPage() {
 
 
   const validTrades = useMemo(
-    () => trades.filter((t) => t.outcome === "win" || t.outcome === "loss"),
+    () => trades.filter((t) => effectiveOutcome(t) === "win" || effectiveOutcome(t) === "loss"),
     [trades],
   );
+
 
   const totalPnl = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
   const balance = startingBalance + totalPnl;
