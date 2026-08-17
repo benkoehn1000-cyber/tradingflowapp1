@@ -74,6 +74,19 @@ function isBalanceAdjustment(t: Trade) {
   return !t.asset && !t.direction && t.outcome == null && t.pnl != null;
 }
 
+/**
+ * Outcome of a trade. Older / AI-imported trades can miss `outcome` even though
+ * they have a P&L — derive it from the P&L so stats and the chart include them.
+ */
+function effectiveOutcome(t: Trade): "win" | "loss" | "breakeven" | null {
+  if (t.outcome === "win" || t.outcome === "loss" || t.outcome === "breakeven") return t.outcome;
+  if (isBalanceAdjustment(t)) return null;
+  if (t.pnl == null) return null;
+  const pnl = Number(t.pnl) || 0;
+  return pnl > 0 ? "win" : pnl < 0 ? "loss" : "breakeven";
+}
+
+
 type Range = "1W" | "1M" | "1Y" | "ALL";
 
 type Profile = {
