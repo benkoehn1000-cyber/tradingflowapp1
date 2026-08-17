@@ -74,6 +74,19 @@ function isBalanceAdjustment(t: Trade) {
   return !t.asset && !t.direction && t.outcome == null && t.pnl != null;
 }
 
+/**
+ * Outcome of a trade. Older / AI-imported trades can miss `outcome` even though
+ * they have a P&L — derive it from the P&L so stats and the chart include them.
+ */
+function effectiveOutcome(t: Trade): "win" | "loss" | "breakeven" | null {
+  if (t.outcome === "win" || t.outcome === "loss" || t.outcome === "breakeven") return t.outcome;
+  if (isBalanceAdjustment(t)) return null;
+  if (t.pnl == null) return null;
+  const pnl = Number(t.pnl) || 0;
+  return pnl > 0 ? "win" : pnl < 0 ? "loss" : "breakeven";
+}
+
+
 type Range = "1W" | "1M" | "1Y" | "ALL";
 
 type Profile = {
@@ -304,8 +317,8 @@ function DashboardPage() {
     const now = Date.now();
     return trades.filter((trade) => {
       const tradedAt = new Date(trade.traded_at).getTime();
-      const isRecordedTrade =
-        trade.outcome === "win" || trade.outcome === "loss" || trade.outcome === "breakeven";
+      const isRecordedTrade = effectiveOutcome(trade) != null;
+
       // Balance adjustments (payouts) affect the equity curve but are not trades.
       return (
         (isRecordedTrade || isBalanceAdjustment(trade)) &&
@@ -345,9 +358,10 @@ function DashboardPage() {
 
 
   const validTrades = useMemo(
-    () => trades.filter((t) => t.outcome === "win" || t.outcome === "loss"),
+    () => trades.filter((t) => effectiveOutcome(t) === "win" || effectiveOutcome(t) === "loss"),
     [trades],
   );
+
 
   const totalPnl = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
   const balance = startingBalance + totalPnl;
@@ -378,8 +392,9 @@ function DashboardPage() {
 
   const displayBalance = countUp === null ? balance : countUp;
 
-  const wins = validTrades.filter((t) => t.outcome === "win").length;
-  const losses = validTrades.filter((t) => t.outcome === "loss").length;
+  const wins = validTrades.filter((t) => effectiveOutcome(t) === "win").length;
+  const losses = validTrades.filter((t) => effectiveOutcome(t) === "loss").length;
+
   const winrate = validTrades.length ? (wins / validTrades.length) * 100 : 0;
   const avgRR = validTrades.length
     ? validTrades.reduce((a, t) => a + (Number(t.rr) || 0), 0) / validTrades.length

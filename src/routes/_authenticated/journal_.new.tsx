@@ -404,7 +404,17 @@ function NewTradePage() {
         emotion,
         emotion_audio_url: emotionAudioUrl,
         mood,
-        outcome: skipChart ? null : outcome,
+        outcome: skipChart
+          ? null
+          : (outcome ??
+            (pnl !== "" && Number.isFinite(Number(pnl))
+              ? Number(pnl) > 0
+                ? "win"
+                : Number(pnl) < 0
+                  ? "loss"
+                  : "breakeven"
+              : null)),
+
         rr: skipChart ? null : rr ? Number(rr) : null,
         pnl: skipChart ? null : signedPnl(Number(pnl), outcome),
         image_url: skipChart ? null : imageUrl,
