@@ -392,8 +392,9 @@ function DashboardPage() {
 
   const displayBalance = countUp === null ? balance : countUp;
 
-  const wins = validTrades.filter((t) => t.outcome === "win").length;
-  const losses = validTrades.filter((t) => t.outcome === "loss").length;
+  const wins = validTrades.filter((t) => effectiveOutcome(t) === "win").length;
+  const losses = validTrades.filter((t) => effectiveOutcome(t) === "loss").length;
+
   const winrate = validTrades.length ? (wins / validTrades.length) * 100 : 0;
   const avgRR = validTrades.length
     ? validTrades.reduce((a, t) => a + (Number(t.rr) || 0), 0) / validTrades.length
