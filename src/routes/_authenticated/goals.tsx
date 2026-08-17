@@ -222,11 +222,12 @@ function GoalsPage() {
     }, 900);
   };
 
+  // Deleting a goal removes it entirely — it must NOT count as "Lost".
+  // A goal only counts as lost once its time actually ran out.
   const deleteGoal = async (id: string) => {
-    await supabase
-      .from("user_goals")
-      .update({ archived_at: new Date().toISOString() })
-      .eq("id", id);
+    await supabase.from("user_goal_checkins").delete().eq("goal_id", id);
+    const { error } = await supabase.from("user_goals").delete().eq("id", id);
+    if (error) toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
@@ -650,7 +651,7 @@ function GoalCard({
   onAddDays: (extra: number) => void;
   onEditCategory: () => void;
 }) {
-
+  const { t } = useTranslation();
   const created = new Date(goal.created_at).getTime();
   const elapsedDays = (Date.now() - created) / 86400000;
   const pct = Math.max(0, Math.min(100, (elapsedDays / goal.target_days) * 100));
@@ -782,21 +783,41 @@ function GoalCard({
               Category
             </span>
           </button>
-          <div className="mb-3">
-
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              {expired ? "Extend deadline" : "Add more days"}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {[7, 14, 30, 60].map((d) => (
-                <button
-                  key={d}
-                  onClick={() => onAddDays(d)}
-                  className="flex-1 min-w-[60px] rounded-2xl border border-border/50 bg-secondary/50 px-3 py-2 text-xs font-semibold text-foreground transition-all hover:bg-secondary hover:border-primary/40 active:scale-95"
-                >
-                  +{d}
-                </button>
-              ))}
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <div>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-success">
+                {expired
+                  ? t("goals.extendDeadline", { defaultValue: "Extend deadline" })
+                  : t("goals.addMoreDays", { defaultValue: "Add more days" })}
+              </p>
+              <div className="flex gap-1.5">
+                {[7, 14, 30].map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => onAddDays(d)}
+                    className="flex-1 rounded-2xl border border-success/40 bg-success/10 px-2 py-2 text-xs font-semibold tabular-nums text-success transition-all hover:bg-success/20 active:scale-95"
+                  >
+                    +{d}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-destructive">
+                {t("goals.removeDays", { defaultValue: "Remove days" })}
+              </p>
+              <div className="flex gap-1.5">
+                {[7, 14, 30].map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => onAddDays(-d)}
+                    disabled={goal.target_days <= 1}
+                    className="flex-1 rounded-2xl border border-destructive/40 bg-destructive/10 px-2 py-2 text-xs font-semibold tabular-nums text-destructive transition-all hover:bg-destructive/20 active:scale-95 disabled:opacity-40"
+                  >
+                    −{d}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           {expired ? (
