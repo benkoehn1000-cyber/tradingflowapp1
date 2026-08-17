@@ -222,11 +222,12 @@ function GoalsPage() {
     }, 900);
   };
 
+  // Deleting a goal removes it entirely — it must NOT count as "Lost".
+  // A goal only counts as lost once its time actually ran out.
   const deleteGoal = async (id: string) => {
-    await supabase
-      .from("user_goals")
-      .update({ archived_at: new Date().toISOString() })
-      .eq("id", id);
+    await supabase.from("user_goal_checkins").delete().eq("goal_id", id);
+    const { error } = await supabase.from("user_goals").delete().eq("id", id);
+    if (error) toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["user_goals"] });
   };
 
