@@ -1,0 +1,1 @@
+UPDATE public.trades SET outcome = CASE WHEN pnl > 0 THEN 'win' WHEN pnl < 0 THEN 'loss' ELSE 'breakeven' END WHERE outcome IS NULL AND pnl IS NOT NULL AND (asset IS NOT NULL OR direction IS NOT NULL);
