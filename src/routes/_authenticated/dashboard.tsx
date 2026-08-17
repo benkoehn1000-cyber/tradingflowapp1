@@ -317,8 +317,8 @@ function DashboardPage() {
     const now = Date.now();
     return trades.filter((trade) => {
       const tradedAt = new Date(trade.traded_at).getTime();
-      const isRecordedTrade =
-        trade.outcome === "win" || trade.outcome === "loss" || trade.outcome === "breakeven";
+      const isRecordedTrade = effectiveOutcome(trade) != null;
+
       // Balance adjustments (payouts) affect the equity curve but are not trades.
       return (
         (isRecordedTrade || isBalanceAdjustment(trade)) &&
