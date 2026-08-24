@@ -199,11 +199,21 @@ function LoginPage() {
   };
 
   const handleOAuth = async (provider: "google" | "apple") => {
+    // The OAuth broker always finishes the flow on the canonical apex domain.
+    // If the app is opened on another host (www / *.lovable.app), the popup
+    // origin no longer matches and the session is never handed back.
+    const CANONICAL_HOST = "tradingflow.store";
+    const host = window.location.hostname;
+    if (host === "www.tradingflow.store" || host === "tradingflowapp1.lovable.app") {
+      window.location.href = `https://${CANONICAL_HOST}/login${window.location.search}`;
+      return;
+    }
     setOauthLoading(provider);
     // Safety net: if the provider popup is closed/cancelled and never resolves,
     // release the button again instead of leaving it stuck in a loading state.
     const release = () => setOauthLoading(null);
     const failSafe = window.setTimeout(release, 20000);
+
     const onFocus = () => window.setTimeout(release, 600);
     const onVisible = () => {
       if (document.visibilityState === "visible") window.setTimeout(release, 600);
