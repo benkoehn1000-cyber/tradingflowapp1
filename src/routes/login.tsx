@@ -106,16 +106,22 @@ function LoginPage() {
 
   useEffect(() => {
     preserveCurrentProtectedUrl();
-    const finishLogin = () => {
+    const finishLogin = async () => {
       if (loginCompleted.current) return;
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) return;
       loginCompleted.current = true;
       goAfterLogin(navigate);
     };
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session) finishLogin();
+      if (event === "SIGNED_IN" && session) {
+        // Let the auth client finish persisting the freshly received session
+        // before the protected route checks storage.
+        window.setTimeout(() => void finishLogin(), 0);
+      }
     });
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) finishLogin();
+      if (data.user) void finishLogin();
     });
     return () => authListener.subscription.unsubscribe();
   }, [navigate]);
