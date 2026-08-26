@@ -31,6 +31,17 @@ function loginHrefFor(location: { href?: string; pathname: string; searchStr?: s
   return `/login?redirect=${encodeURIComponent(target)}`;
 }
 
+async function waitForPersistedSession() {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) return data.session;
+    if (attempt < 5) {
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+    }
+  }
+  return null;
+}
+
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   component: AuthLayout,
@@ -48,8 +59,9 @@ function AuthLayout() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data: sess } = await supabase.auth.getSession();
-      if (!sess.session) {
+      const session = await waitForPersistedSession();
+      if (cancelled) return;
+      if (!session) {
         rememberAuthRedirect(location.pathname, location.searchStr ?? "");
         navigate({ href: loginHrefFor(location), replace: true });
         return;
@@ -57,7 +69,7 @@ function AuthLayout() {
       const { data: profile } = await supabase
         .from("profiles")
         .select("onboarding_completed, country")
-        .eq("id", sess.session.user.id)
+        .eq("id", session.user.id)
         .maybeSingle();
       if (cancelled) return;
       const done = profile?.onboarding_completed ?? false;
