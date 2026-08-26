@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -99,15 +99,25 @@ function LoginPage() {
   const [otpCode, setOtpCode] = useState("");
   const [otpLoading, setOtpLoading] = useState(false);
   const resendCooldown = useResendCooldown(60);
+  const loginCompleted = useRef(false);
 
   // Apple sign-in is temporarily hidden but kept re-enableable.
   const APPLE_AUTH_ENABLED = true;
 
   useEffect(() => {
     preserveCurrentProtectedUrl();
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) goAfterLogin(navigate);
+    const finishLogin = () => {
+      if (loginCompleted.current) return;
+      loginCompleted.current = true;
+      goAfterLogin(navigate);
+    };
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) finishLogin();
     });
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) finishLogin();
+    });
+    return () => authListener.subscription.unsubscribe();
   }, [navigate]);
 
   const handleEmail = async (e: React.FormEvent) => {
@@ -199,15 +209,7 @@ function LoginPage() {
   };
 
   const handleOAuth = async (provider: "google" | "apple") => {
-    // The OAuth broker always finishes the flow on the canonical apex domain.
-    // If the app is opened on another host (www / *.lovable.app), the popup
-    // origin no longer matches and the session is never handed back.
-    const CANONICAL_HOST = "tradingflow.store";
-    const host = window.location.hostname;
-    if (host === "www.tradingflow.store" || host === "tradingflowapp1.lovable.app") {
-      window.location.href = `https://${CANONICAL_HOST}/login${window.location.search}`;
-      return;
-    }
+    preserveCurrentProtectedUrl();
     setOauthLoading(provider);
     // Safety net: if the provider popup is closed/cancelled and never resolves,
     // release the button again instead of leaving it stuck in a loading state.
@@ -242,9 +244,22 @@ function LoginPage() {
         return;
       }
       if (!res.redirected) {
+        if (!res.tokens) throw new Error(`${provider} sign-in returned no session`);
+        // Verify persistence before entering a protected route. This prevents a
+        // successful provider flow from briefly navigating and bouncing back to login.
+        const { data: sessionData, error: sessionError } = await supabase.auth.setSession(res.tokens);
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) throw new Error(`${provider} sign-in could not save the session`);
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (userError || !userData.user) {
+          throw userError ?? new Error(`${provider} sign-in could not verify the session`);
+        }
         cleanup();
         setOauthLoading(null);
-        goAfterLogin(navigate);
+        if (!loginCompleted.current) {
+          loginCompleted.current = true;
+          goAfterLogin(navigate);
+        }
       }
     } catch (err) {
       cleanup();
