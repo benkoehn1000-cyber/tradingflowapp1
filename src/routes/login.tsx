@@ -245,11 +245,9 @@ function LoginPage() {
       }
       if (!res.redirected) {
         if (!res.tokens) throw new Error(`${provider} sign-in returned no session`);
-        // Verify persistence before entering a protected route. This prevents a
-        // successful provider flow from briefly navigating and bouncing back to login.
-        const { data: sessionData, error: sessionError } = await supabase.auth.setSession(res.tokens);
-        if (sessionError) throw sessionError;
-        if (!sessionData.session) throw new Error(`${provider} sign-in could not save the session`);
+        // The Lovable auth integration has already persisted these tokens.
+        // Verify that session instead of calling setSession a second time: refresh
+        // tokens rotate, so reusing the original token can invalidate the login.
         const { data: userData, error: userError } = await supabase.auth.getUser();
         if (userError || !userData.user) {
           throw userError ?? new Error(`${provider} sign-in could not verify the session`);
