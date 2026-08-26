@@ -26,11 +26,6 @@ function rememberAuthRedirect(pathname: string, search: string) {
   } catch {}
 }
 
-function loginHrefFor(location: { href?: string; pathname: string; searchStr?: string }) {
-  const target = location.href || `${location.pathname}${location.searchStr ?? ""}`;
-  return `/login?redirect=${encodeURIComponent(target)}`;
-}
-
 async function waitForPersistedSession() {
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const { data } = await supabase.auth.getSession();
@@ -62,8 +57,9 @@ function AuthLayout() {
       const session = await waitForPersistedSession();
       if (cancelled) return;
       if (!session) {
+        const target = `${location.pathname}${location.searchStr ?? ""}`;
         rememberAuthRedirect(location.pathname, location.searchStr ?? "");
-        navigate({ to: loginHrefFor(location) as "/login", replace: true });
+        navigate({ to: "/login", search: { redirect: target }, replace: true });
         return;
       }
       const { data: profile } = await supabase
