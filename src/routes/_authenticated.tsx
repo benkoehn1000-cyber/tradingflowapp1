@@ -63,7 +63,7 @@ function AuthLayout() {
       if (cancelled) return;
       if (!session) {
         rememberAuthRedirect(location.pathname, location.searchStr ?? "");
-        navigate({ href: loginHrefFor(location), replace: true });
+        navigate({ to: loginHrefFor(location) as "/login", replace: true });
         return;
       }
       const { data: profile } = await supabase

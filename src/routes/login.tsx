@@ -240,7 +240,9 @@ function LoginPage() {
 
     try {
       const res = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin,
+        // Always return to the public auth route so it can finish hydrating
+        // the OAuth session before entering the protected route tree.
+        redirect_uri: `${window.location.origin}/login`,
       });
       if (res.error) {
         cleanup();
