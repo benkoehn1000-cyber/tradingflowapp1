@@ -27,14 +27,28 @@ function rememberAuthRedirect(pathname: string, search: string) {
 }
 
 async function waitForPersistedSession() {
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    const { data } = await supabase.auth.getSession();
-    if (data.session) return data.session;
-    if (attempt < 5) {
-      await new Promise((resolve) => window.setTimeout(resolve, 250));
-    }
-  }
-  return null;
+  // getSession already waits for the auth client's async storage hydration.
+  // Repeated polling could still finish before the OAuth SIGNED_IN event was
+  // delivered, so give that event one bounded chance before redirecting.
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return data.session;
+
+  return new Promise<typeof data.session>((resolve) => {
+    let settled = false;
+    let subscription: { unsubscribe: () => void } | undefined;
+    const finish = (session: typeof data.session) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      subscription?.unsubscribe();
+      resolve(session);
+    };
+    const timer = window.setTimeout(() => finish(null), 4000);
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) finish(session);
+    });
+    subscription = listener.subscription;
+  });
 }
 
 export const Route = createFileRoute("/_authenticated")({
