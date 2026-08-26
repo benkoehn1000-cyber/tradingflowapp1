@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { PaywallModal } from "@/components/PaywallModal";
@@ -33,10 +34,10 @@ async function waitForPersistedSession() {
   const { data } = await supabase.auth.getSession();
   if (data.session) return data.session;
 
-  return new Promise<typeof data.session>((resolve) => {
+  return new Promise<Session | null>((resolve) => {
     let settled = false;
     let subscription: { unsubscribe: () => void } | undefined;
-    const finish = (session: typeof data.session) => {
+    const finish = (session: Session | null) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
