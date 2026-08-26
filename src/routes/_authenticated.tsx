@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { PaywallModal } from "@/components/PaywallModal";
@@ -26,20 +27,29 @@ function rememberAuthRedirect(pathname: string, search: string) {
   } catch {}
 }
 
-function loginHrefFor(location: { href?: string; pathname: string; searchStr?: string }) {
-  const target = location.href || `${location.pathname}${location.searchStr ?? ""}`;
-  return `/login?redirect=${encodeURIComponent(target)}`;
-}
-
 async function waitForPersistedSession() {
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    const { data } = await supabase.auth.getSession();
-    if (data.session) return data.session;
-    if (attempt < 5) {
-      await new Promise((resolve) => window.setTimeout(resolve, 250));
-    }
-  }
-  return null;
+  // getSession already waits for the auth client's async storage hydration.
+  // Repeated polling could still finish before the OAuth SIGNED_IN event was
+  // delivered, so give that event one bounded chance before redirecting.
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return data.session;
+
+  return new Promise<Session | null>((resolve) => {
+    let settled = false;
+    let subscription: { unsubscribe: () => void } | undefined;
+    const finish = (session: Session | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      subscription?.unsubscribe();
+      resolve(session);
+    };
+    const timer = window.setTimeout(() => finish(null), 4000);
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) finish(session);
+    });
+    subscription = listener.subscription;
+  });
 }
 
 export const Route = createFileRoute("/_authenticated")({
@@ -62,8 +72,9 @@ function AuthLayout() {
       const session = await waitForPersistedSession();
       if (cancelled) return;
       if (!session) {
+        const target = `${location.pathname}${location.searchStr ?? ""}`;
         rememberAuthRedirect(location.pathname, location.searchStr ?? "");
-        navigate({ href: loginHrefFor(location), replace: true });
+        navigate({ to: "/login", search: { redirect: target }, replace: true });
         return;
       }
       const { data: profile } = await supabase

@@ -59,7 +59,7 @@ function IndexRedirect() {
 
       const authTarget = consumeAuthRedirect();
       if (authTarget) {
-        navigate({ href: authTarget, replace: true });
+        navigate({ to: authTarget as "/dashboard", replace: true });
         return;
       }
 
