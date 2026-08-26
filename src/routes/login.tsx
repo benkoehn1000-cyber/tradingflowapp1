@@ -26,6 +26,7 @@ function normalizeRedirectTarget(target: string | null) {
   if (
     !path.startsWith("/") ||
     path.startsWith("//") ||
+    path === "/" ||
     path.startsWith("/login") ||
     path.includes("[object Object]")
   ) {
@@ -35,7 +36,7 @@ function normalizeRedirectTarget(target: string | null) {
 }
 
 function consumeRedirectTarget() {
-  if (typeof window === "undefined") return "/journal";
+  if (typeof window === "undefined") return "/dashboard";
   const read = (store: Storage) => {
     try {
       const target = store.getItem(AUTH_REDIRECT_KEY);
@@ -51,14 +52,16 @@ function consumeRedirectTarget() {
     normalizeRedirectTarget(read(sessionStorage)) ||
     normalizeRedirectTarget(read(localStorage)) ||
     normalizeRedirectTarget(localStorage.getItem(LAST_ROUTE_KEY)) ||
-    "/journal"
+    "/dashboard"
   );
 }
 
-function goAfterLogin(navigate: ReturnType<typeof useNavigate>) {
+async function goAfterLogin(navigate: ReturnType<typeof useNavigate>) {
   const target = consumeRedirectTarget();
-  if (target === "/journal") navigate({ to: "/journal" });
-  else navigate({ href: target });
+  // Keep this transition inside TanStack Router. A document-level `href`
+  // navigation reinitializes preview auth storage and can replace the freshly
+  // persisted OAuth session with the previous signed-out broker state.
+  await navigate({ to: target as "/dashboard", replace: true });
 }
 
 function preserveCurrentProtectedUrl() {
@@ -111,7 +114,7 @@ function LoginPage() {
       const { data, error } = await supabase.auth.getUser();
       if (error || !data.user) return;
       loginCompleted.current = true;
-      goAfterLogin(navigate);
+      await goAfterLogin(navigate);
     };
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session) {
@@ -175,7 +178,7 @@ function LoginPage() {
           }
         }
       }
-      goAfterLogin(navigate);
+      await goAfterLogin(navigate);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error");
     } finally {
@@ -195,7 +198,7 @@ function LoginPage() {
       });
       if (error) return toast.error("Ungültiger Code");
       setTwoFaEmail(null);
-      goAfterLogin(navigate);
+      await goAfterLogin(navigate);
     } catch {
       toast.error("Ungültiger Code");
     } finally {
@@ -262,7 +265,7 @@ function LoginPage() {
         setOauthLoading(null);
         if (!loginCompleted.current) {
           loginCompleted.current = true;
-          goAfterLogin(navigate);
+          await goAfterLogin(navigate);
         }
       }
     } catch (err) {
