@@ -64,6 +64,19 @@ async function goAfterLogin(navigate: ReturnType<typeof useNavigate>) {
   await navigate({ to: target as "/dashboard", replace: true });
 }
 
+async function waitForVerifiedUser(timeoutMs = 8000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session) {
+      const { data: userData, error } = await supabase.auth.getUser();
+      if (!error && userData.user) return userData.user;
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 200));
+  }
+  return null;
+}
+
 function preserveCurrentProtectedUrl() {
   if (typeof window === "undefined") return;
   const target = `${window.location.pathname}${window.location.search}`;
@@ -111,8 +124,8 @@ function LoginPage() {
     preserveCurrentProtectedUrl();
     const finishLogin = async () => {
       if (loginCompleted.current) return;
-      const { data, error } = await supabase.auth.getUser();
-      if (error || !data.user) return;
+      const user = await waitForVerifiedUser();
+      if (!user) return;
       loginCompleted.current = true;
       await goAfterLogin(navigate);
     };
@@ -123,9 +136,7 @@ function LoginPage() {
         window.setTimeout(() => void finishLogin(), 0);
       }
     });
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) void finishLogin();
-    });
+    void finishLogin();
     return () => authListener.subscription.unsubscribe();
   }, [navigate]);
 
@@ -240,9 +251,9 @@ function LoginPage() {
 
     try {
       const res = await lovable.auth.signInWithOAuth(provider, {
-        // Always return to the public auth route so it can finish hydrating
-        // the OAuth session before entering the protected route tree.
-        redirect_uri: `${window.location.origin}/login`,
+        // The broker's full-page fallback must return to a public URL. The root
+        // route waits for auth hydration before choosing the next screen.
+        redirect_uri: window.location.origin,
       });
       if (res.error) {
         cleanup();
@@ -256,12 +267,16 @@ function LoginPage() {
       }
       if (!res.redirected) {
         if (!res.tokens) throw new Error(`${provider} sign-in returned no session`);
-        // The Lovable auth integration has already persisted these tokens.
-        // Verify that session instead of calling setSession a second time: refresh
-        // tokens rotate, so reusing the original token can invalidate the login.
-        const { data: userData, error: userError } = await supabase.auth.getUser();
-        if (userError || !userData.user) {
-          throw userError ?? new Error(`${provider} sign-in could not verify the session`);
+        // The integration normally stores the session. If storage hydration lost
+        // that write (notably in embedded previews), restore the returned tokens.
+        const { data: existing } = await supabase.auth.getSession();
+        if (!existing.session) {
+          const { error: sessionError } = await supabase.auth.setSession(res.tokens);
+          if (sessionError) throw sessionError;
+        }
+        const user = await waitForVerifiedUser();
+        if (!user) {
+          throw new Error(`${provider} sign-in could not verify the session`);
         }
         cleanup();
         setOauthLoading(null);

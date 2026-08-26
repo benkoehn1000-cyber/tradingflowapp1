@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { CandlestickLoader } from "@/components/CandlestickLoader";
 
@@ -7,6 +8,28 @@ import { CandlestickLoader } from "@/components/CandlestickLoader";
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
 const SPLASH_DURATION_MS = 3000;
+
+async function waitForInitialSession() {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return data.session;
+
+  return new Promise<Session | null>((resolve) => {
+    let settled = false;
+    let subscription: { unsubscribe: () => void } | undefined;
+    const finish = (session: Session | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      subscription?.unsubscribe();
+      resolve(session);
+    };
+    const timer = window.setTimeout(() => finish(null), 8000);
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) finish(session);
+    });
+    subscription = listener.subscription;
+  });
+}
 
 function consumeAuthRedirect() {
   if (typeof window === "undefined") return null;
@@ -48,10 +71,10 @@ function IndexRedirect() {
     );
 
     (async () => {
-      const [{ data }] = await Promise.all([supabase.auth.getSession(), splashTimer]);
+      const [session] = await Promise.all([waitForInitialSession(), splashTimer]);
       if (cancelled) return;
 
-      if (!data.session) {
+      if (!session) {
 
         navigate({ to: "/login", search: { redirect: undefined }, replace: true });
         return;

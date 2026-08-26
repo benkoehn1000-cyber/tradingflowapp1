@@ -44,7 +44,7 @@ async function waitForPersistedSession() {
       subscription?.unsubscribe();
       resolve(session);
     };
-    const timer = window.setTimeout(() => finish(null), 4000);
+    const timer = window.setTimeout(() => finish(null), 8000);
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) finish(session);
     });
