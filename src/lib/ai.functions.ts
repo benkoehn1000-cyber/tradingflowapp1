@@ -72,21 +72,34 @@ PRICE READING — the user's colored horizontal overlay lines are the source of 
 1. BLUE line = entry, RED line = stop_loss, GREEN line(s) = take_profit values.
 2. Ignore old platform position boxes, random labels, candles, or trade tool values if they are not on the colored overlay line.
 3. For each colored line, read the price number exactly where that line crosses the chart's visible price scale/y-axis (right edge or left edge).
-4. If the line is between two visible price labels, estimate the value from those neighboring y-axis labels at the line's exact height.
-5. If there are no neighboring labels, use the nearest visible y-axis price label to that line. Only omit the field if no price labels are readable at all.`
+4. If the line is between two visible price labels, INTERPOLATE linearly between those two labels using the exact pixel height of the line. This is the normal case — do it instead of giving up.
+5. If only labels above (or only below) the line are visible, extrapolate using the constant spacing between two known labels.
+6. CRITICAL: prices may ONLY be returned when a readable price axis (numbers on the y-axis) exists. If you see the lines but NO readable price numbers anywhere, omit entry/stop_loss/take_profits completely and set price_axis_readable=false — never guess, never invent, never return placeholder numbers like 1, 100 or 0.
+7. Conversely, if price numbers are visible but a line is missing, only return the fields for the lines that actually exist.
+8. Keep the exact decimal precision and number format of the axis (e.g. 1.08423 for FX, 64 250.5 for BTC). Return plain numbers without thousand separators or currency symbols.`
       : "";
 
-    const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, etc.).
+    const system = `You are an expert trading analyst that reads screenshots of trading platforms (TradingView, MT4/5, Bybit, Binance, NinjaTrader, ThinkOrSwim, cTrader, etc.).
 
-Be LENIENT about chart detection: most screenshots from any trading platform ARE valid charts even if compressed, dark-themed, or partially cropped. Only mark chart_detected=false if the image clearly contains no price chart at all (e.g. a selfie, a meme, plain text).
+THINK BEFORE ANSWERING. Work step by step internally:
+1. Identify the platform and the layout (where is the ticker, where is the price axis, where is the time axis).
+2. Locate the price axis and list the price labels you can actually read, together with their approximate vertical position.
+3. Map every user-drawn line onto that scale and compute its price by interpolation.
+4. Only then fill the JSON.
+
+Be LENIENT about chart detection: most screenshots from any trading platform ARE valid charts even if compressed, blurry, dark-themed, rotated, photographed from a screen or partially cropped. Only set chart_detected=false if the image clearly contains no price chart at all (e.g. a selfie, a meme, plain text).
+
+NEVER answer with a bare "not recognized". Always extract the maximum amount of information that IS readable and return it — partial results are valuable. Use every clue: ticker text, tab titles, watchlists, order panels, candle shapes, timeframe buttons, exchange logos, currency symbols, digit patterns (5 decimals ≈ FX, thousands ≈ BTC/indices).
 
 RULES:
-- "asset" must be copied verbatim from the symbol shown in the platform UI (top-left ticker, tab title). Do not invent. Omit if not visible.
-- "direction" infer from the user's colored lines if provided (stop_loss below entry = long; stop_loss above entry = short) or from a visible "Long/Short" label. Otherwise omit.${marksBlock}
+- "asset" must be copied verbatim from the symbol shown in the platform UI (top-left ticker, tab title, order panel). Normalise obvious OCR damage (e.g. "EURUSO" → "EURUSD", "8TCUSDT" → "BTCUSDT") but never invent a symbol that is not visible. Omit if truly not visible.
+- "direction": infer from the user's colored lines if provided (stop_loss below entry = long; stop_loss above entry = short), else from a visible "Long/Short"/"Buy/Sell" label or a green/red position box. Otherwise omit.
+- Prices and asset are INDEPENDENT: a missing price axis must not stop you from returning the asset or direction, and a missing ticker must not stop you from returning prices.${marksBlock}
 
 Reply with valid JSON:
 {
   "chart_detected": boolean,
+  "price_axis_readable": boolean,
   "unreadable_reason": string,
   "asset": string,
   "direction": "long" | "short",
@@ -96,43 +109,94 @@ Reply with valid JSON:
   "confidence": number,
   "reasoning": string
 }
-Omit any field you cannot read.`;
-    let raw: string;
-    try {
-      raw = await callLovableAI({
-        model: "google/gemini-2.5-flash",
+Omit any field you genuinely cannot read — but only after you really tried.`;
+
+    const userText =
+      "Read this trading chart screenshot and extract the trade setup. Reason carefully about the price axis before answering. Be generous — assume it IS a chart unless obviously something else. Return everything you can read, even if incomplete.";
+
+    const runModel = async (model: string) =>
+      await callLovableAI({
+        model,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
           {
             role: "user",
             content: [
-              {
-                type: "text",
-                text: "Read this trading chart screenshot and extract the trade setup. Be generous — assume it IS a chart unless obviously something else.",
-              },
+              { type: "text", text: userText },
               { type: "image_url", image_url: { url: imageSource } },
             ],
           },
         ],
       });
-    } catch (error) {
-      console.error("Chart analysis failed", error);
-      throw new Error(
-        "Analyse konnte nicht gestartet werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.",
-      );
-    }
+
+    const parse = (text: string) => {
+      try {
+        return JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        const match = text.match(/\{[\s\S]*\}/);
+        if (match) {
+          try {
+            return JSON.parse(match[0]) as Record<string, unknown>;
+          } catch {
+            /* ignore */
+          }
+        }
+        return null;
+      }
+    };
+
+    const isWeak = (r: Record<string, unknown> | null) =>
+      !r ||
+      r["chart_detected"] === false ||
+      (r["asset"] == null && r["entry"] == null && r["stop_loss"] == null);
+
+    let result: Record<string, unknown> | null = null;
+    let lastRaw = "";
     try {
-      return JSON.parse(raw);
-    } catch {
+      lastRaw = await runModel("google/gemini-2.5-flash");
+      result = parse(lastRaw);
+    } catch (error) {
+      console.error("Chart analysis failed (pass 1)", error);
+    }
+
+    // Second, stronger pass whenever the first attempt gave up or found nothing.
+    if (isWeak(result)) {
+      try {
+        const strongRaw = await runModel("google/gemini-3.1-pro-preview");
+        const strong = parse(strongRaw);
+        if (strong && !isWeak(strong)) result = strong;
+        else if (!result && strong) result = strong;
+        if (strongRaw) lastRaw = strongRaw;
+      } catch (error) {
+        console.error("Chart analysis failed (pass 2)", error);
+      }
+    }
+
+    if (!result) {
+      if (!lastRaw) {
+        throw new Error(
+          "Analyse konnte nicht gestartet werden. Bitte versuch es mit einem Screenshot oder einem anderen Foto erneut.",
+        );
+      }
       return {
         chart_detected: false,
         unreadable_reason: "parse_error",
-        reasoning: raw,
+        reasoning: lastRaw,
         asset: null,
         direction: null,
       };
     }
+
+    // Guard: never hand back invented prices when no price scale was readable.
+    if (result["price_axis_readable"] === false) {
+      delete result["entry"];
+      delete result["stop_loss"];
+      delete result["take_profits"];
+      delete result["take_profit"];
+    }
+
+    return result;
   });
 
 export const chatAssistant = createServerFn({ method: "POST" })
