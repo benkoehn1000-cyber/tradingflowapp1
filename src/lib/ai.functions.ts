@@ -3,6 +3,20 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { callLovableAI } from "./ai-gateway";
 
+type ChartAnalysisResult = {
+  chart_detected?: boolean;
+  price_axis_readable?: boolean;
+  unreadable_reason?: string | null;
+  asset?: string | null;
+  direction?: "long" | "short" | null;
+  entry?: number | null;
+  stop_loss?: number | null;
+  take_profit?: number | null;
+  take_profits?: number[] | null;
+  confidence?: number | null;
+  reasoning?: string | null;
+};
+
 export const transcribeAudio = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
@@ -132,12 +146,12 @@ Omit any field you genuinely cannot read — but only after you really tried.`;
 
     const parse = (text: string) => {
       try {
-        return JSON.parse(text) as Record<string, unknown>;
+        return JSON.parse(text) as ChartAnalysisResult;
       } catch {
         const match = text.match(/\{[\s\S]*\}/);
         if (match) {
           try {
-            return JSON.parse(match[0]) as Record<string, unknown>;
+            return JSON.parse(match[0]) as ChartAnalysisResult;
           } catch {
             /* ignore */
           }
@@ -146,12 +160,10 @@ Omit any field you genuinely cannot read — but only after you really tried.`;
       }
     };
 
-    const isWeak = (r: Record<string, unknown> | null) =>
-      !r ||
-      r["chart_detected"] === false ||
-      (r["asset"] == null && r["entry"] == null && r["stop_loss"] == null);
+    const isWeak = (r: ChartAnalysisResult | null) =>
+      !r || r.chart_detected === false || (r.asset == null && r.entry == null && r.stop_loss == null);
 
-    let result: Record<string, unknown> | null = null;
+    let result: ChartAnalysisResult | null = null;
     let lastRaw = "";
     try {
       lastRaw = await runModel("google/gemini-2.5-flash");
@@ -189,11 +201,11 @@ Omit any field you genuinely cannot read — but only after you really tried.`;
     }
 
     // Guard: never hand back invented prices when no price scale was readable.
-    if (result["price_axis_readable"] === false) {
-      delete result["entry"];
-      delete result["stop_loss"];
-      delete result["take_profits"];
-      delete result["take_profit"];
+    if (result.price_axis_readable === false) {
+      delete result.entry;
+      delete result.stop_loss;
+      delete result.take_profits;
+      delete result.take_profit;
     }
 
     return result;
