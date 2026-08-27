@@ -77,6 +77,30 @@ async function waitForVerifiedUser(timeoutMs = 8000) {
   return null;
 }
 
+async function restoreOAuthSessionFromUrl() {
+  if (typeof window === "undefined") return false;
+
+  const search = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const accessToken = search.get("access_token") ?? hash.get("access_token");
+  const refreshToken = search.get("refresh_token") ?? hash.get("refresh_token");
+  if (!accessToken || !refreshToken) return false;
+
+  const { error } = await supabase.auth.setSession({
+    access_token: accessToken,
+    refresh_token: refreshToken,
+  });
+  if (error) throw error;
+
+  const cleanUrl = new URL(window.location.href);
+  for (const key of ["access_token", "refresh_token", "expires_in", "expires_at", "token_type", "type", "state"]) {
+    cleanUrl.searchParams.delete(key);
+  }
+  cleanUrl.hash = "";
+  window.history.replaceState(window.history.state, "", `${cleanUrl.pathname}${cleanUrl.search}`);
+  return true;
+}
+
 function preserveCurrentProtectedUrl() {
   if (typeof window === "undefined") return;
   const target = `${window.location.pathname}${window.location.search}`;
@@ -122,10 +146,11 @@ function LoginPage() {
 
   useEffect(() => {
     preserveCurrentProtectedUrl();
+    let cancelled = false;
     const finishLogin = async () => {
-      if (loginCompleted.current) return;
+      if (cancelled || loginCompleted.current) return;
       const user = await waitForVerifiedUser();
-      if (!user) return;
+      if (cancelled || !user) return;
       loginCompleted.current = true;
       await goAfterLogin(navigate);
     };
@@ -136,8 +161,20 @@ function LoginPage() {
         window.setTimeout(() => void finishLogin(), 0);
       }
     });
-    void finishLogin();
-    return () => authListener.subscription.unsubscribe();
+    void (async () => {
+      try {
+        await restoreOAuthSessionFromUrl();
+        await finishLogin();
+      } catch (error) {
+        if (!cancelled) {
+          toast.error(error instanceof Error ? error.message : "Social sign-in failed");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+      authListener.subscription.unsubscribe();
+    };
   }, [navigate]);
 
   const handleEmail = async (e: React.FormEvent) => {
@@ -251,9 +288,9 @@ function LoginPage() {
 
     try {
       const res = await lovable.auth.signInWithOAuth(provider, {
-        // The broker's full-page fallback must return to a public URL. The root
-        // route waits for auth hydration before choosing the next screen.
-        redirect_uri: window.location.origin,
+        // Always return through the public login route. It restores callback
+        // tokens before any protected-route guard can reject the new session.
+        redirect_uri: `${window.location.origin}/login`,
       });
       if (res.error) {
         cleanup();
