@@ -439,7 +439,22 @@
     "continueWithLibrary": "Mit Galerie fortfahren",
     "continueWithoutTrade": "Ohne Trade fortfahren",
     "scanChart": "Chart scannen",
-    "cameraOpensAutomatically": "Kamera öffnet sich automatisch"
+    "cameraOpensAutomatically": "Kamera öffnet sich automatisch",
+    "how": {
+      "title": "So funktioniert's",
+      "step1": {
+        "title": "Aufnehmen",
+        "desc": "Mach einen klaren Screenshot deines Charts mit Entry, SL und TP."
+      },
+      "step2": {
+        "title": "KI-Analyse",
+        "desc": "Unsere KI liest das Bild und extrahiert alle wichtigen Trade-Daten."
+      },
+      "step3": {
+        "title": "Prüfen & Speichern",
+        "desc": "Prüfe die Details, passe sie bei Bedarf an und speichere deinen Trade."
+      }
+    }
   },
   "profile": {
     "tellUs": "Erzähl uns kurz, wer du bist.",

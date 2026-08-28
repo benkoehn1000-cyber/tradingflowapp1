@@ -439,7 +439,22 @@
     "continueWithLibrary": "Continuer avec la galerie",
     "continueWithoutTrade": "Continuer sans trade",
     "scanChart": "Scanner le chart",
-    "cameraOpensAutomatically": "La caméra s'ouvre automatiquement"
+    "cameraOpensAutomatically": "La caméra s'ouvre automatiquement",
+    "how": {
+      "title": "Comment ça marche",
+      "step1": {
+        "title": "Capture",
+        "desc": "Prends une capture nette de ton graphique avec entrée, SL et TP."
+      },
+      "step2": {
+        "title": "Extraction IA",
+        "desc": "Notre IA lit l'image et extrait toutes les données clés du trade."
+      },
+      "step3": {
+        "title": "Vérifier & enregistrer",
+        "desc": "Vérifie les détails, modifie si besoin et enregistre ton trade."
+      }
+    }
   },
   "profile": {
     "tellUs": "Dis-nous brièvement qui tu es.",
