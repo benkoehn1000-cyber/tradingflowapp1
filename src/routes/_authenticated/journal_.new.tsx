@@ -573,28 +573,26 @@ function NewTradePage() {
             onClick={continueWithoutData}
             className="w-full rounded-2xl border border-border bg-transparent py-3.5 text-sm font-semibold text-muted-foreground active:scale-[0.98]"
           >
+            {t("newTrade.continueWithoutTrade")}
           </button>
 
-          <div className="mt-8">
-            <h2 className="mb-4 text-lg font-bold">{t("newTrade.how.title")}</h2>
-            <div className="relative space-y-5">
+          <div className="mt-5">
+            <h2 className="mb-2.5 text-sm font-bold">{t("newTrade.how.title")}</h2>
+            <div className="space-y-2.5">
               {[
                 { icon: Camera, k: "step1" },
                 { icon: Sparkles, k: "step2" },
                 { icon: Check, k: "step3" },
               ].map((s, i) => (
-                <div key={s.k} className="relative flex items-start gap-4">
-                  <div className="relative flex flex-col items-center">
-                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/10">
-                      <s.icon className="h-5 w-5 text-primary" />
-                    </div>
-                    {i < 2 && <div className="mt-1 h-6 w-px bg-border" />}
+                <div key={s.k} className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/10">
+                    <s.icon className="h-3.5 w-3.5 text-primary" />
                   </div>
-                  <div className="pt-1.5">
-                    <p className="text-sm font-bold">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold">
                       {i + 1}. {t(`newTrade.how.${s.k}.title`)}
                     </p>
-                    <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
+                    <p className="text-xs leading-snug text-muted-foreground">
                       {t(`newTrade.how.${s.k}.desc`)}
                     </p>
                   </div>
