@@ -439,7 +439,22 @@
     "continueWithLibrary": "Continue with library",
     "continueWithoutTrade": "Continue without a trade",
     "scanChart": "Scan chart",
-    "cameraOpensAutomatically": "Camera opens automatically"
+    "cameraOpensAutomatically": "Camera opens automatically",
+    "how": {
+      "title": "How it works",
+      "step1": {
+        "title": "Capture",
+        "desc": "Take a clear screenshot of your chart with entry, SL and TP."
+      },
+      "step2": {
+        "title": "AI Extract",
+        "desc": "Our AI reads the image and extracts all key trade data."
+      },
+      "step3": {
+        "title": "Review & Save",
+        "desc": "Review the details, make changes if needed, and save your trade."
+      }
+    }
   },
   "profile": {
     "tellUs": "Tell us briefly who you are.",
