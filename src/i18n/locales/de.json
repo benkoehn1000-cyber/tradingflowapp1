@@ -200,6 +200,8 @@
     "confirmPassword": "Passwort bestätigen",
     "confirmPasswordPh": "Passwort wiederholen",
     "passwordMismatch": "Passwörter stimmen nicht überein",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
     "twoFaTitle": "Zwei-Faktor",
     "twoFaConfirm": "Bestätigen & einloggen",
     "twoFaResend": "Code erneut senden",

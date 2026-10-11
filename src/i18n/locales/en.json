@@ -200,6 +200,8 @@
     "confirmPassword": "Confirm password",
     "confirmPasswordPh": "Repeat password",
     "passwordMismatch": "Passwords do not match",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "twoFaTitle": "Two-factor",
     "twoFaConfirm": "Confirm & sign in",
     "twoFaResend": "Resend code",
