@@ -124,6 +124,45 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
+function PasswordField({
+  placeholder,
+  value,
+  onChange,
+  autoComplete,
+}: {
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete?: string;
+}) {
+  const { t } = useTranslation();
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <input
+        type={show ? "text" : "password"}
+        required
+        minLength={6}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-12 text-sm outline-none ring-primary/40 focus:ring-2"
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? t("login.hidePassword") : t("login.showPassword")}
+        aria-pressed={show}
+        className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-xl text-muted-foreground transition-all hover:text-foreground active:scale-90"
+      >
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+}
+
 function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -374,31 +413,19 @@ function LoginPage() {
               className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
             />
           </div>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="password"
-              required
-              minLength={6}
-              placeholder={t("login.password")}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
-            />
-          </div>
+          <PasswordField
+            placeholder={t("login.password")}
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+          />
           {mode === "signup" && (
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                placeholder={t("login.confirmPasswordPh")}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-2xl bg-secondary py-3.5 pl-11 pr-4 text-sm outline-none ring-primary/40 focus:ring-2"
-              />
-            </div>
+            <PasswordField
+              placeholder={t("login.confirmPasswordPh")}
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              autoComplete="new-password"
+            />
           )}
 
           <button
