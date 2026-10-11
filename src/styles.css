@@ -375,11 +375,16 @@ button:active, a:active, [role="button"]:active, [role="tab"]:active {
 
 /* Infinite decorative animations should never keep a layer promoted
    once they are offscreen. */
-.animate-float,
 .flame-anim,
 .flame-halo,
 .flame-ember,
 .shimmer,
 .scan-bar {
   contain: paint;
+}
+
+/* The floating logo tile only needs layout isolation: paint containment
+   would clip the soft glow that spreads outside the tile. */
+.animate-float {
+  contain: layout style;
 }
