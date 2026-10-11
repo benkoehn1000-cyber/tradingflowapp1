@@ -39,7 +39,8 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error }: ErrorComponentProps) {
+function ErrorComponent({ error: cause }: ErrorComponentProps) {
+  const error = cause instanceof Error ? cause : new Error(String(cause));
 
   const { t } = useTranslation();
   console.error(error);
