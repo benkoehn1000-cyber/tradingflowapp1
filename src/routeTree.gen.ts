@@ -9,50 +9,46 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
-import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
-import { Route as AuthenticatedChecklistsRouteImport } from './routes/_authenticated/checklists'
-import { Route as AuthenticatedCommunityRouteImport } from './routes/_authenticated/community'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
-import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
-import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as LegalIndexRouteImport } from './routes/legal.index'
-import { Route as LegalAboutRouteImport } from './routes/legal.about'
-import { Route as LegalContactRouteImport } from './routes/legal.contact'
-import { Route as LegalImprintRouteImport } from './routes/legal.imprint'
-import { Route as LegalPermissionsRouteImport } from './routes/legal.permissions'
-import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
-import { Route as LegalTermsRouteImport } from './routes/legal.terms'
-import { Route as LegalThirdPartyRouteImport } from './routes/legal.third-party'
 import { Route as ShareTradeIdRouteImport } from './routes/share.$tradeId'
-import { Route as AuthenticatedCommunityConversationIdRouteImport } from './routes/_authenticated/community_.$conversationId'
-import { Route as AuthenticatedCommunityCreateGroupRouteImport } from './routes/_authenticated/community_.create-group'
-import { Route as AuthenticatedCommunityNewRouteImport } from './routes/_authenticated/community_.new'
-import { Route as AuthenticatedJournalTradeIdRouteImport } from './routes/_authenticated/journal_.$tradeId'
+import { Route as LegalThirdPartyRouteImport } from './routes/legal.third-party'
+import { Route as LegalTermsRouteImport } from './routes/legal.terms'
+import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as LegalPermissionsRouteImport } from './routes/legal.permissions'
+import { Route as LegalImprintRouteImport } from './routes/legal.imprint'
+import { Route as LegalContactRouteImport } from './routes/legal.contact'
+import { Route as LegalAboutRouteImport } from './routes/legal.about'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
+import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
+import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCommunityRouteImport } from './routes/_authenticated/community'
+import { Route as AuthenticatedChecklistsRouteImport } from './routes/_authenticated/checklists'
+import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
+import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedJournalNewRouteImport } from './routes/_authenticated/journal_.new'
-import { Route as AuthenticatedCommunityJoinCodeRouteImport } from './routes/_authenticated/community_.join.$code'
-import { Route as ApiPublicHooksRevenuecatRouteImport } from './routes/api/public/hooks/revenuecat'
-import { Route as ApiPublicHooksSendSummariesRouteImport } from './routes/api/public/hooks/send-summaries'
-import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
-import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as AuthenticatedJournalTradeIdRouteImport } from './routes/_authenticated/journal_.$tradeId'
+import { Route as AuthenticatedCommunityNewRouteImport } from './routes/_authenticated/community_.new'
+import { Route as AuthenticatedCommunityCreateGroupRouteImport } from './routes/_authenticated/community_.create-group'
+import { Route as AuthenticatedCommunityConversationIdRouteImport } from './routes/_authenticated/community_.$conversationId'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as ApiPublicHooksSendSummariesRouteImport } from './routes/api/public/hooks/send-summaries'
+import { Route as ApiPublicHooksRevenuecatRouteImport } from './routes/api/public/hooks/revenuecat'
+import { Route as AuthenticatedCommunityJoinCodeRouteImport } from './routes/_authenticated/community_.join.$code'
 import { Route as AuthenticatedCommunityGroupsIdSettingsRouteImport } from './routes/_authenticated/community_.groups.$id.settings'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -60,104 +56,18 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
-  id: '/calendar',
-  path: '/calendar',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
-  id: '/chat',
-  path: '/chat',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedChecklistsRoute = AuthenticatedChecklistsRouteImport.update({
-  id: '/checklists',
-  path: '/checklists',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedCommunityRoute = AuthenticatedCommunityRouteImport.update({
-  id: '/community',
-  path: '/community',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedGoalsRoute = AuthenticatedGoalsRouteImport.update({
-  id: '/goals',
-  path: '/goals',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedJournalRoute = AuthenticatedJournalRouteImport.update({
-  id: '/journal',
-  path: '/journal',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
-  id: '/notes',
-  path: '/notes',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthenticatedRoute,
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LegalIndexRoute = LegalIndexRouteImport.update({
   id: '/legal/',
   path: '/legal/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalAboutRoute = LegalAboutRouteImport.update({
-  id: '/legal/about',
-  path: '/legal/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalContactRoute = LegalContactRouteImport.update({
-  id: '/legal/contact',
-  path: '/legal/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalImprintRoute = LegalImprintRouteImport.update({
-  id: '/legal/imprint',
-  path: '/legal/imprint',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalPermissionsRoute = LegalPermissionsRouteImport.update({
-  id: '/legal/permissions',
-  path: '/legal/permissions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
-  id: '/legal/privacy',
-  path: '/legal/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalTermsRoute = LegalTermsRouteImport.update({
-  id: '/legal/terms',
-  path: '/legal/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalThirdPartyRoute = LegalThirdPartyRouteImport.update({
-  id: '/legal/third-party',
-  path: '/legal/third-party',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShareTradeIdRoute = ShareTradeIdRouteImport.update({
@@ -165,16 +75,105 @@ const ShareTradeIdRoute = ShareTradeIdRouteImport.update({
   path: '/share/$tradeId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedCommunityConversationIdRoute =
-  AuthenticatedCommunityConversationIdRouteImport.update({
-    id: '/community_/$conversationId',
-    path: '/community/$conversationId',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedCommunityCreateGroupRoute =
-  AuthenticatedCommunityCreateGroupRouteImport.update({
-    id: '/community_/create-group',
-    path: '/community/create-group',
+const LegalThirdPartyRoute = LegalThirdPartyRouteImport.update({
+  id: '/legal/third-party',
+  path: '/legal/third-party',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTermsRoute = LegalTermsRouteImport.update({
+  id: '/legal/terms',
+  path: '/legal/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+  id: '/legal/privacy',
+  path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPermissionsRoute = LegalPermissionsRouteImport.update({
+  id: '/legal/permissions',
+  path: '/legal/permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalImprintRoute = LegalImprintRouteImport.update({
+  id: '/legal/imprint',
+  path: '/legal/imprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalContactRoute = LegalContactRouteImport.update({
+  id: '/legal/contact',
+  path: '/legal/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalAboutRoute = LegalAboutRouteImport.update({
+  id: '/legal/about',
+  path: '/legal/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedJournalRoute = AuthenticatedJournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedGoalsRoute = AuthenticatedGoalsRouteImport.update({
+  id: '/goals',
+  path: '/goals',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCommunityRoute = AuthenticatedCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedChecklistsRoute = AuthenticatedChecklistsRouteImport.update({
+  id: '/checklists',
+  path: '/checklists',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedJournalNewRoute = AuthenticatedJournalNewRouteImport.update({
+  id: '/journal_/new',
+  path: '/journal/new',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedJournalTradeIdRoute =
+  AuthenticatedJournalTradeIdRouteImport.update({
+    id: '/journal_/$tradeId',
+    path: '/journal/$tradeId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedCommunityNewRoute =
@@ -183,22 +182,39 @@ const AuthenticatedCommunityNewRoute =
     path: '/community/new',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedJournalTradeIdRoute =
-  AuthenticatedJournalTradeIdRouteImport.update({
-    id: '/journal_/$tradeId',
-    path: '/journal/$tradeId',
+const AuthenticatedCommunityCreateGroupRoute =
+  AuthenticatedCommunityCreateGroupRouteImport.update({
+    id: '/community_/create-group',
+    path: '/community/create-group',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedJournalNewRoute = AuthenticatedJournalNewRouteImport.update({
-  id: '/journal_/new',
-  path: '/journal/new',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedCommunityJoinCodeRoute =
-  AuthenticatedCommunityJoinCodeRouteImport.update({
-    id: '/community_/join/$code',
-    path: '/community/join/$code',
+const AuthenticatedCommunityConversationIdRoute =
+  AuthenticatedCommunityConversationIdRouteImport.update({
+    id: '/community_/$conversationId',
+    path: '/community/$conversationId',
     getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksSendSummariesRoute =
+  ApiPublicHooksSendSummariesRouteImport.update({
+    id: '/api/public/hooks/send-summaries',
+    path: '/api/public/hooks/send-summaries',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksRevenuecatRoute =
   ApiPublicHooksRevenuecatRouteImport.update({
@@ -206,27 +222,11 @@ const ApiPublicHooksRevenuecatRoute =
     path: '/api/public/hooks/revenuecat',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksSendSummariesRoute =
-  ApiPublicHooksSendSummariesRouteImport.update({
-    id: '/api/public/hooks/send-summaries',
-    path: '/api/public/hooks/send-summaries',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
-  id: '/lovable/email/auth/preview',
-  path: '/lovable/email/auth/preview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
-  id: '/lovable/email/auth/webhook',
-  path: '/lovable/email/auth/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LovableEmailQueueProcessRoute =
-  LovableEmailQueueProcessRouteImport.update({
-    id: '/lovable/email/queue/process',
-    path: '/lovable/email/queue/process',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedCommunityJoinCodeRoute =
+  AuthenticatedCommunityJoinCodeRouteImport.update({
+    id: '/community_/join/$code',
+    path: '/community/join/$code',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedCommunityGroupsIdSettingsRoute =
   AuthenticatedCommunityGroupsIdSettingsRouteImport.update({
@@ -486,18 +486,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -507,144 +500,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/calendar': {
-      id: '/_authenticated/calendar'
-      path: '/calendar'
-      fullPath: '/calendar'
-      preLoaderRoute: typeof AuthenticatedCalendarRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/chat': {
-      id: '/_authenticated/chat'
-      path: '/chat'
-      fullPath: '/chat'
-      preLoaderRoute: typeof AuthenticatedChatRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/checklists': {
-      id: '/_authenticated/checklists'
-      path: '/checklists'
-      fullPath: '/checklists'
-      preLoaderRoute: typeof AuthenticatedChecklistsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/community': {
-      id: '/_authenticated/community'
-      path: '/community'
-      fullPath: '/community'
-      preLoaderRoute: typeof AuthenticatedCommunityRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/goals': {
-      id: '/_authenticated/goals'
-      path: '/goals'
-      fullPath: '/goals'
-      preLoaderRoute: typeof AuthenticatedGoalsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/journal': {
-      id: '/_authenticated/journal'
-      path: '/journal'
-      fullPath: '/journal'
-      preLoaderRoute: typeof AuthenticatedJournalRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/notes': {
-      id: '/_authenticated/notes'
-      path: '/notes'
-      fullPath: '/notes'
-      preLoaderRoute: typeof AuthenticatedNotesRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/legal/': {
       id: '/legal/'
       path: '/legal'
       fullPath: '/legal/'
       preLoaderRoute: typeof LegalIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/about': {
-      id: '/legal/about'
-      path: '/legal/about'
-      fullPath: '/legal/about'
-      preLoaderRoute: typeof LegalAboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/contact': {
-      id: '/legal/contact'
-      path: '/legal/contact'
-      fullPath: '/legal/contact'
-      preLoaderRoute: typeof LegalContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/imprint': {
-      id: '/legal/imprint'
-      path: '/legal/imprint'
-      fullPath: '/legal/imprint'
-      preLoaderRoute: typeof LegalImprintRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/permissions': {
-      id: '/legal/permissions'
-      path: '/legal/permissions'
-      fullPath: '/legal/permissions'
-      preLoaderRoute: typeof LegalPermissionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/privacy': {
-      id: '/legal/privacy'
-      path: '/legal/privacy'
-      fullPath: '/legal/privacy'
-      preLoaderRoute: typeof LegalPrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/terms': {
-      id: '/legal/terms'
-      path: '/legal/terms'
-      fullPath: '/legal/terms'
-      preLoaderRoute: typeof LegalTermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/third-party': {
-      id: '/legal/third-party'
-      path: '/legal/third-party'
-      fullPath: '/legal/third-party'
-      preLoaderRoute: typeof LegalThirdPartyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/share/$tradeId': {
@@ -654,32 +528,130 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShareTradeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/community_/$conversationId': {
-      id: '/_authenticated/community_/$conversationId'
-      path: '/community/$conversationId'
-      fullPath: '/community/$conversationId'
-      preLoaderRoute: typeof AuthenticatedCommunityConversationIdRouteImport
+    '/legal/third-party': {
+      id: '/legal/third-party'
+      path: '/legal/third-party'
+      fullPath: '/legal/third-party'
+      preLoaderRoute: typeof LegalThirdPartyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/terms': {
+      id: '/legal/terms'
+      path: '/legal/terms'
+      fullPath: '/legal/terms'
+      preLoaderRoute: typeof LegalTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacy': {
+      id: '/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/permissions': {
+      id: '/legal/permissions'
+      path: '/legal/permissions'
+      fullPath: '/legal/permissions'
+      preLoaderRoute: typeof LegalPermissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/imprint': {
+      id: '/legal/imprint'
+      path: '/legal/imprint'
+      fullPath: '/legal/imprint'
+      preLoaderRoute: typeof LegalImprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/contact': {
+      id: '/legal/contact'
+      path: '/legal/contact'
+      fullPath: '/legal/contact'
+      preLoaderRoute: typeof LegalContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/about': {
+      id: '/legal/about'
+      path: '/legal/about'
+      fullPath: '/legal/about'
+      preLoaderRoute: typeof LegalAboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/community_/create-group': {
-      id: '/_authenticated/community_/create-group'
-      path: '/community/create-group'
-      fullPath: '/community/create-group'
-      preLoaderRoute: typeof AuthenticatedCommunityCreateGroupRouteImport
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/community_/new': {
-      id: '/_authenticated/community_/new'
-      path: '/community/new'
-      fullPath: '/community/new'
-      preLoaderRoute: typeof AuthenticatedCommunityNewRouteImport
+    '/_authenticated/notes': {
+      id: '/_authenticated/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof AuthenticatedNotesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/journal_/$tradeId': {
-      id: '/_authenticated/journal_/$tradeId'
-      path: '/journal/$tradeId'
-      fullPath: '/journal/$tradeId'
-      preLoaderRoute: typeof AuthenticatedJournalTradeIdRouteImport
+    '/_authenticated/journal': {
+      id: '/_authenticated/journal'
+      path: '/journal'
+      fullPath: '/journal'
+      preLoaderRoute: typeof AuthenticatedJournalRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/goals': {
+      id: '/_authenticated/goals'
+      path: '/goals'
+      fullPath: '/goals'
+      preLoaderRoute: typeof AuthenticatedGoalsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/community': {
+      id: '/_authenticated/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof AuthenticatedCommunityRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/checklists': {
+      id: '/_authenticated/checklists'
+      path: '/checklists'
+      fullPath: '/checklists'
+      preLoaderRoute: typeof AuthenticatedChecklistsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/chat': {
+      id: '/_authenticated/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AuthenticatedChatRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/calendar': {
+      id: '/_authenticated/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AuthenticatedCalendarRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/journal_/new': {
@@ -689,32 +661,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJournalNewRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/community_/join/$code': {
-      id: '/_authenticated/community_/join/$code'
-      path: '/community/join/$code'
-      fullPath: '/community/join/$code'
-      preLoaderRoute: typeof AuthenticatedCommunityJoinCodeRouteImport
+    '/_authenticated/journal_/$tradeId': {
+      id: '/_authenticated/journal_/$tradeId'
+      path: '/journal/$tradeId'
+      fullPath: '/journal/$tradeId'
+      preLoaderRoute: typeof AuthenticatedJournalTradeIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/api/public/hooks/revenuecat': {
-      id: '/api/public/hooks/revenuecat'
-      path: '/api/public/hooks/revenuecat'
-      fullPath: '/api/public/hooks/revenuecat'
-      preLoaderRoute: typeof ApiPublicHooksRevenuecatRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/community_/new': {
+      id: '/_authenticated/community_/new'
+      path: '/community/new'
+      fullPath: '/community/new'
+      preLoaderRoute: typeof AuthenticatedCommunityNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/api/public/hooks/send-summaries': {
-      id: '/api/public/hooks/send-summaries'
-      path: '/api/public/hooks/send-summaries'
-      fullPath: '/api/public/hooks/send-summaries'
-      preLoaderRoute: typeof ApiPublicHooksSendSummariesRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/community_/create-group': {
+      id: '/_authenticated/community_/create-group'
+      path: '/community/create-group'
+      fullPath: '/community/create-group'
+      preLoaderRoute: typeof AuthenticatedCommunityCreateGroupRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/lovable/email/auth/preview': {
-      id: '/lovable/email/auth/preview'
-      path: '/lovable/email/auth/preview'
-      fullPath: '/lovable/email/auth/preview'
-      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+    '/_authenticated/community_/$conversationId': {
+      id: '/_authenticated/community_/$conversationId'
+      path: '/community/$conversationId'
+      fullPath: '/community/$conversationId'
+      preLoaderRoute: typeof AuthenticatedCommunityConversationIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/auth/webhook': {
@@ -724,12 +703,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/queue/process': {
-      id: '/lovable/email/queue/process'
-      path: '/lovable/email/queue/process'
-      fullPath: '/lovable/email/queue/process'
-      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/send-summaries': {
+      id: '/api/public/hooks/send-summaries'
+      path: '/api/public/hooks/send-summaries'
+      fullPath: '/api/public/hooks/send-summaries'
+      preLoaderRoute: typeof ApiPublicHooksSendSummariesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/revenuecat': {
+      id: '/api/public/hooks/revenuecat'
+      path: '/api/public/hooks/revenuecat'
+      fullPath: '/api/public/hooks/revenuecat'
+      preLoaderRoute: typeof ApiPublicHooksRevenuecatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/community_/join/$code': {
+      id: '/_authenticated/community_/join/$code'
+      path: '/community/join/$code'
+      fullPath: '/community/join/$code'
+      preLoaderRoute: typeof AuthenticatedCommunityJoinCodeRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/community_/groups/$id/settings': {
       id: '/_authenticated/community_/groups/$id/settings'
