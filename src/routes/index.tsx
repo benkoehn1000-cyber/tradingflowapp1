@@ -7,7 +7,7 @@ import { CandlestickLoader } from "@/components/CandlestickLoader";
 
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
-const SPLASH_DURATION_MS = 3000;
+const SPLASH_DURATION_MS = 1500;
 
 async function waitForInitialSession() {
   const { data } = await supabase.auth.getSession();

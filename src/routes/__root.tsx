@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 
 import { useEffect } from "react";
@@ -38,7 +39,8 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error: cause }: ErrorComponentProps) {
+  const error = cause instanceof Error ? cause : new Error(String(cause));
 
   const { t } = useTranslation();
   console.error(error);
