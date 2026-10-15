@@ -498,95 +498,96 @@ function OnboardingPage() {
   if (finalizing) {
     const total = BUILD_STEPS.length;
     const progress = buildDone ? 100 : Math.round(((buildIndex + 0.5) / total) * 100);
-    const ActiveIcon = BUILD_STEPS[buildIndex].icon;
+    const ActiveIcon = buildDone ? Check : BUILD_STEPS[buildIndex].icon;
+    const R = 54;
+    const C = 2 * Math.PI * R;
     return (
-      <div className="flex min-h-screen flex-col items-center justify-start px-6 pt-6 pb-6">
-        <div className="w-full max-w-sm">
-          <div className="mb-5 flex justify-center">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-full bg-primary/20 blur-3xl" />
-              <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-border/60 bg-secondary/40 backdrop-blur">
-                <ActiveIcon className="h-7 w-7 text-primary transition-all duration-700" />
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-background px-6">
+        {/* ambient glow */}
+        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[110px] animate-pulse" />
+
+        <div className="relative w-full max-w-sm animate-fade-in">
+          {/* progress ring */}
+          <div className="mx-auto mb-7 flex h-40 w-40 items-center justify-center">
+            <div className="relative h-40 w-40">
+              <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
+                <defs>
+                  <linearGradient id="fin-ring" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="var(--primary)" />
+                    <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.35" />
+                  </linearGradient>
+                </defs>
+                <circle cx="64" cy="64" r={R} fill="none" stroke="var(--secondary)" strokeWidth="6" />
+                <circle
+                  cx="64"
+                  cy="64"
+                  r={R}
+                  fill="none"
+                  stroke="url(#fin-ring)"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={C}
+                  strokeDashoffset={C * (1 - progress / 100)}
+                  style={{ transition: "stroke-dashoffset 900ms cubic-bezier(.22,1,.36,1)" }}
+                />
+              </svg>
+              {/* orbiting dot */}
+              <div className="absolute inset-0 animate-spin [animation-duration:3s]">
+                <div className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_12px_var(--primary)]" />
+              </div>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <div
+                  key={buildDone ? "done" : buildIndex}
+                  className="mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 animate-scale-in"
+                >
+                  <ActiveIcon className="h-5 w-5 text-primary" />
+                </div>
+                <span className="text-2xl font-bold tabular-nums tracking-tight">{progress}%</span>
               </div>
             </div>
           </div>
 
           <div className="text-center">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-primary/80">
               {t("onboarding.finalizing.kicker")}
             </p>
-            <h2 className="mt-1.5 text-xl font-bold tracking-tight">
+            <h2 className="mt-2 text-2xl font-bold tracking-tight">
               {t("onboarding.finalizing.title")}
             </h2>
-            <p className="mt-1.5 text-xs text-muted-foreground">
+            <p className="mx-auto mt-2 max-w-[260px] text-xs leading-relaxed text-muted-foreground">
               {t("onboarding.finalizing.subtitle")}
             </p>
           </div>
 
-          <div className="mt-5">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60 transition-all duration-700 ease-out"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
-              <span>{progress}%</span>
-              <span>
-                {t("onboarding.finalizing.step", {
-                  current: Math.min(buildIndex + 1, total),
-                  total,
-                })}
-              </span>
-            </div>
+          {/* current step */}
+          <div className="mt-6 flex h-6 items-center justify-center">
+            <span
+              key={buildDone ? "done" : buildIndex}
+              className="animate-fade-in text-sm font-medium text-foreground"
+            >
+              {t(`onboarding.finalizing.${BUILD_STEPS[Math.min(buildIndex, total - 1)].key}` as any)}
+              {!buildDone && <span className="ml-0.5 animate-pulse">…</span>}
+            </span>
           </div>
 
-          <div className="mt-5 space-y-1.5">
+          {/* step dots */}
+          <div className="mt-4 flex items-center justify-center gap-1.5">
             {BUILD_STEPS.map((s, i) => {
-              const Icon = s.icon;
-              const state =
-                i < buildIndex || buildDone ? "done" : i === buildIndex ? "active" : "pending";
+              const done = i < buildIndex || buildDone;
+              const active = i === buildIndex && !buildDone;
               return (
                 <div
                   key={s.key}
-                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 transition-all duration-500 ${
-                    state === "active"
-                      ? "border-primary/40 bg-primary/5"
-                      : state === "done"
-                        ? "border-border/60 bg-secondary/30"
-                        : "border-border/40 bg-transparent opacity-50"
+                  className={`h-1.5 rounded-full transition-all duration-500 ${
+                    active ? "w-6 bg-primary" : done ? "w-1.5 bg-primary/60" : "w-1.5 bg-secondary"
                   }`}
-                >
-                  <div
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                      state === "done"
-                        ? "bg-emerald-500/15 text-emerald-400"
-                        : state === "active"
-                          ? "bg-primary/15 text-primary"
-                          : "bg-secondary text-muted-foreground"
-                    }`}
-                  >
-                    {state === "done" ? (
-                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                    ) : (
-                      <Icon className={`h-3.5 w-3.5 ${state === "active" ? "animate-pulse" : ""}`} />
-                    )}
-                  </div>
-                  <span
-                    className={`truncate text-[13px] ${
-                      state === "active"
-                        ? "font-semibold text-foreground"
-                        : state === "done"
-                          ? "text-foreground/80"
-                          : "text-muted-foreground"
-                    }`}
-                  >
-                    {t(`onboarding.finalizing.${s.key}` as any)}
-                  </span>
-                </div>
+                />
               );
             })}
           </div>
+          <p className="mt-2 text-center text-[10px] text-muted-foreground">
+            {t("onboarding.finalizing.step", { current: Math.min(buildIndex + 1, total), total })}
+          </p>
         </div>
       </div>
     );
