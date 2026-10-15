@@ -162,7 +162,7 @@ export function HardPaywall({
               <p className="text-[11px] text-muted-foreground">$149.99 / year · $12.50 / mo</p>
             </div>
             <div className="text-right">
-              <p className="text-base font-bold text-foreground">$99.99</p>
+              <p className="text-base font-bold text-foreground">$149.99</p>
               <p className="text-[10px] text-muted-foreground">per year</p>
             </div>
           </div>
