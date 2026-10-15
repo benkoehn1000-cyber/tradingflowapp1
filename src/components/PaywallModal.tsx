@@ -173,7 +173,7 @@ export function PaywallModal() {
               active={plan === "yearly"}
               onClick={() => setPlan("yearly")}
               label="Yearly"
-              price="$99.99"
+              price="$149.99"
               period="/ year"
               badge="Save 17%"
             />
@@ -194,7 +194,7 @@ export function PaywallModal() {
             )}
             {loading
               ? "Processing…"
-              : `Subscribe with Apple · ${plan === "monthly" ? "$9.99/mo" : "$99.99/yr"}`}
+              : `Subscribe with Apple · ${plan === "monthly" ? "$14.99/mo" : "$149.99/yr"}`}
           </button>
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
             Billed through your Apple ID. Cancel anytime in Settings.
