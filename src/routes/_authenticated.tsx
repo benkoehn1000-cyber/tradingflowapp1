@@ -141,7 +141,6 @@ function AuthLayout() {
       {!isOnboarding && !needsOnboarding && !isConversation && <BottomNav />}
       {!isOnboarding && !needsOnboarding && !isConversation && !isTradeDetail && <ProfileButton />}
 
-      {!isOnboarding && !needsOnboarding && <MicPermissionPrompt />}
       {PAYWALL_ENABLED && <PaywallModal />}
       {PAYWALL_ENABLED && <ProTeaserModal />}
     </div>
