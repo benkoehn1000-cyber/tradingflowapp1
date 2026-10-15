@@ -15,9 +15,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       className="toaster group"
       position="top-center"
-      offset="0px"
-      mobileOffset="0px"
-      style={{ top: "env(safe-area-inset-top, 0px)" }}
+      offset="calc(env(safe-area-inset-top, 0px) + 24px)"
+      mobileOffset="calc(env(safe-area-inset-top, 0px) + 48px)"
       icons={{
         info: <Badge className="text-sky-700">Info</Badge>,
         warning: <Badge className="text-amber-800">Warning</Badge>,
