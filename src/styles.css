@@ -158,6 +158,17 @@
   }
 }
 
+/* Toasts on phones: sonner's own `width:100%` plus left/right offsets over-constrains
+   the fixed box, which shoves the card to the right edge. Let the inset decide width. */
+@media (max-width: 600px) {
+  [data-sonner-toaster] {
+    width: auto !important;
+  }
+  [data-sonner-toaster] [data-sonner-toast] {
+    width: 100% !important;
+  }
+}
+
 /* iOS-feel global polish */
 html, body {
   -webkit-tap-highlight-color: transparent;
