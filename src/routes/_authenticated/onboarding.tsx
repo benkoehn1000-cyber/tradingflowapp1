@@ -347,19 +347,20 @@ function OnboardingPage() {
       const { error: gErr } = await supabase.from("goals").upsert(
         {
           user_id: uid,
-          custom_goal_text: goalText.trim(),
-          custom_goal_days: goalDays,
-          custom_goal_started_at: new Date().toISOString(),
+          custom_goal_text: null,
+          custom_goal_days: null,
+          custom_goal_started_at: null,
         },
         { onConflict: "user_id" },
       );
       if (gErr) throw gErr;
 
-      // Also surface the onboarding goal as a regular goal card on the Goals page
+      // Save the onboarding goal exactly like a goal created inside the app
       const { error: ugErr } = await supabase.from("user_goals").insert({
         user_id: uid,
         title: goalText.trim(),
-        target_days: goalDays,
+        target_days: Math.max(1, Math.min(365, goalDays || 30)),
+        category: "Trading",
       });
       if (ugErr) console.warn("user_goals insert failed", ugErr);
     } catch (err) {
