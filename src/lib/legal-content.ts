@@ -416,7 +416,7 @@ const terms: Record<Lang, LegalDocContent> = {
       {
         h: "4. Subscriptions and payment",
         b: [
-          "Pro is offered as a monthly ($9.99) or yearly ($99.99) subscription. Prices include applicable taxes.",
+          "Pro is offered as a monthly ($14.99) or yearly ($149.99) subscription. Prices include applicable taxes.",
           "Subscriptions renew automatically for the same period unless cancelled before the end of the current period.",
           "Purchases made through the App Store or Google Play are managed and cancelled in your Apple/Google account settings.",
           "EU consumers have a 14-day right of withdrawal; by starting the digital service immediately you agree the service begins before the period ends.",
@@ -485,7 +485,7 @@ const terms: Record<Lang, LegalDocContent> = {
       {
         h: "4. Abonnements und Zahlung",
         b: [
-          "Pro wird als Monatsabo (9,99 $) oder Jahresabo (99,99 $) angeboten. Preise inkl. anwendbarer Steuern.",
+          "Pro wird als Monatsabo (14,99 $) oder Jahresabo (149,99 $) angeboten. Preise inkl. anwendbarer Steuern.",
           "Abos verlängern sich automatisch um denselben Zeitraum, sofern nicht vor Ende der laufenden Periode gekündigt wird.",
           "Käufe über den App Store oder Google Play werden in den Einstellungen deines Apple-/Google-Kontos verwaltet und gekündigt.",
           "Verbraucher in der EU haben ein 14-tägiges Widerrufsrecht; mit sofortigem Start der digitalen Leistung stimmst du zu, dass die Ausführung vor Fristende beginnt.",
@@ -551,7 +551,7 @@ const terms: Record<Lang, LegalDocContent> = {
       {
         h: "4. Suscripciones y pago",
         b: [
-          "Pro se ofrece mensual (9,99 $) o anual (99,99 $), impuestos incluidos cuando corresponda.",
+          "Pro se ofrece mensual (14,99 $) o anual (149,99 $), impuestos incluidos cuando corresponda.",
           "Las suscripciones se renuevan automáticamente salvo cancelación antes del fin del periodo.",
           "Las compras hechas en App Store o Google Play se gestionan y cancelan en tu cuenta de Apple/Google.",
           "Los consumidores de la UE tienen 14 días de desistimiento; al iniciar el servicio digital de inmediato aceptas que la ejecución comience antes.",
@@ -611,7 +611,7 @@ const terms: Record<Lang, LegalDocContent> = {
       {
         h: "4. Abonnements et paiement",
         b: [
-          "Pro est proposé au mois (9,99 $) ou à l'année (99,99 $), taxes applicables incluses.",
+          "Pro est proposé au mois (14,99 $) ou à l'année (149,99 $), taxes applicables incluses.",
           "Les abonnements se renouvellent automatiquement sauf résiliation avant la fin de la période.",
           "Les achats via l'App Store ou Google Play se gèrent et se résilient dans votre compte Apple/Google.",
           "Les consommateurs de l'UE disposent d'un droit de rétractation de 14 jours ; en démarrant immédiatement le service numérique, vous acceptez que l'exécution commence avant la fin du délai.",
@@ -671,7 +671,7 @@ const terms: Record<Lang, LegalDocContent> = {
       {
         h: "4. Abbonamenti e pagamento",
         b: [
-          "Pro è disponibile come abbonamento mensile (9,99 $) o annuale (99,99 $), imposte incluse ove applicabili.",
+          "Pro è disponibile come abbonamento mensile (14,99 $) o annuale (149,99 $), imposte incluse ove applicabili.",
           "Gli abbonamenti si rinnovano automaticamente salvo disdetta prima della fine del periodo.",
           "Gli acquisti tramite App Store o Google Play si gestiscono e si disdicono nel tuo account Apple/Google.",
           "I consumatori UE hanno 14 giorni di recesso; avviando subito il servizio digitale accetti che l'esecuzione inizi prima della scadenza.",

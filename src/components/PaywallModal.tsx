@@ -166,7 +166,7 @@ export function PaywallModal() {
               active={plan === "monthly"}
               onClick={() => setPlan("monthly")}
               label="Monthly"
-              price="$9.99"
+              price="$14.99"
               period="/ month"
             />
             <PlanCard
