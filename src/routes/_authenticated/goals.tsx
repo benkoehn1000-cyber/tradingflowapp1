@@ -116,7 +116,13 @@ function GoalsPage() {
     qc.invalidateQueries({ queryKey: ["onboarding_goal"] });
   };
 
-  const missionText = mission?.custom_goal_text ?? null;
+  // Hide the legacy onboarding "mission" card when the same goal already exists as a regular goal
+  const rawMission = mission?.custom_goal_text?.trim() ?? null;
+  const missionText =
+    rawMission &&
+    !userGoals.some((g) => g.title?.trim().toLowerCase() === rawMission.toLowerCase())
+      ? rawMission
+      : null;
   const missionDays = mission?.custom_goal_days ?? null;
   const missionStart = mission?.custom_goal_started_at
     ? new Date(mission.custom_goal_started_at)
