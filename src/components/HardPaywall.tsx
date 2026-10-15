@@ -112,7 +112,7 @@ export function HardPaywall({
   }
 
   return (
-    <div className="flex min-h-screen flex-col px-5 pt-6 pb-6">
+    <div className="flex min-h-[100dvh] flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-col items-center text-center">
         <div className="relative mb-3">
           <div className="absolute inset-0 rounded-full bg-primary/25 blur-2xl" />
@@ -127,24 +127,27 @@ export function HardPaywall({
         </p>
       </div>
 
-      <div className="mt-5 grid flex-1 grid-cols-3 gap-2 content-center">
-        {features.map((f) => {
-          const Icon = f.icon;
-          return (
-            <div
-              key={f.text}
-              className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/60 bg-secondary/30 p-2 text-center"
-            >
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                <Icon className="h-4 w-4" />
-              </div>
-              <span className="text-[10px] font-medium leading-tight text-foreground">
-                {f.text}
-              </span>
-            </div>
-          );
-        })}
+      <div className="relative mt-4 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/10 via-secondary/30 to-secondary/10 p-3">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-3xl" />
+        <div className="relative mb-2 flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Everything included</span>
+          <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">PRO</span>
+        </div>
+        <ul className="relative grid grid-cols-2 gap-x-2 gap-y-2">
+          {features.map((f) => {
+            const Icon = f.icon;
+            return (
+              <li key={f.text} className="flex min-w-0 items-center gap-2">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/25">
+                  <Icon className="h-3.5 w-3.5" />
+                </div>
+                <span className="text-[11px] font-medium leading-tight text-foreground">{f.text}</span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
+
 
       <div className="mt-4 space-y-2">
         <button
