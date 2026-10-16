@@ -55,6 +55,16 @@ import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Trading Flow | Dashboard" },
+      { name: "description", content: "Track your trading performance, account balance and trading streaks in Trading Flow." },
+      { property: "og:title", content: "Trading Flow | Dashboard" },
+      { property: "og:description", content: "Track your trading performance, account balance and trading streaks in Trading Flow." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: DashboardPage,
 });
 
