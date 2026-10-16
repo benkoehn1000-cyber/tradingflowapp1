@@ -1,0 +1,3 @@
+- [ ] Connect existing native Apple paywalls to current RevenueCat packages without changing layout.
+- [ ] Verify active entitlements on the server for purchases, restores and webhooks.
+- [ ] Test supported behavior and document missing RevenueCat/native configuration.
