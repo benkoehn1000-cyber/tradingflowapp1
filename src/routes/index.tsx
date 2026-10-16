@@ -10,6 +10,14 @@ async function waitForInitialSession() {
   const { data } = await supabase.auth.getSession();
   if (data.session) return data.session;
 
+  // Ordinary launches have no pending OAuth session. Do not hold a signed-out
+  // visitor on an empty page for the callback grace period.
+  const params = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  if (!params.has("code") && !params.has("access_token") && !hash.has("access_token")) {
+    return null;
+  }
+
   return new Promise<Session | null>((resolve) => {
     let settled = false;
     let subscription: { unsubscribe: () => void } | undefined;

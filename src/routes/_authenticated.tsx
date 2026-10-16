@@ -14,6 +14,8 @@ import { langForCountry } from "@/i18n/countries";
 
 
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
+// Keep the subscription gate available without delaying launches while it is off.
+const PAYWALL_ENABLED = false;
 
 function rememberAuthRedirect(pathname: string, search: string) {
   if (typeof window === "undefined") return;
@@ -75,6 +77,9 @@ function AuthLayout() {
         navigate({ to: "/login", search: { redirect: target }, replace: true });
         return;
       }
+      // The session is hydrated: show the app now. Profile/onboarding and
+      // subscription requests must not leave the entire screen blank.
+      setReady(true);
       const { data: profile } = await supabase
         .from("profiles")
         .select("onboarding_completed, country")
@@ -114,14 +119,14 @@ function AuthLayout() {
     localStorage.setItem("tj_last_route", `${window.location.pathname}${window.location.search}`);
   }, [location.pathname, isOnboarding]);
 
-  if (!ready || subLoading) {
+  if (!ready) {
     return null;
   }
 
 
   // Hard paywall temporarily disabled (toggle via PAYWALL_ENABLED).
   // To re-enable: set PAYWALL_ENABLED = true and also re-mount <PaywallModal /> below.
-  const PAYWALL_ENABLED = false;
+  if (PAYWALL_ENABLED && subLoading) return null;
   if (PAYWALL_ENABLED && !isOnboarding && !needsOnboarding && !isPro) {
     return <HardPaywall onSubscribed={() => refresh()} />;
   }
