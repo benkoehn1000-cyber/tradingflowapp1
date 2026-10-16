@@ -1,3 +1,5 @@
-- [ ] Connect existing native Apple paywalls to current RevenueCat packages without changing layout.
-- [ ] Verify active entitlements on the server for purchases, restores and webhooks.
-- [ ] Test supported behavior and document missing RevenueCat/native configuration.
+- [x] Connect existing native Apple paywalls to current RevenueCat packages without changing layout.
+- [x] Implement server verification of active entitlements for purchases, restores and webhooks.
+- [x] Test browser safety and mocked native purchases/cancellation/restore; document setup.
+- [ ] Real iOS purchase and restore verification: blocked by RevenueCat keys, actual entitlement/product configuration, and an iOS Capacitor build.
+- [ ] Live webhook test: blocked by publishing the endpoint and configuring the shared authorization value in RevenueCat.
