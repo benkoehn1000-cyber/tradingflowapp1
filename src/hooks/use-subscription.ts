@@ -33,6 +33,17 @@ export function useSubscription() {
     queryFn: async (): Promise<SubInfo> => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return { tier: "free", tradesToday: 0, plan: null, expiresAt: null };
+      // In the native app, refresh provider-verified access at startup and on refetch.
+      const { isIapAvailable } = await import("@/lib/iap");
+      if (isIapAvailable()) {
+        const { syncRevenueCatSubscription } = await import("@/lib/revenuecat.functions");
+        try {
+          await syncRevenueCatSubscription();
+        } catch {
+          // Fail closed if the provider cannot confirm premium access.
+          return { tier: "free", tradesToday: 0, plan: null, expiresAt: null };
+        }
+      }
       // Expires overdue subscriptions server-side and returns the fresh state
       const { data: synced } = await supabase.rpc("sync_my_subscription");
       const row = Array.isArray(synced) ? (synced[0] as any) : null;
