@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIapPrices } from "@/hooks/use-iap-prices";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { SupportCreator } from "@/components/SupportCreator";
@@ -26,6 +27,7 @@ export function HardPaywall({
   completeOnboardingOnSubscribe = false,
 }: Props) {
   const queryClient = useQueryClient();
+  const prices = useIapPrices();
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
   const [loading, setLoading] = useState(false);
   const [purchased, setPurchased] = useState(false);
@@ -95,6 +97,8 @@ export function HardPaywall({
       await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Subscription restored");
       setPurchased(true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Restore failed");
     } finally {
       setLoading(false);
     }
@@ -162,10 +166,10 @@ export function HardPaywall({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-foreground">Yearly</p>
-              <p className="text-[11px] text-muted-foreground">$149.99 / year · $12.50 / mo</p>
+              <p className="text-[11px] text-muted-foreground">{prices.yearly ? `${prices.yearly} / year` : "$149.99 / year · $12.50 / mo"}</p>
             </div>
             <div className="text-right">
-              <p className="text-base font-bold text-foreground">$149.99</p>
+              <p className="text-base font-bold text-foreground">{prices.yearly ?? "$149.99"}</p>
               <p className="text-[10px] text-muted-foreground">per year</p>
             </div>
           </div>
@@ -183,7 +187,7 @@ export function HardPaywall({
               <p className="text-[11px] text-muted-foreground">Flexible, cancel anytime</p>
             </div>
             <div className="text-right">
-              <p className="text-base font-bold text-foreground">$14.99</p>
+              <p className="text-base font-bold text-foreground">{prices.monthly ?? "$14.99"}</p>
               <p className="text-[10px] text-muted-foreground">per month</p>
             </div>
           </div>
@@ -199,8 +203,8 @@ export function HardPaywall({
           {loading
             ? "Processing…"
             : plan === "yearly"
-              ? "Continue · $149.99 / year"
-              : "Continue · $14.99 / month"}
+              ? `Continue · ${prices.yearly ?? "$149.99"} / year`
+              : `Continue · ${prices.monthly ?? "$14.99"} / month`}
           <ArrowRight className="h-4 w-4" />
         </button>
         <p className="mt-2 text-center text-[10px] text-muted-foreground">

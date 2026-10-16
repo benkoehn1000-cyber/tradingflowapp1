@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useIapPrices } from "@/hooks/use-iap-prices";
+import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   Check,
@@ -27,6 +29,8 @@ const FEATURES = [
 ];
 
 export function PaywallModal() {
+  const prices = useIapPrices();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>("generic");
   const [plan, setPlan] = useState<Plan>("yearly");
@@ -78,6 +82,7 @@ export function PaywallModal() {
         toast.error(res.error ?? "Purchase failed");
         return;
       }
+      await queryClient.invalidateQueries({ queryKey: ["subscription"] });
       toast.success("Welcome to Pro! 🎉");
       setPurchased(true);
     } catch (e) {
@@ -104,11 +109,14 @@ export function PaywallModal() {
       await initIap(user.id);
       const res = await restorePurchases();
       if (res.ok) {
+        await queryClient.invalidateQueries({ queryKey: ["subscription"] });
         toast.success("Subscription restored");
         setPurchased(true);
       } else {
         toast.error(res.error ?? "Nothing to restore");
       }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Restore failed");
     } finally {
       setLoading(false);
     }
@@ -166,14 +174,14 @@ export function PaywallModal() {
               active={plan === "monthly"}
               onClick={() => setPlan("monthly")}
               label="Monthly"
-              price="$14.99"
+              price={prices.monthly ?? "$14.99"}
               period="/ month"
             />
             <PlanCard
               active={plan === "yearly"}
               onClick={() => setPlan("yearly")}
               label="Yearly"
-              price="$149.99"
+              price={prices.yearly ?? "$149.99"}
               period="/ year"
               badge="Save 17%"
             />
@@ -194,7 +202,7 @@ export function PaywallModal() {
             )}
             {loading
               ? "Processing…"
-              : `Subscribe with Apple · ${plan === "monthly" ? "$14.99/mo" : "$149.99/yr"}`}
+              : `Subscribe with Apple · ${plan === "monthly" ? `${prices.monthly ?? "$14.99"}/mo` : `${prices.yearly ?? "$149.99"}/yr`}`}
           </button>
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
             Billed through your Apple ID. Cancel anytime in Settings.
