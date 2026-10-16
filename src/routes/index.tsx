@@ -2,12 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { CandlestickLoader } from "@/components/CandlestickLoader";
-
 
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
-const SPLASH_DURATION_MS = 1500;
 
 async function waitForInitialSession() {
   const { data } = await supabase.auth.getSession();
@@ -76,12 +73,8 @@ function IndexRedirect() {
 
     let cancelled = false;
 
-    const splashTimer = new Promise<void>((resolve) =>
-      setTimeout(resolve, SPLASH_DURATION_MS)
-    );
-
     (async () => {
-      const [session] = await Promise.all([waitForInitialSession(), splashTimer]);
+      const session = await waitForInitialSession();
       if (cancelled) return;
 
       if (!session) {
@@ -108,11 +101,5 @@ function IndexRedirect() {
     };
   }, [navigate]);
 
-  return (
-    <main className="flex min-h-screen items-center justify-center px-6">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <CandlestickLoader />
-      </div>
-    </main>
-  );
+  return null;
 }
