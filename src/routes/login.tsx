@@ -82,6 +82,20 @@ async function restoreOAuthSessionFromUrl() {
 
   const search = new URLSearchParams(window.location.search);
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const oauthError =
+    search.get("error_description") ?? hash.get("error_description") ?? search.get("error") ?? hash.get("error");
+  if (oauthError) {
+    console.error("[OAuth callback error]", oauthError);
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    throw new Error(decodeURIComponent(oauthError.replace(/\+/g, " ")));
+  }
+  const code = search.get("code");
+  if (code && !search.get("access_token")) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (error) throw error;
+    return true;
+  }
   const accessToken = search.get("access_token") ?? hash.get("access_token");
   const refreshToken = search.get("refresh_token") ?? hash.get("refresh_token");
   if (!accessToken || !refreshToken) return false;
