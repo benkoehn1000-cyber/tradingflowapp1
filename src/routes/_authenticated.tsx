@@ -7,7 +7,6 @@ import { PaywallModal } from "@/components/PaywallModal";
 import { ProTeaserModal } from "@/components/ProTeaserModal";
 import { HardPaywall } from "@/components/HardPaywall";
 import { ProfileButton } from "@/components/ProfileButton";
-import { CandlestickLoader } from "@/components/CandlestickLoader";
 
 import { useSubscription } from "@/hooks/use-subscription";
 import { setAppLanguage } from "@/i18n";
@@ -116,11 +115,7 @@ function AuthLayout() {
   }, [location.pathname, isOnboarding]);
 
   if (!ready || subLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <CandlestickLoader />
-      </div>
-    );
+    return null;
   }
 
 
