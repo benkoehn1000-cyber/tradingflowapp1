@@ -2,5 +2,6 @@
 - [x] Implement server verification of active entitlements for purchases, restores and webhooks.
 - [x] Test browser safety and mocked native purchases/cancellation/restore; document setup.
 - [x] Save supplied RevenueCat SDK/API keys and entitlement/product identifiers securely.
+- [ ] Replace the private RevenueCat API key disclosed in chat: blocked by user revoking it in RevenueCat and entering its replacement in the secure form.
 - [ ] Real iOS purchase and restore verification: blocked by an iOS Capacitor build and validation of the supplied RevenueCat Offering/product configuration.
 - [ ] Live webhook test: blocked by publishing the endpoint and configuring the shared authorization value in RevenueCat.
