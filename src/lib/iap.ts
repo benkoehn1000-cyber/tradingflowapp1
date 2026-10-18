@@ -1,5 +1,6 @@
 import type { CustomerInfo, PurchasesPackage } from "@revenuecat/purchases-capacitor";
 import { getRevenueCatConfiguration, syncRevenueCatSubscription } from "./revenuecat.functions";
+import { isDespiaIos, purchaseDespiaProduct, restoreDespiaPurchases } from "./despia-iap";
 
 export type IapPlan = "monthly" | "yearly";
 export type IapPrices = Record<IapPlan, string | null>;
@@ -7,10 +8,12 @@ export type IapResult = { ok: boolean; cancelled?: boolean; error?: string };
 let configuredFor: string | null = null;
 let entitlementId = "";
 let initialization: Promise<boolean> | null = null;
+let despiaProducts: Record<IapPlan, string> = { monthly: "", yearly: "" };
 
-/** This integration is exclusively for an iOS Capacitor build, not web checkout. */
+/** Native iOS purchases only: Despia and Capacitor use different bridges. */
 export function isIapAvailable() {
   if (typeof window === "undefined") return false;
+  if (isDespiaIos()) return true;
   const capacitor = (window as Window & { Capacitor?: {
     isNativePlatform?: () => boolean; getPlatform?: () => string;
   } }).Capacitor;
@@ -29,6 +32,13 @@ export async function initIap(appUserId: string): Promise<boolean> {
     const config = await getRevenueCatConfiguration();
     if (!config.iosKey || !config.entitlementId) {
       throw new Error("Apple purchases need your RevenueCat iOS SDK key and entitlement identifier.");
+    }
+    if (isDespiaIos()) {
+      // Despia configures its native SDK in the Editor, not through Capacitor.
+      despiaProducts = { monthly: config.monthlyProduct, yearly: config.yearlyProduct };
+      entitlementId = config.entitlementId;
+      configuredFor = appUserId;
+      return true;
     }
     const purchases = await plugin();
     if (configuredFor === null) {
@@ -58,6 +68,8 @@ async function packages(): Promise<Record<IapPlan, PurchasesPackage | null>> {
 
 export async function getIapPrices(): Promise<IapPrices> {
   if (!isIapAvailable()) return { monthly: null, yearly: null };
+  // No offering/package/localized-price retrieval API is documented by Despia.
+  if (isDespiaIos()) return { monthly: null, yearly: null };
   const available = await packages();
   return {
     monthly: available.monthly?.product.priceString ?? null,
@@ -90,6 +102,12 @@ function purchaseError(error: unknown, fallback: string): IapResult {
 export async function purchasePlan(plan: IapPlan): Promise<IapResult> {
   if (!isIapAvailable()) return { ok: false, error: "Apple subscriptions are only available in the iOS app." };
   try {
+    if (isDespiaIos()) {
+      if (!configuredFor) throw new Error("Please sign in before buying Apple subscriptions.");
+      const productId = despiaProducts[plan];
+      if (!productId) throw new Error(`Your ${plan} Apple product identifier is not configured.`);
+      return await purchaseDespiaProduct(configuredFor, productId);
+    }
     const available = await packages();
     const aPackage = available[plan];
     if (!aPackage) throw new Error(`The current Offering has no ${plan} package.`);
@@ -103,6 +121,7 @@ export async function restorePurchases(): Promise<IapResult> {
   if (!isIapAvailable()) return { ok: false, error: "Apple subscriptions are only available in the iOS app." };
   try {
     if (!configuredFor) throw new Error("Please sign in before restoring purchases.");
+    if (isDespiaIos()) return await restoreDespiaPurchases(configuredFor);
     const purchases = await plugin();
     const { customerInfo } = await purchases.restorePurchases();
     return await verifiedResult(customerInfo);
