@@ -5,7 +5,8 @@
 - [x] Save the replacement RevenueCat private API key through the secure form.
 - [x] Restore the required subscription gate; verify signed-in browser purchase rejection and reload blocking.
 - [x] Identify the reported purchase blocker: RevenueCat Current `default` has no packages; `default2` contains both subscriptions.
-- [ ] Enable the populated RevenueCat Offering: user must mark `default2` Current in RevenueCat (or populate `default`).
+- [x] User reports marking the populated `default2` Offering Current in RevenueCat.
+- [ ] Connect the confirmed Despia TestFlight wrapper to its documented native Apple purchase bridge; retain verified access and existing paywall design.
 - [ ] Revoke the private RevenueCat API key disclosed in chat: requires the user to revoke it in RevenueCat.
 - [ ] Real iOS purchase and restore verification: blocked by an iOS Capacitor build and validation of the supplied RevenueCat Offering/product configuration.
 - [ ] Live webhook test: blocked by publishing the endpoint and configuring the shared authorization value in RevenueCat.
