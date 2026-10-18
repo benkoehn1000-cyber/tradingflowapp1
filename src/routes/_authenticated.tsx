@@ -11,11 +11,10 @@ import { ProfileButton } from "@/components/ProfileButton";
 import { useSubscription } from "@/hooks/use-subscription";
 import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
+import { PAYWALL_ENABLED, requiresSubscription } from "@/lib/subscription-access";
 
 
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
-// Keep the subscription gate available without delaying launches while it is off.
-const PAYWALL_ENABLED = false;
 
 function rememberAuthRedirect(pathname: string, search: string) {
   if (typeof window === "undefined") return;
@@ -109,7 +108,7 @@ function AuthLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnboarding]);
 
-  const { isPro, loading: subLoading, refresh } = useSubscription();
+  const { isPro, refresh } = useSubscription();
 
   // Persist last visited route so refresh / re-open returns to the same page
   useEffect(() => {
@@ -124,13 +123,11 @@ function AuthLayout() {
   }
 
 
-  // Hard paywall temporarily disabled (toggle via PAYWALL_ENABLED).
-  // To re-enable: set PAYWALL_ENABLED = true and also re-mount <PaywallModal /> below.
-  if (PAYWALL_ENABLED && subLoading) return null;
-  if (PAYWALL_ENABLED && !isOnboarding && !needsOnboarding && !isPro) {
+  // Show the existing paywall during verification instead of a blank screen.
+  // Onboarding status must never expose app content before access is verified.
+  if (requiresSubscription(isOnboarding, isPro)) {
     return <HardPaywall onSubscribed={() => refresh()} />;
   }
-  void refresh;
 
   return (
     <div
