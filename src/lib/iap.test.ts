@@ -14,6 +14,17 @@ function native() {
   vi.stubGlobal("window", { Capacitor: { isNativePlatform: () => true, getPlatform: () => "ios" } });
 }
 describe("native Apple purchases", () => {
+  it("rejects an empty current Offering without buying or granting access", async () => {
+    native();
+    mocks.getOfferings.mockResolvedValue({ current: { identifier: "default", monthly: null, annual: null } });
+    const iap = await import("./iap");
+    await iap.initIap("signed-in-user");
+    const result = await iap.purchasePlan("monthly");
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain('"default"');
+    expect(mocks.purchasePackage).not.toHaveBeenCalled();
+    expect(mocks.sync).not.toHaveBeenCalled();
+  });
   it("does not offer native purchases in a browser", async () => {
     const iap = await import("./iap");
     expect(iap.isIapAvailable()).toBe(false);

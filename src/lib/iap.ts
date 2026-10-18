@@ -50,6 +50,9 @@ async function packages(): Promise<Record<IapPlan, PurchasesPackage | null>> {
   const purchases = await plugin();
   const { current } = await purchases.getOfferings();
   if (!current) throw new Error("No current RevenueCat Offering is configured.");
+  if (!current.monthly && !current.annual) {
+    throw new Error(`RevenueCat's current Offering "${current.identifier}" has no monthly or annual packages. Mark the Offering containing your subscriptions as Current in RevenueCat.`);
+  }
   return { monthly: current.monthly, yearly: current.annual };
 }
 
