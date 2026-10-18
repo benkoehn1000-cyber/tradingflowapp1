@@ -33,30 +33,13 @@ export function useSubscription() {
     queryFn: async (): Promise<SubInfo> => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return { tier: "free", tradesToday: 0, plan: null, expiresAt: null };
-      // In the native app, refresh provider-verified access at startup and on refetch.
-      const { isIapAvailable } = await import("@/lib/iap");
-      if (isIapAvailable()) {
-        const { syncRevenueCatSubscription } = await import("@/lib/revenuecat.functions");
-        try {
-          await syncRevenueCatSubscription();
-        } catch {
-          // Fail closed if the provider cannot confirm premium access.
-          return { tier: "free", tradesToday: 0, plan: null, expiresAt: null };
-        }
-      }
-      // Expires overdue subscriptions server-side and returns the fresh state
-      const { data: synced } = await supabase.rpc("sync_my_subscription");
-      const row = Array.isArray(synced) ? (synced[0] as any) : null;
-      let tier = (row?.tier as "free" | "pro") ?? null;
-      let plan = (row?.plan as string | null) ?? null;
-      let expiresAt = (row?.expires_at as string | null) ?? null;
-      if (tier === null) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("subscription_tier")
-          .eq("id", u.user.id)
-          .maybeSingle();
-        tier = (profile?.subscription_tier as "free" | "pro") ?? "free";
+      // Require the same provider verification on reload, including the browser.
+      const { syncRevenueCatSubscription } = await import("@/lib/revenuecat.functions");
+      let state;
+      try {
+        state = await syncRevenueCatSubscription();
+      } catch {
+        return { tier: "free", tradesToday: 0, plan: null, expiresAt: null };
       }
       const start = new Date();
       start.setHours(0, 0, 0, 0);
@@ -65,7 +48,8 @@ export function useSubscription() {
         .select("id", { count: "exact", head: true })
         .eq("user_id", u.user.id)
         .gte("traded_at", start.toISOString());
-      return { tier: tier ?? "free", tradesToday: count ?? 0, plan, expiresAt };
+      return { tier: state.active ? "pro" : "free", tradesToday: count ?? 0,
+        plan: state.plan, expiresAt: state.expiresAt };
     },
     staleTime: 60_000,
   });
