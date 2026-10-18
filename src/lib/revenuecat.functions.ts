@@ -5,6 +5,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const getRevenueCatConfiguration = createServerFn({ method: "GET" }).handler(async () => ({
   iosKey: process.env["REVENUECAT_IOS_PUBLIC_KEY"] ?? "",
   entitlementId: process.env["REVENUECAT_ENTITLEMENT_ID"] ?? "",
+  monthlyProduct: process.env["REVENUECAT_MONTHLY_PRODUCT_ID"] ?? "",
+  yearlyProduct: process.env["REVENUECAT_YEARLY_PRODUCT_ID"] ?? "",
 }));
 
 export const syncRevenueCatSubscription = createServerFn({ method: "POST" })
