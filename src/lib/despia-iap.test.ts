@@ -33,8 +33,8 @@ describe("Despia Apple purchases", () => {
     expect(mocks.sync).toHaveBeenCalledTimes(1);
   });
   it("never unlocks an unverified purchase callback", async () => {
-    native();
     vi.useFakeTimers();
+    native();
     mocks.sync.mockResolvedValue({ active: false });
     const { purchaseDespiaProduct } = await import("./despia-iap");
     const result = purchaseDespiaProduct("user", "tf_pro_yearly");
@@ -45,8 +45,8 @@ describe("Despia Apple purchases", () => {
     expect(mocks.sync).toHaveBeenCalledTimes(4);
   });
   it("times out a missing or cancelled native purchase without unlocking", async () => {
-    native();
     vi.useFakeTimers();
+    native();
     const { purchaseDespiaProduct } = await import("./despia-iap");
     const result = purchaseDespiaProduct("user", "tf_pro_monthly");
     await vi.advanceTimersByTimeAsync(90_000);
