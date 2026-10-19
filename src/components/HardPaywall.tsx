@@ -131,21 +131,21 @@ export function HardPaywall({
         </p>
       </div>
 
-      <div className="relative mt-3 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/10 via-secondary/30 to-secondary/10 p-2.5">
+      <div className="relative mt-4 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/10 via-secondary/30 to-secondary/10 p-5">
         <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-3xl" />
-        <div className="relative mb-1.5 flex items-center justify-between">
+        <div className="relative mb-4 flex items-center justify-between">
           <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Everything included</span>
           <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">PRO</span>
         </div>
-        <ul className="relative grid grid-cols-2 gap-x-2 gap-y-1.5">
+        <ul className="relative grid grid-cols-2 gap-x-3 gap-y-5">
           {features.map((f) => {
             const Icon = f.icon;
             return (
               <li key={f.text} className="flex min-w-0 items-center gap-2">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/25">
-                  <Icon className="h-3 w-3" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/25">
+                  <Icon className="h-4 w-4" />
                 </div>
-                <span className="text-[11px] font-medium leading-tight text-foreground">{f.text}</span>
+                <span className="text-xs font-medium leading-tight text-foreground">{f.text}</span>
               </li>
             );
           })}
@@ -153,7 +153,7 @@ export function HardPaywall({
       </div>
 
 
-      <div className="mt-3 space-y-1.5">
+      <div className="mt-auto space-y-1.5 pt-3">
         <button
           onClick={() => setPlan("yearly")}
           className={`relative w-full rounded-xl border p-2.5 text-left transition-all active:scale-[0.99] ${
@@ -194,7 +194,7 @@ export function HardPaywall({
         </button>
       </div>
 
-      <div className="mt-auto pt-2.5">
+      <div className="pt-2.5">
         <button
           onClick={subscribe}
           disabled={loading}
