@@ -116,9 +116,9 @@ export function HardPaywall({
   }
 
   return (
-    <div className="flex min-h-[100dvh] flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-col items-center text-center">
-        <div className="relative mb-2">
+        <div className="relative mb-1.5">
           <div className="absolute inset-0 rounded-full bg-primary/25 blur-2xl" />
           <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/10">
             <Crown className="h-4 w-4 text-primary" />
