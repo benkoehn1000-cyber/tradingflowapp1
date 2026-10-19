@@ -118,32 +118,32 @@ export function HardPaywall({
   return (
     <div className="flex min-h-[100dvh] flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-col items-center text-center">
-        <div className="relative mb-3">
+        <div className="relative mb-2">
           <div className="absolute inset-0 rounded-full bg-primary/25 blur-2xl" />
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/10">
-            <Crown className="h-5 w-5 text-primary" />
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/10">
+            <Crown className="h-4 w-4 text-primary" />
           </div>
         </div>
         <p className="text-[10px] uppercase tracking-[0.2em] text-primary">Trading Flow Pro</p>
-        <h1 className="mt-1.5 text-xl font-bold tracking-tight">Unlock your full edge</h1>
-        <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+        <h1 className="mt-1 text-lg font-bold tracking-tight">Unlock your full edge</h1>
+        <p className="mt-0.5 max-w-xs text-xs text-muted-foreground">
           A subscription is required. Choose a plan to continue.
         </p>
       </div>
 
-      <div className="relative mt-4 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/10 via-secondary/30 to-secondary/10 p-3">
+      <div className="relative mt-3 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/10 via-secondary/30 to-secondary/10 p-2.5">
         <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-3xl" />
-        <div className="relative mb-2 flex items-center justify-between">
+        <div className="relative mb-1.5 flex items-center justify-between">
           <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Everything included</span>
           <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">PRO</span>
         </div>
-        <ul className="relative grid grid-cols-2 gap-x-2 gap-y-2">
+        <ul className="relative grid grid-cols-2 gap-x-2 gap-y-1.5">
           {features.map((f) => {
             const Icon = f.icon;
             return (
               <li key={f.text} className="flex min-w-0 items-center gap-2">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/25">
-                  <Icon className="h-3.5 w-3.5" />
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/25">
+                  <Icon className="h-3 w-3" />
                 </div>
                 <span className="text-[11px] font-medium leading-tight text-foreground">{f.text}</span>
               </li>
@@ -153,10 +153,10 @@ export function HardPaywall({
       </div>
 
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-3 space-y-1.5">
         <button
           onClick={() => setPlan("yearly")}
-          className={`relative w-full rounded-xl border p-3 text-left transition-all active:scale-[0.99] ${
+          className={`relative w-full rounded-xl border p-2.5 text-left transition-all active:scale-[0.99] ${
             plan === "yearly" ? "border-primary bg-primary/10" : "border-border bg-secondary/30"
           }`}
         >
@@ -177,7 +177,7 @@ export function HardPaywall({
 
         <button
           onClick={() => setPlan("monthly")}
-          className={`w-full rounded-xl border p-3 text-left transition-all active:scale-[0.99] ${
+          className={`w-full rounded-xl border p-2.5 text-left transition-all active:scale-[0.99] ${
             plan === "monthly" ? "border-primary bg-primary/10" : "border-border bg-secondary/30"
           }`}
         >
@@ -194,11 +194,11 @@ export function HardPaywall({
         </button>
       </div>
 
-      <div className="mt-auto pt-4">
+      <div className="mt-auto pt-2.5">
         <button
           onClick={subscribe}
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground glow transition-all active:scale-[0.98] disabled:opacity-60"
         >
           {loading
             ? "Processing…"
@@ -207,20 +207,20 @@ export function HardPaywall({
               : `Continue · ${prices.monthly ?? "$14.99"} / month`}
           <ArrowRight className="h-4 w-4" />
         </button>
-        <p className="mt-2 text-center text-[10px] text-muted-foreground">
+        <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
           Billed in USD. Cancel anytime from settings.
         </p>
         <button
           onClick={restore}
           disabled={loading}
-          className="mx-auto mt-2 block text-[10px] text-muted-foreground underline underline-offset-2 transition-all hover:text-foreground disabled:opacity-50"
+          className="mx-auto mt-1 block text-[10px] text-muted-foreground underline underline-offset-2 transition-all hover:text-foreground disabled:opacity-50"
         >
           Restore purchases
         </button>
         {showSignOut && (
           <button
             onClick={signOut}
-            className="mx-auto mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground transition-all hover:text-foreground"
+            className="mx-auto mt-1.5 flex items-center gap-1.5 pb-1 text-[10px] text-muted-foreground transition-all hover:text-foreground"
           >
             <LogOut className="h-3 w-3" />
             Sign out
