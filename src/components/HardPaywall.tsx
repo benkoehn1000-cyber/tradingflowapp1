@@ -131,13 +131,13 @@ export function HardPaywall({
         </p>
       </div>
 
-      <div className="relative mt-4 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/10 via-secondary/30 to-secondary/10 p-4">
+      <div className="relative mt-4 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/10 via-secondary/30 to-secondary/10 p-5">
         <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-3xl" />
-        <div className="relative mb-3 flex items-center justify-between">
+        <div className="relative mb-4 flex items-center justify-between">
           <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Everything included</span>
           <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">PRO</span>
         </div>
-        <ul className="relative grid grid-cols-2 gap-x-3 gap-y-3.5">
+        <ul className="relative grid grid-cols-2 gap-x-3 gap-y-5">
           {features.map((f) => {
             const Icon = f.icon;
             return (
