@@ -470,21 +470,58 @@ function OnboardingPage() {
     if (countrySearch.trim()) setCountryExpanded(true);
   }, [countrySearch]);
 
+  // Restore saved progress so a reload or re-login resumes at the same question.
+  const [progressLoaded, setProgressLoaded] = useState(false);
   useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
       const { data: p } = await supabase
         .from("profiles")
-        .select("username")
+        .select("username, onboarding_completed, onboarding_data, country")
         .eq("id", u.user.id)
         .maybeSingle();
-      if (p?.username && /^[a-z0-9_]{3,20}$/.test(p.username)) {
-        setUsername(p.username);
+      if (p?.onboarding_completed) {
+        // Questions already done: never restart them; the app shows the paywall if needed.
+        navigate({ to: "/dashboard", replace: true });
+        return;
+      }
+      const hasUsername = !!p?.username && /^[a-z0-9_]{3,20}$/.test(p.username);
+      if (hasUsername) setUsername(p!.username!);
+      const prog = (p?.onboarding_data as any)?.__progress;
+      if (prog && typeof prog.step === "number") {
+        if (prog.answers) setAnswers(prog.answers);
+        if (prog.customOptions) setCustomOptions(prog.customOptions);
+        if (typeof prog.goalText === "string") setGoalText(prog.goalText);
+        if (typeof prog.goalDays === "number") setGoalDays(prog.goalDays);
+        if (p?.country) setCountry(p.country);
+        const s = prog.step === CHART_STEP ? CHART_STEP : prog.step;
+        setStep(hasUsername || s !== USERNAME_STEP ? Math.max(0, s) : USERNAME_STEP);
+      } else if (hasUsername) {
         setStep((s) => (s === USERNAME_STEP ? COUNTRY_STEP : s));
       }
+      setProgressLoaded(true);
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!progressLoaded || finalizing || showPaywall) return;
+    const timer = setTimeout(async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      await supabase
+        .from("profiles")
+        .update({
+          onboarding_data: {
+            __progress: { step, answers, customOptions, goalText, goalDays },
+          } as any,
+          ...(country ? { country } : {}),
+        })
+        .eq("id", u.user.id);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [progressLoaded, step, answers, customOptions, goalText, goalDays, country, finalizing, showPaywall]);
 
   if (showPaywall) {
     return (

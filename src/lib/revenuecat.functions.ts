@@ -21,8 +21,20 @@ export const syncRevenueCatSubscription = createServerFn({ method: "POST" })
       monthlyProduct: process.env["REVENUECAT_MONTHLY_PRODUCT_ID"],
       yearlyProduct: process.env["REVENUECAT_YEARLY_PRODUCT_ID"],
     });
-    // Only provider-verified entitlement state may change subscription fields.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!state.active) {
+      // Admin-granted access (plan not from the App Store) must survive syncs.
+      const { data: p } = await supabaseAdmin
+        .from("profiles")
+        .select("subscription_tier, subscription_plan, subscription_expires_at")
+        .eq("id", context.userId)
+        .maybeSingle();
+      const { isManualGrantActive } = await import("./subscription-access");
+      if (p && isManualGrantActive(p.subscription_tier, p.subscription_plan, p.subscription_expires_at)) {
+        return { active: true, plan: p.subscription_plan, expiresAt: p.subscription_expires_at };
+      }
+    }
+    // Only provider-verified entitlement state may change App Store subscription fields.
     const { error } = await supabaseAdmin.from("profiles").update({
       subscription_tier: state.active ? "pro" : "free",
       subscription_plan: state.plan,
