@@ -42,34 +42,42 @@ export function useSubscription() {
     queryKey: ["subscription", userId],
     enabled: !authLoading && !!userId,
     queryFn: async (): Promise<SubInfo> => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) {
+      if (!userId) {
         return { tier: "free", tradesToday: 0, plan: null, expiresAt: null, verified: false };
       }
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      // Both checks run at once so counting today's trades never delays the
+      // provider verification that decides what the first screen shows.
+      const tradesToday = supabase
+        .from("trades")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .gte("traded_at", start.toISOString())
+        .then(({ count }) => count ?? 0);
       // Require the same provider verification on reload, including the browser.
       const { syncRevenueCatSubscription } = await import("@/lib/revenuecat.functions");
       let state;
       try {
         state = await syncRevenueCatSubscription();
       } catch {
-        return { tier: "free", tradesToday: 0, plan: null, expiresAt: null, verified: false };
+        return {
+          tier: "free",
+          tradesToday: await tradesToday,
+          plan: null,
+          expiresAt: null,
+          verified: false,
+        };
       }
-      const start = new Date();
-      start.setHours(0, 0, 0, 0);
-      const { count } = await supabase
-        .from("trades")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", u.user.id)
-        .gte("traded_at", start.toISOString());
       const info: SubInfo = {
         tier: state.active ? "pro" : "free",
-        tradesToday: count ?? 0,
+        tradesToday: await tradesToday,
         plan: state.plan ?? null,
         expiresAt: state.expiresAt ?? null,
         verified: true,
       };
       writeAccessSnapshot({
-        userId: u.user.id,
+        userId,
         tier: info.tier,
         plan: info.plan,
         expiresAt: info.expiresAt,
