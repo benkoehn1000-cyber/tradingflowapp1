@@ -86,7 +86,7 @@ export function useSubscription() {
   return {
     isPro,
     tier,
-    plan: data?.plan ?? null,
+    plan: data?.plan ?? stored?.plan ?? null,
     expiresAt,
     expired,
     tradesToday,
