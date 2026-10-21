@@ -11,7 +11,8 @@ import { ProfileButton } from "@/components/ProfileButton";
 import { useSubscription } from "@/hooks/use-subscription";
 import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
-import { PAYWALL_ENABLED, requiresSubscription } from "@/lib/subscription-access";
+import { PAYWALL_ENABLED, subscriptionView } from "@/lib/subscription-access";
+import { CandlestickLoader } from "@/components/CandlestickLoader";
 
 
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
@@ -32,6 +33,10 @@ async function waitForPersistedSession() {
   // delivered, so give that event one bounded chance before redirecting.
   const { data } = await supabase.auth.getSession();
   if (data.session) return data.session;
+
+  const params = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  if (!params.has("code") && !params.has("access_token") && !hash.has("access_token")) return null;
 
   return new Promise<Session | null>((resolve) => {
     let settled = false;
@@ -108,7 +113,7 @@ function AuthLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnboarding]);
 
-  const { isPro, refresh } = useSubscription();
+  const { isPro, loading: checkingSubscription, refresh } = useSubscription();
 
   // Persist last visited route so refresh / re-open returns to the same page
   useEffect(() => {
@@ -123,9 +128,11 @@ function AuthLayout() {
   }
 
 
-  // Show the existing paywall during verification instead of a blank screen.
-  // Onboarding status must never expose app content before access is verified.
-  if (requiresSubscription(isOnboarding, isPro)) {
+  const accessView = subscriptionView(isOnboarding, isPro, checkingSubscription);
+  if (accessView === "checking") {
+    return <div className="flex min-h-screen-safe items-center justify-center bg-background"><CandlestickLoader /></div>;
+  }
+  if (accessView === "paywall") {
     return <HardPaywall onSubscribed={() => refresh()} />;
   }
 

@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { requiresSubscription } from "./subscription-access";
+import { requiresSubscription, subscriptionView } from "./subscription-access";
 
 describe("required subscription", () => {
+  it("never displays the paywall before a subscribed account is verified", () => {
+    expect(subscriptionView(false, false, true)).toBe("checking");
+    expect(subscriptionView(false, true, false)).toBe("content");
+  });
+  it("blocks unpaid accounts after verification, including reloads", () => {
+    expect(subscriptionView(false, false, true)).toBe("checking");
+    expect(subscriptionView(false, false, false)).toBe("paywall");
+  });
+  it("keeps registration available while checking access", () => {
+    expect(subscriptionView(true, false, true)).toBe("content");
+  });
   it("blocks an unpaid account on every launch", () => {
     expect(requiresSubscription(false, false)).toBe(true);
     expect(requiresSubscription(false, false)).toBe(true);

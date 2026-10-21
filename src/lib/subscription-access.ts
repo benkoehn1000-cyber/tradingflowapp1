@@ -5,6 +5,13 @@ export function requiresSubscription(isOnboarding: boolean, isPro: boolean) {
   return PAYWALL_ENABLED && !isOnboarding && !isPro;
 }
 
+/** Unknown access must neither flash a purchase screen nor expose protected content. */
+export function subscriptionView(isOnboarding: boolean, isPro: boolean, checking: boolean) {
+  if (isOnboarding) return "content";
+  if (checking) return "checking";
+  return requiresSubscription(false, isPro) ? "paywall" : "content";
+}
+
 const STORE_PLANS = new Set(["monthly", "yearly"]);
 
 /** Pro access granted by an admin (not an App Store plan) that has not expired. */
