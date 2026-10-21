@@ -128,9 +128,10 @@ Omit any field you genuinely cannot read — but only after you really tried.`;
     const userText =
       "Read this trading chart screenshot and extract the trade setup. Reason carefully about the price axis before answering. Be generous — assume it IS a chart unless obviously something else. Return everything you can read, even if incomplete.";
 
-    const runModel = async (model: string) =>
+    const runModel = async (model: string, timeoutMs: number) =>
       await callLovableAI({
         model,
+        timeoutMs,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
@@ -166,7 +167,7 @@ Omit any field you genuinely cannot read — but only after you really tried.`;
     let result: ChartAnalysisResult | null = null;
     let lastRaw = "";
     try {
-      lastRaw = await runModel("google/gemini-2.5-flash");
+      lastRaw = await runModel("google/gemini-2.5-flash", 30_000);
       result = parse(lastRaw);
     } catch (error) {
       console.error("Chart analysis failed (pass 1)", error);
@@ -175,7 +176,7 @@ Omit any field you genuinely cannot read — but only after you really tried.`;
     // Second, stronger pass whenever the first attempt gave up or found nothing.
     if (isWeak(result)) {
       try {
-        const strongRaw = await runModel("google/gemini-3.1-pro-preview");
+        const strongRaw = await runModel("google/gemini-3-flash-preview", 25_000);
         const strong = parse(strongRaw);
         if (strong && !isWeak(strong)) result = strong;
         else if (!result && strong) result = strong;

@@ -261,14 +261,19 @@ function NewTradePage() {
           label: tpPcts.length > 1 ? `TP ${index + 1}` : "TAKE PROFIT",
         })),
       ]);
-      const result = (await analyze({
-        data: {
-          imageDataUrl: markedDataUrl,
-          entryY: entryPct / 100,
-          stopLossY: slPct / 100,
-          takeProfitYs: tpPcts.map((p) => p / 100),
-        },
-      })) as Analysis & { take_profits?: number[] };
+      const result = (await Promise.race([
+        analyze({
+          data: {
+            imageDataUrl: markedDataUrl,
+            entryY: entryPct / 100,
+            stopLossY: slPct / 100,
+            takeProfitYs: tpPcts.map((p) => p / 100),
+          },
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("analysis_timeout")), 70_000),
+        ),
+      ])) as Analysis & { take_profits?: number[] };
       setAnalysis(result);
       const cleanAsset = removeTruncatedWords(result.asset);
       if (cleanAsset) setAsset(cleanAsset);
