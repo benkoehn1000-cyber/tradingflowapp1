@@ -3,11 +3,13 @@ export async function callLovableAI(opts: {
   messages: Array<{ role: "system" | "user" | "assistant"; content: unknown }>;
   model?: string;
   response_format?: { type: "json_object" };
+  timeoutMs?: number;
 }) {
   const apiKey = process.env.LOVABLE_API_KEY;
   if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 60_000),
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",

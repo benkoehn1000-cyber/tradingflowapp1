@@ -128,9 +128,10 @@ Omit any field you genuinely cannot read — but only after you really tried.`;
     const userText =
       "Read this trading chart screenshot and extract the trade setup. Reason carefully about the price axis before answering. Be generous — assume it IS a chart unless obviously something else. Return everything you can read, even if incomplete.";
 
-    const runModel = async (model: string) =>
+    const runModel = async (model: string, timeoutMs: number) =>
       await callLovableAI({
         model,
+        timeoutMs,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
