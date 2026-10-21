@@ -1,6 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import {
+  isSnapshotPro,
+  readAccessSnapshot,
+  writeAccessSnapshot,
+} from "@/lib/subscription-cache";
 
 export const DAILY_TRADE_LIMIT_FREE = 1;
 export const ACCOUNT_LIMIT_FREE = 1;
@@ -11,8 +17,9 @@ type SubInfo = {
   tradesToday: number;
   plan: string | null;
   expiresAt: string | null;
+  /** False when the provider could not be reached, so nothing may be trusted. */
+  verified: boolean;
 };
-
 
 // tiny global event bus to open the paywall from anywhere
 type Reason = "trades" | "accounts" | "generic";
@@ -30,19 +37,22 @@ export function subscribePaywall(cb: (r: Reason) => void) {
 export function useSubscription() {
   const qc = useQueryClient();
   const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
   const { data, isPending } = useQuery({
-    queryKey: ["subscription", user?.id],
-    enabled: !authLoading && !!user,
+    queryKey: ["subscription", userId],
+    enabled: !authLoading && !!userId,
     queryFn: async (): Promise<SubInfo> => {
       const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return { tier: "free", tradesToday: 0, plan: null, expiresAt: null };
+      if (!u.user) {
+        return { tier: "free", tradesToday: 0, plan: null, expiresAt: null, verified: false };
+      }
       // Require the same provider verification on reload, including the browser.
       const { syncRevenueCatSubscription } = await import("@/lib/revenuecat.functions");
       let state;
       try {
         state = await syncRevenueCatSubscription();
       } catch {
-        return { tier: "free", tradesToday: 0, plan: null, expiresAt: null };
+        return { tier: "free", tradesToday: 0, plan: null, expiresAt: null, verified: false };
       }
       const start = new Date();
       start.setHours(0, 0, 0, 0);
@@ -51,15 +61,33 @@ export function useSubscription() {
         .select("id", { count: "exact", head: true })
         .eq("user_id", u.user.id)
         .gte("traded_at", start.toISOString());
-      return { tier: state.active ? "pro" : "free", tradesToday: count ?? 0,
-        plan: state.plan, expiresAt: state.expiresAt };
+      const info: SubInfo = {
+        tier: state.active ? "pro" : "free",
+        tradesToday: count ?? 0,
+        plan: state.plan ?? null,
+        expiresAt: state.expiresAt ?? null,
+        verified: true,
+      };
+      writeAccessSnapshot({
+        userId: u.user.id,
+        tier: info.tier,
+        plan: info.plan,
+        expiresAt: info.expiresAt,
+        at: Date.now(),
+      });
+      return info;
     },
     staleTime: 60_000,
   });
 
-  const rawTier = data?.tier ?? "free";
+  // The last verified decision lets the layout choose content or the purchase
+  // screen immediately, instead of showing a waiting screen on every launch.
+  const snapshot = useMemo(() => readAccessSnapshot(userId), [userId]);
+
+  const rawTier = data?.tier ?? (isSnapshotPro(snapshot) ? "pro" : "free");
+  const plan = data?.plan ?? snapshot?.plan ?? null;
+  const expiresAt = data?.expiresAt ?? snapshot?.expiresAt ?? null;
   const tradesToday = data?.tradesToday ?? 0;
-  const expiresAt = data?.expiresAt ?? null;
   const expired = !!expiresAt && new Date(expiresAt).getTime() <= Date.now();
   const tier: "free" | "pro" = rawTier === "pro" && !expired ? "pro" : "free";
   const isPro = tier === "pro";
@@ -67,15 +95,14 @@ export function useSubscription() {
   return {
     isPro,
     tier,
-    plan: data?.plan ?? null,
+    plan,
     expiresAt,
     expired,
     tradesToday,
     dailyTradeLimit: isPro ? Infinity : DAILY_TRADE_LIMIT_FREE,
     accountLimit: isPro ? ACCOUNT_LIMIT_PRO : ACCOUNT_LIMIT_FREE,
     canAddTrade: isPro || tradesToday < DAILY_TRADE_LIMIT_FREE,
-    loading: authLoading || isPending,
+    loading: authLoading || (isPending && !snapshot),
     refresh: () => qc.invalidateQueries({ queryKey: ["subscription"] }),
   };
 }
-
