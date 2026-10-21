@@ -141,7 +141,7 @@ export function ChartMarker(props: ChartMarkerProps) {
   };
 
   // Tapping/dragging anywhere on the chart moves the active line (one tap, no precision needed).
-  const onContainerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onContainerPointerDown = (e: import("react").PointerEvent<HTMLDivElement>) => {
     const el = containerRef.current;
     if (!el) return;
     e.preventDefault();
