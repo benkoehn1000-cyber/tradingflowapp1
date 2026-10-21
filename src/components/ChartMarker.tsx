@@ -110,12 +110,24 @@ export function ChartMarker(props: ChartMarkerProps) {
   type DragTarget = { kind: "entry" } | { kind: "sl" } | { kind: "tp"; index: number };
   const draggingRef = useRef<DragTarget | null>(null);
 
+  const propsRef = useRef(props);
+  propsRef.current = props;
+
+  // Take profit must be on the opposite side of entry from the stop loss.
+  const clampTp = (pct: number, entry: number, sl: number) => {
+    const gap = 1.5;
+    if (sl > entry) return Math.max(2, Math.min(entry - gap, pct)); // long: TP above
+    return Math.min(98, Math.max(entry + gap, pct)); // short: TP below
+  };
+
   const applyPct = (target: DragTarget, pct: number) => {
-    if (target.kind === "entry") props.onEntryPctChange(pct);
-    else if (target.kind === "sl") props.onSlPctChange(pct);
+    const p = propsRef.current;
+    if (target.kind === "entry") p.onEntryPctChange(pct);
+    else if (target.kind === "sl") p.onSlPctChange(pct);
     else {
       const idx = target.index;
-      props.onTpPctsChange((prev) => prev.map((p, i) => (i === idx ? pct : p)));
+      const v = clampTp(pct, p.entryPct, p.slPct);
+      p.onTpPctsChange((prev) => prev.map((x, i) => (i === idx ? v : x)));
     }
   };
 
@@ -128,6 +140,46 @@ export function ChartMarker(props: ChartMarkerProps) {
     applyPct(target, pct);
   };
 
+  // Tapping/dragging anywhere on the chart moves the active line (one tap, no precision needed).
+  const onContainerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = containerRef.current;
+    if (!el) return;
+    e.preventDefault();
+    const p = propsRef.current;
+    let target: DragTarget;
+    if (p.step === "entry") target = { kind: "entry" };
+    else if (p.step === "sl") target = { kind: "sl" };
+    else {
+      const rect = el.getBoundingClientRect();
+      const pct = ((e.clientY - rect.top) / rect.height) * 100;
+      let best = 0;
+      p.tpPcts.forEach((tp, i) => {
+        if (Math.abs(tp - pct) < Math.abs(p.tpPcts[best] - pct)) best = i;
+      });
+      target = { kind: "tp", index: best };
+    }
+    draggingRef.current = target;
+    updateFromClientY(e.clientY);
+  };
+
+  // Keep TPs on the correct side when entering the TP step or after entry/SL changes.
+  useEffect(() => {
+    if (props.step !== "tp") return;
+    const dist = Math.max(8, Math.abs(props.slPct - props.entryPct));
+    const fallback = props.slPct > props.entryPct ? props.entryPct - dist : props.entryPct + dist;
+    props.onTpPctsChange((prev) => {
+      const next = prev.map((tp, i) => {
+        const valid =
+          props.slPct > props.entryPct ? tp < props.entryPct - 1 : tp > props.entryPct + 1;
+        return valid
+          ? tp
+          : clampTp(fallback - (props.slPct > props.entryPct ? i * 6 : -i * 6), props.entryPct, props.slPct);
+      });
+      return next.every((v, i) => v === prev[i]) ? prev : next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.step, props.entryPct, props.slPct]);
+
   useEffect(() => {
     const onMove = (e: PointerEvent) => updateFromClientY(e.clientY);
     const onUp = () => {
@@ -135,9 +187,11 @@ export function ChartMarker(props: ChartMarkerProps) {
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
