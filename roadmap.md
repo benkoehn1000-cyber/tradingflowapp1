@@ -1,4 +1,5 @@
 - [x] Connect existing native Apple paywalls to current RevenueCat packages without changing layout.
+- [ ] Prevent startup paywall flashes for subscribed accounts without allowing unpaid access; restore the last visited page.
 - [x] Implement server verification of active entitlements for purchases, restores and webhooks.
 - [x] Test browser safety and mocked native purchases/cancellation/restore; document setup.
 - [x] Save supplied RevenueCat SDK/API keys and entitlement/product identifiers securely.
