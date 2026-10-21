@@ -14,6 +14,7 @@ import { useEffect } from "react";
 import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { clearAccessSnapshot } from "@/lib/subscription-cache";
 
 import { OrientationLock } from "@/components/OrientationLock";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -206,6 +207,8 @@ function AuthSync() {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") {
         return;
       }
+      // A cached access decision must never outlive the account it belongs to.
+      if (event === "SIGNED_OUT") clearAccessSnapshot();
       router.invalidate();
       qc.invalidateQueries();
     });
