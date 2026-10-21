@@ -275,24 +275,19 @@ export function ChartMarker(props: ChartMarkerProps) {
 
       <div
         ref={containerRef}
-        className="relative overflow-hidden rounded-2xl glass border border-border touch-none select-none bg-black/40"
+        onPointerDown={onContainerPointerDown}
+        className="relative overflow-hidden rounded-2xl glass border border-border touch-none select-none bg-black/40 cursor-ns-resize"
       >
         <img
           src={props.imageUrl}
           alt=""
-          className="block w-full h-auto max-h-[46vh] object-contain mx-auto"
+          className="block w-full h-auto max-h-[46vh] object-contain mx-auto pointer-events-none"
           draggable={false}
         />
         {visible.map((l) => (
           <div
             key={l.key}
-            onPointerDown={(e) => {
-              if (!l.active) return;
-              e.preventDefault();
-              draggingRef.current = l.target;
-              updateFromClientY(e.clientY);
-            }}
-            className={`absolute left-0 right-0 ${l.active ? "cursor-ns-resize" : "pointer-events-none"}`}
+            className="absolute left-0 right-0 pointer-events-none"
             style={{
               top: `${l.pct}%`,
               transform: "translateY(-50%)",
@@ -327,10 +322,11 @@ export function ChartMarker(props: ChartMarkerProps) {
         <div className="flex items-center justify-center gap-2">
           <button
             onClick={() =>
-              props.onTpPctsChange((prev) => [
-                ...prev,
-                Math.max(2, Math.min(98, (prev[prev.length - 1] ?? 25) - 8)),
-              ])
+              props.onTpPctsChange((prev) => {
+                const long = props.slPct > props.entryPct;
+                const last = prev[prev.length - 1] ?? props.entryPct;
+                return [...prev, clampTp(last + (long ? -8 : 8), props.entryPct, props.slPct)];
+              })
             }
             className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold active:scale-95"
           >
