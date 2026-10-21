@@ -25,8 +25,6 @@ import {
   TrendingDown,
   Loader2,
 } from "lucide-react";
-import { HardPaywall } from "@/components/HardPaywall";
-import { useSubscription } from "@/hooks/use-subscription";
 import { VoiceNote } from "@/components/VoiceNote";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeChart } from "@/lib/ai.functions";
@@ -37,7 +35,17 @@ import {
   type MarkStep,
 } from "@/components/ChartMarker";
 
-export const Route = createFileRoute("/_authenticated/onboarding")({ component: OnboardingPage });
+export const Route = createFileRoute("/_authenticated/onboarding")({
+  head: () => ({ meta: [
+    { title: "Trading Flow | Personalize your journal" },
+    { name: "description", content: "Set up your Trading Flow profile, trading preferences and goals." },
+    { property: "og:title", content: "Trading Flow | Personalize your journal" },
+    { property: "og:description", content: "Set up your Trading Flow profile, trading preferences and goals." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: OnboardingPage,
+});
 
 type Question = {
   key: string;
@@ -105,7 +113,6 @@ const BUILD_STEPS = [
 function OnboardingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isPro } = useSubscription();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [country, setCountry] = useState<string | null>(null);
@@ -113,7 +120,6 @@ function OnboardingPage() {
   const [finalizing, setFinalizing] = useState(false);
   const [buildIndex, setBuildIndex] = useState(0);
   const [buildDone, setBuildDone] = useState(false);
-  const [showPaywall, setShowPaywall] = useState(false);
 
   const [username, setUsername] = useState("");
   const [usernameChecking, setUsernameChecking] = useState(false);
@@ -368,12 +374,8 @@ function OnboardingPage() {
     }
 
     await new Promise((r) => setTimeout(r, 800));
-    if (isPro) {
-      navigate({ to: "/dashboard" });
-    } else {
-      setFinalizing(false);
-      setShowPaywall(true);
-    }
+    // The shared account gate resolves access; never decide from a pending snapshot.
+    navigate({ to: "/dashboard", replace: true });
   };
 
   const next = async () => {
@@ -487,7 +489,7 @@ function OnboardingPage() {
         return;
       }
       const hasUsername = !!p?.username && /^[a-z0-9_]{3,20}$/.test(p.username);
-      if (hasUsername) setUsername(p!.username!);
+      if (hasUsername && p?.username) setUsername(p.username);
       const prog = (p?.onboarding_data as any)?.__progress;
       if (prog && typeof prog.step === "number") {
         if (prog.answers) setAnswers(prog.answers);
@@ -506,7 +508,7 @@ function OnboardingPage() {
   }, []);
 
   useEffect(() => {
-    if (!progressLoaded || finalizing || showPaywall) return;
+    if (!progressLoaded || finalizing) return;
     const timer = setTimeout(async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
@@ -521,16 +523,7 @@ function OnboardingPage() {
         .eq("id", u.user.id);
     }, 400);
     return () => clearTimeout(timer);
-  }, [progressLoaded, step, answers, customOptions, goalText, goalDays, country, finalizing, showPaywall]);
-
-  if (showPaywall) {
-    return (
-      <HardPaywall
-        completeOnboardingOnSubscribe
-        onSubscribed={() => navigate({ to: "/dashboard" })}
-      />
-    );
-  }
+  }, [progressLoaded, step, answers, customOptions, goalText, goalDays, country, finalizing]);
 
   if (finalizing) {
     const total = BUILD_STEPS.length;

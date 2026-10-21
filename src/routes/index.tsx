@@ -97,9 +97,13 @@ function IndexRedirect() {
         return;
       }
 
-      // Always land on the dashboard when opening the app.
+      // Resume the last page for returning accounts; first launches use the dashboard.
       try {
-        localStorage.removeItem(LAST_ROUTE_KEY);
+        const lastRoute = localStorage.getItem(LAST_ROUTE_KEY);
+        if (lastRoute?.startsWith("/") && !lastRoute.startsWith("//") && !/^\/(login|onboarding)(\/|\?|$)/.test(lastRoute) && lastRoute !== "/" && !lastRoute.includes("[object Object]")) {
+          navigate({ to: lastRoute as "/dashboard", replace: true });
+          return;
+        }
       } catch {}
       navigate({ to: "/dashboard", replace: true });
     })();

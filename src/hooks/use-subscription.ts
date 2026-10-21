@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 
 export const DAILY_TRADE_LIMIT_FREE = 1;
 export const ACCOUNT_LIMIT_FREE = 1;
@@ -28,8 +29,10 @@ export function subscribePaywall(cb: (r: Reason) => void) {
 
 export function useSubscription() {
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({
-    queryKey: ["subscription", "me"],
+  const { user, loading: authLoading } = useAuth();
+  const { data, isPending } = useQuery({
+    queryKey: ["subscription", user?.id],
+    enabled: !authLoading && !!user,
     queryFn: async (): Promise<SubInfo> => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return { tier: "free", tradesToday: 0, plan: null, expiresAt: null };
@@ -71,7 +74,7 @@ export function useSubscription() {
     dailyTradeLimit: isPro ? Infinity : DAILY_TRADE_LIMIT_FREE,
     accountLimit: isPro ? ACCOUNT_LIMIT_PRO : ACCOUNT_LIMIT_FREE,
     canAddTrade: isPro || tradesToday < DAILY_TRADE_LIMIT_FREE,
-    loading: isLoading,
+    loading: authLoading || isPending,
     refresh: () => qc.invalidateQueries({ queryKey: ["subscription"] }),
   };
 }
