@@ -8,8 +8,6 @@ import {
   Trash2,
   ChevronDown,
   ChevronUp,
-  ChevronLeft,
-  ChevronRight,
   Target,
   Sparkles,
   Flame,
