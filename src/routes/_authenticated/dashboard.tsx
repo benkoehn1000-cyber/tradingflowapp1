@@ -173,7 +173,8 @@ function DashboardPage() {
   const activeAccount = accountDataReady
     ? accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null
     : null;
-  const accountLimit = Math.max(5, profile?.account_limit ?? 5);
+  // Hard cap: everyone can have at most 5 accounts, no paid unlock.
+  const accountLimit = 5;
 
   const hasAccount = !!activeAccount;
   const currency = activeAccount?.currency ?? "EUR";
@@ -680,14 +681,14 @@ function DashboardPage() {
               <DropdownMenuItem
                 onClick={() =>
                   atLimit
-                    ? accounts.length >= 5
-                      ? setUnlockOpen(true)
-                      : openPaywall("accounts")
+                    ? toast.error("Maximum of 5 accounts reached", {
+                        description: "Delete an account to add a new one.",
+                      })
                     : setCreateOpen(true)
                 }
               >
                 <Plus className="mr-2 h-4 w-4" />
-                {atLimit && accounts.length >= 5 ? "Unlock more for €0.49" : "Create new account"}
+                Create new account
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={(e) => {
