@@ -473,22 +473,6 @@ function SettingsPage() {
               <div className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="rounded-xl bg-primary/15 p-2">
-                    <Mail className="h-4 w-4 text-primary" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold">
-                      {t("settings.emailNotifications") || "Email notifications"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("settings.emailNotificationsDesc") || "Receive updates via email"}
-                    </p>
-                  </div>
-                </div>
-                <Switch checked={emailNotifications} onCheckedChange={toggleEmailNotifications} />
-              </div>
-              <div className="flex items-center justify-between gap-4 px-5 py-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="rounded-xl bg-primary/15 p-2">
                     <Bell className="h-4 w-4 text-primary" />
                   </div>
                   <div className="min-w-0">
@@ -563,65 +547,6 @@ function SettingsPage() {
             {t("settings.security")}
           </h2>
 
-          <div className="glass-strong rounded-2xl p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-primary/15 p-2">
-                  <ScanFace className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold">{t("settings.faceId") || "Face ID"}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t("settings.faceIdDesc") || "Unlock the app with Face ID"}
-                  </p>
-                </div>
-              </div>
-              <Switch checked={faceIdEnabled} onCheckedChange={toggleFaceId} />
-            </div>
-          </div>
-
-          <div className="glass-strong space-y-3 rounded-2xl p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-primary/15 p-2">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold">{t("settings.twoFa")}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {twoFa ? t("settings.twoFaOn") : t("settings.twoFaOff")}
-                  </p>
-                </div>
-              </div>
-              {twoFa ? (
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-400">
-                  <CheckCircle2 className="h-3 w-3" /> {t("common.on")}
-                </span>
-              ) : (
-                <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  {t("common.off")}
-                </span>
-              )}
-            </div>
-            {twoFa ? (
-              <Button variant="outline" onClick={disable2fa} className="w-full">
-                {t("settings.disable2fa")}
-              </Button>
-            ) : (
-              <Button
-                onClick={() => startOtp("enable_2fa")}
-                disabled={otpSending}
-                className="w-full"
-              >
-                {otpSending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  t("settings.enable2fa")
-                )}
-              </Button>
-            )}
-          </div>
-
           <div className="glass-strong space-y-4 rounded-2xl p-5">
             <div className="flex items-start gap-3">
               <div className="rounded-xl bg-primary/15 p-2">
@@ -688,43 +613,6 @@ function SettingsPage() {
       {/* Privacy & legal */}
       {tab === "privacy" && (
         <>
-          <section className="space-y-3">
-            <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("legal.consent")}
-            </h2>
-            <p className="px-1 text-xs text-muted-foreground">{t("legal.consentIntro")}</p>
-            <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
-              {CONSENT_KEYS.map((key) => (
-                <div key={key} className="flex items-start justify-between gap-4 px-5 py-4">
-                  <div>
-                    <p className="text-sm font-semibold">
-                      {key === "analytics"
-                        ? t("legal.consentAnalytics")
-                        : key === "personalization"
-                          ? t("legal.consentPersonalization")
-                          : key === "marketing"
-                            ? t("legal.consentMarketing")
-                            : t("legal.consentCrash")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {key === "analytics"
-                        ? t("legal.consentAnalyticsDesc")
-                        : key === "personalization"
-                          ? t("legal.consentPersonalizationDesc")
-                          : key === "marketing"
-                            ? t("legal.consentMarketingDesc")
-                            : t("legal.consentCrashDesc")}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={consent[key]}
-                    onCheckedChange={(v) => setConsentValue(key, v)}
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-
           <section className="space-y-3">
             <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t("legal.dataExport")}
