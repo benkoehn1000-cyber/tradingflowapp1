@@ -214,7 +214,6 @@ function SettingsPage() {
     }
   };
 
-  const twoFa = profile?.two_factor_email_enabled ?? false;
   const emailVerified = !!profile?.email_confirmed_at;
 
   const startOtp = async (purpose: OtpPurpose) => {
@@ -258,13 +257,7 @@ function SettingsPage() {
     }
 
     try {
-      if (otpPurpose === "enable_2fa") {
-        await supabase
-          .from("profiles")
-          .update({ two_factor_email_enabled: true })
-          .eq("id", profile.id);
-        toast.success("Two-factor enabled");
-      } else if (otpPurpose === "change_password") {
+      if (otpPurpose === "change_password") {
         const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
         if (pwErr) throw pwErr;
         setNewPassword("");
@@ -281,17 +274,6 @@ function SettingsPage() {
     } finally {
       setOtpLoading(false);
     }
-  };
-
-  const disable2fa = async () => {
-    if (!profile?.id) return;
-    const { error } = await supabase
-      .from("profiles")
-      .update({ two_factor_email_enabled: false })
-      .eq("id", profile.id);
-    if (error) return toast.error(error.message);
-    toast.success("Two-factor disabled");
-    qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
 
   const signOut = async () => {
@@ -357,9 +339,7 @@ function SettingsPage() {
   const otpTitle =
     otpPurpose === "verify_email"
       ? t("settings.otpTitleVerify")
-      : otpPurpose === "enable_2fa"
-        ? t("settings.otpTitle2fa")
-        : t("settings.otpTitlePassword");
+      : t("settings.otpTitlePassword");
 
   const handleLanguageChange = (lang: Lang) => {
     setAppLanguage(lang);
@@ -482,20 +462,6 @@ function SettingsPage() {
                 }
               />
             </div>
-            {!emailVerified && twoFa && (
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => startOtp("verify_email")}
-                disabled={otpSending}
-              >
-                {otpSending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  t("settings.verifyEmail")
-                )}
-              </Button>
-            )}
           </section>
 
           {/* Notifications */}
