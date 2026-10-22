@@ -1576,17 +1576,53 @@ export function DailyTab({
     <div className="space-y-3">
       {/* Streak header — per checklist */}
       <div className="relative isolate flex items-center justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-3.5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
+        <div className="shimmer pointer-events-none absolute inset-0" />
         <div className="relative min-w-0 flex-1">
           <p className="truncate text-[10px] uppercase tracking-widest text-teal-200/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-0.5 text-3xl font-black tabular-nums text-white">{activeStreak}</p>
-          <p className="text-xs text-muted-foreground">
-            {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
-            {activeGroup
-              ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}`
-              : ""}
-          </p>
+          <div className="mt-0.5 flex items-baseline gap-2">
+            <p className="text-3xl font-black tabular-nums text-white">{activeStreak}</p>
+            <p className="text-xs text-muted-foreground">
+              {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
+              {activeGroup
+                ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}`
+                : ""}
+            </p>
+          </div>
+          {activeGroup && (
+            <div className="mt-2">
+              <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>{t("checklists.done", { defaultValue: "Done" })}</span>
+                <span className="tabular-nums text-teal-200">
+                  {activeDone}/{activeGroup.items.length}
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-teal-400 to-emerald-300 transition-all duration-500"
+                  style={{ width: `${activePct}%` }}
+                />
+              </div>
+            </div>
+          )}
+          {weekDots && (
+            <div className="mt-2 flex items-center gap-1.5">
+              {weekDots.map((d) => (
+                <div
+                  key={d.key}
+                  title={d.key}
+                  className={`h-1.5 flex-1 rounded-full transition-all ${
+                    d.done
+                      ? "bg-teal-300 shadow-[0_0_6px_rgba(45,212,191,0.6)]"
+                      : d.isToday
+                        ? "bg-white/25 ring-1 ring-teal-300/50"
+                        : "bg-white/10"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
           {activeMisses.length > 0 && (
             <Popover>
               <PopoverTrigger asChild>
