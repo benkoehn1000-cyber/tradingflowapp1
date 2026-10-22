@@ -51,7 +51,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { openPaywall, useSubscription } from "@/hooks/use-subscription";
+import { useSubscription } from "@/hooks/use-subscription";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -131,8 +131,6 @@ function DashboardPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDeleteTrades, setResetDeleteTrades] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [unlockOpen, setUnlockOpen] = useState(false);
-  const [unlockLoading, setUnlockLoading] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const [deleteAccountId, setDeleteAccountId] = useState<string | null>(null);
   const [confirmDeleteJournal, setConfirmDeleteJournal] = useState(false);
