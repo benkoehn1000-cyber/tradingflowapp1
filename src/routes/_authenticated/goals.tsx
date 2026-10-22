@@ -1909,10 +1909,13 @@ function ChecklistCarousel({
     return (
       <div
         key={g.listId ?? `solo-${gi}`}
-        className={`rounded-2xl border p-3.5 transition-all ${
-          allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
+        className={`relative overflow-hidden rounded-2xl border p-3.5 transition-all ${
+          allItemsDone
+            ? "border-success/50 bg-success/10 shadow-[0_0_45px_-10px_rgb(34_197_94/0.4)]"
+            : "border-border/40 bg-card/60"
         }`}
       >
+        {allItemsDone && <div className="shimmer pointer-events-none absolute inset-0" />}
         {/* Header: title + per-list streak */}
         <div className="mb-2.5 flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
