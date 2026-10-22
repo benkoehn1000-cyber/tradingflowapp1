@@ -1844,7 +1844,7 @@ function ChecklistStack({
 
             {open && (
               <div className="px-4 pb-4">
-                {(onEditList || onDeleteList) && g.listId && (
+                {g.listId && (
                   <div className="mb-3 flex items-center justify-end gap-2">
                     {onEditList && (
                       <button
