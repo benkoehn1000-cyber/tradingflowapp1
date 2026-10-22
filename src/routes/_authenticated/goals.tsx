@@ -1834,14 +1834,14 @@ function ChecklistCarousel({
     return (
       <div
         key={g.listId ?? `solo-${gi}`}
-        className={`rounded-3xl border p-4 transition-all ${
+        className={`rounded-2xl border p-3.5 transition-all ${
           allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
         }`}
       >
         {/* Header: title + per-list streak */}
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <p className="truncate text-base font-bold tracking-tight">
+            <p className="truncate text-sm font-bold tracking-tight">
               {g.title ?? t("checklists.title")}
             </p>
             <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1945,11 +1945,11 @@ function ChecklistCarousel({
         </div>
 
         {/* Per-group action bar */}
-        <div className="mt-4">
+        <div className="mt-3">
           {allItemsDone ? (
-            <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
-              <Flame className="h-5 w-5" />
-              <p className="text-sm font-bold uppercase tracking-wider">
+            <div className="flex h-11 items-center justify-center gap-2 rounded-xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
+              <Flame className="h-4 w-4" />
+              <p className="text-xs font-bold uppercase tracking-wider">
                 {t("checklists.dayComplete")}
               </p>
             </div>
