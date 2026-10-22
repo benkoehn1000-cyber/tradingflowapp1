@@ -1553,14 +1553,14 @@ export function DailyTab({
     : [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Streak header — per checklist */}
-      <div className="relative isolate flex items-center justify-between overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
+      <div className="relative isolate flex items-center justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-3.5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
         <div className="relative min-w-0 flex-1">
           <p className="truncate text-[10px] uppercase tracking-widest text-teal-200/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-1 text-4xl font-black tabular-nums text-white">{activeStreak}</p>
+          <p className="mt-0.5 text-3xl font-black tabular-nums text-white">{activeStreak}</p>
           <p className="text-xs text-muted-foreground">
             {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
             {activeGroup
@@ -1621,7 +1621,7 @@ export function DailyTab({
           const intensity = stage / 9;
           const scale = 0.6 + intensity * 0.4;
           return (
-            <div className="relative mr-0 ml-6 h-20 w-20 shrink-0 translate-x-3">
+            <div className="relative mr-0 ml-4 h-14 w-14 shrink-0 translate-x-2">
               <svg
                 viewBox="0 0 48 64"
                 className={`relative h-full w-full ${lit ? "flame-anim" : ""}`}
@@ -1707,20 +1707,20 @@ export function DailyTab({
 
       {/* Task list */}
       {visibleTasks.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-border/50 bg-card/30 p-6 text-center">
           <button
             type="button"
             onClick={() => {
               haptic("selection");
               window.dispatchEvent(new CustomEvent("open-new-checklist"));
             }}
-            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
+            className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
             aria-label={t("checklists.add", { defaultValue: "Add checklist" })}
           >
-            <Plus className="h-7 w-7" strokeWidth={2.5} />
+            <Plus className="h-6 w-6" strokeWidth={2.5} />
           </button>
-          <p className="text-base font-semibold text-foreground/90">{t("checklists.empty")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t("checklists.emptyHint")}</p>
+          <p className="text-sm font-semibold text-foreground/90">{t("checklists.empty")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("checklists.emptyHint")}</p>
         </div>
       ) : (
         <ChecklistCarousel
@@ -1834,14 +1834,14 @@ function ChecklistCarousel({
     return (
       <div
         key={g.listId ?? `solo-${gi}`}
-        className={`rounded-3xl border p-4 transition-all ${
+        className={`rounded-2xl border p-3.5 transition-all ${
           allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
         }`}
       >
         {/* Header: title + per-list streak */}
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <p className="truncate text-base font-bold tracking-tight">
+            <p className="truncate text-sm font-bold tracking-tight">
               {g.title ?? t("checklists.title")}
             </p>
             <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1945,11 +1945,11 @@ function ChecklistCarousel({
         </div>
 
         {/* Per-group action bar */}
-        <div className="mt-4">
+        <div className="mt-3">
           {allItemsDone ? (
-            <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
-              <Flame className="h-5 w-5" />
-              <p className="text-sm font-bold uppercase tracking-wider">
+            <div className="flex h-11 items-center justify-center gap-2 rounded-xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
+              <Flame className="h-4 w-4" />
+              <p className="text-xs font-bold uppercase tracking-wider">
                 {t("checklists.dayComplete")}
               </p>
             </div>
