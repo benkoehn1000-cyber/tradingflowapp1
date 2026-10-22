@@ -1678,6 +1678,25 @@ export function DailyTab({
           const scale = 0.6 + intensity * 0.4;
           return (
             <div className="relative mr-0 ml-4 h-14 w-14 shrink-0 translate-x-2">
+              {lit && (
+                <div className="flame-halo absolute -inset-2 rounded-full bg-teal-400/25 blur-lg" />
+              )}
+              {lit && (
+                <>
+                  <span
+                    className="flame-ember absolute bottom-1 left-1/2 h-1 w-1 rounded-full bg-teal-200"
+                    style={{ "--drift": "-6px", animationDelay: "0s" } as React.CSSProperties}
+                  />
+                  <span
+                    className="flame-ember absolute bottom-1 left-1/2 h-0.5 w-0.5 rounded-full bg-emerald-200"
+                    style={{ "--drift": "7px", animationDelay: "0.9s" } as React.CSSProperties}
+                  />
+                  <span
+                    className="flame-ember absolute bottom-1 left-1/2 h-1 w-1 rounded-full bg-teal-300"
+                    style={{ "--drift": "2px", animationDelay: "1.5s" } as React.CSSProperties}
+                  />
+                </>
+              )}
               <svg
                 viewBox="0 0 48 64"
                 className={`relative h-full w-full ${lit ? "flame-anim" : ""}`}
