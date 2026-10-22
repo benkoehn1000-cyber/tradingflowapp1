@@ -20,7 +20,6 @@ import {
   Lock,
   LogOut,
   
-  ShieldCheck,
   AtSign,
   AlertTriangle,
   Trash2,
@@ -29,14 +28,12 @@ import {
   ChevronRight,
   Pencil,
   Camera,
-  ScanFace,
   Bell,
   Download,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 
 import { useResendCooldown } from "@/hooks/use-resend-cooldown";
-import { CONSENT_KEYS, getConsent, setConsent, type ConsentKey, type ConsentState } from "@/lib/consent";
 import { downloadUserDataExport } from "@/lib/data-export";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -48,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
   }),
 });
 
-type OtpPurpose = "verify_email" | "enable_2fa" | "change_password";
+type OtpPurpose = "verify_email" | "change_password";
 
 function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -58,12 +55,8 @@ function SettingsPage() {
   const { tab: tabParam } = Route.useSearch();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
-  const [consent, setConsentState] = useState<ConsentState>(() => getConsent());
   const [exporting, setExporting] = useState(false);
 
-  const setConsentValue = (key: ConsentKey, value: boolean) => {
-    setConsentState(setConsent({ [key]: value }));
-  };
 
   const handleExport = async () => {
     setExporting(true);
@@ -80,28 +73,11 @@ function SettingsPage() {
   const [tab, setTabState] = useState<"account" | "security" | "privacy" | "session">(tabParam);
 
   // Local preference toggles (persisted in localStorage)
-  const [faceIdEnabled, setFaceIdEnabled] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return localStorage.getItem("pref:faceId") === "1";
-  });
-  const [emailNotifications, setEmailNotifications] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    return localStorage.getItem("pref:notifyEmail") !== "0";
-  });
   const [pushNotifications, setPushNotifications] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
     return localStorage.getItem("pref:notifyPush") !== "0";
   });
 
-  const toggleFaceId = (v: boolean) => {
-    setFaceIdEnabled(v);
-    localStorage.setItem("pref:faceId", v ? "1" : "0");
-    toast.success(v ? t("settings.faceIdEnabled") : t("settings.faceIdDisabled"));
-  };
-  const toggleEmailNotifications = (v: boolean) => {
-    setEmailNotifications(v);
-    localStorage.setItem("pref:notifyEmail", v ? "1" : "0");
-  };
   const togglePushNotifications = (v: boolean) => {
     setPushNotifications(v);
     localStorage.setItem("pref:notifyPush", v ? "1" : "0");
@@ -238,7 +214,6 @@ function SettingsPage() {
     }
   };
 
-  const twoFa = profile?.two_factor_email_enabled ?? false;
   const emailVerified = !!profile?.email_confirmed_at;
 
   const startOtp = async (purpose: OtpPurpose) => {
@@ -282,13 +257,7 @@ function SettingsPage() {
     }
 
     try {
-      if (otpPurpose === "enable_2fa") {
-        await supabase
-          .from("profiles")
-          .update({ two_factor_email_enabled: true })
-          .eq("id", profile.id);
-        toast.success("Two-factor enabled");
-      } else if (otpPurpose === "change_password") {
+      if (otpPurpose === "change_password") {
         const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
         if (pwErr) throw pwErr;
         setNewPassword("");
@@ -305,17 +274,6 @@ function SettingsPage() {
     } finally {
       setOtpLoading(false);
     }
-  };
-
-  const disable2fa = async () => {
-    if (!profile?.id) return;
-    const { error } = await supabase
-      .from("profiles")
-      .update({ two_factor_email_enabled: false })
-      .eq("id", profile.id);
-    if (error) return toast.error(error.message);
-    toast.success("Two-factor disabled");
-    qc.invalidateQueries({ queryKey: ["profile", "me"] });
   };
 
   const signOut = async () => {
@@ -381,9 +339,7 @@ function SettingsPage() {
   const otpTitle =
     otpPurpose === "verify_email"
       ? t("settings.otpTitleVerify")
-      : otpPurpose === "enable_2fa"
-        ? t("settings.otpTitle2fa")
-        : t("settings.otpTitlePassword");
+      : t("settings.otpTitlePassword");
 
   const handleLanguageChange = (lang: Lang) => {
     setAppLanguage(lang);
@@ -506,20 +462,6 @@ function SettingsPage() {
                 }
               />
             </div>
-            {!emailVerified && twoFa && (
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => startOtp("verify_email")}
-                disabled={otpSending}
-              >
-                {otpSending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  t("settings.verifyEmail")
-                )}
-              </Button>
-            )}
           </section>
 
           {/* Notifications */}
@@ -528,22 +470,6 @@ function SettingsPage() {
               {t("settings.notifications") || "Notifications"}
             </h2>
             <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
-              <div className="flex items-center justify-between gap-4 px-5 py-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="rounded-xl bg-primary/15 p-2">
-                    <Mail className="h-4 w-4 text-primary" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold">
-                      {t("settings.emailNotifications") || "Email notifications"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("settings.emailNotificationsDesc") || "Receive updates via email"}
-                    </p>
-                  </div>
-                </div>
-                <Switch checked={emailNotifications} onCheckedChange={toggleEmailNotifications} />
-              </div>
               <div className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="rounded-xl bg-primary/15 p-2">
@@ -621,65 +547,6 @@ function SettingsPage() {
             {t("settings.security")}
           </h2>
 
-          <div className="glass-strong rounded-2xl p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-primary/15 p-2">
-                  <ScanFace className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold">{t("settings.faceId") || "Face ID"}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t("settings.faceIdDesc") || "Unlock the app with Face ID"}
-                  </p>
-                </div>
-              </div>
-              <Switch checked={faceIdEnabled} onCheckedChange={toggleFaceId} />
-            </div>
-          </div>
-
-          <div className="glass-strong space-y-3 rounded-2xl p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-primary/15 p-2">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold">{t("settings.twoFa")}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {twoFa ? t("settings.twoFaOn") : t("settings.twoFaOff")}
-                  </p>
-                </div>
-              </div>
-              {twoFa ? (
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-400">
-                  <CheckCircle2 className="h-3 w-3" /> {t("common.on")}
-                </span>
-              ) : (
-                <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  {t("common.off")}
-                </span>
-              )}
-            </div>
-            {twoFa ? (
-              <Button variant="outline" onClick={disable2fa} className="w-full">
-                {t("settings.disable2fa")}
-              </Button>
-            ) : (
-              <Button
-                onClick={() => startOtp("enable_2fa")}
-                disabled={otpSending}
-                className="w-full"
-              >
-                {otpSending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  t("settings.enable2fa")
-                )}
-              </Button>
-            )}
-          </div>
-
           <div className="glass-strong space-y-4 rounded-2xl p-5">
             <div className="flex items-start gap-3">
               <div className="rounded-xl bg-primary/15 p-2">
@@ -746,43 +613,6 @@ function SettingsPage() {
       {/* Privacy & legal */}
       {tab === "privacy" && (
         <>
-          <section className="space-y-3">
-            <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("legal.consent")}
-            </h2>
-            <p className="px-1 text-xs text-muted-foreground">{t("legal.consentIntro")}</p>
-            <div className="glass-strong divide-y divide-border/40 overflow-hidden rounded-2xl">
-              {CONSENT_KEYS.map((key) => (
-                <div key={key} className="flex items-start justify-between gap-4 px-5 py-4">
-                  <div>
-                    <p className="text-sm font-semibold">
-                      {key === "analytics"
-                        ? t("legal.consentAnalytics")
-                        : key === "personalization"
-                          ? t("legal.consentPersonalization")
-                          : key === "marketing"
-                            ? t("legal.consentMarketing")
-                            : t("legal.consentCrash")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {key === "analytics"
-                        ? t("legal.consentAnalyticsDesc")
-                        : key === "personalization"
-                          ? t("legal.consentPersonalizationDesc")
-                          : key === "marketing"
-                            ? t("legal.consentMarketingDesc")
-                            : t("legal.consentCrashDesc")}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={consent[key]}
-                    onCheckedChange={(v) => setConsentValue(key, v)}
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-
           <section className="space-y-3">
             <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t("legal.dataExport")}
