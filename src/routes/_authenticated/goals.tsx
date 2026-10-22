@@ -1975,6 +1975,27 @@ function ChecklistCarousel({
           )}
         </div>
 
+        {/* Progress bar */}
+        <div className="mb-2.5 flex items-center gap-2">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-secondary/60">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                allItemsDone ? "bg-success" : "bg-gradient-to-r from-primary to-teal-300"
+              }`}
+              style={{
+                width: `${g.items.length ? (g.items.filter((it) => todayDone.has(it.id)).length / g.items.length) * 100 : 0}%`,
+              }}
+            />
+          </div>
+          <span
+            className={`text-[10px] font-bold tabular-nums ${
+              allItemsDone ? "text-success" : "text-muted-foreground"
+            }`}
+          >
+            {g.items.filter((it) => todayDone.has(it.id)).length}/{g.items.length}
+          </span>
+        </div>
+
         <div className={spacing}>
           {g.items.map((tsk) => {
             const done = todayDone.has(tsk.id);
@@ -1998,7 +2019,7 @@ function ChecklistCarousel({
                   }`}
                   aria-label={done ? "Mark undone" : "Mark done"}
                 >
-                  {done && <Check className={boxIcon} strokeWidth={3} />}
+                  {done && <Check className={`${boxIcon} animate-scale-in`} strokeWidth={3} />}
                 </div>
                 <p
                   className={`min-w-0 flex-1 truncate ${itemText} font-medium ${done ? "text-muted-foreground line-through" : ""}`}
