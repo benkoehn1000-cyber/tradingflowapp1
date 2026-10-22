@@ -1037,6 +1037,7 @@ function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
           transition: startX.current === null ? "width 350ms ease-out" : "none",
         }}
       />
+      <div className="shimmer pointer-events-none absolute inset-0" />
       <div className="relative flex h-full items-center justify-center select-none pl-14 text-success">
         {reached ? (
           <div className="flex items-center gap-2">
