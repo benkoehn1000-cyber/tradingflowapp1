@@ -20,7 +20,6 @@ import {
   Check,
   Crown,
   Loader2,
-  Apple,
   Settings2,
   Pencil,
   Trash2,
