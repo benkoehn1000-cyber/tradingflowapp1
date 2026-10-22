@@ -1621,7 +1621,7 @@ export function DailyTab({
           const intensity = stage / 9;
           const scale = 0.6 + intensity * 0.4;
           return (
-            <div className="relative mr-0 ml-6 h-20 w-20 shrink-0 translate-x-3">
+            <div className="relative mr-0 ml-4 h-14 w-14 shrink-0 translate-x-2">
               <svg
                 viewBox="0 0 48 64"
                 className={`relative h-full w-full ${lit ? "flame-anim" : ""}`}
@@ -1707,20 +1707,20 @@ export function DailyTab({
 
       {/* Task list */}
       {visibleTasks.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-border/50 bg-card/30 p-6 text-center">
           <button
             type="button"
             onClick={() => {
               haptic("selection");
               window.dispatchEvent(new CustomEvent("open-new-checklist"));
             }}
-            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
+            className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
             aria-label={t("checklists.add", { defaultValue: "Add checklist" })}
           >
-            <Plus className="h-7 w-7" strokeWidth={2.5} />
+            <Plus className="h-6 w-6" strokeWidth={2.5} />
           </button>
-          <p className="text-base font-semibold text-foreground/90">{t("checklists.empty")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t("checklists.emptyHint")}</p>
+          <p className="text-sm font-semibold text-foreground/90">{t("checklists.empty")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("checklists.emptyHint")}</p>
         </div>
       ) : (
         <ChecklistCarousel
