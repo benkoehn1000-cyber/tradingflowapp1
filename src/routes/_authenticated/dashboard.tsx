@@ -20,7 +20,6 @@ import {
   Check,
   Crown,
   Loader2,
-  Apple,
   Settings2,
   Pencil,
   Trash2,
@@ -51,7 +50,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { openPaywall, useSubscription } from "@/hooks/use-subscription";
+import { useSubscription } from "@/hooks/use-subscription";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -131,8 +130,6 @@ function DashboardPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDeleteTrades, setResetDeleteTrades] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [unlockOpen, setUnlockOpen] = useState(false);
-  const [unlockLoading, setUnlockLoading] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const [deleteAccountId, setDeleteAccountId] = useState<string | null>(null);
   const [confirmDeleteJournal, setConfirmDeleteJournal] = useState(false);
@@ -173,7 +170,8 @@ function DashboardPage() {
   const activeAccount = accountDataReady
     ? accounts.find((a) => a.id === profile?.active_account_id) ?? accounts[0] ?? null
     : null;
-  const accountLimit = Math.max(5, profile?.account_limit ?? 5);
+  // Hard cap: everyone can have at most 5 accounts, no paid unlock.
+  const accountLimit = 5;
 
   const hasAccount = !!activeAccount;
   const currency = activeAccount?.currency ?? "EUR";
@@ -680,14 +678,14 @@ function DashboardPage() {
               <DropdownMenuItem
                 onClick={() =>
                   atLimit
-                    ? accounts.length >= 5
-                      ? setUnlockOpen(true)
-                      : openPaywall("accounts")
+                    ? toast.error("Maximum of 5 accounts reached", {
+                        description: "Delete an account to add a new one.",
+                      })
                     : setCreateOpen(true)
                 }
               >
                 <Plus className="mr-2 h-4 w-4" />
-                {atLimit && accounts.length >= 5 ? "Unlock more for €0.49" : "Create new account"}
+                Create new account
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={(e) => {
@@ -1196,51 +1194,6 @@ function DashboardPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={unlockOpen} onOpenChange={setUnlockOpen}>
-        <DialogContent className="overflow-hidden border-white/10 bg-card p-0 sm:max-w-sm">
-          <div className="relative overflow-hidden bg-gradient-to-br from-primary/30 via-primary/10 to-transparent px-6 pt-7 pb-5">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,oklch(0.78_0.18_155/0.25),transparent_60%)]" />
-            <div className="relative">
-              <h2 className="text-2xl font-bold tracking-tight">Need more accounts?</h2>
-              <p className="mt-1 text-[13px] text-muted-foreground">
-                You already have 5 accounts. Unlock unlimited accounts for a one-time payment.
-              </p>
-            </div>
-          </div>
-          <div className="px-6 pb-6 pt-5">
-            <button
-              onClick={async () => {
-                setUnlockLoading(true);
-                try {
-                  const { unlockAccountSlots } = await import("@/lib/accounts.functions");
-                  await unlockAccountSlots();
-                  toast.success("Unlocked! You can now create more accounts.");
-                  setUnlockOpen(false);
-                  queryClient.invalidateQueries({ queryKey: ["profile"] });
-                } catch (e) {
-                  toast.error("Something went wrong", {
-                    description: e instanceof Error ? e.message : "Please try again.",
-                  });
-                } finally {
-                  setUnlockLoading(false);
-                }
-              }}
-              disabled={unlockLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98] disabled:opacity-60"
-            >
-              {unlockLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Apple className="h-4 w-4 fill-black" />
-              )}
-              {unlockLoading ? "Processing…" : "Unlock for €0.49 lifetime"}
-            </button>
-            <p className="mt-3 text-center text-[10px] text-muted-foreground">
-              Billed through your Apple ID. One-time purchase.
-            </p>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
