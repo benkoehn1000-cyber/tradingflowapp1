@@ -1759,12 +1759,12 @@ type ChecklistGroup = {
   items: DailyTask[];
 };
 
-function ChecklistCarousel({
+function ChecklistStack({
   groups,
   todayDone,
   byDate,
-  index,
-  onIndexChange,
+  openIds,
+  onToggleOpen,
   onToggle,
   onDeleteTask,
   onDeleteList,
@@ -1774,8 +1774,8 @@ function ChecklistCarousel({
   groups: ChecklistGroup[];
   todayDone: Set<string>;
   byDate: Map<string, Set<string>>;
-  index: number;
-  onIndexChange: (i: number) => void;
+  openIds: Set<string>;
+  onToggleOpen: (key: string) => void;
   onToggle: (id: string, done: boolean) => void;
   onDeleteTask: (id: string) => void;
   onDeleteList: (id: string) => void;
@@ -1784,258 +1784,183 @@ function ChecklistCarousel({
 }) {
   const { t } = useTranslation();
 
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (index >= groups.length) onIndexChange(Math.max(0, groups.length - 1));
-  }, [groups.length, index, onIndexChange]);
-
-  const multi = groups.length > 1;
-
-  useEffect(() => {
-    if (!multi) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") {
-        haptic("selection");
-        onIndexChange(Math.min(groups.length - 1, index + 1));
-      } else if (e.key === "ArrowLeft") {
-        haptic("selection");
-        onIndexChange(Math.max(0, index - 1));
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [multi, groups.length, index, onIndexChange]);
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX.current;
-    const dy = touchStartY.current !== null ? e.changedTouches[0].clientY - touchStartY.current : 0;
-    touchStartX.current = null;
-    touchStartY.current = null;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
-    if (dx < 0) {
-      haptic("selection");
-      onIndexChange(Math.min(groups.length - 1, index + 1));
-    } else {
-      haptic("selection");
-      onIndexChange(Math.max(0, index - 1));
-    }
-  };
-
-  const renderGroup = (g: ChecklistGroup, gi: number) => {
-    const allItemsDone = g.items.every((it) => todayDone.has(it.id));
-    // Density: shrink text/padding when many items are stacked so users
-    // don't have to scroll through a long list.
-    const count = g.items.length;
-    const dense = count > 5;
-    const veryDense = count > 8;
-    const itemPad = veryDense ? "px-3 py-1.5" : dense ? "p-2.5" : "p-3";
-    const itemText = veryDense ? "text-[11px]" : dense ? "text-xs" : "text-sm";
-    const boxSize = veryDense ? "h-5 w-5" : dense ? "h-6 w-6" : "h-7 w-7";
-    const boxIcon = veryDense ? "h-3 w-3" : dense ? "h-3.5 w-3.5" : "h-4 w-4";
-    const gap = veryDense ? "gap-2" : "gap-3";
-    const spacing = veryDense ? "space-y-1" : dense ? "space-y-1.5" : "space-y-2";
-    const freqLabel = t(`checklists.freq.${g.freq}`, { defaultValue: g.freq });
-    const groupStreak = computeGroupStreak(byDate, g.items, g.freq);
-    return (
-      <div
-        key={g.listId ?? `solo-${gi}`}
-        className={`rounded-3xl border p-4 transition-all ${
-          allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
-        }`}
-      >
-        {/* Header: title + per-list streak */}
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <p className="truncate text-base font-bold tracking-tight">
-              {g.title ?? t("checklists.title")}
-            </p>
-            <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {freqLabel}
-            </span>
-          </div>
-          {g.listId && onEditList && (
-            <button
-              type="button"
-              onClick={() => {
-                haptic("selection");
-                onEditList(g.listId!);
-              }}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/40 transition-all hover:bg-primary/25 active:scale-90"
-              aria-label={t("common.edit", { defaultValue: "Edit" })}
-            >
-              <Pencil className="h-4 w-4" strokeWidth={2.5} />
-            </button>
-          )}
-
-          {g.listId && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <button
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-destructive/15 text-destructive ring-1 ring-destructive/40 transition-all hover:bg-destructive/25 active:scale-90"
-                  aria-label="Delete list"
-                >
-                  <Trash2 className="h-4 w-4" strokeWidth={2.5} />
-                </button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-3xl">
-                <AlertDialogHeader>
-                  <AlertDialogTitle>
-                    {t("checklists.deleteConfirmTitle", { defaultValue: "Delete checklist?" })}
-                  </AlertDialogTitle>
-                  <AlertDialogDescription>
-                    {t("checklists.deleteConfirmDesc", {
-                      defaultValue: "This checklist and all its items will be permanently removed.",
-                    })}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => onDeleteList(g.listId!)}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  >
-                    {t("common.delete", { defaultValue: "Delete" })}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
-        </div>
-
-        <div className={spacing}>
-          {g.items.map((tsk) => {
-            const done = todayDone.has(tsk.id);
-            return (
-              <div
-                key={tsk.id}
-                onClick={() => onToggle(tsk.id, done)}
-                role="button"
-                tabIndex={0}
-                className={`group flex cursor-pointer items-center ${gap} rounded-2xl border ${itemPad} transition-all active:scale-[0.99] ${
-                  done
-                    ? "border-success/40 bg-success/10"
-                    : "border-border/30 bg-card/40 hover:border-primary/40"
-                }`}
-              >
-                <div
-                  className={`flex ${boxSize} shrink-0 items-center justify-center rounded-full border-2 transition-all ${
-                    done
-                      ? "border-success bg-success text-success-foreground"
-                      : "border-border/60 bg-transparent"
-                  }`}
-                  aria-label={done ? "Mark undone" : "Mark done"}
-                >
-                  {done && <Check className={boxIcon} strokeWidth={3} />}
-                </div>
-                <p
-                  className={`min-w-0 flex-1 truncate ${itemText} font-medium ${done ? "text-muted-foreground line-through" : ""}`}
-                >
-                  {tsk.title}
-                </p>
-                {!g.listId && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteTask(tsk.id);
-                    }}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
-                    aria-label="Delete task"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Per-group action bar */}
-        <div className="mt-4">
-          {allItemsDone ? (
-            <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
-              <Flame className="h-5 w-5" />
-              <p className="text-sm font-bold uppercase tracking-wider">
-                {t("checklists.dayComplete")}
-              </p>
-            </div>
-          ) : (
-            <SwipeCompleteBar onConfirm={() => onCompleteGroup(g.items)} />
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  if (!multi) {
-    return <div className="space-y-3">{groups.map((g, gi) => renderGroup(g, gi))}</div>;
-  }
-
-  const safeIndex = Math.min(index, groups.length - 1);
-
   return (
     <div className="space-y-3">
-      {/* Navigation arrows + dots at the top */}
-      <div className="flex items-center justify-between px-1">
-        <button
-          onClick={() => {
-            haptic("selection");
-            onIndexChange(Math.max(0, safeIndex - 1));
-          }}
-          disabled={safeIndex === 0}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
-          aria-label="Previous"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
+      {groups.map((g) => {
+        const key = g.listId ?? `__solo_${g.items[0]?.id}`;
+        const open = openIds.has(key);
+        const allItemsDone = g.items.every((it) => todayDone.has(it.id));
+        const doneCount = g.items.filter((it) => todayDone.has(it.id)).length;
+        const groupStreak = computeGroupStreak(byDate, g.items, g.freq);
+        const freqLabel = t(`checklists.freq.${g.freq}`, { defaultValue: g.freq });
 
-        <div className="flex items-center gap-1.5">
-          {groups.map((_, i) => (
+        // Density: shrink text/padding when many items are stacked so users
+        // don't have to scroll through a long list.
+        const count = g.items.length;
+        const dense = count > 5;
+        const veryDense = count > 8;
+        const itemPad = veryDense ? "px-3 py-1.5" : dense ? "p-2.5" : "p-3";
+        const itemText = veryDense ? "text-[11px]" : dense ? "text-xs" : "text-sm";
+        const boxSize = veryDense ? "h-5 w-5" : dense ? "h-6 w-6" : "h-7 w-7";
+        const boxIcon = veryDense ? "h-3 w-3" : dense ? "h-3.5 w-3.5" : "h-4 w-4";
+        const gap = veryDense ? "gap-2" : "gap-3";
+        const spacing = veryDense ? "space-y-1" : dense ? "space-y-1.5" : "space-y-2";
+
+        return (
+          <div
+            key={key}
+            className={`overflow-hidden rounded-3xl border transition-all ${
+              allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
+            }`}
+          >
+            {/* Collapsed header: only the title is visible until tapped */}
             <button
-              key={i}
-              onClick={() => {
-                haptic("selection");
-                onIndexChange(i);
-              }}
-              className={`h-1.5 rounded-full transition-all ${
-                i === safeIndex ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"
-              }`}
-              aria-label={`Go to checklist ${i + 1}`}
-            />
-          ))}
-        </div>
+              type="button"
+              onClick={() => onToggleOpen(key)}
+              aria-expanded={open}
+              className="flex w-full items-center gap-2 p-4 text-left transition-all active:scale-[0.99]"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <p className="truncate text-base font-bold tracking-tight">
+                  {g.title ?? t("checklists.title")}
+                </p>
+                <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {freqLabel}
+                </span>
+              </div>
+              {groupStreak > 0 && (
+                <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-teal-300 tabular-nums">
+                  <Flame className="h-3.5 w-3.5" />
+                  {groupStreak}
+                </span>
+              )}
+              <span className="shrink-0 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                {doneCount}/{g.items.length}
+              </span>
+              {open ? (
+                <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+              )}
+            </button>
 
-        <button
-          onClick={() => {
-            haptic("selection");
-            onIndexChange(Math.min(groups.length - 1, safeIndex + 1));
-          }}
-          disabled={safeIndex === groups.length - 1}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border/50 bg-card/50 text-foreground/80 transition-all active:scale-95 disabled:opacity-30"
-          aria-label="Next"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
+            {open && (
+              <div className="px-4 pb-4">
+                {(onEditList || onDeleteList) && g.listId && (
+                  <div className="mb-3 flex items-center justify-end gap-2">
+                    {onEditList && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          haptic("selection");
+                          onEditList(g.listId!);
+                        }}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/40 transition-all hover:bg-primary/25 active:scale-90"
+                        aria-label={t("common.edit", { defaultValue: "Edit" })}
+                      >
+                        <Pencil className="h-4 w-4" strokeWidth={2.5} />
+                      </button>
+                    )}
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <button
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-destructive/15 text-destructive ring-1 ring-destructive/40 transition-all hover:bg-destructive/25 active:scale-90"
+                          aria-label="Delete list"
+                        >
+                          <Trash2 className="h-4 w-4" strokeWidth={2.5} />
+                        </button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="rounded-3xl">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            {t("checklists.deleteConfirmTitle", { defaultValue: "Delete checklist?" })}
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {t("checklists.deleteConfirmDesc", {
+                              defaultValue:
+                                "This checklist and all its items will be permanently removed.",
+                            })}
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => onDeleteList(g.listId!)}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            {t("common.delete", { defaultValue: "Delete" })}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                )}
 
-      <div className="relative overflow-hidden" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <div
-          className="flex transition-transform duration-300 ease-out"
-          style={{ transform: `translateX(-${safeIndex * 100}%)` }}
-        >
-          {groups.map((g, gi) => (
-            <div key={g.listId ?? `slide-${gi}`} className="w-full shrink-0 px-0.5">
-              {renderGroup(g, gi)}
-            </div>
-          ))}
-        </div>
-      </div>
+                <div className={spacing}>
+                  {g.items.map((tsk) => {
+                    const done = todayDone.has(tsk.id);
+                    return (
+                      <div
+                        key={tsk.id}
+                        onClick={() => onToggle(tsk.id, done)}
+                        role="button"
+                        tabIndex={0}
+                        className={`group flex cursor-pointer items-center ${gap} rounded-2xl border ${itemPad} transition-all active:scale-[0.99] ${
+                          done
+                            ? "border-success/40 bg-success/10"
+                            : "border-border/30 bg-card/40 hover:border-primary/40"
+                        }`}
+                      >
+                        <div
+                          className={`flex ${boxSize} shrink-0 items-center justify-center rounded-full border-2 transition-all ${
+                            done
+                              ? "border-success bg-success text-success-foreground"
+                              : "border-border/60 bg-transparent"
+                          }`}
+                          aria-label={done ? "Mark undone" : "Mark done"}
+                        >
+                          {done && <Check className={boxIcon} strokeWidth={3} />}
+                        </div>
+                        <p
+                          className={`min-w-0 flex-1 truncate ${itemText} font-medium ${done ? "text-muted-foreground line-through" : ""}`}
+                        >
+                          {tsk.title}
+                        </p>
+                        {!g.listId && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteTask(tsk.id);
+                            }}
+                            className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground/60 transition-all hover:bg-destructive/15 hover:text-destructive active:scale-90"
+                            aria-label="Delete task"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Per-group action bar */}
+                <div className="mt-4">
+                  {allItemsDone ? (
+                    <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
+                      <Flame className="h-5 w-5" />
+                      <p className="text-sm font-bold uppercase tracking-wider">
+                        {t("checklists.dayComplete")}
+                      </p>
+                    </div>
+                  ) : (
+                    <SwipeCompleteBar onConfirm={() => onCompleteGroup(g.items)} />
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
