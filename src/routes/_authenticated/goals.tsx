@@ -1381,7 +1381,7 @@ export function DailyTab({
   const qc = useQueryClient();
   const { t } = useTranslation();
   const today = todayKey();
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [openIds, setOpenIds] = useState<Set<string>>(new Set());
 
   const { data: tasks = [] } = useQuery({
     queryKey: ["daily_tasks"],
@@ -1543,8 +1543,20 @@ export function DailyTab({
     return sb - sa;
   });
 
-  const safeIndex = Math.min(activeIndex, Math.max(0, groups.length - 1));
-  const activeGroup = groups[safeIndex];
+  const groupKey = (g: { listId: string | null; items: DailyTask[] }) =>
+    g.listId ?? `__solo_${g.items[0]?.id}`;
+
+  const toggleOpen = (key: string) => {
+    haptic("selection");
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const activeGroup = groups.find((g) => openIds.has(groupKey(g))) ?? groups[0];
   const activeStreak = activeGroup
     ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq)
     : 0;
@@ -1723,12 +1735,12 @@ export function DailyTab({
           <p className="mt-1 text-sm text-muted-foreground">{t("checklists.emptyHint")}</p>
         </div>
       ) : (
-        <ChecklistCarousel
+        <ChecklistStack
           groups={groups}
           todayDone={periodDone}
           byDate={byDate}
-          index={safeIndex}
-          onIndexChange={setActiveIndex}
+          openIds={openIds}
+          onToggleOpen={toggleOpen}
           onToggle={toggleTask}
           onDeleteTask={deleteTask}
           onDeleteList={deleteList}
