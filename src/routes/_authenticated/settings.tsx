@@ -20,7 +20,6 @@ import {
   Lock,
   LogOut,
   
-  ShieldCheck,
   AtSign,
   AlertTriangle,
   Trash2,
@@ -29,14 +28,12 @@ import {
   ChevronRight,
   Pencil,
   Camera,
-  ScanFace,
   Bell,
   Download,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 
 import { useResendCooldown } from "@/hooks/use-resend-cooldown";
-import { CONSENT_KEYS, getConsent, setConsent, type ConsentKey, type ConsentState } from "@/lib/consent";
 import { downloadUserDataExport } from "@/lib/data-export";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -48,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
   }),
 });
 
-type OtpPurpose = "verify_email" | "enable_2fa" | "change_password";
+type OtpPurpose = "verify_email" | "change_password";
 
 function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -58,12 +55,8 @@ function SettingsPage() {
   const { tab: tabParam } = Route.useSearch();
   const [currentLang, setCurrentLang] = useState<Lang>(getAppLanguage());
   const [langOpen, setLangOpen] = useState(false);
-  const [consent, setConsentState] = useState<ConsentState>(() => getConsent());
   const [exporting, setExporting] = useState(false);
 
-  const setConsentValue = (key: ConsentKey, value: boolean) => {
-    setConsentState(setConsent({ [key]: value }));
-  };
 
   const handleExport = async () => {
     setExporting(true);
@@ -80,28 +73,11 @@ function SettingsPage() {
   const [tab, setTabState] = useState<"account" | "security" | "privacy" | "session">(tabParam);
 
   // Local preference toggles (persisted in localStorage)
-  const [faceIdEnabled, setFaceIdEnabled] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return localStorage.getItem("pref:faceId") === "1";
-  });
-  const [emailNotifications, setEmailNotifications] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    return localStorage.getItem("pref:notifyEmail") !== "0";
-  });
   const [pushNotifications, setPushNotifications] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
     return localStorage.getItem("pref:notifyPush") !== "0";
   });
 
-  const toggleFaceId = (v: boolean) => {
-    setFaceIdEnabled(v);
-    localStorage.setItem("pref:faceId", v ? "1" : "0");
-    toast.success(v ? t("settings.faceIdEnabled") : t("settings.faceIdDisabled"));
-  };
-  const toggleEmailNotifications = (v: boolean) => {
-    setEmailNotifications(v);
-    localStorage.setItem("pref:notifyEmail", v ? "1" : "0");
-  };
   const togglePushNotifications = (v: boolean) => {
     setPushNotifications(v);
     localStorage.setItem("pref:notifyPush", v ? "1" : "0");
