@@ -1553,14 +1553,14 @@ export function DailyTab({
     : [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Streak header — per checklist */}
-      <div className="relative isolate flex items-center justify-between overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
+      <div className="relative isolate flex items-center justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-3.5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
         <div className="relative min-w-0 flex-1">
           <p className="truncate text-[10px] uppercase tracking-widest text-teal-200/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <p className="mt-1 text-4xl font-black tabular-nums text-white">{activeStreak}</p>
+          <p className="mt-0.5 text-3xl font-black tabular-nums text-white">{activeStreak}</p>
           <p className="text-xs text-muted-foreground">
             {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
             {activeGroup
