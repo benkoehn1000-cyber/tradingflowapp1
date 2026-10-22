@@ -1551,6 +1551,26 @@ export function DailyTab({
   const activeMisses = activeGroup
     ? computeGroupMisses(byDate, activeGroup.items, activeGroup.freq)
     : [];
+  const activeDone = activeGroup
+    ? activeGroup.items.filter((it) => periodDone.has(it.id)).length
+    : 0;
+  const activePct =
+    activeGroup && activeGroup.items.length > 0
+      ? Math.round((activeDone / activeGroup.items.length) * 100)
+      : 0;
+  // Last 7 days completion dots for the active daily list
+  const weekDots =
+    activeGroup && (activeGroup.freq ?? "daily") === "daily"
+      ? Array.from({ length: 7 }, (_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - (6 - i));
+          const key = todayKey(d);
+          const done =
+            activeGroup.items.length > 0 &&
+            activeGroup.items.every((it) => byDate.get(key)?.has(it.id));
+          return { key, done, isToday: i === 6 };
+        })
+      : null;
 
   return (
     <div className="space-y-3">
