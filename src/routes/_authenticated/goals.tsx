@@ -1037,8 +1037,7 @@ function SwipeCompleteBar({ onConfirm }: { onConfirm: () => void }) {
           transition: startX.current === null ? "width 350ms ease-out" : "none",
         }}
       />
-      <div className="shimmer pointer-events-none absolute inset-0" />
-      <div className="relative flex h-full items-center justify-center select-none pl-14 text-success">
+      <div className="relative flex h-full items-center justify-center select-none text-success">
         {reached ? (
           <div className="flex items-center gap-2">
             <Check className="h-5 w-5 animate-scale-in" strokeWidth={3} />
@@ -1552,78 +1551,22 @@ export function DailyTab({
   const activeMisses = activeGroup
     ? computeGroupMisses(byDate, activeGroup.items, activeGroup.freq)
     : [];
-  const activeDone = activeGroup
-    ? activeGroup.items.filter((it) => periodDone.has(it.id)).length
-    : 0;
-  const activePct =
-    activeGroup && activeGroup.items.length > 0
-      ? Math.round((activeDone / activeGroup.items.length) * 100)
-      : 0;
-  // Last 7 days completion dots for the active daily list
-  const weekDots =
-    activeGroup && (activeGroup.freq ?? "daily") === "daily"
-      ? Array.from({ length: 7 }, (_, i) => {
-          const d = new Date();
-          d.setDate(d.getDate() - (6 - i));
-          const key = todayKey(d);
-          const done =
-            activeGroup.items.length > 0 &&
-            activeGroup.items.every((it) => byDate.get(key)?.has(it.id));
-          return { key, done, isToday: i === 6 };
-        })
-      : null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Streak header — per checklist */}
-      <div className="relative isolate flex items-center justify-between overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-3.5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
-        <div className="shimmer pointer-events-none absolute inset-0" />
+      <div className="relative isolate flex items-center justify-between overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] border border-teal-500/30 bg-gradient-to-br from-teal-600/30 via-emerald-500/10 to-transparent p-5 shadow-[0_10px_40px_-10px_rgba(20,184,166,0.45)]">
         <div className="relative min-w-0 flex-1">
           <p className="truncate text-[10px] uppercase tracking-widest text-teal-200/80">
             {activeGroup ? (activeGroup.title ?? t("checklists.streak")) : t("checklists.streak")}
           </p>
-          <div className="mt-0.5 flex items-baseline gap-2">
-            <p className="text-3xl font-black tabular-nums text-white">{activeStreak}</p>
-            <p className="text-xs text-muted-foreground">
-              {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
-              {activeGroup
-                ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}`
-                : ""}
-            </p>
-          </div>
-          {activeGroup && (
-            <div className="mt-2">
-              <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                <span>{t("checklists.done", { defaultValue: "Done" })}</span>
-                <span className="tabular-nums text-teal-200">
-                  {activeDone}/{activeGroup.items.length}
-                </span>
-              </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-teal-400 to-emerald-300 transition-all duration-500"
-                  style={{ width: `${activePct}%` }}
-                />
-              </div>
-            </div>
-          )}
-          {weekDots && (
-            <div className="mt-2 flex items-center gap-1.5">
-              {weekDots.map((d) => (
-                <div
-                  key={d.key}
-                  title={d.key}
-                  className={`h-1.5 flex-1 rounded-full transition-all ${
-                    d.done
-                      ? "bg-teal-300 shadow-[0_0_6px_rgba(45,212,191,0.6)]"
-                      : d.isToday
-                        ? "bg-white/25 ring-1 ring-teal-300/50"
-                        : "bg-white/10"
-                  }`}
-                />
-              ))}
-            </div>
-          )}
+          <p className="mt-1 text-4xl font-black tabular-nums text-white">{activeStreak}</p>
+          <p className="text-xs text-muted-foreground">
+            {activeStreak === 1 ? t("checklists.day") : t("checklists.days")}
+            {activeGroup
+              ? ` · ${t(`checklists.freq.${activeGroup.freq}`, { defaultValue: activeGroup.freq })}`
+              : ""}
+          </p>
           {activeMisses.length > 0 && (
             <Popover>
               <PopoverTrigger asChild>
@@ -1678,26 +1621,7 @@ export function DailyTab({
           const intensity = stage / 9;
           const scale = 0.6 + intensity * 0.4;
           return (
-            <div className="relative mr-0 ml-4 h-14 w-14 shrink-0 translate-x-2">
-              {lit && (
-                <div className="flame-halo absolute -inset-2 rounded-full bg-teal-400/25 blur-lg" />
-              )}
-              {lit && (
-                <>
-                  <span
-                    className="flame-ember absolute bottom-1 left-1/2 h-1 w-1 rounded-full bg-teal-200"
-                    style={{ "--drift": "-6px", animationDelay: "0s" } as React.CSSProperties}
-                  />
-                  <span
-                    className="flame-ember absolute bottom-1 left-1/2 h-0.5 w-0.5 rounded-full bg-emerald-200"
-                    style={{ "--drift": "7px", animationDelay: "0.9s" } as React.CSSProperties}
-                  />
-                  <span
-                    className="flame-ember absolute bottom-1 left-1/2 h-1 w-1 rounded-full bg-teal-300"
-                    style={{ "--drift": "2px", animationDelay: "1.5s" } as React.CSSProperties}
-                  />
-                </>
-              )}
+            <div className="relative mr-0 ml-6 h-20 w-20 shrink-0 translate-x-3">
               <svg
                 viewBox="0 0 48 64"
                 className={`relative h-full w-full ${lit ? "flame-anim" : ""}`}
@@ -1783,20 +1707,20 @@ export function DailyTab({
 
       {/* Task list */}
       {visibleTasks.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/50 bg-card/30 p-6 text-center">
+        <div className="rounded-3xl border border-dashed border-border/50 bg-card/30 p-8 text-center">
           <button
             type="button"
             onClick={() => {
               haptic("selection");
               window.dispatchEvent(new CustomEvent("open-new-checklist"));
             }}
-            className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all active:scale-95"
             aria-label={t("checklists.add", { defaultValue: "Add checklist" })}
           >
-            <Plus className="h-6 w-6" strokeWidth={2.5} />
+            <Plus className="h-7 w-7" strokeWidth={2.5} />
           </button>
-          <p className="text-sm font-semibold text-foreground/90">{t("checklists.empty")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t("checklists.emptyHint")}</p>
+          <p className="text-base font-semibold text-foreground/90">{t("checklists.empty")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("checklists.emptyHint")}</p>
         </div>
       ) : (
         <ChecklistCarousel
@@ -1910,17 +1834,14 @@ function ChecklistCarousel({
     return (
       <div
         key={g.listId ?? `solo-${gi}`}
-        className={`relative overflow-hidden rounded-2xl border p-3.5 transition-all ${
-          allItemsDone
-            ? "border-success/50 bg-success/10 shadow-[0_0_45px_-10px_rgb(34_197_94/0.4)]"
-            : "border-border/40 bg-card/60"
+        className={`rounded-3xl border p-4 transition-all ${
+          allItemsDone ? "border-success/40 bg-success/10" : "border-border/40 bg-card/60"
         }`}
       >
-        {allItemsDone && <div className="shimmer pointer-events-none absolute inset-0" />}
         {/* Header: title + per-list streak */}
-        <div className="mb-2.5 flex items-center justify-between gap-2">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <p className="truncate text-sm font-bold tracking-tight">
+            <p className="truncate text-base font-bold tracking-tight">
               {g.title ?? t("checklists.title")}
             </p>
             <span className="shrink-0 rounded-full bg-secondary/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1976,27 +1897,6 @@ function ChecklistCarousel({
           )}
         </div>
 
-        {/* Progress bar */}
-        <div className="mb-2.5 flex items-center gap-2">
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-secondary/60">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                allItemsDone ? "bg-success" : "bg-gradient-to-r from-primary to-teal-300"
-              }`}
-              style={{
-                width: `${g.items.length ? (g.items.filter((it) => todayDone.has(it.id)).length / g.items.length) * 100 : 0}%`,
-              }}
-            />
-          </div>
-          <span
-            className={`text-[10px] font-bold tabular-nums ${
-              allItemsDone ? "text-success" : "text-muted-foreground"
-            }`}
-          >
-            {g.items.filter((it) => todayDone.has(it.id)).length}/{g.items.length}
-          </span>
-        </div>
-
         <div className={spacing}>
           {g.items.map((tsk) => {
             const done = todayDone.has(tsk.id);
@@ -2020,7 +1920,7 @@ function ChecklistCarousel({
                   }`}
                   aria-label={done ? "Mark undone" : "Mark done"}
                 >
-                  {done && <Check className={`${boxIcon} animate-scale-in`} strokeWidth={3} />}
+                  {done && <Check className={boxIcon} strokeWidth={3} />}
                 </div>
                 <p
                   className={`min-w-0 flex-1 truncate ${itemText} font-medium ${done ? "text-muted-foreground line-through" : ""}`}
@@ -2045,11 +1945,11 @@ function ChecklistCarousel({
         </div>
 
         {/* Per-group action bar */}
-        <div className="mt-3">
+        <div className="mt-4">
           {allItemsDone ? (
-            <div className="flex h-11 items-center justify-center gap-2 rounded-xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
-              <Flame className="h-4 w-4" />
-              <p className="text-xs font-bold uppercase tracking-wider">
+            <div className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-success/40 bg-gradient-to-r from-success/15 to-success/25 text-success">
+              <Flame className="h-5 w-5" />
+              <p className="text-sm font-bold uppercase tracking-wider">
                 {t("checklists.dayComplete")}
               </p>
             </div>
