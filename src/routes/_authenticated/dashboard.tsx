@@ -1195,51 +1195,6 @@ function DashboardPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={unlockOpen} onOpenChange={setUnlockOpen}>
-        <DialogContent className="overflow-hidden border-white/10 bg-card p-0 sm:max-w-sm">
-          <div className="relative overflow-hidden bg-gradient-to-br from-primary/30 via-primary/10 to-transparent px-6 pt-7 pb-5">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,oklch(0.78_0.18_155/0.25),transparent_60%)]" />
-            <div className="relative">
-              <h2 className="text-2xl font-bold tracking-tight">Need more accounts?</h2>
-              <p className="mt-1 text-[13px] text-muted-foreground">
-                You already have 5 accounts. Unlock unlimited accounts for a one-time payment.
-              </p>
-            </div>
-          </div>
-          <div className="px-6 pb-6 pt-5">
-            <button
-              onClick={async () => {
-                setUnlockLoading(true);
-                try {
-                  const { unlockAccountSlots } = await import("@/lib/accounts.functions");
-                  await unlockAccountSlots();
-                  toast.success("Unlocked! You can now create more accounts.");
-                  setUnlockOpen(false);
-                  queryClient.invalidateQueries({ queryKey: ["profile"] });
-                } catch (e) {
-                  toast.error("Something went wrong", {
-                    description: e instanceof Error ? e.message : "Please try again.",
-                  });
-                } finally {
-                  setUnlockLoading(false);
-                }
-              }}
-              disabled={unlockLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-black shadow-lg shadow-white/10 transition active:scale-[0.98] disabled:opacity-60"
-            >
-              {unlockLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Apple className="h-4 w-4 fill-black" />
-              )}
-              {unlockLoading ? "Processing…" : "Unlock for €0.49 lifetime"}
-            </button>
-            <p className="mt-3 text-center text-[10px] text-muted-foreground">
-              Billed through your Apple ID. One-time purchase.
-            </p>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
