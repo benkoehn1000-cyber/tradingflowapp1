@@ -8,33 +8,13 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
  * payment provider (Stripe / Apple IAP / RevenueCat) is wired up and this
  * handler verifies a receipt/webhook before granting access.
  *
- * The paywall UI is currently disabled (PAYWALL_ENABLED flag). If you need
- * to grant Pro manually for testing, set the server env var
- * ALLOW_DEV_PRO_GRANT=1. Never enable this in production.
+ * Manual grants must use the role-verified admin actions, never a dev flag.
  */
 export const grantProSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { completeOnboarding?: boolean; plan?: "monthly" | "yearly" }) => input ?? {})
   .handler(async ({ data, context }) => {
-    if (process.env.ALLOW_DEV_PRO_GRANT !== "1") {
-      throw new Error("Pro subscriptions require a verified payment. This endpoint is disabled.");
-    }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const plan = data.plan === "monthly" ? "monthly" : "yearly";
-    const days = plan === "monthly" ? 30 : 365;
-    const expires = new Date(Date.now() + days * 86_400_000).toISOString();
-    const patch: Record<string, unknown> = {
-      subscription_tier: "pro",
-      subscription_plan: plan,
-      subscription_expires_at: expires,
-    };
-    if (data.completeOnboarding) patch.onboarding_completed = true;
-    const { error } = await (supabaseAdmin as any)
-      .from("profiles")
-      .update(patch)
-      .eq("id", context.userId);
-    if (error) throw new Error(error.message);
-    return { ok: true, plan, expiresAt: expires };
+    throw new Error("Pro subscriptions require a verified payment. This endpoint is disabled.");
   });
 
 
