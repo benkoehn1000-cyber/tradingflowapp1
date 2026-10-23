@@ -25,6 +25,7 @@ import {
   Share2,
   Plus,
   StickyNote,
+  AlertCircle,
 } from "lucide-react";
 import { toBlob } from "html-to-image";
 import {
@@ -230,6 +231,8 @@ function TradeDetailPage() {
   const [balanceInput, setBalanceInput] = useState("");
   const equityWithout = useAccountEquity(tradeId);
   const [newNoteContent, setNewNoteContent] = useState("");
+  const [memoField, setMemoField] = useState<"notes" | "emotion" | null>(null);
+  const [memoText, setMemoText] = useState("");
   const shareCardRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { data: profile } = useQuery({
@@ -290,6 +293,24 @@ function TradeDetailPage() {
       qc.invalidateQueries({ queryKey: ["trade-notes", tradeId] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : t("journal.noteSaveFailed")),
+  });
+
+  const saveMemo = useMutation({
+    mutationFn: async ({ field, value }: { field: "notes" | "emotion"; value: string }) => {
+      const { error } = await supabase
+        .from("trades")
+        .update({ [field]: value })
+        .eq("id", tradeId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("journal.memoSaved", "Saved"));
+      setMemoField(null);
+      setMemoText("");
+      qc.invalidateQueries({ queryKey: ["trade", tradeId] });
+      qc.invalidateQueries({ queryKey: ["trades"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Save failed"),
   });
 
   const deleteNote = useMutation({
@@ -778,7 +799,7 @@ function TradeDetailPage() {
           />
         </Section>
       ) : (
-        (trade.notes || trade.notes_audio_url) && (
+        trade.notes || trade.notes_audio_url ? (
           <Section icon={<FileText className="h-4 w-4 text-primary" />} title="Notes">
             {trade.notes_audio_url && <AudioPlayer src={trade.notes_audio_url} />}
             {trade.notes && (
@@ -789,6 +810,16 @@ function TradeDetailPage() {
               </p>
             )}
           </Section>
+        ) : (
+          <MissingMemo
+            icon={<FileText className="h-4 w-4 text-primary" />}
+            title="Notes"
+            hint="Trade notes missing — tap to add"
+            onAdd={() => {
+              setMemoText("");
+              setMemoField("notes");
+            }}
+          />
         )
       )}
 
@@ -815,7 +846,7 @@ function TradeDetailPage() {
           </div>
         </Section>
       ) : (
-        (trade.emotion || trade.emotion_audio_url) && (
+        trade.emotion || trade.emotion_audio_url ? (
           <Section icon={<Heart className="h-4 w-4 text-primary" />} title="Emotion">
             {trade.emotion_audio_url && <AudioPlayer src={trade.emotion_audio_url} />}
             {trade.emotion && (
@@ -826,6 +857,16 @@ function TradeDetailPage() {
               </p>
             )}
           </Section>
+        ) : (
+          <MissingMemo
+            icon={<Heart className="h-4 w-4 text-primary" />}
+            title="Emotion"
+            hint="Emotion memo missing — tap to add"
+            onAdd={() => {
+              setMemoText("");
+              setMemoField("emotion");
+            }}
+          />
         )
       )}
 
@@ -855,12 +896,6 @@ function TradeDetailPage() {
       )}
 
       {/* Empty-state hint */}
-      {!trade.notes && !trade.emotion && (
-        <div className="mt-6 rounded-3xl border border-dashed border-border/60 p-5 text-center text-xs text-muted-foreground">
-          <Mic className="mx-auto mb-2 h-5 w-5" />
-          No memo or notes were saved for this trade.
-        </div>
-      )}
 
       {shareOpen && (
         <div
@@ -924,6 +959,58 @@ function TradeDetailPage() {
 
               {/* iOS-style action list */}
               <ShareActions tradeId={trade.id} cardRef={shareCardRef} asset={trade.asset} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {memoField && (
+        <div
+          className="fixed inset-0 z-[110] flex items-end justify-center bg-background/80 p-4 backdrop-blur-sm animate-fade-in sm:items-center"
+          onClick={() => setMemoField(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-border/40 bg-card/95 p-5 backdrop-blur-xl animate-slide-in-bottom"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                  {memoField === "notes" ? <FileText className="h-4 w-4" /> : <Heart className="h-4 w-4" />}
+                </span>
+                <h3 className="text-base font-bold">{memoField === "notes" ? "Notes" : "Emotion"}</h3>
+              </div>
+              <button
+                onClick={() => setMemoField(null)}
+                className="flex h-8 w-8 items-center justify-center rounded-full glass active:scale-95"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <VoiceNote
+              label={memoField === "notes" ? "Notes" : "Emotion"}
+              value={memoText}
+              onChange={setMemoText}
+              placeholder={memoField === "notes" ? "What happened in this trade?" : "How did you feel?"}
+            />
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => setMemoField(null)}
+                className="flex-1 rounded-2xl glass px-4 py-2.5 text-sm font-semibold text-muted-foreground active:scale-95"
+              >
+                {t("common.cancel")}
+              </button>
+              <button
+                onClick={() => {
+                  const c = memoText.trim();
+                  if (!c || !memoField) return;
+                  saveMemo.mutate({ field: memoField, value: c });
+                }}
+                disabled={saveMemo.isPending || !memoText.trim()}
+                className="flex-1 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground active:scale-95 disabled:opacity-60"
+              >
+                {saveMemo.isPending ? t("common.saving") : t("common.save")}
+              </button>
             </div>
           </div>
         </div>
@@ -1508,5 +1595,35 @@ function ShareActions({
         </button>
       </div>
     </div>
+  );
+}
+
+function MissingMemo({
+  icon,
+  title,
+  hint,
+  onAdd,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  hint: string;
+  onAdd: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onAdd}
+      className="mt-4 flex w-full items-center gap-3 rounded-3xl border border-dashed border-orange-500/40 bg-orange-500/10 p-4 text-left active:scale-[0.99]"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/15">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold">{title}</span>
+        <span className="block text-xs text-muted-foreground">{hint}</span>
+      </span>
+      <AlertCircle className="h-5 w-5 shrink-0 text-orange-500" />
+      <Plus className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </button>
   );
 }
