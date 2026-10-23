@@ -7,6 +7,7 @@
 // 32-byte private) and converted to CryptoKey via JWK import.
 
 import { ApplicationServerKeys, generatePushHTTPRequest } from "webpush-webcrypto";
+import { isAllowedPushEndpoint } from './push-security';
 
 function b64urlToBytes(s: string): Uint8Array {
   const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -87,6 +88,7 @@ export async function sendWebPush(
   payload: string,
   options: { ttl?: number; urgency?: "very-low" | "low" | "normal" | "high" } = {},
 ): Promise<PushSendResult> {
+  if (!isAllowedPushEndpoint(target.endpoint)) return { ok: false, status: 400 };
   const keys = await getApplicationKeys(vapid.publicKey, vapid.privateKey);
   const { headers, body, endpoint } = await generatePushHTTPRequest({
     applicationServerKeys: keys,
@@ -97,7 +99,8 @@ export async function sendWebPush(
     urgency: options.urgency ?? "normal",
   });
 
-  const res = await fetch(endpoint, { method: "POST", headers, body });
+  if (!isAllowedPushEndpoint(endpoint)) return { ok: false, status: 400 };
+  const res = await fetch(endpoint, { method: "POST", headers, body, redirect: 'error', signal: AbortSignal.timeout(15_000) });
   let txt = "";
   if (!res.ok) {
     try {
