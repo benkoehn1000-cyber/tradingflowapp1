@@ -812,7 +812,7 @@ function TradeDetailPage() {
           </Section>
         ) : (
           <MissingMemo
-            tone="red"
+            tone="orange"
             icon={<FileText className="h-4 w-4" />}
             title="Notes"
             hint="Trade notes missing — tap to add"
