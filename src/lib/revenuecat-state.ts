@@ -3,7 +3,7 @@ import { z } from "zod";
 
 const subscriberSchema = z.object({
   subscriber: z.object({
-    entitlements: z.record(z.object({
+    entitlements: z.record(z.string(), z.object({
       product_identifier: z.string(),
       expires_date: z.string().nullable(),
     })),
