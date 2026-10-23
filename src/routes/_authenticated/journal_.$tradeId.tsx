@@ -299,7 +299,7 @@ function TradeDetailPage() {
     mutationFn: async ({ field, value }: { field: "notes" | "emotion"; value: string }) => {
       const { error } = await supabase
         .from("trades")
-        .update({ [field]: value })
+        .update(field === "notes" ? { notes: value } : { emotion: value })
         .eq("id", tradeId);
       if (error) throw error;
     },
