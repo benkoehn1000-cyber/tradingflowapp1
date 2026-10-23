@@ -46,7 +46,7 @@ import { VoiceNote } from "@/components/VoiceNote";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/logo.png.asset.json";
-import { removeTruncatedWords } from "@/lib/utils";
+import { removeTruncatedWords, cn } from "@/lib/utils";
 import { useAccountCurrency } from "@/hooks/use-account-currency";
 import { useAccountEquity } from "@/hooks/use-account-equity";
 
@@ -812,7 +812,8 @@ function TradeDetailPage() {
           </Section>
         ) : (
           <MissingMemo
-            icon={<FileText className="h-4 w-4 text-primary" />}
+            tone="red"
+            icon={<FileText className="h-4 w-4" />}
             title="Notes"
             hint="Trade notes missing — tap to add"
             onAdd={() => {
@@ -859,7 +860,8 @@ function TradeDetailPage() {
           </Section>
         ) : (
           <MissingMemo
-            icon={<Heart className="h-4 w-4 text-primary" />}
+            tone="orange"
+            icon={<Heart className="h-4 w-4" />}
             title="Emotion"
             hint="Emotion memo missing — tap to add"
             onAdd={() => {
@@ -1598,31 +1600,65 @@ function ShareActions({
   );
 }
 
+const MEMO_TONES = {
+  red: {
+    card: "border-destructive/45 bg-destructive/10",
+    iconWrap: "bg-destructive/15 text-destructive ring-1 ring-inset ring-destructive/30",
+    ring: "border-destructive/60 text-destructive",
+    glow: "shadow-[0_0_18px_-6px_var(--destructive)]",
+  },
+  orange: {
+    card: "border-warning/45 bg-warning/10",
+    iconWrap: "bg-warning/15 text-warning ring-1 ring-inset ring-warning/30",
+    ring: "border-warning/60 text-warning",
+    glow: "shadow-[0_0_18px_-6px_var(--warning)]",
+  },
+} as const;
+
 function MissingMemo({
   icon,
   title,
   hint,
+  tone,
   onAdd,
 }: {
   icon: React.ReactNode;
   title: string;
   hint: string;
+  tone: keyof typeof MEMO_TONES;
   onAdd: () => void;
 }) {
+  const toneCls = MEMO_TONES[tone];
   return (
     <button
       type="button"
       onClick={onAdd}
-      className="mt-4 flex w-full items-center gap-3 rounded-3xl border border-dashed border-orange-500/40 bg-orange-500/10 p-4 text-left active:scale-[0.99]"
+      className={cn(
+        "mt-4 flex w-full items-center gap-3 rounded-3xl border border-dashed p-4 text-left active:scale-[0.99]",
+        toneCls.card,
+      )}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/15">
+      <span
+        className={cn(
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+          toneCls.iconWrap,
+        )}
+      >
         {icon}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-bold">{title}</span>
         <span className="block text-xs text-muted-foreground">{hint}</span>
       </span>
-      <AlertCircle className="h-5 w-5 shrink-0 text-orange-500" />
+      <span
+        className={cn(
+          "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+          toneCls.glow,
+        )}
+      >
+        <span className={cn("memo-ring-pulse absolute inset-0 rounded-full border-2", toneCls.ring)} />
+        <AlertCircle className={cn("h-7 w-7", toneCls.ring)} />
+      </span>
       <Plus className="h-4 w-4 shrink-0 text-muted-foreground" />
     </button>
   );
