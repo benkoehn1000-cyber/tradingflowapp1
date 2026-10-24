@@ -14,6 +14,7 @@ import {
   X,
   ArrowDownUp,
   Plus,
+  AlertCircle,
 } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
