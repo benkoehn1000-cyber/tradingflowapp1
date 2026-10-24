@@ -42,6 +42,9 @@ type Trade = {
   pnl: number | null;
   rr: number | null;
   emotion: string | null;
+  emotion_audio_url: string | null;
+  notes: string | null;
+  notes_audio_url: string | null;
   image_url: string | null;
   traded_at: string;
 };
@@ -99,7 +102,7 @@ function JournalPage() {
     queryFn: async (): Promise<Trade[]> => {
       const { data, error } = await supabase
         .from("trades")
-        .select("id,title,asset,direction,outcome,pnl,rr,emotion,image_url,traded_at")
+        .select("id,title,asset,direction,outcome,pnl,rr,emotion,emotion_audio_url,notes,notes_audio_url,image_url,traded_at")
         .eq("account_id", activeAccountId!)
         .order("traded_at", { ascending: false });
       if (error) throw error;
