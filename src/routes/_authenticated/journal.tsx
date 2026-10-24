@@ -485,7 +485,7 @@ function TradeCard({ trade }: { trade: Trade }) {
       </div>
       {missingMemo && (
         <span
-          className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center shadow-[0_0_18px_-6px_var(--warning)]"
+          className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full shadow-[0_0_18px_-6px_var(--warning)]"
           aria-label="Memo missing"
         >
           <span className="memo-ring-pulse absolute inset-0 rounded-full border-2 border-warning/60" />
