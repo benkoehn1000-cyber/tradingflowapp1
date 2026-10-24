@@ -14,6 +14,7 @@ import {
   X,
   ArrowDownUp,
   Plus,
+  AlertCircle,
 } from "lucide-react";
 import { openPaywall, useSubscription } from "@/hooks/use-subscription";
 import { TradingCalendar } from "@/components/TradingCalendar";
@@ -41,6 +42,9 @@ type Trade = {
   pnl: number | null;
   rr: number | null;
   emotion: string | null;
+  emotion_audio_url: string | null;
+  notes: string | null;
+  notes_audio_url: string | null;
   image_url: string | null;
   traded_at: string;
 };
@@ -98,7 +102,7 @@ function JournalPage() {
     queryFn: async (): Promise<Trade[]> => {
       const { data, error } = await supabase
         .from("trades")
-        .select("id,title,asset,direction,outcome,pnl,rr,emotion,image_url,traded_at")
+        .select("id,title,asset,direction,outcome,pnl,rr,emotion,emotion_audio_url,notes,notes_audio_url,image_url,traded_at")
         .eq("account_id", activeAccountId!)
         .order("traded_at", { ascending: false });
       if (error) throw error;
@@ -413,11 +417,17 @@ function TradeCard({ trade }: { trade: Trade }) {
     ? `${removeTruncatedWords(trade.asset)}${trade.direction ? " · " + trade.direction[0].toUpperCase() + trade.direction.slice(1) : ""}`
     : removeTruncatedWords(trade.title);
 
+  const missingNotes = !trade.notes?.trim() && !trade.notes_audio_url;
+  const missingEmotion = !trade.emotion?.trim() && !trade.emotion_audio_url;
+  const missingMemo = !isNoTrade && (missingNotes || missingEmotion);
+
+
+
   return (
     <Link
       to="/journal/$tradeId"
       params={{ tradeId: trade.id }}
-      className={`group block overflow-hidden rounded-3xl border ${cardBg} backdrop-blur-xl active:scale-[0.99] transition-transform`}
+      className={`group relative block overflow-hidden rounded-3xl border ${cardBg} backdrop-blur-xl active:scale-[0.99] transition-transform`}
     >
       <div className="flex items-center gap-4 p-4">
         {trade.image_url ? (
@@ -473,6 +483,15 @@ function TradeCard({ trade }: { trade: Trade }) {
         </div>
         <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </div>
+      {missingMemo && (
+        <span
+          className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full shadow-[0_0_18px_-6px_var(--warning)]"
+          aria-label="Memo missing"
+        >
+          <span className="memo-ring-pulse absolute inset-0 rounded-full border-2 border-warning/60" />
+          <AlertCircle className="h-6 w-6 text-warning" />
+        </span>
+      )}
     </Link>
   );
 }
