@@ -18,6 +18,19 @@ function fakeStorage() {
   };
 }
 
+/** Storage that also exposes the positional read the auth session lookup uses. */
+function sessionStorage(entries: Record<string, string>) {
+  const data = new Map(Object.entries(entries));
+  const keys = [...data.keys()];
+  return {
+    getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+    setItem: (k: string, v: string) => void data.set(k, v),
+    removeItem: (k: string) => void data.delete(k),
+    key: (i: number) => keys[i] ?? null,
+    length: keys.length,
+  };
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("cached access decision", () => {
