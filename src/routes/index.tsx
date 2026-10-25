@@ -78,6 +78,7 @@ export const Route = createFileRoute("/")({
 
 function IndexRedirect() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
 
   useEffect(() => {
 
@@ -92,6 +93,10 @@ function IndexRedirect() {
         navigate({ to: "/login", search: { redirect: undefined }, replace: true });
         return;
       }
+
+      // Start the provider check now so the app screen can be painted without
+      // waiting for it once the redirect lands on a route.
+      prefetchSubscription(qc, session.user.id);
 
       const authTarget = consumeAuthRedirect();
       if (authTarget) {

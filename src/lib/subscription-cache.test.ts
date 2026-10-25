@@ -5,6 +5,7 @@ import {
   clearAccessSnapshot,
   isSnapshotPro,
   readAccessSnapshot,
+  readPersistedUserId,
   writeAccessSnapshot,
 } from "./subscription-cache";
 
@@ -92,5 +93,31 @@ describe("cached access decision", () => {
     clearAccessSnapshot();
     expect(storage.getItem(ACCESS_CACHE_KEY)).toBeNull();
     expect(readAccessSnapshot("a", 1000)).toBeNull();
+  });
+
+  it("reads the account id from the persisted auth session", () => {
+    vi.stubGlobal(
+      "localStorage",
+      sessionStorage({
+        "sb-wxwbzdtcszazxaypaqyc-auth-token": JSON.stringify({ user: { id: "u-1" } }),
+        theme: "dark",
+      }),
+    );
+    expect(readPersistedUserId()).toBe("u-1");
+  });
+
+  it("reads the account id from a nested session object", () => {
+    vi.stubGlobal(
+      "localStorage",
+      sessionStorage({
+        "sb-ref-auth-token": JSON.stringify({ currentSession: { user: { id: "u-2" } } }),
+      }),
+    );
+    expect(readPersistedUserId()).toBe("u-2");
+  });
+
+  it("has no account id before a session is stored", () => {
+    vi.stubGlobal("localStorage", sessionStorage({ theme: "dark" }));
+    expect(readPersistedUserId()).toBeNull();
   });
 });
