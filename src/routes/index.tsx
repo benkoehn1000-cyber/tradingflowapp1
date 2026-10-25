@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { prefetchSubscription } from "@/hooks/use-subscription";
 
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
@@ -76,6 +78,7 @@ export const Route = createFileRoute("/")({
 
 function IndexRedirect() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
 
   useEffect(() => {
 
@@ -90,6 +93,10 @@ function IndexRedirect() {
         navigate({ to: "/login", search: { redirect: undefined }, replace: true });
         return;
       }
+
+      // Start the provider check now so the app screen can be painted without
+      // waiting for it once the redirect lands on a route.
+      prefetchSubscription(qc, session.user.id);
 
       const authTarget = consumeAuthRedirect();
       if (authTarget) {

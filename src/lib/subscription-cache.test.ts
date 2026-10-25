@@ -5,6 +5,7 @@ import {
   clearAccessSnapshot,
   isSnapshotPro,
   readAccessSnapshot,
+  readPersistedUserId,
   writeAccessSnapshot,
 } from "./subscription-cache";
 
@@ -14,6 +15,19 @@ function fakeStorage() {
     getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
     setItem: (k: string, v: string) => void data.set(k, v),
     removeItem: (k: string) => void data.delete(k),
+  };
+}
+
+/** Storage that also exposes the positional read the auth session lookup uses. */
+function authSessionStorage(entries: Record<string, string>) {
+  const data = new Map(Object.entries(entries));
+  const keys = [...data.keys()];
+  return {
+    getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+    setItem: (k: string, v: string) => void data.set(k, v),
+    removeItem: (k: string) => void data.delete(k),
+    key: (i: number) => keys[i] ?? null,
+    length: keys.length,
   };
 }
 
@@ -92,5 +106,31 @@ describe("cached access decision", () => {
     clearAccessSnapshot();
     expect(storage.getItem(ACCESS_CACHE_KEY)).toBeNull();
     expect(readAccessSnapshot("a", 1000)).toBeNull();
+  });
+
+  it("reads the account id from the persisted auth session", () => {
+    vi.stubGlobal(
+      "localStorage",
+      authSessionStorage({
+        "sb-wxwbzdtcszazxaypaqyc-auth-token": JSON.stringify({ user: { id: "u-1" } }),
+        theme: "dark",
+      }),
+    );
+    expect(readPersistedUserId()).toBe("u-1");
+  });
+
+  it("reads the account id from a nested session object", () => {
+    vi.stubGlobal(
+      "localStorage",
+      authSessionStorage({
+        "sb-ref-auth-token": JSON.stringify({ currentSession: { user: { id: "u-2" } } }),
+      }),
+    );
+    expect(readPersistedUserId()).toBe("u-2");
+  });
+
+  it("has no account id before a session is stored", () => {
+    vi.stubGlobal("localStorage", authSessionStorage({ theme: "dark" }));
+    expect(readPersistedUserId()).toBeNull();
   });
 });

@@ -12,7 +12,6 @@ import { useSubscription } from "@/hooks/use-subscription";
 import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
 import { PAYWALL_ENABLED, subscriptionView } from "@/lib/subscription-access";
-import { CandlestickLoader } from "@/components/CandlestickLoader";
 
 
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
@@ -129,9 +128,10 @@ function AuthLayout() {
 
 
   const accessView = subscriptionView(isOnboarding, isPro, checkingSubscription);
-  if (accessView === "checking") {
-    return <div className="flex min-h-screen-safe items-center justify-center bg-background"><CandlestickLoader /></div>;
-  }
+  // While the provider check is still running nothing is painted: no waiting
+  // screen, no purchase screen. The cached decision usually settles this on the
+  // first render, so this branch is only reached on a genuinely unknown account.
+  if (accessView === "checking") return null;
   if (accessView === "paywall") {
     return <HardPaywall onSubscribed={() => refresh()} />;
   }

@@ -13,4 +13,4 @@
 - [ ] Revoke the private RevenueCat API key disclosed in chat: requires the user to revoke it in RevenueCat.
 - [ ] Real iOS purchase and restore verification: requires the rebuilt Despia TestFlight app on a physical iPhone, including account-switch restore checks.
 - [ ] Live webhook test: blocked by publishing the endpoint and configuring the shared authorization value in RevenueCat.
-- [x] Remove the launch waiting screen: the last provider-verified decision is cached per account on the device, so relaunches open straight into the app or the purchase screen; 26 tests pass, warm launch shows no waiting screen and the cold one is halved.
+- [x] Remove the launch waiting screen: no loading animation is ever painted on launch, the cached per-account decision is read synchronously from the persisted session and the provider check is started during the redirect; 34 tests pass, cold and warm launches measured with no animation.
