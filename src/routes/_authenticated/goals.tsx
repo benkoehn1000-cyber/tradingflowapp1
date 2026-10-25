@@ -389,50 +389,59 @@ function GoalsPage() {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {groupedActive.length > 1 && (
-            <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {groupedActive.map((group) => {
-                const active = group.key === currentGroup.key;
-                return (
-                  <button
-                    key={group.key}
-                    type="button"
-                    onClick={() => {
-                      haptic("selection");
-                      setActiveCat(group.key);
-                    }}
-                    className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
-                      active
-                        ? "border-primary/40 bg-primary/15 text-primary"
-                        : "border-border/50 bg-card/50 text-muted-foreground"
-                    }`}
-                  >
-                    {group.label ?? t("goals.uncategorized", { defaultValue: "Uncategorized" })}
-                    <span className="ml-1.5 opacity-70">{group.goals.length}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <div className="space-y-3">
-            {currentGroup.goals.map((g) => (
-              <GoalCard
-                key={g.id}
-                goal={g}
-                expanded={expandedId === g.id}
-                completing={completingId === g.id}
-                onToggle={() => {
-                  haptic("selection");
-                  setExpandedId(expandedId === g.id ? null : g.id);
-                }}
-                onComplete={() => completeGoal(g.id)}
-                onDelete={() => deleteGoal(g.id)}
-                onAddDays={(extra) => addDaysToGoal(g.id, g.target_days, extra)}
-                onEditCategory={() => openCategoryEditor(g)}
-              />
-            ))}
-          </div>
+        <div className="space-y-3">
+          {groupedActive.map((group) => {
+            const open = openCats.has(group.key);
+            return (
+              <div
+                key={group.key}
+                className="overflow-hidden rounded-2xl border border-border/50 bg-card/50 backdrop-blur-xl"
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleCat(group.key)}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors active:bg-secondary/40"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold tracking-tight">
+                      {group.label ?? t("goals.uncategorized", { defaultValue: "Uncategorized" })}
+                    </p>
+                    <p className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {group.goals.length}{" "}
+                      {group.goals.length === 1
+                        ? t("goals.goalSingular", { defaultValue: "goal" })
+                        : t("goals.goalPlural", { defaultValue: "goals" })}
+                    </p>
+                  </div>
+                  {open ? (
+                    <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  )}
+                </button>
+                {open && (
+                  <div className="space-y-3 border-t border-border/40 p-3">
+                    {group.goals.map((g) => (
+                      <GoalCard
+                        key={g.id}
+                        goal={g}
+                        expanded={expandedId === g.id}
+                        completing={completingId === g.id}
+                        onToggle={() => {
+                          haptic("selection");
+                          setExpandedId(expandedId === g.id ? null : g.id);
+                        }}
+                        onComplete={() => completeGoal(g.id)}
+                        onDelete={() => deleteGoal(g.id)}
+                        onAddDays={(extra) => addDaysToGoal(g.id, g.target_days, extra)}
+                        onEditCategory={() => openCategoryEditor(g)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
