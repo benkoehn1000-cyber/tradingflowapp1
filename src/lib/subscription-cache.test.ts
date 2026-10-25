@@ -19,7 +19,7 @@ function fakeStorage() {
 }
 
 /** Storage that also exposes the positional read the auth session lookup uses. */
-function sessionStorage(entries: Record<string, string>) {
+function authSessionStorage(entries: Record<string, string>) {
   const data = new Map(Object.entries(entries));
   const keys = [...data.keys()];
   return {
@@ -111,7 +111,7 @@ describe("cached access decision", () => {
   it("reads the account id from the persisted auth session", () => {
     vi.stubGlobal(
       "localStorage",
-      sessionStorage({
+      authSessionStorage({
         "sb-wxwbzdtcszazxaypaqyc-auth-token": JSON.stringify({ user: { id: "u-1" } }),
         theme: "dark",
       }),
@@ -122,7 +122,7 @@ describe("cached access decision", () => {
   it("reads the account id from a nested session object", () => {
     vi.stubGlobal(
       "localStorage",
-      sessionStorage({
+      authSessionStorage({
         "sb-ref-auth-token": JSON.stringify({ currentSession: { user: { id: "u-2" } } }),
       }),
     );
@@ -130,7 +130,7 @@ describe("cached access decision", () => {
   });
 
   it("has no account id before a session is stored", () => {
-    vi.stubGlobal("localStorage", sessionStorage({ theme: "dark" }));
+    vi.stubGlobal("localStorage", authSessionStorage({ theme: "dark" }));
     expect(readPersistedUserId()).toBeNull();
   });
 });
