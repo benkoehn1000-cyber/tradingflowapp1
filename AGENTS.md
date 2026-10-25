@@ -1,5 +1,5 @@
 ## Startup
-- Use account-scoped subscription queries and a neutral existing loading indicator only during initial verification; never flash a paywall or render protected content while access is unknown. Resume the last page on ordinary launches.
+- Never paint a splash screen, loading animation or placeholder while access is being verified: the layout renders nothing until the account-scoped decision is known, and that decision is read synchronously from the device cache (keyed by the account in the persisted session) so ordinary launches decide instantly. Never flash a paywall or render protected content while access is unknown. Resume the last page on ordinary launches.
 - Retain the bounded OAuth session grace period only for callback URLs, not ordinary signed-out launches, so sign-in remains reliable without an artificial startup delay.
 
 ## Purchases
