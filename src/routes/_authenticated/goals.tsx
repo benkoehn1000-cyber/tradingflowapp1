@@ -285,9 +285,15 @@ function GoalsPage() {
     return a.label.localeCompare(b.label);
   });
 
-  const currentGroup =
-    groupedActive.find((gr) => gr.key === activeCat) ??
-    groupedActive[0] ?? { key: "__none__", label: null, goals: [] as UserGoal[] };
+  const toggleCat = (key: string) => {
+    haptic("selection");
+    setOpenCats((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   const completedCount = historyGoals.filter((g) => g.completed_at).length;
   const failedCount = historyGoals.filter((g) => !g.completed_at).length;
