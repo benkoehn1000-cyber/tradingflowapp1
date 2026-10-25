@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { prefetchSubscription } from "@/hooks/use-subscription";
 
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";

@@ -62,6 +62,32 @@ export function clearAccessSnapshot() {
   } catch {}
 }
 
+/**
+ * The account id from the persisted auth session. The auth client resolves it
+ * only after an async storage read, so this lets the cached access decision be
+ * applied on the very first render instead of after another round trip.
+ */
+export function readPersistedUserId(): string | null {
+  try {
+    const store = accessStore();
+    if (!store || typeof store.key !== "function" || typeof store.length !== "number") {
+      return null;
+    }
+    for (let i = 0; i < store.length; i++) {
+      const key = store.key(i);
+      if (!key || !key.startsWith("sb-") || !key.endsWith("-auth-token")) continue;
+      const raw = store.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as
+        | { user?: { id?: string }; currentSession?: { user?: { id?: string } } }
+        | null;
+      const id = parsed?.user?.id ?? parsed?.currentSession?.user?.id;
+      if (typeof id === "string" && id) return id;
+    }
+  } catch {}
+  return null;
+}
+
 export function isSnapshotPro(
   snapshot: AccessSnapshot | null,
   now = Date.now(),
