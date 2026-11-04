@@ -43,8 +43,19 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { haptic } from "@/hooks/use-haptics";
+import { checklistStreakDisplay } from "@/lib/checklist-streak-display";
 
-export const Route = createFileRoute("/_authenticated/goals")({ component: GoalsPage });
+export const Route = createFileRoute("/_authenticated/goals")({
+  component: GoalsPage,
+  head: () => ({ meta: [
+    { title: "Goals | TradingFlow" },
+    { name: "description", content: "Your personal trading goals and progress in TradingFlow." },
+    { property: "og:title", content: "Goals | TradingFlow" },
+    { property: "og:description", content: "Your personal trading goals and progress in TradingFlow." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+});
 
 type ResetFrequency = "daily" | "weekly" | "monthly";
 
@@ -1396,6 +1407,18 @@ export function DailyTab({
   const today = todayKey();
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
 
+  const { data: streakSeed } = useQuery({
+    queryKey: ["checklist-streak-display"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const { data } = await supabase.from("profiles").select("onboarding_data").eq("id", user.id).maybeSingle();
+      const metadata = data?.onboarding_data;
+      return metadata && typeof metadata === "object" && !Array.isArray(metadata)
+        ? metadata.__checklist_streak_display ?? null : null;
+    },
+  });
+
   const { data: tasks = [] } = useQuery({
     queryKey: ["daily_tasks"],
     queryFn: async (): Promise<DailyTask[]> => {
@@ -1571,7 +1594,7 @@ export function DailyTab({
 
   const activeGroup = groups.find((g) => openIds.has(groupKey(g))) ?? groups[0];
   const activeStreak = activeGroup
-    ? computeGroupStreak(byDate, activeGroup.items, activeGroup.freq)
+    ? checklistStreakDisplay(computeGroupStreak(byDate, activeGroup.items, activeGroup.freq), streakSeed, activeGroup.listId)
     : 0;
   const activeMisses = activeGroup
     ? computeGroupMisses(byDate, activeGroup.items, activeGroup.freq)

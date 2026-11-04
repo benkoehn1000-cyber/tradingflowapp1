@@ -9,3 +9,6 @@
 - Load despia-native dynamically only in client purchase flows; treat callbacks as signals and bound missing callbacks without unlocking, because Despia has no documented direct-purchase cancellation or price-fetch API.
 - Keep RevenueCat configuration external, and grant subscription access only after server verification of the configured entitlement; verify latest subscriber state for webhooks to tolerate delayed or reordered events.
 - Keep required subscription gating and its pending/content/paywall decision in the shared access module; show the unchanged paywall only after unpaid access is confirmed, preventing reload bypasses and purchase-screen flashes.
+
+## Checklist presentation
+- Imported checklist streak baselines live in account profile metadata and affect only the header; preserve completion and lost-streak history, and expire the baseline after a missed weekday.
