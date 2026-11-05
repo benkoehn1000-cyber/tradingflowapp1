@@ -166,25 +166,28 @@ Omit any field you genuinely cannot read — but only after you really tried.`;
 
     let result: ChartAnalysisResult | null = null;
     let lastRaw = "";
-    try {
-      lastRaw = await runModel("google/gemini-2.5-flash", 30_000);
-      result = parse(lastRaw);
-    } catch (error) {
-      console.error("Chart analysis failed (pass 1)", error);
-    }
-
-    // Second, stronger pass whenever the first attempt gave up or found nothing.
-    if (isWeak(result)) {
-      try {
-        const strongRaw = await runModel("google/gemini-3-flash-preview", 25_000);
-        const strong = parse(strongRaw);
-        if (strong && !isWeak(strong)) result = strong;
-        else if (!result && strong) result = strong;
-        if (strongRaw) lastRaw = strongRaw;
-      } catch (error) {
-        console.error("Chart analysis failed (pass 2)", error);
-      }
-    }
+    // Run a fast and a strong model in parallel; take the first good answer.
+    const attempts = [
+      runModel("google/gemini-2.5-flash", 25_000),
+      runModel("google/gemini-3-flash-preview", 25_000),
+    ];
+    result = await new Promise<ChartAnalysisResult | null>((resolve) => {
+      let pending = attempts.length;
+      let fallback: ChartAnalysisResult | null = null;
+      attempts.forEach((pr) =>
+        pr
+          .then((raw) => {
+            if (raw) lastRaw = raw;
+            const r = parse(raw);
+            if (r && !isWeak(r)) return resolve(r);
+            if (r && !fallback) fallback = r;
+          })
+          .catch((error) => console.error("Chart analysis attempt failed", error))
+          .finally(() => {
+            if (--pending === 0) resolve(fallback);
+          }),
+      );
+    });
 
     if (!result) {
       if (!lastRaw) {
