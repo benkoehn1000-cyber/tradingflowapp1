@@ -513,6 +513,8 @@ function LoginPage() {
           <Link to="/legal/imprint" className="underline underline-offset-2">
             {t("legal.imprint")}
           </Link>
+        </div>
+        <div className="mt-2 flex items-center justify-center text-[11px] font-medium text-muted-foreground">
           <Link to="/legal/support" className="underline underline-offset-2">
             {t("legal.support")}
           </Link>
