@@ -544,7 +544,8 @@
     "back": "Indietro",
     "allLegalDocuments": "Tutti i documenti legali",
     "missingInformation": "Informazione da completare",
-    "providerDetailsMissing": "I dati del fornitore devono essere aggiunti prima della pubblicazione"
+    "providerDetailsMissing": "I dati del fornitore devono essere aggiunti prima della pubblicazione",
+    "support": "Supporto dell'app"
   },
   "errors": {
     "notFoundTitle": "Pagina non trovata",

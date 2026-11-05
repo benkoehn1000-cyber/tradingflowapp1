@@ -544,7 +544,8 @@
     "back": "Retour",
     "allLegalDocuments": "Tous les documents juridiques",
     "missingInformation": "Information à compléter",
-    "providerDetailsMissing": "Les informations du fournisseur doivent être ajoutées avant publication"
+    "providerDetailsMissing": "Les informations du fournisseur doivent être ajoutées avant publication",
+    "support": "Support de l'app"
   },
   "errors": {
     "notFoundTitle": "Page introuvable",

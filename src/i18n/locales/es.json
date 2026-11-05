@@ -544,7 +544,8 @@
     "back": "Volver",
     "allLegalDocuments": "Todos los documentos legales",
     "missingInformation": "Información pendiente",
-    "providerDetailsMissing": "Faltan los datos del proveedor antes de publicar"
+    "providerDetailsMissing": "Faltan los datos del proveedor antes de publicar",
+    "support": "Soporte de la app"
   },
   "errors": {
     "notFoundTitle": "Página no encontrada",

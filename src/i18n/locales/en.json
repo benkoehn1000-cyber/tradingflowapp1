@@ -544,7 +544,8 @@
     "back": "Back",
     "allLegalDocuments": "All legal documents",
     "missingInformation": "Information still required",
-    "providerDetailsMissing": "Provider details still need to be added before publication"
+    "providerDetailsMissing": "Provider details still need to be added before publication",
+    "support": "App support"
   },
   "errors": {
     "notFoundTitle": "Page not found",

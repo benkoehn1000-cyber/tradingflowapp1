@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { LegalShell } from "@/components/LegalDoc";
-import { Shield, FileText, Info, Mail, Boxes, KeyRound, Sparkles, SlidersHorizontal } from "lucide-react";
+import { Shield, FileText, Info, Mail, Boxes, KeyRound, Sparkles, SlidersHorizontal, LifeBuoy } from "lucide-react";
 
 export const Route = createFileRoute("/legal/")({
   component: LegalIndex,
@@ -36,6 +36,7 @@ function LegalIndex() {
     { to: "/legal/third-party", icon: Boxes, label: t("legal.thirdParty") },
     { to: "/legal/permissions", icon: KeyRound, label: t("legal.permissions") },
     { to: "/legal/contact", icon: Mail, label: t("legal.contact") },
+    { to: "/legal/support", icon: LifeBuoy, label: t("legal.support") },
     { to: "/legal/about", icon: Sparkles, label: t("legal.about") },
   ] as const;
 
