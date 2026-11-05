@@ -1,4 +1,5 @@
 ## Startup
+- Keep browser/app presentation in AppPlatformGate: ordinary browsers see app information, Despia renders app screens, and legal/share/OAuth return URLs stay public; user-agent checks never replace account authentication or server subscription authorization.
 - Never paint a splash screen, loading animation or placeholder while access is being verified: the layout renders nothing until the account-scoped decision is known, and that decision is read synchronously from the device cache (keyed by the account in the persisted session) so ordinary launches decide instantly. Never flash a paywall or render protected content while access is unknown. Resume the last page on ordinary launches.
 - Retain the bounded OAuth session grace period only for callback URLs, not ordinary signed-out launches, so sign-in remains reliable without an artificial startup delay.
 
