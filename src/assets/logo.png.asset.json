@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "asset_id": "5f4a3c46-8632-45c7-8973-7fe7c8457cb0",
+  "asset_id": "ad1ad9f5-a48a-4bc9-a93c-47e5012e2a27",
   "project_id": "02a02b74-24d1-4b1f-be4b-528dd76a5aa0",
-  "url": "/__l5e/assets-v1/5f4a3c46-8632-45c7-8973-7fe7c8457cb0/app-logo.png",
-  "r2_key": "a/v1/02a02b74-24d1-4b1f-be4b-528dd76a5aa0/5f4a3c46-8632-45c7-8973-7fe7c8457cb0/app-logo.png",
-  "original_filename": "app-logo.png",
-  "size": 54093,
-  "content_type": "image/jpeg",
-  "created_at": "2026-07-28T17:40:46Z"
+  "url": "/__l5e/assets-v1/ad1ad9f5-a48a-4bc9-a93c-47e5012e2a27/logo.png",
+  "r2_key": "a/v1/02a02b74-24d1-4b1f-be4b-528dd76a5aa0/ad1ad9f5-a48a-4bc9-a93c-47e5012e2a27/logo.png",
+  "original_filename": "logo.png",
+  "size": 465079,
+  "content_type": "image/png",
+  "created_at": "2026-11-05T09:18:27Z"
 }
