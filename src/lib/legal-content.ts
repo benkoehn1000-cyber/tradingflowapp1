@@ -800,3 +800,142 @@ export function getPrivacy(lang: Lang) {
 export function getTerms(lang: Lang) {
   return localizeCompanyDetails(terms[lang] ?? terms.en, lang);
 }
+
+/* ------------------------------------------------------------------ */
+/* SUPPORT                                                             */
+/* ------------------------------------------------------------------ */
+
+const support: Record<Lang, LegalDocContent> = {
+  en: {
+    title: "App Support",
+    intro: `Welcome to the ${APP_NAME} support! We want to help you if you have questions or problems while using the app.`,
+    sections: [
+      {
+        h: "Need help?",
+        b: [
+          "If you have questions, technical problems or suggestions for improvement, you can contact us at any time.",
+          "Please describe your issue as precisely as possible and mention your username so we can help you faster.",
+        ],
+      },
+      {
+        h: "Contact",
+        b: [`E-Mail: ${CONTACT.support}`],
+      },
+      {
+        h: "Response time",
+        b: [
+          "We do our best to answer your request as quickly as possible — usually within 48 hours on business days.",
+          "Thank you for using our app!",
+        ],
+      },
+    ],
+  },
+  de: {
+    title: "App-Support",
+    intro: `Willkommen beim Support von ${APP_NAME}! Wir möchten dir helfen, falls du Fragen oder Probleme bei der Nutzung unserer App hast.`,
+    sections: [
+      {
+        h: "Du benötigst Hilfe?",
+        b: [
+          "Bei Fragen, technischen Problemen oder Verbesserungsvorschlägen kannst du uns jederzeit kontaktieren.",
+          "Beschreibe dein Anliegen bitte so genau wie möglich und nenne deinen Benutzernamen, damit wir dir schneller helfen können.",
+        ],
+      },
+      {
+        h: "Kontakt",
+        b: [`E-Mail: ${CONTACT.support}`],
+      },
+      {
+        h: "Antwortzeit",
+        b: [
+          "Wir bemühen uns, deine Anfrage so schnell wie möglich zu beantworten — in der Regel innerhalb von 48 Stunden an Werktagen.",
+          "Vielen Dank, dass du unsere App nutzt!",
+        ],
+      },
+    ],
+  },
+  es: {
+    title: "Soporte de la app",
+    intro: `¡Bienvenido al soporte de ${APP_NAME}! Queremos ayudarte si tienes preguntas o problemas al usar la app.`,
+    sections: [
+      {
+        h: "¿Necesitas ayuda?",
+        b: [
+          "Si tienes preguntas, problemas técnicos o sugerencias de mejora, puedes contactarnos en cualquier momento.",
+          "Describe tu problema con el mayor detalle posible e indica tu nombre de usuario para que podamos ayudarte más rápido.",
+        ],
+      },
+      {
+        h: "Contacto",
+        b: [`E-Mail: ${CONTACT.support}`],
+      },
+      {
+        h: "Tiempo de respuesta",
+        b: [
+          "Hacemos todo lo posible para responder tu solicitud lo antes posible — normalmente en un plazo de 48 horas en días laborables.",
+          "¡Gracias por usar nuestra app!",
+        ],
+      },
+    ],
+  },
+  fr: {
+    title: "Support de l'app",
+    intro: `Bienvenue sur le support de ${APP_NAME} ! Nous sommes là pour vous aider en cas de questions ou de problèmes lors de l'utilisation de l'app.`,
+    sections: [
+      {
+        h: "Besoin d'aide ?",
+        b: [
+          "Pour toute question, problème technique ou suggestion d'amélioration, vous pouvez nous contacter à tout moment.",
+          "Décrivez votre demande le plus précisément possible et indiquez votre nom d'utilisateur afin que nous puissions vous aider plus rapidement.",
+        ],
+      },
+      {
+        h: "Contact",
+        b: [`E-Mail: ${CONTACT.support}`],
+      },
+      {
+        h: "Délai de réponse",
+        b: [
+          "Nous faisons de notre mieux pour répondre à votre demande le plus rapidement possible — généralement sous 48 heures les jours ouvrés.",
+          "Merci d'utiliser notre app !",
+        ],
+      },
+    ],
+  },
+  it: {
+    title: "Supporto dell'app",
+    intro: `Benvenuto nel supporto di ${APP_NAME}! Siamo qui per aiutarti in caso di domande o problemi durante l'uso dell'app.`,
+    sections: [
+      {
+        h: "Hai bisogno di aiuto?",
+        b: [
+          "Per domande, problemi tecnici o suggerimenti di miglioramento puoi contattarci in qualsiasi momento.",
+          "Descrivi il tuo problema nel modo più preciso possibile e indica il tuo nome utente, così potremo aiutarti più velocemente.",
+        ],
+      },
+      {
+        h: "Contatto",
+        b: [`E-Mail: ${CONTACT.support}`],
+      },
+      {
+        h: "Tempi di risposta",
+        b: [
+          "Facciamo del nostro meglio per rispondere alla tua richiesta il prima possibile — di solito entro 48 ore nei giorni lavorativi.",
+          "Grazie per usare la nostra app!",
+        ],
+      },
+    ],
+  },
+};
+
+export function getSupport(lang: Lang): LegalDocContent {
+  const doc = support[lang] ?? support.en;
+  const contact = getContactInfo(lang);
+  return {
+    ...doc,
+    sections: doc.sections.map((s) => ({
+      ...s,
+      b: s.b.map((line) => line.replace(CONTACT.support, contact.support)),
+    })),
+  };
+}
