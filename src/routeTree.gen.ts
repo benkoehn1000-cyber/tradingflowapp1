@@ -30,6 +30,7 @@ import { Route as LegalContactRouteImport } from './routes/legal.contact'
 import { Route as LegalImprintRouteImport } from './routes/legal.imprint'
 import { Route as LegalPermissionsRouteImport } from './routes/legal.permissions'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as LegalSupportRouteImport } from './routes/legal.support'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as LegalThirdPartyRouteImport } from './routes/legal.third-party'
 import { Route as ShareTradeIdRouteImport } from './routes/share.$tradeId'
@@ -150,6 +151,11 @@ const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
   path: '/legal/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalSupportRoute = LegalSupportRouteImport.update({
+  id: '/legal/support',
+  path: '/legal/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalTermsRoute = LegalTermsRouteImport.update({
   id: '/legal/terms',
   path: '/legal/terms',
@@ -255,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/legal/imprint': typeof LegalImprintRoute
   '/legal/permissions': typeof LegalPermissionsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/support': typeof LegalSupportRoute
   '/legal/terms': typeof LegalTermsRoute
   '/legal/third-party': typeof LegalThirdPartyRoute
   '/share/$tradeId': typeof ShareTradeIdRoute
@@ -292,6 +299,7 @@ export interface FileRoutesByTo {
   '/legal/imprint': typeof LegalImprintRoute
   '/legal/permissions': typeof LegalPermissionsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/support': typeof LegalSupportRoute
   '/legal/terms': typeof LegalTermsRoute
   '/legal/third-party': typeof LegalThirdPartyRoute
   '/share/$tradeId': typeof ShareTradeIdRoute
@@ -331,6 +339,7 @@ export interface FileRoutesById {
   '/legal/imprint': typeof LegalImprintRoute
   '/legal/permissions': typeof LegalPermissionsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/support': typeof LegalSupportRoute
   '/legal/terms': typeof LegalTermsRoute
   '/legal/third-party': typeof LegalThirdPartyRoute
   '/share/$tradeId': typeof ShareTradeIdRoute
@@ -370,6 +379,7 @@ export interface FileRouteTypes {
     | '/legal/imprint'
     | '/legal/permissions'
     | '/legal/privacy'
+    | '/legal/support'
     | '/legal/terms'
     | '/legal/third-party'
     | '/share/$tradeId'
@@ -407,6 +417,7 @@ export interface FileRouteTypes {
     | '/legal/imprint'
     | '/legal/permissions'
     | '/legal/privacy'
+    | '/legal/support'
     | '/legal/terms'
     | '/legal/third-party'
     | '/share/$tradeId'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/legal/imprint'
     | '/legal/permissions'
     | '/legal/privacy'
+    | '/legal/support'
     | '/legal/terms'
     | '/legal/third-party'
     | '/share/$tradeId'
@@ -473,6 +485,7 @@ export interface RootRouteChildren {
   LegalImprintRoute: typeof LegalImprintRoute
   LegalPermissionsRoute: typeof LegalPermissionsRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalSupportRoute: typeof LegalSupportRoute
   LegalTermsRoute: typeof LegalTermsRoute
   LegalThirdPartyRoute: typeof LegalThirdPartyRoute
   ShareTradeIdRoute: typeof ShareTradeIdRoute
@@ -631,6 +644,13 @@ declare module '@tanstack/react-router' {
       path: '/legal/privacy'
       fullPath: '/legal/privacy'
       preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/support': {
+      id: '/legal/support'
+      path: '/legal/support'
+      fullPath: '/legal/support'
+      preLoaderRoute: typeof LegalSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal/terms': {
@@ -800,6 +820,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalImprintRoute: LegalImprintRoute,
   LegalPermissionsRoute: LegalPermissionsRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalSupportRoute: LegalSupportRoute,
   LegalTermsRoute: LegalTermsRoute,
   LegalThirdPartyRoute: LegalThirdPartyRoute,
   ShareTradeIdRoute: ShareTradeIdRoute,
