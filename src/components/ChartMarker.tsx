@@ -183,7 +183,13 @@ export function ChartMarker(props: ChartMarkerProps) {
   useEffect(() => {
     const onMove = (e: PointerEvent) => updateFromClientY(e.clientY);
     const onUp = () => {
+      const was = draggingRef.current;
       draggingRef.current = null;
+      if (!was) return;
+      // One tap places the line and jumps straight to the next step.
+      const p = propsRef.current;
+      if (was.kind === "entry" && p.step === "entry") p.onStepChange("sl");
+      else if (was.kind === "sl" && p.step === "sl") p.onStepChange("tp");
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
