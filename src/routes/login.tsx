@@ -132,6 +132,16 @@ function preserveCurrentProtectedUrl() {
 }
 
 export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: "Trading Flow | App access" },
+      { name: "description", content: "Access Trading Flow in the iPhone app. Discover your trading journal, chart analysis and goals." },
+      { property: "og:title", content: "Trading Flow | App access" },
+      { property: "og:description", content: "Access Trading Flow in the iPhone app. Discover your trading journal, chart analysis and goals." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   validateSearch: (search: Record<string, unknown>) => ({
     redirect: typeof search.redirect === "string" ? search.redirect : undefined,
   }),

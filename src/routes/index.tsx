@@ -65,10 +65,10 @@ function consumeAuthRedirect() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Trading Flow | Trading Journal" },
-      { name: "description", content: "Open your AI-powered trading journal, performance dashboard, goals and checklists." },
-      { property: "og:title", content: "Trading Flow | Trading Journal" },
-      { property: "og:description", content: "Open your AI-powered trading journal, performance dashboard, goals and checklists." },
+      { title: "Trading Flow | Trading Journal for iPhone" },
+      { name: "description", content: "Discover Trading Flow for iPhone: your trading journal, AI chart analysis, goals and checklists in one app." },
+      { property: "og:title", content: "Trading Flow | Trading Journal for iPhone" },
+      { property: "og:description", content: "Discover Trading Flow for iPhone: your trading journal, AI chart analysis, goals and checklists in one app." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

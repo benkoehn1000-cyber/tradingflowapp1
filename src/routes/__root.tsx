@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { clearAccessSnapshot } from "@/lib/subscription-cache";
+import { AppPlatformGate } from "@/components/AppPlatformGate";
 
 import { OrientationLock } from "@/components/OrientationLock";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -155,16 +156,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "twitter:description",
         content: "AI-powered trading journal with chart analysis, stats, goals and coaching.",
       },
-      {
-        property: "og:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0939d72f-2050-4d79-bf4e-4dd080e4ea9e/id-preview-dc1e5993--e879e232-513e-4302-beaf-232875a9b404.lovable.app-1779605710245.png",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0939d72f-2050-4d79-bf4e-4dd080e4ea9e/id-preview-dc1e5993--e879e232-513e-4302-beaf-232875a9b404.lovable.app-1779605710245.png",
-      },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:type", content: "website" },
     ],
@@ -228,9 +219,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthSync />
 
-      <OrientationLock />
-      <OfflineBanner />
-      <Outlet />
+      <AppPlatformGate>
+        <OrientationLock />
+        <OfflineBanner />
+        <Outlet />
+      </AppPlatformGate>
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
   );
