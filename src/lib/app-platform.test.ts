@@ -19,6 +19,10 @@ describe("Despia-only app presentation", () => {
     expect(isPublicWebsitePath("/login")).toBe(false);
     expect(isPublicWebsitePath("/legal-bypass")).toBe(false);
   });
+  it("still tells the Despia app apart from an ordinary browser while the info page is off", () => {
+    expect(isDespiaApp("Mozilla/5.0 (iPhone) Despia/1.0")).toBe(true);
+    expect(isDespiaApp("Mozilla/5.0 Chrome/140.0 Safari/537.36")).toBe(false);
+  });
   it("allows only authentication return URLs, not protected pages with fake callback parameters", () => {
     expect(isAuthReturn("/login", "?code=callback", "")).toBe(true);
     expect(isAuthReturn("/", "", "#access_token=callback")).toBe(true);
