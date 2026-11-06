@@ -1,4 +1,12 @@
 /** Presentation routing only: user-agent detection is not an authorization boundary. */
+
+/**
+ * Switch for the browser info page. false = deactivated (app opens everywhere),
+ * true = ordinary browsers see the info page. The page itself is kept in
+ * src/components/AppWebsite.tsx, so flipping this back restores it unchanged.
+ */
+export const APP_ONLY_GATE_ENABLED = false;
+
 export function isDespiaApp(userAgent: string): boolean {
   return /despia/i.test(userAgent);
 }
