@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isAuthReturn, isDespiaApp, isPublicWebsitePath } from "./app-platform";
+import { APP_ONLY_GATE_ENABLED, isAuthReturn, isDespiaApp, isPublicWebsitePath } from "./app-platform";
 
 describe("Despia-only app presentation", () => {
+  it("is switched off for now, so ordinary browsers open the app instead of the info page", () => {
+    expect(APP_ONLY_GATE_ENABLED).toBe(false);
+  });
   it("recognizes Despia while ordinary Google Chrome and Safari remain website visitors", () => {
     expect(isDespiaApp("Mozilla/5.0 (iPhone) Despia/1.0")).toBe(true);
     expect(isDespiaApp("Mozilla/5.0 (Android) despia")).toBe(true);

@@ -9,10 +9,10 @@ const serverSnapshot = () => null;
 
 export function AppPlatformGate({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const native = useSyncExternalStore(subscribe, platformSnapshot, serverSnapshot);
   // Info page currently switched off: everyone sees the app. Flip
   // APP_ONLY_GATE_ENABLED back to true to re-enable it without touching this file.
   if (!APP_ONLY_GATE_ENABLED) return children;
-  const native = useSyncExternalStore(subscribe, platformSnapshot, serverSnapshot);
   if (isPublicWebsitePath(location.pathname)) return children;
   // No app/login flash and no loading screen before the device is known.
   if (native === null) return null;
