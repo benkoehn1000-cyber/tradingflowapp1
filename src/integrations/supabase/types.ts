@@ -1107,6 +1107,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      redeem_group_invite: { Args: { _code: string }; Returns: string }
       search_public_profiles: {
         Args: { _exclude: string; _q: string }
         Returns: {

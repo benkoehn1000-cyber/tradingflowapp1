@@ -15,6 +15,13 @@
       "when": 1792792307596,
       "tag": "0001_make_subscription_expiry_check_read_only",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794126791515,
+      "tag": "0002_secure_group_invite_redemption",
+      "breakpoints": true
     }
   ]
 }
