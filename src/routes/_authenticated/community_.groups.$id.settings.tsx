@@ -38,6 +38,14 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/community_/groups/$id/settings")({
   component: GroupSettings,
+  head: () => ({ meta: [
+    { title: "Group settings | TradingFlow" },
+    { name: "description", content: "Manage your TradingFlow group, members and secure invitations." },
+    { property: "og:title", content: "Group settings | TradingFlow" },
+    { property: "og:description", content: "Manage your TradingFlow group, members and secure invitations." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function GroupSettings() {
