@@ -38,6 +38,14 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/community_/groups/$id/settings")({
   component: GroupSettings,
+  head: () => ({ meta: [
+    { title: "Group settings | TradingFlow" },
+    { name: "description", content: "Manage your TradingFlow group, members and secure invitations." },
+    { property: "og:title", content: "Group settings | TradingFlow" },
+    { property: "og:description", content: "Manage your TradingFlow group, members and secure invitations." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function GroupSettings() {
@@ -169,7 +177,7 @@ function GroupSettings() {
 
   const createInvite = async () => {
     if (!userId) return;
-    const code = Math.random().toString(36).slice(2, 10).toUpperCase();
+    const code = crypto.randomUUID().replaceAll("-", "").toUpperCase();
     const { error } = await supabase
       .from("group_invites")
       .insert({ conversation_id: id, code, created_by: userId });

@@ -111,6 +111,8 @@
     "workbox-window": "^7.4.1"
   },
   "overrides": {
+    "seroval": "1.7.9",
+    "glob": "^14.0.4",
     "sharp": "^0.35.5",
     "undici": "^7.30.1",
     "ws": "^8.22.0",

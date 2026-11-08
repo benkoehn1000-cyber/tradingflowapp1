@@ -8,6 +8,14 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/community_/join/$code")({
   component: JoinByCode,
+  head: () => ({ meta: [
+    { title: "Join a group | TradingFlow" },
+    { name: "description", content: "Accept a private TradingFlow community invitation." },
+    { property: "og:title", content: "Join a group | TradingFlow" },
+    { property: "og:description", content: "Accept a private TradingFlow community invitation." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function JoinByCode() {
@@ -26,38 +34,15 @@ function JoinByCode() {
       return () => clearTimeout(t);
     }
     (async () => {
-      const { data: inv } = await supabase
-        .from("group_invites")
-        .select("*")
-        .eq("code", code)
-        .maybeSingle();
-      if (!inv) {
-        setStatus("Invalid invite code");
+      const { data: conversationId, error } = await supabase.rpc("redeem_group_invite", { _code: code });
+      if (error || !conversationId) {
+        toast.error(error?.message ?? "Could not join");
+        setStatus(error?.message ?? "Could not join");
         return;
       }
-      if (inv.expires_at && new Date(inv.expires_at) < new Date()) {
-        setStatus("This invite has expired");
-        return;
-      }
-      if (inv.max_uses && inv.uses >= inv.max_uses) {
-        setStatus("This invite is no longer valid");
-        return;
-      }
-      const { error } = await supabase
-        .from("conversation_members")
-        .insert({ conversation_id: inv.conversation_id, user_id: userId, role: "member" });
-      if (error && !error.message.includes("duplicate")) {
-        toast.error(error.message);
-        setStatus("Could not join");
-        return;
-      }
-      await supabase
-        .from("group_invites")
-        .update({ uses: inv.uses + 1 })
-        .eq("id", inv.id);
       navigate({
         to: "/community/$conversationId",
-        params: { conversationId: inv.conversation_id },
+        params: { conversationId },
       });
     })();
   }, [code, userId, navigate, isPro, subLoading]);

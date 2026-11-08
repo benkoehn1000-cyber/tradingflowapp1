@@ -1,5 +1,6 @@
 - [x] Show app information in ordinary browsers and retain Despia app access, legal/support links and OAuth callbacks; 27 tests pass, desktop/mobile browser and Despia sign-in rendering checked. Physical-device OAuth remains unverified.
-- [ ] Audit security, fix confirmed vulnerabilities and verify access boundaries; document any external blockers.
+- [x] Fix confirmed dependency advisories and secure private invitation redemption; live anonymous/authenticated rejection and subscription self-update tests pass (45 total); build OK. Existing subscription/membership triggers and private storage verified; public news/avatar findings triaged.
+- [ ] Review deep security scan results when the asynchronous scanner completes; scan started 2026-11-08 and results are not yet available.
 - [x] Connect existing native Apple paywalls to current RevenueCat packages without changing layout.
 - [x] Separate pending subscription checks from the paywall, scope checks to each account and resume the last page; 19 tests pass and unpaid reload gating verified. Active paid-account browser verification remains unavailable with the current account.
 - [x] Implement server verification of active entitlements for purchases, restores and webhooks.
