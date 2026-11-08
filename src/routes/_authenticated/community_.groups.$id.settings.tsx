@@ -169,7 +169,7 @@ function GroupSettings() {
 
   const createInvite = async () => {
     if (!userId) return;
-    const code = Math.random().toString(36).slice(2, 10).toUpperCase();
+    const code = crypto.randomUUID().replaceAll("-", "").toUpperCase();
     const { error } = await supabase
       .from("group_invites")
       .insert({ conversation_id: id, code, created_by: userId });
