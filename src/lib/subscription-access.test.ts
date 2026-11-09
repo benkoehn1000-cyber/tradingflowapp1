@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { requiresSubscription, subscriptionView } from "./subscription-access";
+import { requiresSubscription, subscriptionView, subscribedTradeAccess } from "./subscription-access";
 
 describe("required subscription", () => {
+  it("allows unlimited trades for subscribers without a daily quota", () => {
+    expect(subscribedTradeAccess(true)).toEqual({ canAddTrade: true, dailyTradeLimit: Infinity });
+  });
+  it("does not grant a free daily trade outside subscription access", () => {
+    expect(subscribedTradeAccess(false)).toEqual({ canAddTrade: false, dailyTradeLimit: 0 });
+  });
   it("never displays the paywall before a subscribed account is verified", () => {
     expect(subscriptionView(false, false, true)).toBe("checking");
     expect(subscriptionView(false, true, false)).toBe("content");

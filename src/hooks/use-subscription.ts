@@ -1,7 +1,7 @@
 // ============= Full file contents =============
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { subscribedTradeAccess } from "@/lib/subscription-access";
 import { useAuth } from "@/hooks/use-auth";
 import {
   isSnapshotPro,
@@ -10,13 +10,11 @@ import {
   writeAccessSnapshot,
 } from "@/lib/subscription-cache";
 
-export const DAILY_TRADE_LIMIT_FREE = 1;
 export const ACCOUNT_LIMIT_FREE = 1;
 export const ACCOUNT_LIMIT_PRO = 5;
 
 type SubInfo = {
   tier: "free" | "pro";
-  tradesToday: number;
   plan: string | null;
   expiresAt: string | null;
   /** False when the provider could not be reached, so nothing may be trusted. */
@@ -37,16 +35,6 @@ export function subscribePaywall(cb: (r: Reason) => void) {
 }
 
 async function fetchSubscriptionInfo(userId: string): Promise<SubInfo> {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  // Both checks run at once so counting today's trades never delays the
-  // provider verification that decides what the first screen shows.
-  const tradesToday = supabase
-    .from("trades")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .gte("traded_at", start.toISOString())
-    .then(({ count }) => count ?? 0);
   // Require the same provider verification on reload, including the browser.
   const { syncRevenueCatSubscription } = await import("@/lib/revenuecat.functions");
   let state;
@@ -55,7 +43,6 @@ async function fetchSubscriptionInfo(userId: string): Promise<SubInfo> {
   } catch {
     return {
       tier: "free",
-      tradesToday: await tradesToday,
       plan: null,
       expiresAt: null,
       verified: false,
@@ -63,7 +50,6 @@ async function fetchSubscriptionInfo(userId: string): Promise<SubInfo> {
   }
   const info: SubInfo = {
     tier: state.active ? "pro" : "free",
-    tradesToday: await tradesToday,
     plan: state.plan ?? null,
     expiresAt: state.expiresAt ?? null,
     verified: true,
@@ -114,7 +100,6 @@ export function useSubscription() {
   const rawTier = data?.tier ?? (isSnapshotPro(snapshot) ? "pro" : "free");
   const plan = data?.plan ?? snapshot?.plan ?? null;
   const expiresAt = data?.expiresAt ?? snapshot?.expiresAt ?? null;
-  const tradesToday = data?.tradesToday ?? 0;
   const expired = !!expiresAt && new Date(expiresAt).getTime() <= Date.now();
   const tier: "free" | "pro" = rawTier === "pro" && !expired ? "pro" : "free";
   const isPro = tier === "pro";
@@ -125,10 +110,8 @@ export function useSubscription() {
     plan,
     expiresAt,
     expired,
-    tradesToday,
-    dailyTradeLimit: isPro ? Infinity : DAILY_TRADE_LIMIT_FREE,
     accountLimit: isPro ? ACCOUNT_LIMIT_PRO : ACCOUNT_LIMIT_FREE,
-    canAddTrade: isPro || tradesToday < DAILY_TRADE_LIMIT_FREE,
+    ...subscribedTradeAccess(isPro),
     // A cached decision already answers the question, so the layout never waits.
     loading: hasSnapshot ? false : authLoading || isPending,
     refresh: () => qc.invalidateQueries({ queryKey: ["subscription"] }),

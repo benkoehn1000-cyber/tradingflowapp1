@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { createTradeShare } from "@/lib/share.functions";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -52,6 +54,14 @@ import { useAccountEquity } from "@/hooks/use-account-equity";
 
 export const Route = createFileRoute("/_authenticated/journal_/$tradeId")({
   component: TradeDetailPage,
+  head: () => ({ meta: [
+    { title: "Trade Details — Trading Flow" },
+    { name: "description", content: "Review your trade, chart and personal journal memos in Trading Flow." },
+    { property: "og:title", content: "Trade Details — Trading Flow" },
+    { property: "og:description", content: "Review your trade, chart and personal journal memos in Trading Flow." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 type Trade = {
@@ -1419,7 +1429,15 @@ function ShareActions({
 }) {
   const [busy, setBusy] = useState<null | "share" | "link">(null);
   const [copied, setCopied] = useState(false);
-  const shareUrl = `${SHARE_BASE_URL}/share/${tradeId}`;
+  const createShare = useServerFn(createTradeShare);
+  const shareToken = useRef<string | null>(null);
+  const ensureShareUrl = async () => {
+    if (!shareToken.current) {
+      const { token } = await createShare({ data: { tradeId } });
+      shareToken.current = token;
+    }
+    return `${SHARE_BASE_URL}/share/${shareToken.current}`;
+  };
   const filename = `tradingflow-${(asset ?? "trade").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${tradeId.slice(0, 6)}.png`;
   const dataUrlCache = useRef(new Map<string, string>());
 
@@ -1511,6 +1529,7 @@ function ShareActions({
     setBusy("share");
     try {
       const blob = await renderBlob();
+      await ensureShareUrl();
       const file = new File([blob], filename, { type: "image/png" });
       const navAny = navigator as Navigator & {
         canShare?: (d: { files?: File[] }) => boolean;
@@ -1551,6 +1570,7 @@ function ShareActions({
   const copyLink = async () => {
     setBusy("link");
     try {
+      const shareUrl = await ensureShareUrl();
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       toast.success("Link copied");

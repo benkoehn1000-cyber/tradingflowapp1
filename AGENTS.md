@@ -15,4 +15,5 @@
 - Imported checklist streak baselines live in account profile metadata and affect only the header; preserve completion and lost-streak history, and expire the baseline after a missed weekday.
 
 ## Community security
+- Trade share URLs use separate random tokens created atomically by an owner-authenticated RPC only on explicit sharing; public reads use a narrow token RPC without admin credentials so unshared trades and private memos stay private.
 - Redeem private invitations only through the authenticated database function, which locks the invitation and checks bans, expiry, usage limits and server-managed subscription status; clients must never authorize private membership or increment invitation usage.

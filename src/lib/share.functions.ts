@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import type { Database } from "@/integrations/supabase/types";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type PublicSharedTrade = {
   id: string;
@@ -20,60 +23,34 @@ export type PublicSharedTrade = {
 
 export const getSharedTrade = createServerFn({ method: "GET" })
   .inputValidator((input: { tradeId: string }) => {
-    if (!input?.tradeId || typeof input.tradeId !== "string" || input.tradeId.length > 64) {
-      throw new Error("Invalid trade id");
-    }
-    return input;
+    return z.object({ tradeId: z.uuid() }).parse(input);
   })
   .handler(async ({ data }): Promise<PublicSharedTrade | null> => {
-    const { data: trade, error } = await supabaseAdmin
-      .from("trades")
-      .select(
-        "id, asset, direction, pnl, rr, strategy, entry, stop_loss, take_profit, take_profits, outcome, traded_at, image_url, user_id, account_id",
-      )
-      .eq("id", data.tradeId)
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!trade) return null;
+    const url = process.env["SUPABASE_URL"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    if (!url || !key) throw new Error("Sharing is unavailable");
+    const publicClient = createClient<Database>(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) {
+          headers.delete("Authorization");
+        }
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      } },
+    });
+    // This narrow RPC exposes only explicitly shared trades, never raw trade IDs.
+    const { data: trade, error } = await publicClient.rpc("get_shared_trade", { _token: data.tradeId });
+    if (error) throw new Error("Could not load shared trade");
+    return trade as PublicSharedTrade | null;
+  });
 
-    let currency: string | null = null;
-    const accountId = (trade as { account_id?: string | null }).account_id ?? null;
-    if (accountId) {
-      const { data: account } = await supabaseAdmin
-        .from("accounts")
-        .select("currency")
-        .eq("id", accountId)
-        .maybeSingle();
-      currency = (account as { currency?: string | null } | null)?.currency ?? null;
-    }
-
-    let sharedBy: string | null = null;
-    const userId = (trade as { user_id?: string | null }).user_id ?? null;
-    if (userId) {
-      const { data: profile } = await supabaseAdmin
-        .from("profiles")
-        .select("username, display_name")
-        .eq("id", userId)
-        .maybeSingle();
-      sharedBy = profile?.username || profile?.display_name || null;
-    }
-
-    return {
-      id: (trade as { id: string }).id,
-      asset: (trade as { asset: string | null }).asset,
-      direction: (trade as { direction: "long" | "short" | null }).direction,
-      pnl: (trade as { pnl: number | null }).pnl,
-      rr: (trade as { rr: number | null }).rr,
-      strategy: (trade as { strategy: string | null }).strategy,
-      entry: (trade as { entry: number | null }).entry,
-      stop_loss: (trade as { stop_loss: number | null }).stop_loss,
-      take_profit:
-        (trade as { take_profits?: number[] | null }).take_profits?.[0] ??
-        (trade as { take_profit: number | null }).take_profit,
-      traded_at: (trade as { traded_at: string }).traded_at,
-      image_url: (trade as { image_url: string | null }).image_url,
-      shared_by: sharedBy,
-      currency,
-      outcome: (trade as { outcome: "win" | "loss" | "breakeven" | null }).outcome ?? null,
-    };
+export const createTradeShare = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { tradeId: string }) => z.object({ tradeId: z.uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: token, error } = await context.supabase.rpc("create_trade_share", { _trade_id: data.tradeId });
+    if (error || !token) throw new Error("Could not share this trade");
+    return { token };
   });
