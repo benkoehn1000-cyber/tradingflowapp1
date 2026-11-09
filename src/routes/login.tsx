@@ -401,7 +401,7 @@ function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10">
       <div className="mb-10 text-center animate-float">
-        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl glass glow overflow-hidden">
+        <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl glass glow p-2">
           <img src={logoAsset.url} alt="Trading Flow" className="h-full w-full object-contain" />
         </div>
         <h1 className="text-4xl font-bold tracking-tight">
