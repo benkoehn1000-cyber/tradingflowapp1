@@ -22,6 +22,13 @@
       "when": 1794126791515,
       "tag": "0002_secure_group_invite_redemption",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794244868610,
+      "tag": "0003_explicit_trade_share_tokens",
+      "breakpoints": true
     }
   ]
 }
