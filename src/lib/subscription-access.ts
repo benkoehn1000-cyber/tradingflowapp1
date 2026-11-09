@@ -1,6 +1,11 @@
 /** Keep the gate independent of navigation and dismissible purchase dialogs. */
 export const PAYWALL_ENABLED = true;
 
+/** Subscription access, not trade counts, decides whether a trade can be added. */
+export function subscribedTradeAccess(isPro: boolean) {
+  return { canAddTrade: isPro, dailyTradeLimit: isPro ? Infinity : 0 };
+}
+
 export function requiresSubscription(isOnboarding: boolean, isPro: boolean) {
   return PAYWALL_ENABLED && !isOnboarding && !isPro;
 }

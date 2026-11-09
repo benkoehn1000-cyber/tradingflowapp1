@@ -811,6 +811,35 @@ export type Database = {
           },
         ]
       }
+      trade_shares: {
+        Row: {
+          created_at: string
+          token: string
+          trade_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          token?: string
+          trade_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          token?: string
+          trade_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_shares_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: true
+            referencedRelation: "trades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trades: {
         Row: {
           account_id: string | null
@@ -1048,6 +1077,7 @@ export type Database = {
       contains_banned_word: { Args: { _text: string }; Returns: boolean }
       conv_role: { Args: { _conv: string; _user: string }; Returns: string }
       conv_write_policy: { Args: { _conv: string }; Returns: string }
+      create_trade_share: { Args: { _trade_id: string }; Returns: string }
       creator_code_valid: { Args: { _code: string }; Returns: boolean }
       delete_email: {
         Args: { message_id: number; queue_name: string }
@@ -1070,6 +1100,7 @@ export type Database = {
           username: string
         }[]
       }
+      get_shared_trade: { Args: { _token: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
