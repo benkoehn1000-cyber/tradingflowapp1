@@ -64,7 +64,9 @@ describe.skipIf(!enabled)("live security boundaries", () => {
       const direct = await fetch(`${process.env.SECURITY_TEST_URL}/rest/v1/trade_shares?token=eq.${token}`, {
         headers: { apikey: process.env.SECURITY_TEST_KEY ?? "" },
       });
-      expect(direct.ok).toBe(false);
+      // Default SELECT grants may return an empty RLS-filtered list instead of 403.
+      if (direct.ok) expect(await direct.json()).toEqual([]);
+      else expect([401, 403]).toContain(direct.status);
     } finally {
       const removed = await fetch(`${process.env.SECURITY_TEST_URL}/rest/v1/trades?id=eq.${tradeId}`, {
         method: "DELETE", headers: {
