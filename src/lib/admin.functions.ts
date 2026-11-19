@@ -57,13 +57,23 @@ export const adminSearchUsers = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
-    const q = (data.q ?? "").trim();
+    const q = String(data.q ?? "").trim().slice(0, 100);
     let query = db
       .from("profiles")
       .select("id, username, display_name, avatar_url, subscription_tier, created_at, last_seen")
       .order("created_at", { ascending: false })
       .limit(30);
-    if (q) query = query.or(`username.ilike.%${q}%,display_name.ilike.%${q}%,id.eq.${q}`);
+    if (q) {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q);
+      if (isUuid) {
+        query = query.eq("id", q);
+      } else {
+        // Keep only plain search characters so filter syntax cannot be injected.
+        const safe = q.replace(/[^\p{L}\p{N} _.@-]/gu, "");
+        if (!safe) return [];
+        query = query.or(`username.ilike.%${safe}%,display_name.ilike.%${safe}%`);
+      }
+    }
     const { data: rows, error } = await query;
     if (error) throw new Error(error.message);
     return rows ?? [];
