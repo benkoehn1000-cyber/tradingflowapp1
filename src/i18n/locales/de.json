@@ -552,6 +552,8 @@
     "notFoundText": "Diese Seite existiert nicht.",
     "back": "Zur Startseite",
     "errorTitle": "Etwas ist schiefgelaufen",
+"serviceUnavailable": "Der Dienst ist gerade nicht erreichbar.",
+    "serviceUnavailableHint": "Wir haben den Trading-Dienst nicht erreicht. Bitte versuche es in einem Moment erneut.",
     "tryAgain": "Erneut versuchen",
     "contactSupport": "Support kontaktieren"
   },

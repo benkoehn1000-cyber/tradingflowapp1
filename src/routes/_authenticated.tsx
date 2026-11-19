@@ -6,6 +6,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { PaywallModal } from "@/components/PaywallModal";
 import { ProTeaserModal } from "@/components/ProTeaserModal";
 import { HardPaywall } from "@/components/HardPaywall";
+import { ServiceUnavailable } from "@/components/ServiceUnavailable";
 import { ProfileButton } from "@/components/ProfileButton";
 
 import { useSubscription } from "@/hooks/use-subscription";
@@ -112,7 +113,7 @@ function AuthLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnboarding]);
 
-  const { isPro, loading: checkingSubscription, refresh } = useSubscription();
+  const { isPro, loading: checkingSubscription, unavailable, refresh } = useSubscription();
 
   // Persist last visited route so refresh / re-open returns to the same page
   useEffect(() => {
@@ -127,11 +128,13 @@ function AuthLayout() {
   }
 
 
-  const accessView = subscriptionView(isOnboarding, isPro, checkingSubscription);
+  const accessView = subscriptionView(isOnboarding, isPro, checkingSubscription, unavailable);
   // While the provider check is still running nothing is painted: no waiting
   // screen, no purchase screen. The cached decision usually settles this on the
   // first render, so this branch is only reached on a genuinely unknown account.
   if (accessView === "checking") return null;
+  // The check could not be answered: say so plainly instead of painting nothing.
+  if (accessView === "unavailable") return <ServiceUnavailable onRetry={refresh} />;
   if (accessView === "paywall") {
     return <HardPaywall onSubscribed={() => refresh()} />;
   }

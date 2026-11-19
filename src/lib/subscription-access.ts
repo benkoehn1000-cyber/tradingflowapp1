@@ -11,9 +11,18 @@ export function requiresSubscription(isOnboarding: boolean, isPro: boolean) {
 }
 
 /** Unknown access must neither flash a purchase screen nor expose protected content. */
-export function subscriptionView(isOnboarding: boolean, isPro: boolean, checking: boolean) {
+export function subscriptionView(
+  isOnboarding: boolean,
+  isPro: boolean,
+  checking: boolean,
+  /** True when the provider could not be reached, so nothing was proven. */
+  unreachable = false,
+) {
   if (isOnboarding) return "content";
   if (checking) return "checking";
+  // An unanswered check proves neither "paid" nor "unpaid": show neither the
+  // app nor the purchase screen, and never a blank page.
+  if (unreachable) return "unavailable";
   return requiresSubscription(false, isPro) ? "paywall" : "content";
 }
 

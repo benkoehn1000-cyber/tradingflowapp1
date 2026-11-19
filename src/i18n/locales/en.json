@@ -552,6 +552,8 @@
     "notFoundText": "This page does not exist.",
     "back": "Back home",
     "errorTitle": "Something went wrong",
+"serviceUnavailable": "The service is currently unavailable.",
+    "serviceUnavailableHint": "We could not reach the trading service. Please try again in a moment.",
     "tryAgain": "Try again",
     "contactSupport": "Contact support"
   },

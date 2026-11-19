@@ -552,6 +552,8 @@
     "notFoundText": "Cette page n'existe pas.",
     "back": "Retour à l'accueil",
     "errorTitle": "Une erreur est survenue",
+"serviceUnavailable": "Le service est momentanément indisponible.",
+    "serviceUnavailableHint": "Nous n'avons pas pu joindre le service de trading. Réessayez dans un instant.",
     "tryAgain": "Réessayer",
     "contactSupport": "Contacter l'assistance"
   },

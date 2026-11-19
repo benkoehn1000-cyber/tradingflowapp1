@@ -1,4 +1,3 @@
-// ============= Full file contents =============
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { subscribedTradeAccess } from "@/lib/subscription-access";
@@ -9,9 +8,16 @@ import {
   readPersistedUserId,
   writeAccessSnapshot,
 } from "@/lib/subscription-cache";
+import { withTimeout } from "@/lib/with-timeout";
 
 export const ACCOUNT_LIMIT_FREE = 1;
 export const ACCOUNT_LIMIT_PRO = 5;
+
+/**
+ * A provider check that never answers must not hold the whole app blank, so the
+ * wait is bounded and the outcome is reported as "unreachable" instead.
+ */
+export const PROVIDER_CHECK_TIMEOUT_MS = 15_000;
 
 type SubInfo = {
   tier: "free" | "pro";
@@ -19,7 +25,19 @@ type SubInfo = {
   expiresAt: string | null;
   /** False when the provider could not be reached, so nothing may be trusted. */
   verified: boolean;
+  /** True when the check timed out or failed instead of answering. */
+  unreachable: boolean;
 };
+
+function unreachableInfo(): SubInfo {
+  return {
+    tier: "free",
+    plan: null,
+    expiresAt: null,
+    verified: false,
+    unreachable: true,
+  };
+}
 
 // tiny global event bus to open the paywall from anywhere
 type Reason = "trades" | "accounts" | "generic";
@@ -39,20 +57,18 @@ async function fetchSubscriptionInfo(userId: string): Promise<SubInfo> {
   const { syncRevenueCatSubscription } = await import("@/lib/revenuecat.functions");
   let state;
   try {
-    state = await syncRevenueCatSubscription();
+    state = await withTimeout(syncRevenueCatSubscription(), PROVIDER_CHECK_TIMEOUT_MS);
   } catch {
-    return {
-      tier: "free",
-      plan: null,
-      expiresAt: null,
-      verified: false,
-    };
+    // No answer at all: the layout must say so instead of showing a purchase
+    // screen or leaving the screen empty.
+    return unreachableInfo();
   }
   const info: SubInfo = {
     tier: state.active ? "pro" : "free",
     plan: state.plan ?? null,
     expiresAt: state.expiresAt ?? null,
     verified: true,
+    unreachable: false,
   };
   writeAccessSnapshot({
     userId,
@@ -114,6 +130,8 @@ export function useSubscription() {
     ...subscribedTradeAccess(isPro),
     // A cached decision already answers the question, so the layout never waits.
     loading: hasSnapshot ? false : authLoading || isPending,
+    // Only an account with no cached decision can be left without an answer.
+    unavailable: !hasSnapshot && data?.unreachable === true,
     refresh: () => qc.invalidateQueries({ queryKey: ["subscription"] }),
   };
 }

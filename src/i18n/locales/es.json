@@ -552,6 +552,8 @@
     "notFoundText": "Esta página no existe.",
     "back": "Volver al inicio",
     "errorTitle": "Algo salió mal",
+"serviceUnavailable": "El servicio no está disponible ahora.",
+    "serviceUnavailableHint": "No pudimos contactar con el servicio de trading. Inténtalo de nuevo en un momento.",
     "tryAgain": "Reintentar",
     "contactSupport": "Contactar con soporte"
   },

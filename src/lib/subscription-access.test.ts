@@ -19,6 +19,12 @@ describe("required subscription", () => {
   it("keeps registration available while checking access", () => {
     expect(subscriptionView(true, false, true)).toBe("content");
   });
+  it("shows a service notice when the check could not be answered", () => {
+    expect(subscriptionView(false, false, false, true)).toBe("unavailable");
+    // A real answer still decides normally: unpaid stays on the purchase screen.
+    expect(subscriptionView(false, false, false, false)).toBe("paywall");
+    expect(subscriptionView(false, true, false, false)).toBe("content");
+  });
   it("blocks an unpaid account on every launch", () => {
     expect(requiresSubscription(false, false)).toBe(true);
     expect(requiresSubscription(false, false)).toBe(true);
