@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { LOGIN_REQUIRED } from "@/lib/login-gate";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -600,7 +601,8 @@ function DashboardPage() {
   // Welcome popup removed — username & country are collected during onboarding.
 
   // No-account state → popup over a blurred backdrop
-  if (loaded && !hasAccount) {
+  // Guests (sign-in switched off) cannot create an account, so skip the popup.
+  if (loaded && !hasAccount && LOGIN_REQUIRED) {
     return (
       <div className="relative min-h-screen">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
