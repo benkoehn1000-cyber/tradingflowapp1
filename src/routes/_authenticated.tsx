@@ -13,6 +13,7 @@ import { useSubscription } from "@/hooks/use-subscription";
 import { setAppLanguage } from "@/i18n";
 import { langForCountry } from "@/i18n/countries";
 import { PAYWALL_ENABLED, subscriptionView } from "@/lib/subscription-access";
+import { LOGIN_REQUIRED } from "@/lib/login-gate";
 
 
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
@@ -64,6 +65,7 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthLayout() {
   const [ready, setReady] = useState(false);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const [guest, setGuest] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const isOnboarding = location.pathname.startsWith("/onboarding");
@@ -76,6 +78,11 @@ function AuthLayout() {
       const session = await waitForPersistedSession();
       if (cancelled) return;
       if (!session) {
+        if (!LOGIN_REQUIRED) {
+          setGuest(true);
+          setReady(true);
+          return;
+        }
         const target = `${location.pathname}${location.searchStr ?? ""}`;
         rememberAuthRedirect(location.pathname, location.searchStr ?? "");
         navigate({ to: "/login", search: { redirect: target }, replace: true });
@@ -128,7 +135,10 @@ function AuthLayout() {
   }
 
 
-  const accessView = subscriptionView(isOnboarding, isPro, checkingSubscription, unavailable);
+  // Guests (sign-in switched off) have no account to check, so show the app.
+  const accessView = guest
+    ? "content"
+    : subscriptionView(isOnboarding, isPro, checkingSubscription, unavailable);
   // While the provider check is still running nothing is painted: no waiting
   // screen, no purchase screen. The cached decision usually settles this on the
   // first render, so this branch is only reached on a genuinely unknown account.

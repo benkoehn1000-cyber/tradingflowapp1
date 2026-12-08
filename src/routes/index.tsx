@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { prefetchSubscription } from "@/hooks/use-subscription";
+import { LOGIN_REQUIRED } from "@/lib/login-gate";
 
 const LAST_ROUTE_KEY = "tj_last_route";
 const AUTH_REDIRECT_KEY = "tj_auth_redirect";
@@ -89,7 +90,10 @@ function IndexRedirect() {
       if (cancelled) return;
 
       if (!session) {
-
+        if (!LOGIN_REQUIRED) {
+          navigate({ to: "/dashboard", replace: true });
+          return;
+        }
         navigate({ to: "/login", search: { redirect: undefined }, replace: true });
         return;
       }
