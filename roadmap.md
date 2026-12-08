@@ -18,3 +18,4 @@
 - [ ] Real iOS purchase and restore verification: requires the rebuilt Despia TestFlight app on a physical iPhone, including account-switch restore checks.
 - [ ] Live webhook test: blocked by publishing the endpoint and configuring the shared authorization value in RevenueCat.
 - [x] Remove the launch waiting screen: no loading animation is ever painted on launch, the cached per-account decision is read synchronously from the persisted session and the provider check is started during the redirect; 34 tests pass, cold and warm launches measured with no animation.
+- [ ] Anmeldeseite vorübergehend entfernen (wartet auf Antwort: wohin statt Login)
